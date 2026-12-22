@@ -11,12 +11,12 @@ fn every_cardinal_fixture_agrees() {
     for row in common::rows("cardinal") {
         let value = row.args[0].parse().unwrap();
         assert_eq!(write_cardinal(value, &mut out).unwrap(), row.value);
-        assert_eq!(parse_cardinal(&row.value), Ok(value));
+        assert_eq!(parse_cardinal(row.value), Ok(value));
     }
     for row in common::rows("parse_cardinal") {
         assert_eq!(row.error, "invalid");
         assert!(matches!(
-            parse_cardinal(&row.args[0]),
+            parse_cardinal(row.args[0]),
             Err(Error::InvalidInput { name: "text", reason }) if !reason.is_empty()
         ));
     }
@@ -56,18 +56,58 @@ fn parse_of_write_preserves_samples() {
 #[test]
 fn broken_rules_name_text() {
     for text in [
-        "", " ", " one", "one ", "one  hundred", "one\thundred", "one\nhundred",
-        "One", "ONE", "one and two", "one hundred and one", "minus zero", "minus",
-        "minus minus one", "negative one", "+one", "1", "one-hundred", "twenty one",
-        "twenty-zero", "twenty-ten", "twenty--one", "-one", "one-", "ten-one",
-        "zero one", "one zero", "zero thousand", "one thousand zero", "hundred",
-        "ten hundred", "one hundred hundred", "one hundred one hundred", "one one",
-        "one million one million", "one thousand one million", "one thousand million",
-        "one million zero thousand", "one millions", "one duodecillion", "first",
-        "one\u{a0}hundred", "é", "💯", "one\0", "one thousand ",
+        "",
+        " ",
+        " one",
+        "one ",
+        "one  hundred",
+        "one\thundred",
+        "one\nhundred",
+        "One",
+        "ONE",
+        "one and two",
+        "one hundred and one",
+        "minus zero",
+        "minus",
+        "minus minus one",
+        "negative one",
+        "+one",
+        "1",
+        "one-hundred",
+        "twenty one",
+        "twenty-zero",
+        "twenty-ten",
+        "twenty--one",
+        "-one",
+        "one-",
+        "ten-one",
+        "zero one",
+        "one zero",
+        "zero thousand",
+        "one thousand zero",
+        "hundred",
+        "ten hundred",
+        "one hundred hundred",
+        "one hundred one hundred",
+        "one one",
+        "one million one million",
+        "one thousand one million",
+        "one thousand million",
+        "one million zero thousand",
+        "one millions",
+        "one duodecillion",
+        "first",
+        "one\u{a0}hundred",
+        "é",
+        "💯",
+        "one\0",
+        "one thousand ",
     ] {
         let error = parse_cardinal(text).unwrap_err();
-        assert!(matches!(error, Error::InvalidInput { name: "text", reason } if !reason.is_empty()), "{text}: {error}");
+        assert!(
+            matches!(error, Error::InvalidInput { name: "text", reason } if !reason.is_empty()),
+            "{text}: {error}"
+        );
         assert!(error.to_string().starts_with("text:"));
     }
 }
@@ -75,18 +115,43 @@ fn broken_rules_name_text() {
 #[test]
 fn signed_overflow_is_checked() {
     let mut out = [0; 1024];
-    for magnitude in [i128::MAX.unsigned_abs() + 1, i128::MAX.unsigned_abs() + 2, u128::MAX] {
-        // An ordinal for an exact thousand ends in "th" after the scale name.
-        // These samples end in a digit ordinal, so remove that suffix.
+    for magnitude in [
+        i128::MAX.unsigned_abs() + 1,
+        i128::MAX.unsigned_abs() + 2,
+        u128::MAX,
+    ] {
+        // Restore the final cardinal word from the ordinal writer.
         let ordinal = write_ordinal(magnitude, &mut out).unwrap();
-        let cardinal = ordinal.strip_suffix("th").unwrap();
-        assert_eq!(parse_cardinal(cardinal), Err(Error::Overflow { function: "parse_cardinal" }));
+        let cardinal = [("eighth", "eight"), ("ninth", "nine"), ("fifth", "five")]
+            .into_iter()
+            .find_map(|(suffix, word)| {
+                ordinal
+                    .strip_suffix(suffix)
+                    .map(|prefix| format!("{prefix}{word}"))
+            })
+            .unwrap();
+        assert_eq!(
+            parse_cardinal(&cardinal),
+            Err(Error::Overflow {
+                function: "parse_cardinal"
+            })
+        );
         let negative = format!("minus {cardinal}");
         if magnitude == i128::MIN.unsigned_abs() {
             assert_eq!(parse_cardinal(&negative), Ok(i128::MIN));
         } else {
-            assert_eq!(parse_cardinal(&negative), Err(Error::Overflow { function: "parse_cardinal" }));
+            assert_eq!(
+                parse_cardinal(&negative),
+                Err(Error::Overflow {
+                    function: "parse_cardinal"
+                })
+            );
         }
     }
-    assert_eq!(parse_cardinal("nine hundred ninety-nine undecillion"), Err(Error::Overflow { function: "parse_cardinal" }));
+    assert_eq!(
+        parse_cardinal("nine hundred ninety-nine undecillion"),
+        Err(Error::Overflow {
+            function: "parse_cardinal"
+        })
+    );
 }

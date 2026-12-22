@@ -19,6 +19,7 @@ assert_eq!(parse_roman("MCMXCIV"), Ok(1994));
 ## Functions
 
 - `roman::{write_roman, parse_roman}`
+- `parse::parse_cardinal`
 - `words::{write_cardinal, write_ordinal, write_ordinal_number}`
 
 ## Limits
