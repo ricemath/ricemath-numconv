@@ -5,6 +5,15 @@
 #![forbid(unsafe_code)]
 
 mod error;
+pub mod parse;
+pub mod radix;
 pub mod roman;
+pub mod words;
 
 pub use error::Error;
+pub use parse::parse_cardinal;
+pub use radix::{
+    parse_balanced_ternary, parse_negative_radix, parse_radix, write_balanced_ternary,
+    write_negative_radix, write_radix,
+};
+pub use words::{write_cardinal, write_ordinal, write_ordinal_number};

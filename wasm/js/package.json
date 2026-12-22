@@ -1,0 +1,26 @@
+{
+  "name": "@ricemath/numconv",
+  "version": "0.0.0",
+  "description": "Numbers as text and back: Roman numerals, English number words, and digits in any base. WebAssembly, no dependencies.",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./numconv.wasm": "./numconv.wasm"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "numconv.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE"
+  ],
+  "sideEffects": false,
+  "repository": "https://github.com/ricemath/ricemath-numconv"
+}
