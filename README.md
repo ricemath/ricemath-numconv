@@ -27,6 +27,10 @@ assert_eq!(parse_roman("MCMXCIV"), Ok(1994));
 
 The workspace includes a static and shared C library. See [the C API](docs/c-api.md) for the header, build steps, functions, and a complete example.
 
+## WebAssembly package
+
+The `wasm/` crate builds for `wasm32-unknown-unknown` without wasm-bindgen. `wasm/js/` has the ES module, its types and `package.json` for `@ricemath/numconv`. See [its page](wasm/js/README.md).
+
 ## Limits
 
 English only. No currency, no fractions, no other language. Repeating decimals are out (rejected in the 2026-10-19 survey).
