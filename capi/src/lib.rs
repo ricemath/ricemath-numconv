@@ -195,12 +195,28 @@ impl fmt::Write for RomanBuffer {
     }
 }
 
-/// C binding of `write_roman`. Writes UTF-8 bytes and their count on success.
+/// Writes UTF-8 bytes by the rule of [`ricemath_numconv::roman::write_roman`].
+/// A null buffer with zero size queries the required count.
+///
+/// # Errors
 /// Returns invalid input, length, null pointer, overflow, or internal status.
-/// The C smoke test provides a complete example.
+/// On error, only the optional detail changes.
 ///
 /// # Safety
 /// Pointers must meet the storage and disjointness rules in `docs/c-api.md`.
+///
+/// # Examples
+/// ```
+/// use ricemath_numconv_capi::*;
+/// let mut out = [0; 32];
+/// let mut needed = 0;
+/// // SAFETY: all output pointers refer to distinct live objects.
+/// let status = unsafe { rm_numconv_write_roman(2, out.as_mut_ptr(), out.len(),
+///     &raw mut needed, core::ptr::null_mut()) };
+/// assert_eq!(status, 0);
+/// assert_eq!(&out[..needed], b"II");
+/// ```
+// SAFETY: this unique symbol has the C signature in the generated header.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_numconv_write_roman(
     value: u16,
@@ -227,12 +243,28 @@ pub unsafe extern "C" fn rm_numconv_write_roman(
     )
 }
 
-/// C binding of `write_cardinal`. Writes UTF-8 bytes and their count on success.
+/// Writes UTF-8 bytes by the rule of [`ricemath_numconv::write_cardinal`].
+/// A null buffer with zero size queries the required count.
+///
+/// # Errors
 /// Returns invalid input, length, null pointer, overflow, or internal status.
-/// The C smoke test provides a complete example.
+/// On error, only the optional detail changes.
 ///
 /// # Safety
 /// Pointers must meet the storage and disjointness rules in `docs/c-api.md`.
+///
+/// # Examples
+/// ```
+/// use ricemath_numconv_capi::*;
+/// let mut out = [0; 32];
+/// let mut needed = 0;
+/// // SAFETY: all output pointers refer to distinct live objects.
+/// let status = unsafe { rm_numconv_write_cardinal(RmI128::from(2), out.as_mut_ptr(), out.len(),
+///     &raw mut needed, core::ptr::null_mut()) };
+/// assert_eq!(status, 0);
+/// assert_eq!(&out[..needed], b"two");
+/// ```
+// SAFETY: this unique symbol has the C signature in the generated header.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_numconv_write_cardinal(
     value: RmI128,
@@ -252,12 +284,28 @@ pub unsafe extern "C" fn rm_numconv_write_cardinal(
     )
 }
 
-/// C binding of `write_ordinal`. Writes UTF-8 bytes and their count on success.
+/// Writes UTF-8 bytes by the rule of [`ricemath_numconv::write_ordinal`].
+/// A null buffer with zero size queries the required count.
+///
+/// # Errors
 /// Returns invalid input, length, null pointer, overflow, or internal status.
-/// The C smoke test provides a complete example.
+/// On error, only the optional detail changes.
 ///
 /// # Safety
 /// Pointers must meet the storage and disjointness rules in `docs/c-api.md`.
+///
+/// # Examples
+/// ```
+/// use ricemath_numconv_capi::*;
+/// let mut out = [0; 32];
+/// let mut needed = 0;
+/// // SAFETY: all output pointers refer to distinct live objects.
+/// let status = unsafe { rm_numconv_write_ordinal(RmU128 { high: 0, low: 2 }, out.as_mut_ptr(), out.len(),
+///     &raw mut needed, core::ptr::null_mut()) };
+/// assert_eq!(status, 0);
+/// assert_eq!(&out[..needed], b"second");
+/// ```
+// SAFETY: this unique symbol has the C signature in the generated header.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_numconv_write_ordinal(
     value: RmU128,
@@ -277,12 +325,28 @@ pub unsafe extern "C" fn rm_numconv_write_ordinal(
     )
 }
 
-/// C binding of `write_ordinal_number`. Writes UTF-8 bytes and their count on success.
+/// Writes UTF-8 bytes by the rule of [`ricemath_numconv::write_ordinal_number`].
+/// A null buffer with zero size queries the required count.
+///
+/// # Errors
 /// Returns invalid input, length, null pointer, overflow, or internal status.
-/// The C smoke test provides a complete example.
+/// On error, only the optional detail changes.
 ///
 /// # Safety
 /// Pointers must meet the storage and disjointness rules in `docs/c-api.md`.
+///
+/// # Examples
+/// ```
+/// use ricemath_numconv_capi::*;
+/// let mut out = [0; 32];
+/// let mut needed = 0;
+/// // SAFETY: all output pointers refer to distinct live objects.
+/// let status = unsafe { rm_numconv_write_ordinal_number(RmU128 { high: 0, low: 2 }, out.as_mut_ptr(), out.len(),
+///     &raw mut needed, core::ptr::null_mut()) };
+/// assert_eq!(status, 0);
+/// assert_eq!(&out[..needed], b"2nd");
+/// ```
+// SAFETY: this unique symbol has the C signature in the generated header.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_numconv_write_ordinal_number(
     value: RmU128,
@@ -302,12 +366,28 @@ pub unsafe extern "C" fn rm_numconv_write_ordinal_number(
     )
 }
 
-/// C binding of `write_radix`. Writes UTF-8 bytes and their count on success.
+/// Writes UTF-8 bytes by the rule of [`ricemath_numconv::write_radix`].
+/// A null buffer with zero size queries the required count.
+///
+/// # Errors
 /// Returns invalid input, length, null pointer, overflow, or internal status.
-/// The C smoke test provides a complete example.
+/// On error, only the optional detail changes.
 ///
 /// # Safety
 /// Pointers must meet the storage and disjointness rules in `docs/c-api.md`.
+///
+/// # Examples
+/// ```
+/// use ricemath_numconv_capi::*;
+/// let mut out = [0; 32];
+/// let mut needed = 0;
+/// // SAFETY: all output pointers refer to distinct live objects.
+/// let status = unsafe { rm_numconv_write_radix(RmI128::from(2), 2, out.as_mut_ptr(), out.len(),
+///     &raw mut needed, core::ptr::null_mut()) };
+/// assert_eq!(status, 0);
+/// assert_eq!(&out[..needed], b"10");
+/// ```
+// SAFETY: this unique symbol has the C signature in the generated header.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_numconv_write_radix(
     value: RmI128,
@@ -328,12 +408,28 @@ pub unsafe extern "C" fn rm_numconv_write_radix(
     )
 }
 
-/// C binding of `write_negative_radix`. Writes UTF-8 bytes and their count on success.
+/// Writes UTF-8 bytes by the rule of [`ricemath_numconv::write_negative_radix`].
+/// A null buffer with zero size queries the required count.
+///
+/// # Errors
 /// Returns invalid input, length, null pointer, overflow, or internal status.
-/// The C smoke test provides a complete example.
+/// On error, only the optional detail changes.
 ///
 /// # Safety
 /// Pointers must meet the storage and disjointness rules in `docs/c-api.md`.
+///
+/// # Examples
+/// ```
+/// use ricemath_numconv_capi::*;
+/// let mut out = [0; 32];
+/// let mut needed = 0;
+/// // SAFETY: all output pointers refer to distinct live objects.
+/// let status = unsafe { rm_numconv_write_negative_radix(RmI128::from(2), 2, out.as_mut_ptr(), out.len(),
+///     &raw mut needed, core::ptr::null_mut()) };
+/// assert_eq!(status, 0);
+/// assert_eq!(&out[..needed], b"110");
+/// ```
+// SAFETY: this unique symbol has the C signature in the generated header.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_numconv_write_negative_radix(
     value: RmI128,
@@ -354,12 +450,28 @@ pub unsafe extern "C" fn rm_numconv_write_negative_radix(
     )
 }
 
-/// C binding of `write_balanced_ternary`. Writes UTF-8 bytes and their count on success.
+/// Writes UTF-8 bytes by the rule of [`ricemath_numconv::write_balanced_ternary`].
+/// A null buffer with zero size queries the required count.
+///
+/// # Errors
 /// Returns invalid input, length, null pointer, overflow, or internal status.
-/// The C smoke test provides a complete example.
+/// On error, only the optional detail changes.
 ///
 /// # Safety
 /// Pointers must meet the storage and disjointness rules in `docs/c-api.md`.
+///
+/// # Examples
+/// ```
+/// use ricemath_numconv_capi::*;
+/// let mut out = [0; 32];
+/// let mut needed = 0;
+/// // SAFETY: all output pointers refer to distinct live objects.
+/// let status = unsafe { rm_numconv_write_balanced_ternary(RmI128::from(2), out.as_mut_ptr(), out.len(),
+///     &raw mut needed, core::ptr::null_mut()) };
+/// assert_eq!(status, 0);
+/// assert_eq!(&out[..needed], b"+-");
+/// ```
+// SAFETY: this unique symbol has the C signature in the generated header.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_numconv_write_balanced_ternary(
     value: RmI128,
@@ -379,12 +491,27 @@ pub unsafe extern "C" fn rm_numconv_write_balanced_ternary(
     )
 }
 
-/// C binding of `parse_roman`. Writes the parsed integer on success.
+/// Parses an integer by the rule of [`ricemath_numconv::roman::parse_roman`].
+///
+/// # Errors
 /// Returns invalid input, overflow, length, null pointer, or internal status.
-/// The C smoke test provides a complete example.
+/// On error, only the optional detail changes.
 ///
 /// # Safety
 /// Pointers must meet the storage and disjointness rules in `docs/c-api.md`.
+///
+/// # Examples
+/// ```
+/// use ricemath_numconv_capi::*;
+/// let input = b"II";
+/// let mut out = 0_u16;
+/// // SAFETY: input and output are distinct live objects with valid storage.
+/// let status = unsafe { rm_numconv_parse_roman(input.as_ptr(), input.len(),
+///     &raw mut out, core::ptr::null_mut()) };
+/// assert_eq!(status, 0);
+/// assert_eq!(out, 2);
+/// ```
+// SAFETY: this unique symbol has the C signature in the generated header.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_numconv_parse_roman(
     input: *const u8,
@@ -405,12 +532,27 @@ pub unsafe extern "C" fn rm_numconv_parse_roman(
     )
 }
 
-/// C binding of `parse_cardinal`. Writes the parsed integer on success.
+/// Parses an integer by the rule of [`ricemath_numconv::parse_cardinal`].
+///
+/// # Errors
 /// Returns invalid input, overflow, length, null pointer, or internal status.
-/// The C smoke test provides a complete example.
+/// On error, only the optional detail changes.
 ///
 /// # Safety
 /// Pointers must meet the storage and disjointness rules in `docs/c-api.md`.
+///
+/// # Examples
+/// ```
+/// use ricemath_numconv_capi::*;
+/// let input = b"two";
+/// let mut out = RmI128::from(0);
+/// // SAFETY: input and output are distinct live objects with valid storage.
+/// let status = unsafe { rm_numconv_parse_cardinal(input.as_ptr(), input.len(),
+///     &raw mut out, core::ptr::null_mut()) };
+/// assert_eq!(status, 0);
+/// assert_eq!(out, RmI128::from(2));
+/// ```
+// SAFETY: this unique symbol has the C signature in the generated header.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_numconv_parse_cardinal(
     input: *const u8,
@@ -431,12 +573,27 @@ pub unsafe extern "C" fn rm_numconv_parse_cardinal(
     )
 }
 
-/// C binding of `parse_radix`. Writes the parsed integer on success.
+/// Parses an integer by the rule of [`ricemath_numconv::parse_radix`].
+///
+/// # Errors
 /// Returns invalid input, overflow, length, null pointer, or internal status.
-/// The C smoke test provides a complete example.
+/// On error, only the optional detail changes.
 ///
 /// # Safety
 /// Pointers must meet the storage and disjointness rules in `docs/c-api.md`.
+///
+/// # Examples
+/// ```
+/// use ricemath_numconv_capi::*;
+/// let input = b"10";
+/// let mut out = RmI128::from(0);
+/// // SAFETY: input and output are distinct live objects with valid storage.
+/// let status = unsafe { rm_numconv_parse_radix(input.as_ptr(), input.len(), 2,
+///     &raw mut out, core::ptr::null_mut()) };
+/// assert_eq!(status, 0);
+/// assert_eq!(out, RmI128::from(2));
+/// ```
+// SAFETY: this unique symbol has the C signature in the generated header.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_numconv_parse_radix(
     input: *const u8,
@@ -458,12 +615,27 @@ pub unsafe extern "C" fn rm_numconv_parse_radix(
     )
 }
 
-/// C binding of `parse_negative_radix`. Writes the parsed integer on success.
+/// Parses an integer by the rule of [`ricemath_numconv::parse_negative_radix`].
+///
+/// # Errors
 /// Returns invalid input, overflow, length, null pointer, or internal status.
-/// The C smoke test provides a complete example.
+/// On error, only the optional detail changes.
 ///
 /// # Safety
 /// Pointers must meet the storage and disjointness rules in `docs/c-api.md`.
+///
+/// # Examples
+/// ```
+/// use ricemath_numconv_capi::*;
+/// let input = b"110";
+/// let mut out = RmI128::from(0);
+/// // SAFETY: input and output are distinct live objects with valid storage.
+/// let status = unsafe { rm_numconv_parse_negative_radix(input.as_ptr(), input.len(), 2,
+///     &raw mut out, core::ptr::null_mut()) };
+/// assert_eq!(status, 0);
+/// assert_eq!(out, RmI128::from(2));
+/// ```
+// SAFETY: this unique symbol has the C signature in the generated header.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_numconv_parse_negative_radix(
     input: *const u8,
@@ -485,12 +657,27 @@ pub unsafe extern "C" fn rm_numconv_parse_negative_radix(
     )
 }
 
-/// C binding of `parse_balanced_ternary`. Writes the parsed integer on success.
+/// Parses an integer by the rule of [`ricemath_numconv::parse_balanced_ternary`].
+///
+/// # Errors
 /// Returns invalid input, overflow, length, null pointer, or internal status.
-/// The C smoke test provides a complete example.
+/// On error, only the optional detail changes.
 ///
 /// # Safety
 /// Pointers must meet the storage and disjointness rules in `docs/c-api.md`.
+///
+/// # Examples
+/// ```
+/// use ricemath_numconv_capi::*;
+/// let input = b"+-";
+/// let mut out = RmI128::from(0);
+/// // SAFETY: input and output are distinct live objects with valid storage.
+/// let status = unsafe { rm_numconv_parse_balanced_ternary(input.as_ptr(), input.len(),
+///     &raw mut out, core::ptr::null_mut()) };
+/// assert_eq!(status, 0);
+/// assert_eq!(out, RmI128::from(2));
+/// ```
+// SAFETY: this unique symbol has the C signature in the generated header.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_numconv_parse_balanced_ternary(
     input: *const u8,
