@@ -35,8 +35,18 @@ class PackageTests(unittest.TestCase):
     def test_public_coverage(self) -> None:
         """Given Rust functions, when inspected, then Python documents and types each."""
         names = set()
+        parameters = {}
         for source in (ROOT / "src").glob("*.rs"):
-            names.update(re.findall(r"pub fn (\w+)(?:<[^>]+>)?\(", source.read_text()))
+            for name, arguments in re.findall(
+                r"pub fn (\w+)(?:<[^>]+>)?\(([^)]*)\)",
+                source.read_text(),
+            ):
+                names.add(name)
+                parameters[name] = [
+                    arg.split(":")[0].strip().removeprefix("mut ")
+                    for arg in arguments.split(",")
+                    if arg.strip() and arg.split(":")[0].strip() not in {"out", "work", "scratch"}
+                ]
         assert len(names) == 12
         assert set(nc.__all__) - {"NumconvError", "NumconvOverflowError"} == names
         for name in names:
@@ -45,7 +55,7 @@ class PackageTests(unittest.TestCase):
             hints = get_type_hints(function)
             assert set(hints) == set(signature.parameters) | {"return"}
             assert ">>>" in inspect.getdoc(function)
-            assert "out" not in signature.parameters
+            assert list(signature.parameters) == parameters[name]
         failures, attempted = doctest.testmod(nc)
         assert failures == 0
         assert attempted >= 12

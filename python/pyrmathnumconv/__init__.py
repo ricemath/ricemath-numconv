@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import ctypes as _ct
 from pathlib import Path as _Path
+from typing import Protocol as _Protocol
 from typing import cast as _cast
 
 __all__ = [
@@ -79,8 +80,17 @@ if len(_candidates) != 1:
 _lib = _ct.CDLL(str(_candidates[0]))
 
 
-def _bind(name: str, args: list[type]) -> _ct._CFuncPtr:
-    function = _cast("_ct._CFuncPtr", getattr(_lib, "rm_numconv_" + name))
+class _NativeFunction(_Protocol):
+    argtypes: list[type]
+    restype: type
+
+    def __call__(self, *args: object) -> int:
+        """Call a bound C conversion with its declared ABI types."""
+        ...
+
+
+def _bind(name: str, args: list[type]) -> _NativeFunction:
+    function = _cast("_NativeFunction", getattr(_lib, "rm_numconv_" + name))
     function.argtypes = [*args, _ct.POINTER(_Detail)]
     function.restype = _ct.c_int32
     return function
