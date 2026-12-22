@@ -1,0 +1,29 @@
+# ricemath-numconv
+
+Numbers as text and back: Roman numerals, English words for cardinal and ordinal numbers, and digits in any base from 2 to 36, in a negative base and in balanced ternary. no_std, no allocation.
+
+## Status
+
+Started. Nothing is published. `PLAN.md` lists the functions that follow.
+
+## Example
+
+```rust
+use ricemath_numconv::roman::{parse_roman, write_roman};
+let mut out = String::new();
+write_roman(1994, &mut out).unwrap();
+assert_eq!(out, "MCMXCIV");
+assert_eq!(parse_roman("MCMXCIV"), Ok(1994));
+```
+
+## Functions
+
+- `roman::{write_roman, parse_roman}`
+
+## Limits
+
+English only. No currency, no fractions, no other language. Repeating decimals are out (rejected in the 2026-10-19 survey).
+
+## Licence
+
+MIT OR Apache-2.0. See `PROVENANCE.md` for the sources.

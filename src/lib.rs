@@ -1,0 +1,10 @@
+//! Numbers as text and back: Roman numerals, English words for cardinal and ordinal numbers, and digits in any base from 2 to 36, in a negative base and in balanced ternary. `no_std`, no allocation.
+//!
+//! The seed has `roman::{write_roman, parse_roman}`. `PLAN.md` lists the functions that follow.
+#![no_std]
+#![forbid(unsafe_code)]
+
+mod error;
+pub mod roman;
+
+pub use error::Error;

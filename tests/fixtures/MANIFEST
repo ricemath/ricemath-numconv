@@ -1,0 +1,3 @@
+# sha256, data rows, file
+a2966ae0add7bc48aa552d9a1a2046150bd6349e227fd5e687402a36cb1c1a76 4641 tests/fixtures/values.tsv
+477cb65f40f967ae0088cd142e36ad465588af323587ae739c8887adaf23e730 0 tools/oracle/gen_fixtures.py

@@ -1,0 +1,96 @@
+//! Roman numerals from 1 to 3999 in the standard subtractive form.
+
+use core::fmt::{self, Write};
+
+use crate::Error;
+
+const PARTS: [(u16, &str); 13] = [
+    (1000, "M"),
+    (900, "CM"),
+    (500, "D"),
+    (400, "CD"),
+    (100, "C"),
+    (90, "XC"),
+    (50, "L"),
+    (40, "XL"),
+    (10, "X"),
+    (9, "IX"),
+    (5, "V"),
+    (4, "IV"),
+    (1, "I"),
+];
+
+/// Writes `value` as a Roman numeral in upper case.
+///
+/// # Errors
+/// [`Error::InvalidInput`] when `value` is 0 or above 3999, and [`Error::Write`] when `out`
+/// reports an error.
+///
+/// # Examples
+/// ```
+/// use ricemath_numconv::roman::write_roman;
+/// let mut out = String::new();
+/// write_roman(1994, &mut out)?;
+/// assert_eq!(out, "MCMXCIV");
+/// # Ok::<(), ricemath_numconv::Error>(())
+/// ```
+pub fn write_roman<W: Write>(value: u16, out: &mut W) -> Result<(), Error> {
+    if !(1..=3999).contains(&value) {
+        return Err(Error::InvalidInput {
+            name: "value",
+            reason: "must be from 1 to 3999",
+        });
+    }
+    let mut rest = value;
+    for (size, text) in PARTS {
+        while rest >= size {
+            out.write_str(text).map_err(|_| Error::Write)?;
+            rest -= size;
+        }
+    }
+    Ok(())
+}
+
+/// Removes each written part from the start of the text, and fails at the first difference.
+struct Matcher<'a>(&'a str);
+
+impl Write for Matcher<'_> {
+    fn write_str(&mut self, part: &str) -> fmt::Result {
+        self.0 = self.0.strip_prefix(part).ok_or(fmt::Error)?;
+        Ok(())
+    }
+}
+
+/// The value of a Roman numeral in upper case. Only the standard form is accepted: `IIII` and
+/// `IC` are errors.
+///
+/// # Errors
+/// [`Error::InvalidInput`] when `text` is not the standard form of a number from 1 to 3999.
+///
+/// # Examples
+/// ```
+/// use ricemath_numconv::roman::parse_roman;
+/// assert_eq!(parse_roman("MCMXCIV"), Ok(1994));
+/// assert!(parse_roman("IIII").is_err());
+/// ```
+pub fn parse_roman(text: &str) -> Result<u16, Error> {
+    let invalid = Error::InvalidInput {
+        name: "text",
+        reason: "must be a standard Roman numeral from I to MMMCMXCIX",
+    };
+    let mut rest = text;
+    let mut value = 0_u16;
+    for (size, part) in PARTS {
+        while let Some(next) = rest.strip_prefix(part) {
+            rest = next;
+            value = value.checked_add(size).ok_or(invalid)?;
+        }
+    }
+    let mut matcher = Matcher(text);
+    write_roman(value, &mut matcher).map_err(|_| invalid)?;
+    if rest.is_empty() && matcher.0.is_empty() {
+        Ok(value)
+    } else {
+        Err(invalid)
+    }
+}
