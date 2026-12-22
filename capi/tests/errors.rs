@@ -172,20 +172,15 @@ fn cardinal_writer_pointer_and_buffer_contract() {
 
 #[test]
 fn ordinal_writer_pointer_and_buffer_contract() {
+    let value = RmU128 {
+        high: u64::MAX,
+        low: u64::MAX,
+    };
     let mut count = 777;
     let mut error = detail();
     // SAFETY: null out with zero size requests only the required count.
     let status = unsafe {
-        rm_numconv_write_ordinal(
-            RmU128 {
-                high: u64::MAX,
-                low: u64::MAX,
-            },
-            ptr::null_mut(),
-            0,
-            &raw mut count,
-            &raw mut error,
-        )
+        rm_numconv_write_ordinal(value, ptr::null_mut(), 0, &raw mut count, &raw mut error)
     };
     assert_eq!(status, 0);
     let required = count;
@@ -214,16 +209,7 @@ fn ordinal_writer_pointer_and_buffer_contract() {
     }
     // SAFETY: null out with nonzero size is rejected before writes.
     let status = unsafe {
-        rm_numconv_write_ordinal(
-            RmU128 {
-                high: u64::MAX,
-                low: u64::MAX,
-            },
-            ptr::null_mut(),
-            1,
-            &raw mut count,
-            &raw mut error,
-        )
+        rm_numconv_write_ordinal(value, ptr::null_mut(), 1, &raw mut count, &raw mut error)
     };
     assert_eq!(status, 4);
     check_detail(&error, 4, "out");
@@ -232,10 +218,7 @@ fn ordinal_writer_pointer_and_buffer_contract() {
     // SAFETY: null count is rejected; the other pointers are valid.
     let status = unsafe {
         rm_numconv_write_ordinal(
-            RmU128 {
-                high: u64::MAX,
-                low: u64::MAX,
-            },
+            value,
             out.as_mut_ptr(),
             out.len(),
             ptr::null_mut(),
@@ -247,36 +230,22 @@ fn ordinal_writer_pointer_and_buffer_contract() {
     assert_eq!(out, [0xa5; 1024]);
     // SAFETY: null count is also rejected in the count-only query.
     let status = unsafe {
-        rm_numconv_write_ordinal(
-            RmU128 {
-                high: u64::MAX,
-                low: u64::MAX,
-            },
-            ptr::null_mut(),
-            0,
-            ptr::null_mut(),
-            ptr::null_mut(),
-        )
+        rm_numconv_write_ordinal(value, ptr::null_mut(), 0, ptr::null_mut(), ptr::null_mut())
     };
     assert_eq!(status, 4);
 }
 
 #[test]
 fn ordinal_number_writer_pointer_and_buffer_contract() {
+    let value = RmU128 {
+        high: u64::MAX,
+        low: u64::MAX,
+    };
     let mut count = 777;
     let mut error = detail();
     // SAFETY: null out with zero size requests only the required count.
     let status = unsafe {
-        rm_numconv_write_ordinal_number(
-            RmU128 {
-                high: u64::MAX,
-                low: u64::MAX,
-            },
-            ptr::null_mut(),
-            0,
-            &raw mut count,
-            &raw mut error,
-        )
+        rm_numconv_write_ordinal_number(value, ptr::null_mut(), 0, &raw mut count, &raw mut error)
     };
     assert_eq!(status, 0);
     let required = count;
@@ -305,16 +274,7 @@ fn ordinal_number_writer_pointer_and_buffer_contract() {
     }
     // SAFETY: null out with nonzero size is rejected before writes.
     let status = unsafe {
-        rm_numconv_write_ordinal_number(
-            RmU128 {
-                high: u64::MAX,
-                low: u64::MAX,
-            },
-            ptr::null_mut(),
-            1,
-            &raw mut count,
-            &raw mut error,
-        )
+        rm_numconv_write_ordinal_number(value, ptr::null_mut(), 1, &raw mut count, &raw mut error)
     };
     assert_eq!(status, 4);
     check_detail(&error, 4, "out");
@@ -323,10 +283,7 @@ fn ordinal_number_writer_pointer_and_buffer_contract() {
     // SAFETY: null count is rejected; the other pointers are valid.
     let status = unsafe {
         rm_numconv_write_ordinal_number(
-            RmU128 {
-                high: u64::MAX,
-                low: u64::MAX,
-            },
+            value,
             out.as_mut_ptr(),
             out.len(),
             ptr::null_mut(),
@@ -338,16 +295,7 @@ fn ordinal_number_writer_pointer_and_buffer_contract() {
     assert_eq!(out, [0xa5; 1024]);
     // SAFETY: null count is also rejected in the count-only query.
     let status = unsafe {
-        rm_numconv_write_ordinal_number(
-            RmU128 {
-                high: u64::MAX,
-                low: u64::MAX,
-            },
-            ptr::null_mut(),
-            0,
-            ptr::null_mut(),
-            ptr::null_mut(),
-        )
+        rm_numconv_write_ordinal_number(value, ptr::null_mut(), 0, ptr::null_mut(), ptr::null_mut())
     };
     assert_eq!(status, 4);
 }

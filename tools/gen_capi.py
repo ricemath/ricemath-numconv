@@ -76,6 +76,11 @@ def main() -> None:
     arguments = parser.parse_args()
     path = ROOT / "capi/include/ricemath_numconv.h"
     generated = header()
+    document = (ROOT / "docs/c-api.md").read_text()
+    example = (ROOT / "capi/examples/roman.c").read_text()
+    if f"```c\n{example}```" not in document:
+        message = "C documentation example differs from capi/examples/roman.c"
+        raise SystemExit(message)
     if arguments.check:
         if path.read_text() != generated:
             message = "C header differs; run python3 -I tools/gen_capi.py"
