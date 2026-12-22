@@ -30,7 +30,7 @@ fn every_word_fixture_agrees() {
 
 #[cfg(test)]
 fn check_spacing(text: &str) {
-    assert!(!text.is_empty());
+    assert_ne!(text, "");
     assert_eq!(text, text.trim());
     assert!(!text.contains("  "));
     assert!(!text.contains(" and "));
