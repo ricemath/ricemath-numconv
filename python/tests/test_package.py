@@ -54,7 +54,9 @@ class PackageTests(unittest.TestCase):
             signature = inspect.signature(function)
             hints = get_type_hints(function)
             assert set(hints) == set(signature.parameters) | {"return"}
-            assert ">>>" in inspect.getdoc(function)
+            doc = inspect.getdoc(function)
+            assert doc is not None
+            assert ">>>" in doc
             assert list(signature.parameters) == parameters[name]
         failures, attempted = doctest.testmod(nc)
         assert failures == 0

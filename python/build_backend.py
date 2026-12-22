@@ -13,6 +13,8 @@ import tarfile
 import zipfile
 from pathlib import Path
 
+__all__ = ["build_sdist", "build_wheel"]
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE if (HERE / "python").is_dir() else HERE.parent
 PACKAGE = ROOT / "python"

@@ -81,19 +81,14 @@ _lib = _ct.CDLL(str(_candidates[0]))
 
 
 class _NativeFunction(_Protocol):
-    argtypes: list[type]
-    restype: type
-
     def __call__(self, *args: object) -> int:
         """Call a bound C conversion with its declared ABI types."""
         ...
 
 
 def _bind(name: str, args: list[type]) -> _NativeFunction:
-    function = _cast("_NativeFunction", getattr(_lib, "rm_numconv_" + name))
-    function.argtypes = [*args, _ct.POINTER(_Detail)]
-    function.restype = _ct.c_int32
-    return function
+    prototype = _ct.CFUNCTYPE(_ct.c_int32, *args, _ct.POINTER(_Detail))
+    return _cast("_NativeFunction", prototype(("rm_numconv_" + name, _lib)))
 
 
 _write_tail = [_ct.c_void_p, _ct.c_size_t, _ct.POINTER(_ct.c_size_t)]
