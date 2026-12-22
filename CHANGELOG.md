@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add the wasm package `@ricemath/numconv` in `wasm/`: exports without wasm-bindgen, an ES module, types, a Node fixture replay and a user page.
+
 - Add the C library, generated header, fixture replay, C99 test, and C API guide.
 
 - Add positive and negative radix digits and balanced ternary for every `i128`.

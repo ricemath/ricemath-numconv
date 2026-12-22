@@ -46,8 +46,14 @@ fn every_public_function_has_an_export_a_javascript_function_and_a_type() {
         let export = format!("pub extern \"C\" fn numconv_{name}(");
         assert!(WASM.contains(&export), "no wasm export for {name}");
         let js = camel(name);
-        assert!(JS.contains(&format!("export function {js}(")), "no JavaScript function {js}");
-        assert!(TYPES.contains(&format!("export function {js}(")), "no type for {js}");
+        assert!(
+            JS.contains(&format!("export function {js}(")),
+            "no JavaScript function {js}"
+        );
+        assert!(
+            TYPES.contains(&format!("export function {js}(")),
+            "no type for {js}"
+        );
     }
 }
 
