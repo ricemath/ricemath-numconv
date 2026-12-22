@@ -1,4 +1,5 @@
 """Build a platform wheel offline with Rust and the Python standard library."""
+
 from __future__ import annotations
 
 import base64
@@ -8,7 +9,6 @@ import io
 import os
 import re
 import shutil
-import subprocess
 import sys
 import sysconfig
 import tarfile
@@ -49,11 +49,21 @@ def build_wheel(
         raise RuntimeError(message)
     target = ROOT / "target"
     environment = dict(os.environ, CARGO_NET_OFFLINE="true", CARGO_TARGET_DIR=str(target))
-    subprocess.run(
-        args=[cargo, "build", "--offline", "--locked", "-j", "2", "--release",
-         "--manifest-path", str(ROOT / "capi/Cargo.toml")],
-        check=True, env=environment,
-    )
+    command = [
+        cargo,
+        "build",
+        "--offline",
+        "--locked",
+        "-j",
+        "2",
+        "--release",
+        "--manifest-path",
+        str(ROOT / "capi/Cargo.toml"),
+    ]
+    status = os.spawnve(os.P_WAIT, cargo, command, environment)
+    if status:
+        message = f"cargo build failed with status {status}"
+        raise RuntimeError(message)
     platform = sysconfig.get_platform().replace("-", "_").replace(".", "_")
     tag = f"py3-none-{platform}"
     filename = f"{DIST}-{tag}.whl"
@@ -66,16 +76,14 @@ def build_wheel(
         f"{INFO}/licenses/LICENSE-MIT": (PACKAGE / "LICENSE-MIT").read_bytes(),
         f"{INFO}/licenses/LICENSE-APACHE": (PACKAGE / "LICENSE-APACHE").read_bytes(),
         f"{INFO}/WHEEL": (
-            "Wheel-Version: 1.0\nGenerator: pyrmathnumconv\n"
-            f"Root-Is-Purelib: false\nTag: {tag}\n"
+            f"Wheel-Version: 1.0\nGenerator: pyrmathnumconv\nRoot-Is-Purelib: false\nTag: {tag}\n"
         ).encode(),
         f"{INFO}/METADATA": (
             f"Metadata-Version: 2.4\nName: pyrmathnumconv\nVersion: {VERSION}\n"
             "Summary: Number text conversions through the C library\n"
             "Requires-Python: >=3.10\nLicense-Expression: MIT OR Apache-2.0\n"
             "License-File: licenses/LICENSE-MIT\nLicense-File: licenses/LICENSE-APACHE\n"
-            "Description-Content-Type: text/markdown\n\n"
-            + (PACKAGE / "README.md").read_text()
+            "Description-Content-Type: text/markdown\n\n" + (PACKAGE / "README.md").read_text()
         ).encode(),
     }
     record = io.StringIO(newline="")
@@ -92,7 +100,8 @@ def build_wheel(
 
 
 def build_sdist(
-    sdist_directory: str, config_settings: dict[str, str] | None = None,
+    sdist_directory: str,
+    config_settings: dict[str, str] | None = None,
 ) -> str:
     """Build source files with the Rust workspace needed for an offline wheel."""
     del config_settings
@@ -108,7 +117,6 @@ def build_sdist(
             archive.add(ROOT / name, arcname=f"{DIST}/{name}")
         # The source distribution root is the Python build project.
         for name in ("pyproject.toml", "build_backend.py"):
-
             archive.add(PACKAGE / name, arcname=f"{DIST}/{name}")
     return filename
 

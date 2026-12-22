@@ -3,6 +3,7 @@
 Integer values are dimensionless. Bases are integer radices, with no units.
 All invalid inputs raise NumconvError; overflow raises NumconvOverflowError.
 """
+
 from __future__ import annotations
 
 import ctypes as _ct
@@ -53,9 +54,12 @@ class _U128(_ct.Structure):
 
 class _Detail(_ct.Structure):
     _fields_ = [
-        ("kind", _ct.c_int32), ("argument", _ct.c_void_p),
-        ("argument_len", _ct.c_size_t), ("reason", _ct.c_void_p),
-        ("reason_len", _ct.c_size_t), ("expected", _ct.c_size_t),
+        ("kind", _ct.c_int32),
+        ("argument", _ct.c_void_p),
+        ("argument_len", _ct.c_size_t),
+        ("reason", _ct.c_void_p),
+        ("reason_len", _ct.c_size_t),
+        ("expected", _ct.c_size_t),
         ("found", _ct.c_size_t),
     ]
     kind: int
@@ -93,15 +97,20 @@ for _name, _value_type, _base in (
     ("write_balanced_ternary", _I128, False),
 ):
     _functions[_name] = _bind(
-        _name, [_value_type] + ([_ct.c_uint32] if _base else []) + _write_tail,
+        _name,
+        [_value_type] + ([_ct.c_uint32] if _base else []) + _write_tail,
     )
 for _name, _base in (
-    ("parse_roman", False), ("parse_cardinal", False),
-    ("parse_radix", True), ("parse_negative_radix", True),
+    ("parse_roman", False),
+    ("parse_cardinal", False),
+    ("parse_radix", True),
+    ("parse_negative_radix", True),
     ("parse_balanced_ternary", False),
 ):
     _functions[_name] = _bind(
-        _name, [_ct.c_void_p, _ct.c_size_t] + ([_ct.c_uint32] if _base else [])
+        _name,
+        [_ct.c_void_p, _ct.c_size_t]
+        + ([_ct.c_uint32] if _base else [])
         + [_ct.POINTER(_ct.c_uint16 if _name == "parse_roman" else _I128)],
     )
 
@@ -152,7 +161,7 @@ def _write(name: str, *args: int | _I128 | _U128) -> str:
     _check(function(*args, None, 0, _ct.byref(needed), _ct.byref(detail)), detail)
     buffer = _ct.create_string_buffer(needed.value)
     _check(function(*args, buffer, len(buffer), _ct.byref(needed), _ct.byref(detail)), detail)
-    return buffer.raw[:needed.value].decode("utf-8")
+    return buffer.raw[: needed.value].decode("utf-8")
 
 
 def _parse(name: str, text: str, *args: int) -> int:
@@ -172,7 +181,9 @@ def _parse(name: str, text: str, *args: int) -> int:
         _check(_functions[name](encoded, len(encoded), _ct.byref(small), _ct.byref(detail)), detail)
         return small.value
     value = _I128()
-    _check(_functions[name](encoded, len(encoded), *args, _ct.byref(value), _ct.byref(detail)), detail)
+    _check(
+        _functions[name](encoded, len(encoded), *args, _ct.byref(value), _ct.byref(detail)), detail
+    )
     return (value.high << 64) | value.low
 
 

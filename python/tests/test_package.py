@@ -1,4 +1,5 @@
 """Check the installed wheel against the Rust surface and oracle fixtures."""
+
 from __future__ import annotations
 
 import concurrent.futures
@@ -6,21 +7,33 @@ import doctest
 import inspect
 import re
 import unittest
+from collections.abc import Callable
 from pathlib import Path
 from typing import get_type_hints
 
 import pyrmathnumconv as nc
-import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def rejected(call: Callable[[], object]) -> nc.NumconvError:
+    """Return the structured error, or fail if the call succeeds."""
+    try:
+        call()
+    except nc.NumconvError as error:
+        return error
+    message = "expected NumconvError"
+    raise AssertionError(message)
+
+
 class PackageTests(unittest.TestCase):
+    """Exercise the public wheel through its documented Python API."""
+
     def test_public_coverage(self) -> None:
         """Given Rust functions, when inspected, then Python documents and types each."""
         names = set()
         for source in (ROOT / "src").glob("*.rs"):
-            names.update(re.findall(r"pub fn (\w+)\(", source.read_text()))
+            names.update(re.findall(r"pub fn (\w+)(?:<[^>]+>)?\(", source.read_text()))
         assert len(names) == 12
         assert set(nc.__all__) - {"NumconvError", "NumconvOverflowError"} == names
         for name in names:
@@ -35,6 +48,7 @@ class PackageTests(unittest.TestCase):
         assert attempted >= 12
 
     def replay(self) -> int:
+        """Replay each fixture and the inverse conversion where one exists."""
         count = 0
         lines = (ROOT / "tests/fixtures/values.tsv").read_text().splitlines()[2:]
         for line in lines:
@@ -42,11 +56,10 @@ class PackageTests(unittest.TestCase):
             args = arguments.split(";")
             count += 1
             if function.startswith("parse_"):
-                with pytest.raises(nc.NumconvError) as caught:
-                    getattr(nc, function)(args[0])
-                assert caught.value.kind == error
-                assert caught.value.name
-                assert caught.value.reason
+                caught = rejected(lambda: getattr(nc, function)(args[0]))
+                assert caught.kind == error
+                assert caught.name
+                assert caught.reason
                 continue
             converted = [int(arg) for arg in args]
             rendered = getattr(nc, "write_" + function)(*converted)
@@ -85,9 +98,7 @@ class PackageTests(unittest.TestCase):
         ]
         for function, args, kind, name, category in cases:
             with self.subTest(function=function.__name__, args=args):
-                with pytest.raises(nc.NumconvError) as caught:
-                    function(*args)
-                error = caught.value
+                error = rejected(lambda: function(*args))
                 assert isinstance(error, category)
                 assert (error.kind, error.name) == (kind, name)
                 assert error.reason
@@ -95,14 +106,16 @@ class PackageTests(unittest.TestCase):
         assert nc.write_roman(value=4) == "IV"
 
     def test_boundaries_and_keywords(self) -> None:
+        """Check signed bounds in every base and each public keyword."""
         for value in (-(2**127), -1, 0, 1, 2**127 - 1):
             assert nc.parse_cardinal(text=nc.write_cardinal(value=value)) == value
             for base in range(2, 37):
-                for writer, parser in ((nc.write_radix, nc.parse_radix),
-                                       (nc.write_negative_radix, nc.parse_negative_radix)):
+                for writer, parser in (
+                    (nc.write_radix, nc.parse_radix),
+                    (nc.write_negative_radix, nc.parse_negative_radix),
+                ):
                     assert parser(text=writer(value=value, base=base), base=base) == value
             assert nc.parse_balanced_ternary(text=nc.write_balanced_ternary(value=value)) == value
-        assert nc.write_ordinal_number(value=2 ** 128 - 1).endswith("th")
-        assert nc.write_ordinal(value=2 ** 128 - 1)
-        with pytest.raises(nc.NumconvError):
-            nc.parse_roman(text="I\x00V")
+        assert nc.write_ordinal_number(value=2**128 - 1).endswith("th")
+        assert nc.write_ordinal(value=2**128 - 1)
+        rejected(lambda: nc.parse_roman(text="I\x00V"))
