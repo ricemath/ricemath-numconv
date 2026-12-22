@@ -28,7 +28,10 @@ impl From<i128> for RmI128 {
         for (slot, byte) in low.iter_mut().chain(high.iter_mut()).zip(bytes) {
             *slot = byte;
         }
-        Self { high: i64::from_le_bytes(high), low: u64::from_le_bytes(low) }
+        Self {
+            high: i64::from_le_bytes(high),
+            low: u64::from_le_bytes(low),
+        }
     }
 }
 
@@ -79,7 +82,13 @@ struct Failure {
 
 impl Failure {
     fn new(kind: i32, argument: &'static str, reason: &'static str) -> Self {
-        Self { kind, argument, reason, expected: 0, found: 0 }
+        Self {
+            kind,
+            argument,
+            reason,
+            expected: 0,
+            found: 0,
+        }
     }
 }
 
@@ -87,8 +96,14 @@ impl From<Error> for Failure {
     fn from(error: Error) -> Self {
         match error {
             Error::InvalidInput { name, reason } => Self::new(1, name, reason),
-            Error::Length { name, expected, found } => Self {
-                expected, found, ..Self::new(2, name, "buffer is too short")
+            Error::Length {
+                name,
+                expected,
+                found,
+            } => Self {
+                expected,
+                found,
+                ..Self::new(2, name, "buffer is too short")
             },
             Error::Overflow { function } => Self::new(3, function, "value does not fit"),
             _ => Self::new(5, "internal", "conversion failed"),
@@ -102,9 +117,13 @@ fn finish(result: Result<(), Failure>, detail: *mut RmDetail) -> i32 {
         Err(error) => {
             if !detail.is_null() {
                 let value = RmDetail {
-                    kind: error.kind, argument: error.argument.as_ptr(),
-                    argument_len: error.argument.len(), reason: error.reason.as_ptr(),
-                    reason_len: error.reason.len(), expected: error.expected, found: error.found,
+                    kind: error.kind,
+                    argument: error.argument.as_ptr(),
+                    argument_len: error.argument.len(),
+                    reason: error.reason.as_ptr(),
+                    reason_len: error.reason.len(),
+                    expected: error.expected,
+                    found: error.found,
                 };
                 // SAFETY: the C contract requires a writable, aligned detail object.
                 unsafe { detail.write(value) };
@@ -133,7 +152,10 @@ fn text<'a>(pointer: *const u8, length: usize) -> Result<&'a str, Failure> {
 }
 
 fn publish_text(
-    bytes: &[u8], out: *mut u8, size: usize, needed: *mut usize,
+    bytes: &[u8],
+    out: *mut u8,
+    size: usize,
+    needed: *mut usize,
 ) -> Result<(), Failure> {
     required(needed, "needed")?;
     if out.is_null() && size == 0 {
@@ -143,8 +165,11 @@ fn publish_text(
     }
     required(out, "out")?;
     if size < bytes.len() {
-        return Err(Failure { expected: bytes.len(), found: size,
-            ..Failure::new(2, "out", "buffer is too short") });
+        return Err(Failure {
+            expected: bytes.len(),
+            found: size,
+            ..Failure::new(2, "out", "buffer is too short")
+        });
     }
     // SAFETY: out has enough writable bytes and cannot overlap stack storage.
     unsafe { ptr::copy_nonoverlapping(bytes.as_ptr(), out, bytes.len()) };
@@ -161,7 +186,10 @@ struct RomanBuffer {
 impl fmt::Write for RomanBuffer {
     fn write_str(&mut self, part: &str) -> fmt::Result {
         let end = self.length + part.len();
-        self.bytes.get_mut(self.length..end).ok_or(fmt::Error)?.copy_from_slice(part.as_bytes());
+        self.bytes
+            .get_mut(self.length..end)
+            .ok_or(fmt::Error)?
+            .copy_from_slice(part.as_bytes());
         self.length = end;
         Ok(())
     }
@@ -174,13 +202,29 @@ impl fmt::Write for RomanBuffer {
 /// # Safety
 /// Pointers must meet the storage and disjointness rules in `docs/c-api.md`.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_numconv_write_roman(value: u16, out: *mut u8, size: usize, needed: *mut usize, detail: *mut RmDetail) -> i32 {
-    finish((|| {
-        let mut buffer = RomanBuffer { bytes: [0; 16], length: 0 };
-        ricemath_numconv::roman::write_roman(value, &mut buffer).map_err(Failure::from)?;
-        let bytes = buffer.bytes.get(..buffer.length).ok_or(Failure::new(5, "internal", "Roman buffer"))?;
-        publish_text(bytes, out, size, needed)
-    })(), detail)
+pub unsafe extern "C" fn rm_numconv_write_roman(
+    value: u16,
+    out: *mut u8,
+    size: usize,
+    needed: *mut usize,
+    detail: *mut RmDetail,
+) -> i32 {
+    finish(
+        (|| {
+            let mut buffer = RomanBuffer {
+                bytes: [0; 16],
+                length: 0,
+            };
+            ricemath_numconv::roman::write_roman(value, &mut buffer).map_err(Failure::from)?;
+            let bytes = buffer.bytes.get(..buffer.length).ok_or(Failure::new(
+                5,
+                "internal",
+                "Roman buffer",
+            ))?;
+            publish_text(bytes, out, size, needed)
+        })(),
+        detail,
+    )
 }
 
 /// C binding of `write_cardinal`. Writes UTF-8 bytes and their count on success.
@@ -190,12 +234,22 @@ pub unsafe extern "C" fn rm_numconv_write_roman(value: u16, out: *mut u8, size: 
 /// # Safety
 /// Pointers must meet the storage and disjointness rules in `docs/c-api.md`.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_numconv_write_cardinal(value: RmI128, out: *mut u8, size: usize, needed: *mut usize, detail: *mut RmDetail) -> i32 {
-    finish((|| {
-        let mut buffer = [0; 1024];
-        let rendered = ricemath_numconv::write_cardinal(value.value(), &mut buffer).map_err(Failure::from)?;
-        publish_text(rendered.as_bytes(), out, size, needed)
-    })(), detail)
+pub unsafe extern "C" fn rm_numconv_write_cardinal(
+    value: RmI128,
+    out: *mut u8,
+    size: usize,
+    needed: *mut usize,
+    detail: *mut RmDetail,
+) -> i32 {
+    finish(
+        (|| {
+            let mut buffer = [0; 1024];
+            let rendered = ricemath_numconv::write_cardinal(value.value(), &mut buffer)
+                .map_err(Failure::from)?;
+            publish_text(rendered.as_bytes(), out, size, needed)
+        })(),
+        detail,
+    )
 }
 
 /// C binding of `write_ordinal`. Writes UTF-8 bytes and their count on success.
@@ -205,12 +259,22 @@ pub unsafe extern "C" fn rm_numconv_write_cardinal(value: RmI128, out: *mut u8, 
 /// # Safety
 /// Pointers must meet the storage and disjointness rules in `docs/c-api.md`.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_numconv_write_ordinal(value: RmU128, out: *mut u8, size: usize, needed: *mut usize, detail: *mut RmDetail) -> i32 {
-    finish((|| {
-        let mut buffer = [0; 1024];
-        let rendered = ricemath_numconv::write_ordinal(value.value(), &mut buffer).map_err(Failure::from)?;
-        publish_text(rendered.as_bytes(), out, size, needed)
-    })(), detail)
+pub unsafe extern "C" fn rm_numconv_write_ordinal(
+    value: RmU128,
+    out: *mut u8,
+    size: usize,
+    needed: *mut usize,
+    detail: *mut RmDetail,
+) -> i32 {
+    finish(
+        (|| {
+            let mut buffer = [0; 1024];
+            let rendered = ricemath_numconv::write_ordinal(value.value(), &mut buffer)
+                .map_err(Failure::from)?;
+            publish_text(rendered.as_bytes(), out, size, needed)
+        })(),
+        detail,
+    )
 }
 
 /// C binding of `write_ordinal_number`. Writes UTF-8 bytes and their count on success.
@@ -220,12 +284,22 @@ pub unsafe extern "C" fn rm_numconv_write_ordinal(value: RmU128, out: *mut u8, s
 /// # Safety
 /// Pointers must meet the storage and disjointness rules in `docs/c-api.md`.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_numconv_write_ordinal_number(value: RmU128, out: *mut u8, size: usize, needed: *mut usize, detail: *mut RmDetail) -> i32 {
-    finish((|| {
-        let mut buffer = [0; 1024];
-        let rendered = ricemath_numconv::write_ordinal_number(value.value(), &mut buffer).map_err(Failure::from)?;
-        publish_text(rendered.as_bytes(), out, size, needed)
-    })(), detail)
+pub unsafe extern "C" fn rm_numconv_write_ordinal_number(
+    value: RmU128,
+    out: *mut u8,
+    size: usize,
+    needed: *mut usize,
+    detail: *mut RmDetail,
+) -> i32 {
+    finish(
+        (|| {
+            let mut buffer = [0; 1024];
+            let rendered = ricemath_numconv::write_ordinal_number(value.value(), &mut buffer)
+                .map_err(Failure::from)?;
+            publish_text(rendered.as_bytes(), out, size, needed)
+        })(),
+        detail,
+    )
 }
 
 /// C binding of `write_radix`. Writes UTF-8 bytes and their count on success.
@@ -235,12 +309,23 @@ pub unsafe extern "C" fn rm_numconv_write_ordinal_number(value: RmU128, out: *mu
 /// # Safety
 /// Pointers must meet the storage and disjointness rules in `docs/c-api.md`.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_numconv_write_radix(value: RmI128, base: u32, out: *mut u8, size: usize, needed: *mut usize, detail: *mut RmDetail) -> i32 {
-    finish((|| {
-        let mut buffer = [0; 1024];
-        let rendered = ricemath_numconv::write_radix(value.value(), base, &mut buffer).map_err(Failure::from)?;
-        publish_text(rendered.as_bytes(), out, size, needed)
-    })(), detail)
+pub unsafe extern "C" fn rm_numconv_write_radix(
+    value: RmI128,
+    base: u32,
+    out: *mut u8,
+    size: usize,
+    needed: *mut usize,
+    detail: *mut RmDetail,
+) -> i32 {
+    finish(
+        (|| {
+            let mut buffer = [0; 1024];
+            let rendered = ricemath_numconv::write_radix(value.value(), base, &mut buffer)
+                .map_err(Failure::from)?;
+            publish_text(rendered.as_bytes(), out, size, needed)
+        })(),
+        detail,
+    )
 }
 
 /// C binding of `write_negative_radix`. Writes UTF-8 bytes and their count on success.
@@ -250,12 +335,23 @@ pub unsafe extern "C" fn rm_numconv_write_radix(value: RmI128, base: u32, out: *
 /// # Safety
 /// Pointers must meet the storage and disjointness rules in `docs/c-api.md`.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_numconv_write_negative_radix(value: RmI128, base: u32, out: *mut u8, size: usize, needed: *mut usize, detail: *mut RmDetail) -> i32 {
-    finish((|| {
-        let mut buffer = [0; 1024];
-        let rendered = ricemath_numconv::write_negative_radix(value.value(), base, &mut buffer).map_err(Failure::from)?;
-        publish_text(rendered.as_bytes(), out, size, needed)
-    })(), detail)
+pub unsafe extern "C" fn rm_numconv_write_negative_radix(
+    value: RmI128,
+    base: u32,
+    out: *mut u8,
+    size: usize,
+    needed: *mut usize,
+    detail: *mut RmDetail,
+) -> i32 {
+    finish(
+        (|| {
+            let mut buffer = [0; 1024];
+            let rendered = ricemath_numconv::write_negative_radix(value.value(), base, &mut buffer)
+                .map_err(Failure::from)?;
+            publish_text(rendered.as_bytes(), out, size, needed)
+        })(),
+        detail,
+    )
 }
 
 /// C binding of `write_balanced_ternary`. Writes UTF-8 bytes and their count on success.
@@ -265,12 +361,22 @@ pub unsafe extern "C" fn rm_numconv_write_negative_radix(value: RmI128, base: u3
 /// # Safety
 /// Pointers must meet the storage and disjointness rules in `docs/c-api.md`.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_numconv_write_balanced_ternary(value: RmI128, out: *mut u8, size: usize, needed: *mut usize, detail: *mut RmDetail) -> i32 {
-    finish((|| {
-        let mut buffer = [0; 1024];
-        let rendered = ricemath_numconv::write_balanced_ternary(value.value(), &mut buffer).map_err(Failure::from)?;
-        publish_text(rendered.as_bytes(), out, size, needed)
-    })(), detail)
+pub unsafe extern "C" fn rm_numconv_write_balanced_ternary(
+    value: RmI128,
+    out: *mut u8,
+    size: usize,
+    needed: *mut usize,
+    detail: *mut RmDetail,
+) -> i32 {
+    finish(
+        (|| {
+            let mut buffer = [0; 1024];
+            let rendered = ricemath_numconv::write_balanced_ternary(value.value(), &mut buffer)
+                .map_err(Failure::from)?;
+            publish_text(rendered.as_bytes(), out, size, needed)
+        })(),
+        detail,
+    )
 }
 
 /// C binding of `parse_roman`. Writes the parsed integer on success.
@@ -280,14 +386,23 @@ pub unsafe extern "C" fn rm_numconv_write_balanced_ternary(value: RmI128, out: *
 /// # Safety
 /// Pointers must meet the storage and disjointness rules in `docs/c-api.md`.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_numconv_parse_roman(input: *const u8, length: usize, out: *mut u16, detail: *mut RmDetail) -> i32 {
-    finish((|| {
-        required(out, "out")?;
-        let value = ricemath_numconv::roman::parse_roman(text(input, length)?).map_err(Failure::from)?;
-        // SAFETY: out is writable, aligned and disjoint by the C contract.
-        unsafe { out.write(value) };
-        Ok(())
-    })(), detail)
+pub unsafe extern "C" fn rm_numconv_parse_roman(
+    input: *const u8,
+    length: usize,
+    out: *mut u16,
+    detail: *mut RmDetail,
+) -> i32 {
+    finish(
+        (|| {
+            required(out, "out")?;
+            let value = ricemath_numconv::roman::parse_roman(text(input, length)?)
+                .map_err(Failure::from)?;
+            // SAFETY: out is writable, aligned and disjoint by the C contract.
+            unsafe { out.write(value) };
+            Ok(())
+        })(),
+        detail,
+    )
 }
 
 /// C binding of `parse_cardinal`. Writes the parsed integer on success.
@@ -297,14 +412,23 @@ pub unsafe extern "C" fn rm_numconv_parse_roman(input: *const u8, length: usize,
 /// # Safety
 /// Pointers must meet the storage and disjointness rules in `docs/c-api.md`.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_numconv_parse_cardinal(input: *const u8, length: usize, out: *mut RmI128, detail: *mut RmDetail) -> i32 {
-    finish((|| {
-        required(out, "out")?;
-        let value = ricemath_numconv::parse_cardinal(text(input, length)?).map_err(Failure::from)?;
-        // SAFETY: out is writable, aligned and disjoint by the C contract.
-        unsafe { out.write(value.into()) };
-        Ok(())
-    })(), detail)
+pub unsafe extern "C" fn rm_numconv_parse_cardinal(
+    input: *const u8,
+    length: usize,
+    out: *mut RmI128,
+    detail: *mut RmDetail,
+) -> i32 {
+    finish(
+        (|| {
+            required(out, "out")?;
+            let value =
+                ricemath_numconv::parse_cardinal(text(input, length)?).map_err(Failure::from)?;
+            // SAFETY: out is writable, aligned and disjoint by the C contract.
+            unsafe { out.write(value.into()) };
+            Ok(())
+        })(),
+        detail,
+    )
 }
 
 /// C binding of `parse_radix`. Writes the parsed integer on success.
@@ -314,14 +438,24 @@ pub unsafe extern "C" fn rm_numconv_parse_cardinal(input: *const u8, length: usi
 /// # Safety
 /// Pointers must meet the storage and disjointness rules in `docs/c-api.md`.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_numconv_parse_radix(input: *const u8, length: usize, base: u32, out: *mut RmI128, detail: *mut RmDetail) -> i32 {
-    finish((|| {
-        required(out, "out")?;
-        let value = ricemath_numconv::parse_radix(text(input, length)?, base).map_err(Failure::from)?;
-        // SAFETY: out is writable, aligned and disjoint by the C contract.
-        unsafe { out.write(value.into()) };
-        Ok(())
-    })(), detail)
+pub unsafe extern "C" fn rm_numconv_parse_radix(
+    input: *const u8,
+    length: usize,
+    base: u32,
+    out: *mut RmI128,
+    detail: *mut RmDetail,
+) -> i32 {
+    finish(
+        (|| {
+            required(out, "out")?;
+            let value =
+                ricemath_numconv::parse_radix(text(input, length)?, base).map_err(Failure::from)?;
+            // SAFETY: out is writable, aligned and disjoint by the C contract.
+            unsafe { out.write(value.into()) };
+            Ok(())
+        })(),
+        detail,
+    )
 }
 
 /// C binding of `parse_negative_radix`. Writes the parsed integer on success.
@@ -331,14 +465,24 @@ pub unsafe extern "C" fn rm_numconv_parse_radix(input: *const u8, length: usize,
 /// # Safety
 /// Pointers must meet the storage and disjointness rules in `docs/c-api.md`.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_numconv_parse_negative_radix(input: *const u8, length: usize, base: u32, out: *mut RmI128, detail: *mut RmDetail) -> i32 {
-    finish((|| {
-        required(out, "out")?;
-        let value = ricemath_numconv::parse_negative_radix(text(input, length)?, base).map_err(Failure::from)?;
-        // SAFETY: out is writable, aligned and disjoint by the C contract.
-        unsafe { out.write(value.into()) };
-        Ok(())
-    })(), detail)
+pub unsafe extern "C" fn rm_numconv_parse_negative_radix(
+    input: *const u8,
+    length: usize,
+    base: u32,
+    out: *mut RmI128,
+    detail: *mut RmDetail,
+) -> i32 {
+    finish(
+        (|| {
+            required(out, "out")?;
+            let value = ricemath_numconv::parse_negative_radix(text(input, length)?, base)
+                .map_err(Failure::from)?;
+            // SAFETY: out is writable, aligned and disjoint by the C contract.
+            unsafe { out.write(value.into()) };
+            Ok(())
+        })(),
+        detail,
+    )
 }
 
 /// C binding of `parse_balanced_ternary`. Writes the parsed integer on success.
@@ -348,12 +492,21 @@ pub unsafe extern "C" fn rm_numconv_parse_negative_radix(input: *const u8, lengt
 /// # Safety
 /// Pointers must meet the storage and disjointness rules in `docs/c-api.md`.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_numconv_parse_balanced_ternary(input: *const u8, length: usize, out: *mut RmI128, detail: *mut RmDetail) -> i32 {
-    finish((|| {
-        required(out, "out")?;
-        let value = ricemath_numconv::parse_balanced_ternary(text(input, length)?).map_err(Failure::from)?;
-        // SAFETY: out is writable, aligned and disjoint by the C contract.
-        unsafe { out.write(value.into()) };
-        Ok(())
-    })(), detail)
+pub unsafe extern "C" fn rm_numconv_parse_balanced_ternary(
+    input: *const u8,
+    length: usize,
+    out: *mut RmI128,
+    detail: *mut RmDetail,
+) -> i32 {
+    finish(
+        (|| {
+            required(out, "out")?;
+            let value = ricemath_numconv::parse_balanced_ternary(text(input, length)?)
+                .map_err(Failure::from)?;
+            // SAFETY: out is writable, aligned and disjoint by the C contract.
+            unsafe { out.write(value.into()) };
+            Ok(())
+        })(),
+        detail,
+    )
 }
