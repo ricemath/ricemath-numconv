@@ -31,6 +31,12 @@ The workspace includes a static and shared C library. See [the C API](docs/c-api
 
 The `wasm/` crate builds for `wasm32-unknown-unknown` without wasm-bindgen. `wasm/js/` has the ES module, its types and `package.json` for `@ricemath/numconv`. See [its page](wasm/js/README.md).
 
+## Python package
+
+`python/` has `pyrmathnumconv` for Python 3.10 or later. It calls the C library with
+ctypes and bundles it in a wheel. It has no Python dependencies.
+See [the Python page](python/README.md) for installation, functions and errors.
+
 ## Limits
 
 English only. No currency, no fractions, no other language. Repeating decimals are out (rejected in the 2026-10-19 survey).
