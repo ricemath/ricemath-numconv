@@ -5,8 +5,10 @@
 #![forbid(unsafe_code)]
 
 mod error;
+pub mod parse;
 pub mod roman;
 pub mod words;
 
 pub use error::Error;
+pub use parse::parse_cardinal;
 pub use words::{write_cardinal, write_ordinal, write_ordinal_number};
