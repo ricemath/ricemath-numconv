@@ -6,5 +6,7 @@
 
 mod error;
 pub mod roman;
+pub mod words;
 
 pub use error::Error;
+pub use words::{write_cardinal, write_ordinal, write_ordinal_number};
