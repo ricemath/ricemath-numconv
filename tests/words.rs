@@ -9,13 +9,22 @@ use ricemath_numconv::{Error, write_cardinal, write_ordinal, write_ordinal_numbe
 fn every_word_fixture_agrees() {
     let mut out = [0_u8; 1024];
     for row in common::rows("cardinal") {
-        assert_eq!(write_cardinal(row.args[0].parse().unwrap(), &mut out).unwrap(), row.value);
+        assert_eq!(
+            write_cardinal(row.args[0].parse().unwrap(), &mut out).unwrap(),
+            row.value
+        );
     }
     for row in common::rows("ordinal") {
-        assert_eq!(write_ordinal(row.args[0].parse().unwrap(), &mut out).unwrap(), row.value);
+        assert_eq!(
+            write_ordinal(row.args[0].parse().unwrap(), &mut out).unwrap(),
+            row.value
+        );
     }
     for row in common::rows("ordinal_number") {
-        assert_eq!(write_ordinal_number(row.args[0].parse().unwrap(), &mut out).unwrap(), row.value);
+        assert_eq!(
+            write_ordinal_number(row.args[0].parse().unwrap(), &mut out).unwrap(),
+            row.value
+        );
     }
 }
 
@@ -44,7 +53,9 @@ fn full_width_values_have_clean_spacing() {
                 assert_eq!(other, format!("minus {positive}"));
             }
         }
-        value = value.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
+        value = value
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1);
     }
     check_spacing(write_cardinal(i128::MIN, &mut out).unwrap());
     check_spacing(write_cardinal(i128::MAX, &mut out).unwrap());
@@ -56,9 +67,14 @@ fn check_buffers(value: u128, writer: fn(u128, &mut [u8]) -> Result<&str, Error>
     let expected = writer(value, &mut full).unwrap().to_owned();
     for length in 0..expected.len() {
         let mut short = vec![0xa5; length];
-        assert_eq!(writer(value, &mut short), Err(Error::Length {
-            name: "out", expected: expected.len(), found: length,
-        }));
+        assert_eq!(
+            writer(value, &mut short),
+            Err(Error::Length {
+                name: "out",
+                expected: expected.len(),
+                found: length,
+            })
+        );
         assert!(short.iter().all(|&byte| byte == 0xa5));
     }
     let mut exact = vec![0; expected.len()];
@@ -80,9 +96,14 @@ fn short_buffers_name_out_and_stay_unchanged() {
         for length in 0..=expected.len() {
             let mut out = vec![0xa5; length];
             if length < expected.len() {
-                assert_eq!(write_cardinal(value, &mut out), Err(Error::Length {
-                    name: "out", expected: expected.len(), found: length,
-                }));
+                assert_eq!(
+                    write_cardinal(value, &mut out),
+                    Err(Error::Length {
+                        name: "out",
+                        expected: expected.len(),
+                        found: length,
+                    })
+                );
                 assert!(out.iter().all(|&byte| byte == 0xa5));
             } else {
                 assert_eq!(write_cardinal(value, &mut out).unwrap(), expected);
