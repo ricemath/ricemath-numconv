@@ -231,6 +231,12 @@ fn fixtures_match_exports_and_rust_bits() {
                     assert_eq!(roman, value);
                     (status, expected)
                 }
+                "parse_roman" => {
+                    let mut result = 42;
+                    assert_eq!(rm_numconv_parse_roman(args[0].as_ptr(), args[0].len(), &raw mut result, detail), 1);
+                    assert_eq!(result, 42);
+                    continue;
+                }
                 "parse_cardinal" => {
                     assert_eq!(fields[2], "invalid");
                     assert_eq!(
