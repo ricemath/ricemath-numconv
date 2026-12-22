@@ -6,7 +6,6 @@ import csv
 import hashlib
 import io
 import os
-from pathlib import Path
 import re
 import shutil
 import subprocess
@@ -14,9 +13,11 @@ import sys
 import sysconfig
 import tarfile
 import zipfile
+from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
+ROOT = HERE if (HERE / "python").is_dir() else HERE.parent
+PACKAGE = ROOT / "python"
 VERSION = "0.0.0"
 DIST = f"pyrmathnumconv-{VERSION}"
 INFO = f"{DIST}.dist-info"
@@ -40,14 +41,16 @@ def build_wheel(
     del config_settings, metadata_directory
     cargo = shutil.which("cargo")
     if cargo is None:
-        raise RuntimeError("cargo is required to build a wheel")
-    version = re.search(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.M)
+        message = "cargo is required to build a wheel"
+        raise RuntimeError(message)
+    version = re.search(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE)
     if version is None or version[1] != VERSION:
-        raise RuntimeError("Python and Cargo versions differ")
+        message = "Python and Cargo versions differ"
+        raise RuntimeError(message)
     target = ROOT / "target"
     environment = dict(os.environ, CARGO_NET_OFFLINE="true", CARGO_TARGET_DIR=str(target))
     subprocess.run(
-        [cargo, "build", "--offline", "--locked", "-j", "2", "--release",
+        args=[cargo, "build", "--offline", "--locked", "-j", "2", "--release",
          "--manifest-path", str(ROOT / "capi/Cargo.toml")],
         check=True, env=environment,
     )
@@ -57,11 +60,11 @@ def build_wheel(
     output = Path(wheel_directory)
     output.mkdir(parents=True, exist_ok=True)
     entries = {
-        "pyrmathnumconv/__init__.py": (HERE / "pyrmathnumconv/__init__.py").read_bytes(),
+        "pyrmathnumconv/__init__.py": (PACKAGE / "pyrmathnumconv/__init__.py").read_bytes(),
         "pyrmathnumconv/py.typed": b"",
         f"pyrmathnumconv/{library_name()}": (target / "release" / library_name()).read_bytes(),
-        f"{INFO}/licenses/LICENSE-MIT": (HERE / "LICENSE-MIT").read_bytes(),
-        f"{INFO}/licenses/LICENSE-APACHE": (HERE / "LICENSE-APACHE").read_bytes(),
+        f"{INFO}/licenses/LICENSE-MIT": (PACKAGE / "LICENSE-MIT").read_bytes(),
+        f"{INFO}/licenses/LICENSE-APACHE": (PACKAGE / "LICENSE-APACHE").read_bytes(),
         f"{INFO}/WHEEL": (
             "Wheel-Version: 1.0\nGenerator: pyrmathnumconv\n"
             f"Root-Is-Purelib: false\nTag: {tag}\n"
@@ -72,7 +75,7 @@ def build_wheel(
             "Requires-Python: >=3.10\nLicense-Expression: MIT OR Apache-2.0\n"
             "License-File: licenses/LICENSE-MIT\nLicense-File: licenses/LICENSE-APACHE\n"
             "Description-Content-Type: text/markdown\n\n"
-            + (HERE / "README.md").read_text()
+            + (PACKAGE / "README.md").read_text()
         ).encode(),
     }
     record = io.StringIO(newline="")
@@ -104,8 +107,9 @@ def build_sdist(
         for name in ("Cargo.toml", "Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE", "README.md"):
             archive.add(ROOT / name, arcname=f"{DIST}/{name}")
         # The source distribution root is the Python build project.
-        for name in ("pyproject.toml", "build_backend.py", "README.md", "LICENSE-MIT", "LICENSE-APACHE"):
-            archive.add(HERE / name, arcname=f"{DIST}/{name}")
+        for name in ("pyproject.toml", "build_backend.py"):
+
+            archive.add(PACKAGE / name, arcname=f"{DIST}/{name}")
     return filename
 
 

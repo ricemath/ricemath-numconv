@@ -5,12 +5,12 @@ import base64
 import csv
 import hashlib
 import io
-from pathlib import Path
 import re
 import sys
 import tempfile
 import unittest
 import zipfile
+from pathlib import Path
 
 
 def main() -> None:
@@ -24,7 +24,7 @@ def main() -> None:
             metadata = wheel.read(info).decode()
             assert "Requires-Python: >=3.10" in metadata
             assert "Requires-Dist:" not in metadata
-            version = re.search(r'^version = "([^"]+)"', (root / "Cargo.toml").read_text(), re.M)
+            version = re.search(r'^version = "([^"]+)"', (root / "Cargo.toml").read_text(), re.MULTILINE)
             assert version is not None
             assert f"Version: {version[1]}\n" in metadata
             for name in ("LICENSE-MIT", "LICENSE-APACHE"):

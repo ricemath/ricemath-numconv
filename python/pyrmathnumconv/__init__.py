@@ -7,13 +7,22 @@ from __future__ import annotations
 
 import ctypes as _ct
 from pathlib import Path as _Path
-from typing import Any as _Any
 
 __all__ = [
-    "NumconvError", "NumconvOverflowError", "write_roman", "parse_roman",
-    "write_cardinal", "write_ordinal", "write_ordinal_number", "parse_cardinal",
-    "write_radix", "parse_radix", "write_negative_radix", "parse_negative_radix",
-    "write_balanced_ternary", "parse_balanced_ternary",
+    "NumconvError",
+    "NumconvOverflowError",
+    "parse_balanced_ternary",
+    "parse_cardinal",
+    "parse_negative_radix",
+    "parse_radix",
+    "parse_roman",
+    "write_balanced_ternary",
+    "write_cardinal",
+    "write_negative_radix",
+    "write_ordinal",
+    "write_ordinal_number",
+    "write_radix",
+    "write_roman",
 ]
 
 
@@ -21,6 +30,7 @@ class NumconvError(ValueError):
     """A conversion error with its kind, argument name and reason."""
 
     def __init__(self, kind: str, name: str, reason: str) -> None:
+        """Set the error fields and readable message."""
         self.kind = kind
         self.name = name
         self.reason = reason
@@ -59,13 +69,14 @@ class _Detail(_ct.Structure):
 _directory = _Path(__file__).resolve().parent
 _candidates = tuple(_directory.glob("*ricemath_numconv_capi.*"))
 if len(_candidates) != 1:
-    raise ImportError("pyrmathnumconv needs its bundled C shared library; install a wheel")
+    _message = "pyrmathnumconv needs its bundled C shared library; install a wheel"
+    raise ImportError(_message)
 _lib = _ct.CDLL(str(_candidates[0]))
 
 
-def _bind(name: str, args: list[_Any]) -> _Any:
+def _bind(name: str, args: list[type]) -> _ct._CFuncPtr:
     function = getattr(_lib, "rm_numconv_" + name)
-    function.argtypes = args + [_ct.POINTER(_Detail)]
+    function.argtypes = [*args, _ct.POINTER(_Detail)]
     function.restype = _ct.c_int32
     return function
 
@@ -106,9 +117,13 @@ def _check(status: int, detail: _Detail) -> None:
 
 def _integer(value: int, low: int, high: int, name: str = "value") -> int:
     if not isinstance(value, int):
-        raise NumconvError("invalid", name, "must be an integer")
+        reason = "must be an integer"
+        msg = "invalid"
+        raise NumconvError(msg, name, reason)
     if not low <= value <= high:
-        raise NumconvOverflowError("overflow", name, "value does not fit")
+        reason = "value does not fit"
+        msg = "overflow"
+        raise NumconvOverflowError(msg, name, reason)
     return value
 
 
@@ -124,11 +139,13 @@ def _unsigned(value: int) -> _U128:
 
 def _base_arg(base: int) -> int:
     if not isinstance(base, int) or not 2 <= base <= 36:
-        raise NumconvError("invalid", "base", "must be an integer from 2 to 36")
+        reason = "must be an integer from 2 to 36"
+        msg = "invalid"
+        raise NumconvError(msg, "base", reason)
     return base
 
 
-def _write(name: str, *args: _Any) -> str:
+def _write(name: str, *args: int | _I128 | _U128) -> str:
     function = _functions[name]
     needed = _ct.c_size_t()
     detail = _Detail()
@@ -140,11 +157,15 @@ def _write(name: str, *args: _Any) -> str:
 
 def _parse(name: str, text: str, *args: int) -> int:
     if not isinstance(text, str):
-        raise NumconvError("invalid", "text", "must be a string")
+        reason = "must be a string"
+        msg = "invalid"
+        raise NumconvError(msg, "text", reason)
     try:
         encoded = text.encode("utf-8")
     except UnicodeEncodeError as error:
-        raise NumconvError("invalid", "text", "must contain UTF-8 text") from error
+        reason = "must contain UTF-8 text"
+        msg = "invalid"
+        raise NumconvError(msg, "text", reason) from error
     detail = _Detail()
     if name == "parse_roman":
         small = _ct.c_uint16()
@@ -163,7 +184,9 @@ def write_roman(value: int) -> str:
     'MCMXCIV'
     """
     if not isinstance(value, int) or not 1 <= value <= 3999:
-        raise NumconvError("invalid", "value", "must be from 1 to 3999")
+        reason = "must be from 1 to 3999"
+        msg = "invalid"
+        raise NumconvError(msg, "value", reason)
     return _write("write_roman", value)
 
 

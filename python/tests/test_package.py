@@ -4,12 +4,13 @@ from __future__ import annotations
 import concurrent.futures
 import doctest
 import inspect
-from pathlib import Path
 import re
 import unittest
+from pathlib import Path
 from typing import get_type_hints
 
 import pyrmathnumconv as nc
+import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -20,18 +21,18 @@ class PackageTests(unittest.TestCase):
         names = set()
         for source in (ROOT / "src").glob("*.rs"):
             names.update(re.findall(r"pub fn (\w+)\(", source.read_text()))
-        self.assertEqual(len(names), 12)
-        self.assertEqual(set(nc.__all__) - {"NumconvError", "NumconvOverflowError"}, names)
+        assert len(names) == 12
+        assert set(nc.__all__) - {"NumconvError", "NumconvOverflowError"} == names
         for name in names:
             function = getattr(nc, name)
             signature = inspect.signature(function)
             hints = get_type_hints(function)
-            self.assertEqual(set(hints), set(signature.parameters) | {"return"})
-            self.assertIn(">>>", inspect.getdoc(function))
-            self.assertNotIn("out", signature.parameters)
+            assert set(hints) == set(signature.parameters) | {"return"}
+            assert ">>>" in inspect.getdoc(function)
+            assert "out" not in signature.parameters
         failures, attempted = doctest.testmod(nc)
-        self.assertEqual(failures, 0)
-        self.assertGreaterEqual(attempted, 12)
+        assert failures == 0
+        assert attempted >= 12
 
     def replay(self) -> int:
         count = 0
@@ -41,19 +42,19 @@ class PackageTests(unittest.TestCase):
             args = arguments.split(";")
             count += 1
             if function.startswith("parse_"):
-                with self.assertRaises(nc.NumconvError) as caught:
+                with pytest.raises(nc.NumconvError) as caught:
                     getattr(nc, function)(args[0])
-                self.assertEqual(caught.exception.kind, error)
-                self.assertTrue(caught.exception.name)
-                self.assertTrue(caught.exception.reason)
+                assert caught.value.kind == error
+                assert caught.value.name
+                assert caught.value.reason
                 continue
             converted = [int(arg) for arg in args]
             rendered = getattr(nc, "write_" + function)(*converted)
-            self.assertEqual(rendered, value, line)
+            assert rendered == value, line
             reader = getattr(nc, "parse_" + function, None)
             if reader:
-                self.assertEqual(reader(value, *converted[1:]), converted[0], line)
-        self.assertGreater(count, 4000)
+                assert reader(value, *converted[1:]) == converted[0], line
+        assert count > 4000
         return count
 
     def test_fixtures(self) -> None:
@@ -64,7 +65,7 @@ class PackageTests(unittest.TestCase):
         """Given four callers, when fixtures replay in parallel, then results agree."""
         with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
             results = list(pool.map(lambda _: self.replay(), range(4)))
-        self.assertEqual(len(set(results)), 1)
+        assert len(set(results)) == 1
 
     def test_errors(self) -> None:
         """Given rejected inputs, when called, then errors retain C detail."""
@@ -84,24 +85,24 @@ class PackageTests(unittest.TestCase):
         ]
         for function, args, kind, name, category in cases:
             with self.subTest(function=function.__name__, args=args):
-                with self.assertRaises(nc.NumconvError) as caught:
+                with pytest.raises(nc.NumconvError) as caught:
                     function(*args)
-                error = caught.exception
-                self.assertIsInstance(error, category)
-                self.assertEqual((error.kind, error.name), (kind, name))
-                self.assertTrue(error.reason)
-                self.assertEqual(str(error), f"{error.name}: {error.reason}")
-        self.assertEqual(nc.write_roman(value=4), "IV")
+                error = caught.value
+                assert isinstance(error, category)
+                assert (error.kind, error.name) == (kind, name)
+                assert error.reason
+                assert str(error) == f"{error.name}: {error.reason}"
+        assert nc.write_roman(value=4) == "IV"
 
     def test_boundaries_and_keywords(self) -> None:
         for value in (-(2**127), -1, 0, 1, 2**127 - 1):
-            self.assertEqual(nc.parse_cardinal(text=nc.write_cardinal(value=value)), value)
+            assert nc.parse_cardinal(text=nc.write_cardinal(value=value)) == value
             for base in range(2, 37):
                 for writer, parser in ((nc.write_radix, nc.parse_radix),
                                        (nc.write_negative_radix, nc.parse_negative_radix)):
-                    self.assertEqual(parser(text=writer(value=value, base=base), base=base), value)
-            self.assertEqual(nc.parse_balanced_ternary(text=nc.write_balanced_ternary(value=value)), value)
-        self.assertTrue(nc.write_ordinal_number(value=2**128 - 1).endswith("th"))
-        self.assertTrue(nc.write_ordinal(value=2**128 - 1))
-        with self.assertRaises(nc.NumconvError):
+                    assert parser(text=writer(value=value, base=base), base=base) == value
+            assert nc.parse_balanced_ternary(text=nc.write_balanced_ternary(value=value)) == value
+        assert nc.write_ordinal_number(value=2 ** 128 - 1).endswith("th")
+        assert nc.write_ordinal(value=2 ** 128 - 1)
+        with pytest.raises(nc.NumconvError):
             nc.parse_roman(text="I\x00V")
