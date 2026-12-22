@@ -23,6 +23,10 @@ assert_eq!(parse_roman("MCMXCIV"), Ok(1994));
 - `radix::{write_radix, parse_radix, write_negative_radix, parse_negative_radix, write_balanced_ternary, parse_balanced_ternary}`
 - `words::{write_cardinal, write_ordinal, write_ordinal_number}`
 
+## C library
+
+The workspace includes a static and shared C library. See [the C API](docs/c-api.md) for the header, build steps, functions, and a complete example.
+
 ## Limits
 
 English only. No currency, no fractions, no other language. Repeating decimals are out (rejected in the 2026-10-19 survey).

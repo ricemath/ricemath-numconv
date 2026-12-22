@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add the C library, generated header, fixture replay, C99 test, and C API guide.
+
 - Add positive and negative radix digits and balanced ternary for every `i128`.
 
 - Add strict English cardinal parsing with checked signed bounds.
