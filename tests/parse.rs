@@ -155,3 +155,52 @@ fn signed_overflow_is_checked() {
         })
     );
 }
+
+#[test]
+fn arbitrary_text_is_rejected_or_canonical() {
+    let vocabulary = [
+        "zero",
+        "one",
+        "nine",
+        "ten",
+        "nineteen",
+        "twenty",
+        "twenty-one",
+        "ninety-nine",
+        "hundred",
+        "thousand",
+        "million",
+        "undecillion",
+        "minus",
+        "and",
+        "",
+        "One",
+        "💯",
+        "one\ttwo",
+        "one\0",
+        "one-two",
+        "twenty-ten",
+    ];
+    let mut state = 17_usize;
+    let mut out = [0; 1024];
+    for length in 0..64 {
+        for _ in 0..64 {
+            let mut text = String::new();
+            for position in 0..length {
+                state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+                if position != 0 {
+                    text.push(' ');
+                }
+                text.push_str(vocabulary[state % vocabulary.len()]);
+            }
+            if let Ok(value) = parse_cardinal(&text) {
+                assert_eq!(write_cardinal(value, &mut out).unwrap(), text);
+            }
+        }
+    }
+    for character in (0..=0x10_ffff).step_by(257).filter_map(char::from_u32) {
+        let text = format!("one{character}hundred");
+        assert!(parse_cardinal(&text).is_err());
+    }
+    assert!(parse_cardinal(&"one ".repeat(100_000)).is_err());
+}
