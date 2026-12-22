@@ -6,9 +6,7 @@ import base64
 import csv
 import hashlib
 import io
-import os
 import re
-import shutil
 import sys
 import sysconfig
 import tarfile
@@ -37,32 +35,18 @@ def build_wheel(
     config_settings: dict[str, str] | None = None,
     metadata_directory: str | None = None,
 ) -> str:
-    """Build the C library and bundle it with Python code and both licences."""
+    """Bundle the built C library with Python code and both licences."""
     del config_settings, metadata_directory
-    cargo = shutil.which("cargo")
-    if cargo is None:
-        message = "cargo is required to build a wheel"
-        raise RuntimeError(message)
     version = re.search(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE)
     if version is None or version[1] != VERSION:
         message = "Python and Cargo versions differ"
         raise RuntimeError(message)
     target = ROOT / "target"
-    environment = dict(os.environ, CARGO_NET_OFFLINE="true", CARGO_TARGET_DIR=str(target))
-    command = [
-        cargo,
-        "build",
-        "--offline",
-        "--locked",
-        "-j",
-        "2",
-        "--release",
-        "--manifest-path",
-        str(ROOT / "capi/Cargo.toml"),
-    ]
-    status = os.spawnve(os.P_WAIT, cargo, command, environment)
-    if status:
-        message = f"cargo build failed with status {status}"
+    if not (target / "release" / library_name()).is_file():
+        message = (
+            "build the C library first: "
+            "cargo build --offline --locked --release -p ricemath-numconv-capi"
+        )
         raise RuntimeError(message)
     platform = sysconfig.get_platform().replace("-", "_").replace(".", "_")
     tag = f"py3-none-{platform}"

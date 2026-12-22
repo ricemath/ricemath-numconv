@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import ctypes as _ct
 from pathlib import Path as _Path
+from typing import cast as _cast
 
 __all__ = [
     "NumconvError",
@@ -79,7 +80,7 @@ _lib = _ct.CDLL(str(_candidates[0]))
 
 
 def _bind(name: str, args: list[type]) -> _ct._CFuncPtr:
-    function = getattr(_lib, "rm_numconv_" + name)
+    function = _cast("_ct._CFuncPtr", getattr(_lib, "rm_numconv_" + name))
     function.argtypes = [*args, _ct.POINTER(_Detail)]
     function.restype = _ct.c_int32
     return function

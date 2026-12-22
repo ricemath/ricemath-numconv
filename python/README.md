@@ -11,11 +11,12 @@ Build a wheel from this checkout. Rust and Cargo are required for this step.
 The build uses no network. Run from the repository root:
 
 ```sh
+cargo build --offline --locked --release -p ricemath-numconv-capi
 python3 python/build_backend.py target/python-wheel
 python3 -m pip install --no-index --find-links target/python-wheel pyrmathnumconv
 ```
 
-A Python build frontend can also build from `python/pyproject.toml`.
+After the C build, a Python build frontend can also build from `python/pyproject.toml`.
 Use `--no-build-isolation` for an offline build.
 Install a wheel built for your operating system and architecture.
 Rust is not required to use the wheel.

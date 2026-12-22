@@ -7,11 +7,14 @@ import doctest
 import inspect
 import re
 import unittest
-from collections.abc import Callable
+from functools import partial
 from pathlib import Path
-from typing import get_type_hints
+from typing import TYPE_CHECKING, get_type_hints
 
 import pyrmathnumconv as nc
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -56,7 +59,7 @@ class PackageTests(unittest.TestCase):
             args = arguments.split(";")
             count += 1
             if function.startswith("parse_"):
-                caught = rejected(lambda: getattr(nc, function)(args[0]))
+                caught = rejected(partial(getattr(nc, function), args[0]))
                 assert caught.kind == error
                 assert caught.name
                 assert caught.reason
@@ -98,7 +101,7 @@ class PackageTests(unittest.TestCase):
         ]
         for function, args, kind, name, category in cases:
             with self.subTest(function=function.__name__, args=args):
-                error = rejected(lambda: function(*args))
+                error = rejected(partial(function, *args))
                 assert isinstance(error, category)
                 assert (error.kind, error.name) == (kind, name)
                 assert error.reason

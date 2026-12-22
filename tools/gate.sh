@@ -57,7 +57,12 @@ else
   echo "SKIPPED: rust target wasm32-unknown-unknown is not installed on this host"
 fi
 step "Python lint v1"
-if have ruff; then ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort); fi
+if have ruff; then ruff check --config tools/lint/ruff-baseline.toml $(find tools tests python -name '*.py' | sort); fi
+if have mypy; then mypy --strict --python-version 3.10 python/pyrmathnumconv python/build_backend.py; fi
+step "Python wheel: offline build, coverage, fixture replay and four threads"
+cargo build --offline --locked $J --release -p ricemath-numconv-capi
+python3 -I python/build_backend.py target/python-wheel
+for wheel in target/python-wheel/*.whl; do python3 -I python/tests/run_tests.py "$wheel"; done
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
