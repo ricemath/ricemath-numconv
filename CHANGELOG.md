@@ -4,6 +4,8 @@
 
 - Add the Fortran module `ricemath_numconv` in `fortran/`: iso_c_binding bindings for all 12 functions, an fpm package, a fixture replay test and a user page.
 
+- Add the workflow `c-release.yml`: prebuilt C library archives for Linux, macOS and Windows, built on a `v*` or `c-v*` tag.
+
 - Add `pyrmathnumconv` in `python/`: typed ctypes bindings for all 12 functions,
   a wheel with the C library, structured errors, fixture tests and a user page.
 
