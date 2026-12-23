@@ -6,7 +6,11 @@ use std::process::Command;
 fn python() -> Option<&'static str> {
     for executable in ["python3", "python"] {
         if Command::new(executable)
-            .args(["-I", "-c", "import sys; sys.exit(sys.version_info < (3, 10))"])
+            .args([
+                "-I",
+                "-c",
+                "import sys; sys.exit(sys.version_info < (3, 10))",
+            ])
             .status()
             .is_ok_and(|status| status.success())
         {

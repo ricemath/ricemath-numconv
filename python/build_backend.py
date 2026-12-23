@@ -43,8 +43,10 @@ def build_wheel(
     if version is None or version[1] != VERSION:
         message = "Python and Cargo versions differ"
         raise RuntimeError(message)
-    target = ROOT / "target"
-    if not (target / "release" / library_name()).is_file():
+    library = PACKAGE / "pyrmathnumconv" / "_lib" / library_name()
+    if not library.is_file():
+        library = ROOT / "target" / "release" / library_name()
+    if not library.is_file():
         message = (
             "build the C library first: "
             "cargo build --offline --locked --release -p ricemath-numconv-capi"
@@ -58,7 +60,7 @@ def build_wheel(
     entries = {
         "pyrmathnumconv/__init__.py": (PACKAGE / "pyrmathnumconv/__init__.py").read_bytes(),
         "pyrmathnumconv/py.typed": b"",
-        f"pyrmathnumconv/{library_name()}": (target / "release" / library_name()).read_bytes(),
+        f"pyrmathnumconv/{library_name()}": library.read_bytes(),
         f"{INFO}/licenses/LICENSE-MIT": (PACKAGE / "LICENSE-MIT").read_bytes(),
         f"{INFO}/licenses/LICENSE-APACHE": (PACKAGE / "LICENSE-APACHE").read_bytes(),
         f"{INFO}/WHEEL": (
