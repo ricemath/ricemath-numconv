@@ -101,11 +101,11 @@ typedef XLOPER12 *(*TextFn)(const XLOPER12 *);
 typedef XLOPER12 *(*TextBaseFn)(const XLOPER12 *, double);
 typedef XLOPER12 *(*NumBaseFn)(double, double);
 
-static void *find_udf(HMODULE module, const char *name)
+static void (*find_udf(HMODULE module, const char *name))(void)
 {
     FARPROC raw = GetProcAddress(module, name);
     check(raw != NULL, name);
-    return (void *)raw;
+    return (void (*)(void))raw;
 }
 
 static int is_number(const XLOPER12 *cell, double expected)

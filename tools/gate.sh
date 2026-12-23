@@ -353,7 +353,7 @@ step "XLL: UDF harness under wine"
 if [ "$XLL_READY" = 1 ] && have wine; then
   cargo run --offline --locked $J --quiet -p ricemath-numconv-wasm --example fixture_results > target/xll/fixture_results.tsv
   mkdir -p target/xll/wine target/xll/tmp
-  TMPDIR="$PWD/target/xll/tmp" XDG_RUNTIME_DIR="$PWD/target/xll/tmp" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_numconv.xll target/xll/fixture_results.tsv tests/fixtures
+  env -u DISPLAY -u WAYLAND_DISPLAY TMPDIR="$PWD/target/xll/tmp" XDG_RUNTIME_DIR="$PWD/target/xll/tmp" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_numconv.xll target/xll/fixture_results.tsv tests/fixtures
 else echo "SKIPPED: XLL harness needs the cross build tools and wine"; fi
 
 printf '\nGATE GREEN\n'
