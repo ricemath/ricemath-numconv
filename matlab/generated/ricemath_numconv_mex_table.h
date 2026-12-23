@@ -96,16 +96,16 @@ static int32_t mex_call_parse_balanced_ternary(const uint8_t *input, size_t leng
 }
 
 static const MexEntry mex_table[] = {
-    {"write_roman", MEX_WRITER, 1U, {MEX_U16, MEX_NONE}, MEX_NONE, mex_call_write_roman, NULL},
-    {"write_cardinal", MEX_WRITER, 1U, {MEX_I128, MEX_NONE}, MEX_NONE, mex_call_write_cardinal, NULL},
-    {"write_ordinal", MEX_WRITER, 1U, {MEX_U128, MEX_NONE}, MEX_NONE, mex_call_write_ordinal, NULL},
-    {"write_ordinal_number", MEX_WRITER, 1U, {MEX_U128, MEX_NONE}, MEX_NONE, mex_call_write_ordinal_number, NULL},
-    {"write_radix", MEX_WRITER, 2U, {MEX_I128, MEX_U32}, MEX_NONE, mex_call_write_radix, NULL},
-    {"write_negative_radix", MEX_WRITER, 2U, {MEX_I128, MEX_U32}, MEX_NONE, mex_call_write_negative_radix, NULL},
-    {"write_balanced_ternary", MEX_WRITER, 1U, {MEX_I128, MEX_NONE}, MEX_NONE, mex_call_write_balanced_ternary, NULL},
-    {"parse_roman", MEX_PARSER, 0U, {MEX_NONE, MEX_NONE}, MEX_U16, NULL, mex_call_parse_roman},
-    {"parse_cardinal", MEX_PARSER, 0U, {MEX_NONE, MEX_NONE}, MEX_I128, NULL, mex_call_parse_cardinal},
-    {"parse_radix", MEX_PARSER, 1U, {MEX_U32, MEX_NONE}, MEX_I128, NULL, mex_call_parse_radix},
-    {"parse_negative_radix", MEX_PARSER, 1U, {MEX_U32, MEX_NONE}, MEX_I128, NULL, mex_call_parse_negative_radix},
-    {"parse_balanced_ternary", MEX_PARSER, 0U, {MEX_NONE, MEX_NONE}, MEX_I128, NULL, mex_call_parse_balanced_ternary},
+    {"write_roman", 1U, mex_call_write_roman, NULL, MEX_WRITER, MEX_NONE, {MEX_U16, MEX_NONE}},
+    {"write_cardinal", 1U, mex_call_write_cardinal, NULL, MEX_WRITER, MEX_NONE, {MEX_I128, MEX_NONE}},
+    {"write_ordinal", 1U, mex_call_write_ordinal, NULL, MEX_WRITER, MEX_NONE, {MEX_U128, MEX_NONE}},
+    {"write_ordinal_number", 1U, mex_call_write_ordinal_number, NULL, MEX_WRITER, MEX_NONE, {MEX_U128, MEX_NONE}},
+    {"write_radix", 2U, mex_call_write_radix, NULL, MEX_WRITER, MEX_NONE, {MEX_I128, MEX_U32}},
+    {"write_negative_radix", 2U, mex_call_write_negative_radix, NULL, MEX_WRITER, MEX_NONE, {MEX_I128, MEX_U32}},
+    {"write_balanced_ternary", 1U, mex_call_write_balanced_ternary, NULL, MEX_WRITER, MEX_NONE, {MEX_I128, MEX_NONE}},
+    {"parse_roman", 0U, NULL, mex_call_parse_roman, MEX_PARSER, MEX_U16, {MEX_NONE, MEX_NONE}},
+    {"parse_cardinal", 0U, NULL, mex_call_parse_cardinal, MEX_PARSER, MEX_I128, {MEX_NONE, MEX_NONE}},
+    {"parse_radix", 1U, NULL, mex_call_parse_radix, MEX_PARSER, MEX_I128, {MEX_U32, MEX_NONE}},
+    {"parse_negative_radix", 1U, NULL, mex_call_parse_negative_radix, MEX_PARSER, MEX_I128, {MEX_U32, MEX_NONE}},
+    {"parse_balanced_ternary", 0U, NULL, mex_call_parse_balanced_ternary, MEX_PARSER, MEX_I128, {MEX_NONE, MEX_NONE}},
 };

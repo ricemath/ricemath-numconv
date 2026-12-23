@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Generate the MEX gateway table and the MATLAB wrappers from the C header.
 
 Usage: python3 -I tools/matlab/gen_mex.py [--check | --list | --list-skipped]
@@ -69,7 +68,7 @@ class Func:
 
 
 def read_version() -> str:
-    match = re.search(r'^version\s*=\s*"([^"]+)"', CARGO.read_text(), re.M)
+    match = re.search(r'^version\s*=\s*"([^"]+)"', CARGO.read_text(), re.MULTILINE)
     if match is None:
         raise SystemExit("gen_mex: no version in Cargo.toml")
     return match.group(1)
