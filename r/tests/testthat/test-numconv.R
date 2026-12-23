@@ -8,6 +8,10 @@ test_that("Given header functions, when fixtures replay, then results agree", {
   header_names <- sub("^int32_t rm_numconv_([a-z_]+)\\(.*", "\\1", declarations)
   expect_setequal(header_names, getNamespaceExports("rmathnumconv"))
   seen <- character()
+  rendered <- character()
+  expected <- character()
+  parsed <- character()
+  originals <- character()
   for (i in seq_len(nrow(rows))) {
     row <- rows[i, ]
     args <- if (row$args == "") "" else strsplit(row$args, ";", fixed = TRUE)[[1]]
@@ -18,17 +22,20 @@ test_that("Given header functions, when fixtures replay, then results agree", {
       name <- paste0("write_", row[["function"]])
       if (length(args) == 2L) args <- list(args[1], as.integer(args[2]))
       else args <- as.list(args)
-      expect_identical(do.call(get(name), args), row$value, info = as.character(i))
+      rendered <- c(rendered, do.call(get(name), args))
+      expected <- c(expected, row$value)
       seen <- c(seen, name)
       reader <- paste0("parse_", row[["function"]])
       if (exists(reader, mode = "function")) {
         args[[1]] <- row$value
-        expect_identical(as.character(do.call(get(reader), args)),
-                         strsplit(row$args, ";", fixed = TRUE)[[1]][1])
+        parsed <- c(parsed, as.character(do.call(get(reader), args)))
+        originals <- c(originals, strsplit(row$args, ";", fixed = TRUE)[[1]][1])
         seen <- c(seen, reader)
       }
     }
   }
+  expect_identical(rendered, expected)
+  expect_identical(parsed, originals)
   expect_gt(nrow(rows), 4000)
   expect_setequal(unique(seen), getNamespaceExports("rmathnumconv"))
 })
