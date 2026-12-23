@@ -10,7 +10,31 @@ Languages: [Rust](../docs/pages/functions.md) | [C](../docs/c-api.md) | [Python]
 
 The package is `com.ricemath.numconv`. It needs Java 22 or later.
 It calls the C library with the Foreign Function and Memory API. It has no JNI code and no other package.
-Build the C library, then compile the sources. Rust and Cargo are required for the first step.
+Add one dependency. The jar contains the C library. No C installation is required.
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-numconv</artifactId>
+  <version>0.0.0</version>
+</dependency>
+```
+
+Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-numconv:0.0.0'
+```
+
+The jar supports Linux x86_64 and aarch64, macOS x86_64 and aarch64,
+and Windows x86_64. Windows aarch64 is not included.
+The resource path is `native/<os>-<arch>/<file>`.
+The loader copies the library to a private temporary folder.
+It unloads the library and removes that folder when the process exits normally.
+
+To build from source, build the C library, then compile the sources. Rust and Cargo are required for the first step.
 Run these commands at the root of the checkout. The build uses no network.
 
 ```sh
@@ -27,7 +51,7 @@ The library file is found in this order:
 4. The system library path.
 
 Start Java with `--enable-native-access=ALL-UNNAMED`.
-If no library loads, the error names the property and the expected file name.
+If no library loads, the error names the platform, the property, and the expected file name.
 
 ## Example
 
@@ -102,6 +126,17 @@ The C library has no callback and no `f32` form, so no function is left out.
 | `parseBalancedTernary(String text)` | `BigInteger`. Reads balanced ternary. |
 
 English only. No currency or fractions.
+
+## Release workflow
+
+A manual workflow run builds and tests. Only a `v*` tag can publish.
+The tag must match the POM version. The `maven-central` environment supplies
+`CENTRAL_USERNAME`, `CENTRAL_PASSWORD`, `MAVEN_GPG_PRIVATE_KEY`, and
+`MAVEN_GPG_PASSPHRASE`. Use a Central Portal user token for the first two values.
+The signing key must have its public key on a public key server.
+A missing secret stops publication with a clear error.
+A version already on Maven Central is skipped.
+The same jar is replayed on all five platforms before publication.
 
 ## Release notes
 

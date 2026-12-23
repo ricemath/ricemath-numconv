@@ -64,13 +64,33 @@ cargo build --offline --locked $J --release -p ricemath-numconv-capi
 python3 -I python/build_backend.py target/python-wheel
 for wheel in target/python-wheel/*.whl; do python3 -I python/tests/run_tests.py "$wheel"; done
 step "Java binding: javac, fixture replay, javadoc"
-for tool in javac java javadoc; do
+for tool in javac java javadoc jar; do
   command -v "$tool" >/dev/null || { echo "$tool is required for the Java binding and is not installed"; exit 1; }
 done
 mkdir -p target/java/main target/java/test target/java/doc
 javac -Xlint:all -Werror --release 22 -d target/java/main java/src/main/java/com/ricemath/numconv/*.java
 javac -Xlint:all -Werror --release 22 -cp target/java/main -d target/java/test java/src/test/java/com/ricemath/numconv/*.java
-java --enable-native-access=ALL-UNNAMED -Dricemath.numconv.lib="$PWD/target/release/libricemath_numconv_capi.so" -cp target/java/main:target/java/test com.ricemath.numconv.NumconvTests "$PWD"
+python3 -I java/tools/check_pom.py
+case "$(uname -s)" in
+  Linux) JAVA_OS=linux; JAVA_LIB=libricemath_numconv_capi.so ;;
+  Darwin) JAVA_OS=macos; JAVA_LIB=libricemath_numconv_capi.dylib ;;
+  MINGW*|MSYS*|CYGWIN*) JAVA_OS=windows; JAVA_LIB=ricemath_numconv_capi.dll ;;
+  *) echo "Unsupported Java gate OS"; exit 1 ;;
+esac
+case "$(uname -m)" in
+  x86_64|amd64) JAVA_ARCH=x86_64 ;;
+  aarch64|arm64) JAVA_ARCH=aarch64 ;;
+  *) echo "Unsupported Java gate architecture"; exit 1 ;;
+esac
+JAVA_NATIVE="target/java/resources/native/$JAVA_OS-$JAVA_ARCH"
+mkdir -p "$JAVA_NATIVE" target/java/tmp
+cp "target/release/$JAVA_LIB" "$JAVA_NATIVE/"
+jar --create --file target/java/ricemath-numconv.jar -C target/java/main . -C target/java/resources .
+env -u RICEMATH_NUMCONV_LIB -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH java --enable-native-access=ALL-UNNAMED -Djava.library.path= -Djava.io.tmpdir="$PWD/target/java/tmp" -cp target/java/ricemath-numconv.jar:target/java/test com.ricemath.numconv.NumconvTests "$PWD"
+if [ -n "$(find target/java/tmp -mindepth 1 -print -quit)" ]; then
+  echo "Java loader did not remove its temporary library"; exit 1
+fi
+env -u RICEMATH_NUMCONV_LIB -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS java --enable-native-access=ALL-UNNAMED -Djava.library.path= -cp target/java/ricemath-numconv.jar:target/java/test com.ricemath.numconv.LoaderTests
 JAVADOC_OUT=$(javadoc -Xdoclint:all -quiet -d target/java/doc java/src/main/java/com/ricemath/numconv/*.java 2>&1 || true)
 if printf '%s' "$JAVADOC_OUT" | grep -qi 'warning\|error'; then printf '%s\n' "$JAVADOC_OUT"; exit 1; fi
 step "R package: install, fixture replay, errors and examples"
@@ -153,6 +173,51 @@ else
     : > target/perl/fixture_results.tsv  # the producer is not on this base; the fixture replay rows add it
   fi
   RICEMATH_NUMCONV_LIB="$PWD/target/release/libricemath_numconv_capi.so" RICEMATH_NUMCONV_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+fi
+
+export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
+export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
+have_go() { command -v go >/dev/null 2>&1 || { echo "SKIPPED: go is not installed; $1"; return 1; }; }
+
+if have_go "Go build and vet"; then
+  step "Go: build, vet, standard library only (go/)"
+  test ! -e go/go.sum
+  ! grep -q '^require' go/go.mod
+  (cd go && go build ./... && go vet ./...)
+fi
+
+if have_go "Go format checks"; then
+  step "Go: gofumpt -l and goimports -l print nothing"
+  for tool in gofumpt goimports; do
+    if have "$tool"; then
+      out=$("$tool" -l go)
+      if [ -n "$out" ]; then echo "$tool lists:"; echo "$out"; exit 1; fi
+    fi
+  done
+fi
+
+if have_go "Go lint"; then
+  step "Go: staticcheck and golangci-lint"
+  if have staticcheck; then (cd go && staticcheck ./...); fi
+  if have golangci-lint; then (cd go && golangci-lint run ./...); fi
+fi
+
+if have_go "Go tests"; then
+  step "Go: tests with the race detector, benchmarks once"
+  if have cc; then
+    (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
+  else
+    echo "SKIPPED: cc is not installed; Go race detector and cgo package"
+    (cd go && CGO_ENABLED=0 go test -count=1 ./... && CGO_ENABLED=0 go test -run '^$' -bench . -benchtime 1x ./...)
+  fi
+fi
+
+if have_go "Go cross builds"; then
+  step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
+  for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
+    (cd go && CGO_ENABLED=0 GOOS="${pair%/*}" GOARCH="${pair#*/}" go build ./...)
+  done
+  (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
 
 printf '\nGATE GREEN\n'
