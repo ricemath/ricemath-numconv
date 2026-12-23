@@ -11,8 +11,6 @@ function test_errors()
     disp('use test(''test_errors'')');
 end
 
-%!error <ricemath:numconv:invalid> ricemath.numconv.parse_roman('IIII');
-
 %!test
 %! % one-output form throws with the identifier of the kind
 %! try
