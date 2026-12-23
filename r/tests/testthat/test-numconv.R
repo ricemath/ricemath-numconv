@@ -3,6 +3,10 @@ test_that("Given header functions, when fixtures replay, then results agree", {
   rows <- read.delim(file.path(root, "tests/fixtures/values.tsv"), skip = 1,
                      colClasses = "character", quote = "", comment.char = "",
                      na.strings = NULL, check.names = FALSE)
+  header <- readLines(file.path(root, "capi/include/ricemath_numconv.h"))
+  declarations <- grep("^int32_t rm_numconv_", header, value = TRUE)
+  header_names <- sub("^int32_t rm_numconv_([a-z_]+)\\(.*", "\\1", declarations)
+  expect_setequal(header_names, getNamespaceExports("rmathnumconv"))
   seen <- character()
   for (i in seq_len(nrow(rows))) {
     row <- rows[i, ]
