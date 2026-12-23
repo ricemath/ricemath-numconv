@@ -8,6 +8,9 @@ package body Parse_Tests is
    --  The tests run from the repository root.
    Values : constant String := "tests/fixtures/values.tsv";
 
+   --  The two UTF-8 bytes of a non-ASCII letter.
+   E_Acute : constant String := [Character'Val (195), Character'Val (169)];
+
    function Is_Text_Error (R : Int_Result) return Boolean
    is (not R.Ok
        and then R.Err.Kind = Invalid_Input
@@ -87,7 +90,7 @@ package body Parse_Tests is
          "one hundred hundred", "one hundred one hundred", "one one",
          "one million one million", "one thousand one million",
          "one thousand million", "one million zero thousand",
-         "one millions", "one duodecillion", "first", "é",
+         "one millions", "one duodecillion", "first", E_Acute,
          "one" & ASCII.NUL, "one thousand "]
       loop
          declare
