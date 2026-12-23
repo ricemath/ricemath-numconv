@@ -125,6 +125,12 @@ func writeUnsigned(value *big.Int, out []byte, fn writeFn[C.RmU128]) (string, er
 	return writeValue(v, err, out, fn)
 }
 
+// parseWith runs a C parser on the bytes of text and maps its status.
+func parseWith(text string, call func(in *C.uint8_t, n C.size_t, d *C.RmDetail) C.int32_t) error {
+	var d C.RmDetail
+	return statusError(call(textOf(text), C.size_t(len(text)), &d), &d)
+}
+
 // parseInt runs a C parser that gives a 128-bit integer.
 func parseInt(text string, call func(in *C.uint8_t, n C.size_t, out *C.RmI128, d *C.RmDetail) C.int32_t) (*big.Int, error) {
 	var out C.RmI128
@@ -152,17 +158,11 @@ func WriteRoman(value uint16, out io.Writer) error {
 
 // ParseRoman calls the Rust function parse_roman.
 func ParseRoman(text string) (uint16, error) {
-	return parseRoman(textOf(text), C.size_t(len(text)))
-}
-
-func parseRoman(in *C.uint8_t, n C.size_t) (uint16, error) {
 	var out C.uint16_t
-	var d C.RmDetail
-	status := C.rm_numconv_parse_roman(in, n, &out, &d) //nolint:gocritic // false positive on the call code that cgo generates
-	if err := statusError(status, &d); err != nil {
-		return 0, err
-	}
-	return uint16(out), nil
+	err := parseWith(text, func(in *C.uint8_t, n C.size_t, d *C.RmDetail) C.int32_t {
+		return C.rm_numconv_parse_roman(in, n, &out, d)
+	})
+	return uint16(out), err
 }
 
 // WriteCardinal calls the Rust function write_cardinal.
