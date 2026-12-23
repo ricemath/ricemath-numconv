@@ -1,0 +1,16 @@
+project Ricemath_Numconv is
+   Build_Dir := external ("RICEMATH_ADA_OBJ", "obj");
+   for Source_Dirs use ("src");
+   for Object_Dir use Build_Dir & "/lib";
+   for Create_Missing_Dirs use "True";
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata", "-gnatVa", "-gnatVF",
+         "-ffp-contract=off", "-O1", "-gnatyy", "-gnaty-d");
+   end Compiler;
+
+   package Prove is
+      for Proof_Switches ("Ada") use ("--level=2", "--mode=silver");
+   end Prove;
+end Ricemath_Numconv;
