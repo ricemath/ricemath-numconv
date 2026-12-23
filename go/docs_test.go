@@ -32,7 +32,7 @@ func markedParts(t *testing.T, source string) (parts, output []string) {
 			inside = false
 			parts = append(parts, strings.Join(cur, "\n"))
 		case inside:
-			cur = append(cur, strings.TrimLeft(line, "\t"))
+			cur = append(cur, strings.TrimPrefix(line, "\t"))
 		case trimmed == "// Output:":
 			inOutput = true
 		case inOutput && strings.HasPrefix(trimmed, "// "):
