@@ -1,0 +1,23 @@
+name: wheels
+
+# This file has no publish job. Publishing is a separate owner step.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  platform-wheels:
+    uses: ricemath/ricemath-beams/.github/workflows/platform-wheels.yml@cf8d8115f098bbce09c3b430c688cb653932723a
+    with:
+      python-package: pyrmathnumconv
+      package-kind: ctypes
+      c-library-package: ricemath-numconv-capi
+      c-library-dir: capi
+      replay-package: ricemath-numconv
+      replay-results-variable: NUMCONV_REPLAY_RESULTS
+      library-stem: ricemath_numconv_capi
+      test-command: python -I -m unittest discover -s python/tests -v
