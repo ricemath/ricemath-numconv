@@ -29,7 +29,7 @@ implementation 'com.ricemath:ricemath-numconv:0.0.0'
 ```
 
 The jar supports Linux x86_64 and aarch64, macOS x86_64 and aarch64,
-and Windows x86_64. Windows aarch64 is not included.
+and Windows x86_64 and aarch64.
 The resource path is `native/<os>-<arch>/<file>`.
 The loader copies the library to a private temporary folder.
 It unloads the library and removes that folder when the process exits normally.
@@ -136,7 +136,7 @@ The tag must match the POM version. The `maven-central` environment supplies
 The signing key must have its public key on a public key server.
 A missing secret stops publication with a clear error.
 A version already on Maven Central is skipped.
-The same jar is replayed on all five platforms before publication.
+The same jar is replayed on all six platforms before publication.
 
 ## Release notes
 
