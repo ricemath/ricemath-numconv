@@ -1,6 +1,16 @@
 # ricemath-numconv
 
-Numbers as text and back: Roman numerals, English words for cardinal and ordinal numbers, and digits in any base from 2 to 36, in a negative base and in balanced ternary. no_std, no allocation.
+This library turns whole numbers into text and text back into whole numbers. It writes Roman numerals, English number names, and digits in many bases. It is `no_std` and does not allocate.
+
+**What you can do with it:**
+
+- Write a year as a Roman numeral, and read one back: `write_roman`, `parse_roman`.
+- Spell a number in English: `write_cardinal`. Read it back: `parse_cardinal`.
+- Spell a position ("twenty-first") or write it short ("21st"): `write_ordinal`, `write_ordinal_number`.
+- Convert a number to binary, octal, hexadecimal or any base from 2 to 36, and back: `write_radix`, `parse_radix`.
+- Use base -2 and balanced ternary: `write_negative_radix`, `parse_negative_radix`, `write_balanced_ternary`, `parse_balanced_ternary`.
+
+See [the functions page](docs/pages/functions.md) for each function, with inputs, results, errors, drawings and links.
 
 ## Status
 

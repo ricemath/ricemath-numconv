@@ -119,10 +119,15 @@ fn scale(text: &str) -> Option<i128> {
     None
 }
 
-/// Reads exactly the English form from [`crate::write_cardinal`].
+/// Reads English number words and gives the number, for example `minus one hundred twenty-one`
+/// gives -121. It reads exactly the English form from [`crate::write_cardinal`].
 /// Uses lowercase short scale names through undecillion, single spaces,
 /// hyphens in compound tens, and an optional `minus ` prefix. Does not accept
 /// `and`, extra zero groups, or `minus zero`.
+///
+/// # How it fits
+/// It is the inverse of [`crate::write_cardinal`]. For digits instead of words use
+/// [`crate::parse_radix`]. There is no parser for ordinals.
 ///
 /// # Errors
 /// Returns [`Error::InvalidInput`] with name `text` and the failed rule for

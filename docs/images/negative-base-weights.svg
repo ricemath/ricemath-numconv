@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 230" width="560" height="230" font-family="sans-serif" font-size="14" fill="currentColor">
+<title>The digits 1011 in base minus 2 give minus 9</title>
+<desc>Place values in base minus 2 are 1, minus 2, 4 and minus 8, from the right. The digits 1, 0, 1, 1 select minus 8, 0, minus 2 and 1. The sum is minus 9. The balanced ternary text +- is shown below: 3 minus 1 gives 2.</desc>
+<g text-anchor="middle">
+<text x="280" y="20" font-size="16" font-weight="bold">1011 in base −2</text>
+<text x="100" y="50">place value</text>
+<text x="230" y="50">−8</text><text x="320" y="50">4</text><text x="410" y="50">−2</text><text x="500" y="50">1</text>
+<text x="100" y="85">digit</text>
+<g font-size="26" font-weight="bold"><text x="230" y="90">1</text><text x="320" y="90">0</text><text x="410" y="90">1</text><text x="500" y="90">1</text></g>
+<text x="100" y="125">worth</text>
+<text x="230" y="125">−8</text><text x="320" y="125">0</text><text x="410" y="125">−2</text><text x="500" y="125">+1</text>
+<text x="360" y="152" font-size="16">−8 + 0 − 2 + 1 = −9</text>
+<text x="280" y="190" font-size="16" font-weight="bold">+− in balanced ternary</text>
+<text x="280" y="215">(+1 × 3) + (−1 × 1) = 3 − 1 = 2</text>
+</g>
+<g fill="none" stroke="#6b8fc4" stroke-width="2"><line x1="40" y1="60" x2="540" y2="60"/><line x1="40" y1="100" x2="540" y2="100"/><line x1="40" y1="135" x2="540" y2="135"/><line x1="40" y1="170" x2="540" y2="170"/></g>
+</svg>

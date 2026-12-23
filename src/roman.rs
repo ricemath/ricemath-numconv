@@ -20,7 +20,13 @@ const PARTS: [(u16, &str); 13] = [
     (1, "I"),
 ];
 
-/// Writes `value` as a Roman numeral in upper case.
+/// Writes `value` as a Roman numeral in upper case, for example `MCMXCIV` for 1994.
+/// Use it for dates, chapter numbers and similar labels.
+/// The method is [greedy](https://en.wikipedia.org/wiki/Greedy_algorithm): it takes the largest part
+/// of a fixed table as often as it fits.
+///
+/// # How it fits
+/// [`parse_roman`] reads the text back. For English words use [`crate::write_cardinal`].
 ///
 /// # Errors
 /// [`Error::InvalidInput`] when `value` is 0 or above 3999, and [`Error::Write`] when `out`
@@ -63,6 +69,10 @@ impl Write for Matcher<'_> {
 
 /// The value of a Roman numeral in upper case. Only the standard form is accepted: `IIII` and
 /// `IC` are errors.
+/// The function adds up the parts, writes the sum again with [`write_roman`], and compares the two texts.
+///
+/// # How it fits
+/// It is the inverse of [`write_roman`]. For English words use [`crate::parse_cardinal`].
 ///
 /// # Errors
 /// [`Error::InvalidInput`] when `text` is not the standard form of a number from 1 to 3999.

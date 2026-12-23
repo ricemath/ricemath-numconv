@@ -97,8 +97,12 @@ fn push(digits: &mut [u8], length: &mut usize, byte: u8) -> Result<(), Error> {
     Ok(())
 }
 
-/// Writes an integer in base 2 through 36, with digits `0-9` and `a-z`.
-/// Negative values have a leading `-`. Zero is `0`.
+/// Writes a whole number in a base from 2 through 36, with digits `0-9` and `a-z`.
+/// Negative values have a leading `-`. Zero is `0`. Use it to print binary, octal or hexadecimal numbers.
+///
+/// # How it fits
+/// [`parse_radix`] reads the text back. For a negative base use [`write_negative_radix`].
+/// For signed digits in base 3 use [`write_balanced_ternary`].
 ///
 /// # Errors
 /// Returns `InvalidInput` for `base` outside 2 through 36, or `Length` for a
@@ -133,9 +137,13 @@ pub fn write_radix(value: i128, base: u32, out: &mut [u8]) -> Result<&str, Error
     copy_digits(digits.get(..length).ok_or(TEXT)?, out)
 }
 
-/// Parses base 2 through 36 digits. Letters can be upper or lower case.
+/// Reads digits in a base from 2 through 36 and gives the number, for example `-FF` in base 16 gives -255.
+/// Letters can be upper or lower case.
 /// A leading `-` and leading zeroes are accepted. A `+`, spaces, separators,
 /// and an empty digit sequence are rejected.
+///
+/// # How it fits
+/// It is the inverse of [`write_radix`]. For a negative base use [`parse_negative_radix`].
 ///
 /// # Errors
 /// Returns `InvalidInput` naming `base` or `text` for an invalid argument.
@@ -168,8 +176,12 @@ pub fn parse_radix(text: &str, base: u32) -> Result<i128, Error> {
     signed(magnitude, negative, overflow)
 }
 
-/// Writes the unique signless form in base `-base`, where `base` is 2 through 36.
+/// Writes a whole number in the [negative base](https://en.wikipedia.org/wiki/Negative_base) `-base`,
+/// where `base` is 2 through 36, with no minus sign. The signless form is unique.
 /// Digits are `0-9` and `a-z`. There are no leading zeroes, except for zero itself.
+///
+/// # How it fits
+/// [`parse_negative_radix`] reads the text back. For a normal base use [`write_radix`].
 ///
 /// # Errors
 /// Returns `InvalidInput` for `base` outside 2 through 36, or `Length` for a
@@ -198,9 +210,13 @@ pub fn write_negative_radix(mut value: i128, base: u32, out: &mut [u8]) -> Resul
     copy_digits(digits.get(..length).ok_or(TEXT)?, out)
 }
 
-/// Parses signless digits in base `-base`, where `base` is 2 through 36.
+/// Reads signless digits in the negative base `-base` and gives the number, where `base` is 2 through 36.
+/// For example `1011` in base -2 gives -9.
 /// Letters can be upper or lower case. Leading zeroes are accepted.
 /// Signs, spaces, separators, and empty text are rejected.
+///
+/// # How it fits
+/// It is the inverse of [`write_negative_radix`]. The sign is in the digits, so the text has no `-`.
 ///
 /// # Errors
 /// Returns `InvalidInput` naming `base` or `text` for an invalid argument.
@@ -227,8 +243,12 @@ pub fn parse_negative_radix(text: &str, base: u32) -> Result<i128, Error> {
     Ok(value)
 }
 
-/// Writes balanced ternary with digits `-`, `0`, and `+`, worth -1, 0, and 1.
+/// Writes a whole number in [balanced ternary](https://en.wikipedia.org/wiki/Balanced_ternary):
+/// base 3 with digits `-`, `0`, and `+`, worth -1, 0, and 1. For example 2 is `+-`.
 /// There are no leading zeroes, except for zero itself. There is no sign prefix.
+///
+/// # How it fits
+/// [`parse_balanced_ternary`] reads the text back. For ordinary digits use [`write_radix`] with base 3.
 ///
 /// # Errors
 /// Returns `Length` for a short `out` and leaves `out` unchanged.
@@ -262,8 +282,13 @@ pub fn write_balanced_ternary(mut value: i128, out: &mut [u8]) -> Result<&str, E
     copy_digits(digits.get(..length).ok_or(TEXT)?, out)
 }
 
-/// Parses balanced ternary digits `-`, `0`, and `+`, worth -1, 0, and 1.
+/// Reads balanced ternary text and gives the number, for example `+-` gives 2.
+/// The digits are `-`, `0`, and `+`, worth -1, 0, and 1.
 /// Leading zeroes are accepted. Empty text and all other bytes are rejected.
+///
+/// # How it fits
+/// It is the inverse of [`write_balanced_ternary`]. Unlike [`parse_radix`], it reads `-` as a digit,
+/// not as a sign.
 ///
 /// # Errors
 /// Returns `InvalidInput` naming `text` for invalid text, or `Overflow` if the
