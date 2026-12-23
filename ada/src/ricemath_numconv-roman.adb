@@ -3,6 +3,8 @@ package body Ricemath_Numconv.Roman
 is
    --  SPARK off: text building has no useful length bound to prove.
 
+   use type Interfaces.Unsigned_16;
+
    type Part is record
       Size : U16;
       Text : String (1 .. 2);
