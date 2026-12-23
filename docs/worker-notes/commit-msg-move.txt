@@ -1,3 +1,0 @@
-Move COMMIT_MSG_EXCEL2.txt from the repository root to docs/ (post-check finding new-root-file).
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
