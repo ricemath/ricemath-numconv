@@ -271,11 +271,12 @@ static int base_argument(double value, uint32_t *base)
 static XLOPER12 *number_result(const RmI128 *value)
 {
     const uint64_t limit = XLL_EXACT_INT;
+    const uint64_t negated = ~value->low + 1U;
     double number = 0.0;
     if (value->high == 0 && value->low <= limit) {
         number = (double)value->low;
-    } else if (value->high == -1 && (0U - value->low) <= limit && value->low != 0U) {
-        number = -(double)(0U - value->low);
+    } else if (value->high == -1 && negated <= limit && value->low != 0U) {
+        number = -(double)negated;
     } else {
         return error_result(xlerrNum);
     }
@@ -358,6 +359,7 @@ static XLOPER12 *shape_num_base_text(WriteBaseFn function, double value, double 
 #define XLL_PROTO_TEXT_NUM(fn) XLL_EXPORT XLOPER12 *xll_##fn(const XLOPER12 *text)
 #define XLL_PROTO_TEXT_BASE_NUM(fn) \
     XLL_EXPORT XLOPER12 *xll_##fn(const XLOPER12 *text, double base)
+// NOLINTNEXTLINE(bugprone-macro-parentheses): a declaration macro; fn is a name, not an expression
 #define XLL_PROTO_NUM_BASE_TEXT(fn) XLL_EXPORT XLOPER12 *xll_##fn(double value, double base)
 
 #define XLL_UDF(fn, name, shape, help) XLL_PROTO_##shape(fn);
