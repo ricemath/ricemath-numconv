@@ -6,9 +6,13 @@ is
 
    Version : constant String := "0.0.0";
 
+   --  The Rust i128 and u128.
+   type Int128 is range -(2**127) .. 2**127 - 1;
+   type U128 is mod 2**128;
+
    type Error_Kind is (Invalid_Input, Length, Overflow, Write);
 
-   Max_Label : constant := 64;
+   Max_Label : constant := 96;
 
    --  A name or a rule: the Rust `&'static str` of an error.
    type Label is record
@@ -38,6 +42,29 @@ is
 
          when Write =>
             null;
+      end case;
+   end record;
+
+   --  The Rust `Result<i128, Error>`.
+   type Int_Result (Ok : Boolean := False) is record
+      case Ok is
+         when True =>
+            Value : Int128 := 0;
+
+         when False =>
+            Err : Error;
+      end case;
+   end record;
+
+   --  The Rust `Result<&str, Error>` of a writer: the text is the first
+   --  Len characters of the output buffer.
+   type Text_Result (Ok : Boolean := False) is record
+      case Ok is
+         when True =>
+            Len : Natural := 0;
+
+         when False =>
+            Err : Error;
       end case;
    end record;
 
