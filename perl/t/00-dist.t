@@ -1,12 +1,24 @@
+package main;
+
 use strict;
 use warnings;
+use Carp qw(croak);
 use Test2::V0;
 use File::Find ();
 use File::Spec ();
-use FindBin ();
+use FindBin    ();
 
 my $perl_dir = File::Spec->catdir( $FindBin::Bin, File::Spec->updir() );
 my $cargo    = File::Spec->catfile( $perl_dir, File::Spec->updir(), 'Cargo.toml' );
+
+sub read_lines {
+    my ($path) = @_;
+    open my $fh, '<', $path or croak "$path: $!";
+    my @lines = <$fh>;
+    close $fh or croak "$path: $!";
+    chomp @lines;
+    return @lines;
+}
 
 my %on_disk;
 File::Find::find(
@@ -21,24 +33,18 @@ File::Find::find(
     $perl_dir,
 );
 
-open my $mh, '<', File::Spec->catfile( $perl_dir, 'MANIFEST' ) or die "MANIFEST: $!";
-my %listed = map { chomp; ( $_ => 1 ) } grep { m{\S}xms } <$mh>;
-close $mh or die "MANIFEST: $!";
+my %listed = map { ( $_ => 1 ) }
+    grep {m{\S}xms} read_lines( File::Spec->catfile( $perl_dir, 'MANIFEST' ) );
 
 is( [ grep { !$listed{$_} } sort keys %on_disk ], [], 'every file of perl/ is in MANIFEST' );
-is( [ grep { !$on_disk{$_} } sort keys %listed ],  [], 'every MANIFEST line exists' );
+is( [ grep { !$on_disk{$_} } sort keys %listed ], [], 'every MANIFEST line exists' );
 
-open my $ch, '<', $cargo or die "Cargo.toml: $!";
-my $cargo_version;
-while ( my $line = <$ch> ) {
-    if ( $line =~ m{\A version \s* = \s* "([^"]+)"}xms ) {
-        $cargo_version = $1;
-        last;
-    }
-}
-close $ch or die "Cargo.toml: $!";
+my ($cargo_line)    = grep {m{\A version \s* = \s* "}xms} read_lines($cargo);
+my ($cargo_version) = $cargo_line =~ m{"([^"]+)"}xms;
 
-require_ok('Math::RiceMath::Numconv');
+ok( lives { require Math::RiceMath::Numconv }, 'the module loads' );
 is( $Math::RiceMath::Numconv::VERSION, $cargo_version, '$VERSION equals Cargo.toml version' );
 
 done_testing;
+
+1;
