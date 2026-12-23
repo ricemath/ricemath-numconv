@@ -76,7 +76,8 @@ sub read_results {
     for my $line (@lines) {
         chomp $line;
         next if $line eq q{};
-        if ( $line =~ m{\AEND\s+(\d+)\z}xms ) { $end = $LAST_PAREN_MATCH; next; }
+        my ($count) = $line =~ m{\AEND\s+(\d+)\z}xms;
+        if ( defined $count ) { $end = $count; next; }
         my @f = split /\t/xms, $line, -1;
         croak "bad line: $line" if @f != 8 || $f[0] ne 'R';
         push @rows, \@f;
