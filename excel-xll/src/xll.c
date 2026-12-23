@@ -243,7 +243,7 @@ static int text_argument(const XLOPER12 *cell, uint8_t *buffer, size_t *length)
 /* A number to an integer: it must be whole and at most 2^53 in size. */
 static int integer_argument(double value, RmI128 *out)
 {
-    if (!isfinite(value) || floor(value) != value || fabs(value) > XLL_EXACT_LIMIT) {
+    if (!(fabs(value) <= XLL_EXACT_LIMIT) || floor(value) != value) {
         return xlerrNum;
     }
     const double magnitude = fabs(value);
@@ -260,7 +260,7 @@ static int integer_argument(double value, RmI128 *out)
 
 static int base_argument(double value, uint32_t *base)
 {
-    if (!isfinite(value) || floor(value) != value || value < 0.0 || value > 4294967295.0) {
+    if (!(value >= 0.0 && value <= 4294967295.0) || floor(value) != value) {
         return xlerrNum;
     }
     *base = (uint32_t)value;
