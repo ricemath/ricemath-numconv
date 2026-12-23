@@ -10,6 +10,10 @@
 #define DOCS_SHOWN 64U
 #define DOCS_BUFFER 65536U
 
+typedef struct DocsLines {
+    char text[DOCS_LINES][DOCS_LINE_SIZE];
+} DocsLines;
+
 /* Write one result cell as text: a number with 12 significant digits, a text, or an error name. */
 static void docs_show(const XLOPER12 *cell, char *target, size_t size)
 {
@@ -31,7 +35,7 @@ static void docs_show(const XLOPER12 *cell, char *target, size_t size)
 }
 
 /* Make the example lines through the exported UDFs. */
-static int docs_make_lines(HMODULE module, char lines[DOCS_LINES][DOCS_LINE_SIZE])
+static int docs_make_lines(HMODULE module, DocsLines *lines)
 {
     XCHAR buffer[MAX_TEXT];
     XLOPER12 cell;
@@ -43,19 +47,19 @@ static int docs_make_lines(HMODULE module, char lines[DOCS_LINES][DOCS_LINE_SIZE
         return 0;
     }
     docs_show(write_roman(1994.0), shown, sizeof shown);
-    (void)snprintf(lines[0], DOCS_LINE_SIZE, "=NUMCONV.WRITE_ROMAN(1994) -> %s", shown);
+    (void)snprintf(lines->text[0], DOCS_LINE_SIZE, "=NUMCONV.WRITE_ROMAN(1994) -> %s", shown);
     docs_show(write_radix(255.0, 16.0), shown, sizeof shown);
-    (void)snprintf(lines[1], DOCS_LINE_SIZE, "=NUMCONV.WRITE_RADIX(255, 16) -> %s", shown);
+    (void)snprintf(lines->text[1], DOCS_LINE_SIZE, "=NUMCONV.WRITE_RADIX(255, 16) -> %s", shown);
     make_text(&cell, buffer, "forty-two");
     docs_show(parse_cardinal(&cell), shown, sizeof shown);
-    (void)snprintf(lines[2], DOCS_LINE_SIZE, "=NUMCONV.PARSE_CARDINAL(\"forty-two\") -> %s", shown);
+    (void)snprintf(lines->text[2], DOCS_LINE_SIZE, "=NUMCONV.PARSE_CARDINAL(\"forty-two\") -> %s", shown);
     docs_show(write_roman(4000.0), shown, sizeof shown);
-    (void)snprintf(lines[3], DOCS_LINE_SIZE, "=NUMCONV.WRITE_ROMAN(4000) -> %s", shown);
+    (void)snprintf(lines->text[3], DOCS_LINE_SIZE, "=NUMCONV.WRITE_ROMAN(4000) -> %s", shown);
     return 1;
 }
 
 /* Compare the example lines with the text block after the marker; print the first difference. */
-static void docs_compare(const char *document, const char lines[DOCS_LINES][DOCS_LINE_SIZE])
+static void docs_compare(const char *document, const DocsLines *lines)
 {
     const char *marker = strstr(document, DOCS_MARKER);
     check(marker != NULL, "the document has the example marker");
@@ -71,10 +75,10 @@ static void docs_compare(const char *document, const char lines[DOCS_LINES][DOCS
     for (size_t i = 0; i < DOCS_LINES; i++) {
         const char *end = strchr(cursor, '\n');
         const size_t length = end == NULL ? strlen(cursor) : (size_t)(end - cursor);
-        const int same = strlen(lines[i]) == length && strncmp(lines[i], cursor, length) == 0;
+        const int same = strlen(lines->text[i]) == length && strncmp(lines->text[i], cursor, length) == 0;
         if (!same) {
             (void)printf("FAIL: example line %u differs\n  document: %.*s\n  harness:  %s\n", (unsigned)(i + 1U),
-                         (int)length, cursor, lines[i]);
+                         (int)length, cursor, lines->text[i]);
         }
         check(same, "example line equals the document");
         if (end == NULL) {
@@ -89,7 +93,7 @@ static void docs_compare(const char *document, const char lines[DOCS_LINES][DOCS
 static void check_docs(HMODULE module, const char *path)
 {
     static char document[DOCS_BUFFER];
-    char lines[DOCS_LINES][DOCS_LINE_SIZE];
+    DocsLines lines;
     FILE *file = fopen(path, "rb");
     check(file != NULL, "docs/excel-xll.md opens");
     if (file == NULL) {
@@ -105,7 +109,7 @@ static void check_docs(HMODULE module, const char *path)
         }
         check(named, "the document names every registered Excel id");
     }
-    if (docs_make_lines(module, lines) != 0) {
-        docs_compare(document, lines);
+    if (docs_make_lines(module, &lines) != 0) {
+        docs_compare(document, &lines);
     }
 }
