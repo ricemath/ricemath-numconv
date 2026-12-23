@@ -19,6 +19,7 @@ end
 %! old_list = pkg('local_list');
 %! old_path = path();
 %! unwind_protect
+%!   addpath(fullfile(root, 'matlab', 'pkg'));
 %!   tarball = build_pkg(fullfile(work, 'out'), mex_file);
 %!   assert(exist(tarball, 'file') == 2);
 %!   prefix = fullfile(work, 'prefix');
