@@ -1,0 +1,15 @@
+Package: rmathnumconv
+Type: Package
+Title: Whole Numbers as Text
+Version: 0.1.0
+Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre"),
+    email = "info@ricemath.com")
+Description: Convert whole numbers to Roman numerals, English words,
+    and digits in positive and negative bases. Read text back to whole
+    numbers. Calls the ricemath-numconv C library with exact 128-bit values.
+License: MIT + file LICENSE | Apache License (== 2.0)
+Encoding: UTF-8
+NeedsCompilation: yes
+SystemRequirements: ricemath-numconv C static library, C99
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3
