@@ -93,6 +93,10 @@ fi
 env -u RICEMATH_NUMCONV_LIB -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS java --enable-native-access=ALL-UNNAMED -Djava.library.path= -cp target/java/ricemath-numconv.jar:target/java/test com.ricemath.numconv.LoaderTests
 JAVADOC_OUT=$(javadoc -Xdoclint:all -quiet -d target/java/doc java/src/main/java/com/ricemath/numconv/*.java 2>&1 || true)
 if printf '%s' "$JAVADOC_OUT" | grep -qi 'warning\|error'; then printf '%s\n' "$JAVADOC_OUT"; exit 1; fi
+step "C# binding: build, format, fixture replay"
+command -v dotnet >/dev/null || { echo "dotnet is required for the C# binding and is not installed"; exit 1; }
+cargo build --offline --locked $J --release -p ricemath-numconv-capi
+bash csharp/run-tests.sh
 step "R package: install, fixture replay, errors and examples"
 command -v R >/dev/null || { echo "R is required"; exit 1; }
 command -v Rscript >/dev/null || { echo "Rscript is required"; exit 1; }
