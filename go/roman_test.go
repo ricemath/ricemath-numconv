@@ -23,7 +23,6 @@ func TestReplayParseRomanBothDirections(t *testing.T) {
 	if rep.Rows != 3999 {
 		t.Fatalf("rows %d", rep.Rows)
 	}
-	replayText(t, "roman", "", func(text string, _ []string) (string, error) { return text, nil })
 	for _, row := range loadRows(t, "roman") {
 		want, _ := strconv.ParseUint(row.Args[0], 10, 16)
 		if got, err := ParseRoman(row.Value); err != nil || uint64(got) != want {

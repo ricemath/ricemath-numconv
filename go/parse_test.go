@@ -31,9 +31,6 @@ func TestReplayParseCardinal(t *testing.T) {
 	if rep.Rows != 141 {
 		t.Fatalf("rows %d", rep.Rows)
 	}
-	replayText(t, "cardinal", "", func(text string, _ []string) (string, error) {
-		return text, nil
-	})
 	for _, row := range loadRows(t, "cardinal") {
 		got, err := ParseCardinal(row.Value)
 		if err != nil || got.Cmp(bigOf(row.Args[0])) != 0 {
