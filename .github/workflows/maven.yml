@@ -1,0 +1,136 @@
+name: Maven jar
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: maven-${{ github.ref }}
+
+env:
+  CARGO_BUILD_JOBS: '2'
+  GIT_CONFIG_COUNT: '2'
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: 'false'
+  GIT_CONFIG_KEY_1: core.eol
+  GIT_CONFIG_VALUE_1: lf
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            platform: linux-x86_64
+            file: libricemath_numconv_capi.so
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            platform: linux-aarch64
+            file: libricemath_numconv_capi.so
+          - target: x86_64-apple-darwin
+            os: macos-15-intel
+            platform: macos-x86_64
+            file: libricemath_numconv_capi.dylib
+          - target: aarch64-apple-darwin
+            os: macos-15
+            platform: macos-aarch64
+            file: libricemath_numconv_capi.dylib
+          - target: x86_64-pc-windows-msvc
+            os: windows-2025
+            platform: windows-x86_64
+            file: ricemath_numconv_capi.dll
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9
+        with:
+          toolchain: 1.100.1
+          targets: ${{ matrix.target }}
+      - name: Build the native library on its platform
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          cargo fetch --locked --target "$TARGET"
+          cargo build --offline --locked --release --target "$TARGET" -p ricemath-numconv-capi
+          mkdir -p "bundle/native/${{ matrix.platform }}"
+          cp "target/$TARGET/release/${{ matrix.file }}" "bundle/native/${{ matrix.platform }}/"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: java-native-${{ matrix.target }}
+          path: bundle/
+          if-no-files-found: error
+
+  package:
+    needs: native
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: java-native-*
+          merge-multiple: true
+          path: java/src/main/resources
+      - name: Select Java 22 or later
+        shell: bash
+        run: bash java/tools/jdk.sh
+      - name: Check metadata and build all three jars
+        shell: bash
+        run: |
+          python3 -I java/tools/check_pom.py
+          mkdir -p java/src/main/resources/META-INF
+          cp LICENSE-MIT LICENSE-APACHE NOTICE java/src/main/resources/META-INF/
+          mvn --batch-mode --no-transfer-progress -f java/pom.xml -Dmaven.test.skip=true package
+          test "$(find java/src/main/resources/native -type f | wc -l)" -eq 5
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: java-package
+          path: java/target/*.jar
+          if-no-files-found: error
+
+  replay:
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15-intel, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: java-package
+          path: java/target
+      - name: Select Java 22 or later
+        shell: bash
+        run: bash java/tools/jdk.sh
+      - name: Replay from the same jar with no library override
+        shell: bash
+        run: python -I java/tools/replay.py
+
+  publish:
+    needs: replay
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    environment: maven-central
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: java-package
+          path: java/target
+      - name: Sign and publish unless already on Maven Central
+        env:
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
+          MAVEN_GPG_PRIVATE_KEY: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+        run: python3 -I java/tools/publish.py
