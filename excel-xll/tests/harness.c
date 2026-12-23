@@ -284,7 +284,7 @@ static void check_exports(const char *fixture_directory)
     }
     static const char prefix[] = "int32_t rm_numconv_";
     while (fgets(line, sizeof line, header) != NULL) {
-        char *start = strstr(line, prefix);
+        const char *start = strstr(line, prefix);
         char *end = start == NULL ? NULL : strchr(start, '(');
         if (end == NULL || strstr(line, "(*") != NULL) {
             continue;
