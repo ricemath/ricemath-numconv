@@ -175,3 +175,29 @@ fn text_files_use_lf_and_libraries_are_binary() {
     assert!(output.status.success());
     assert!(String::from_utf8_lossy(&output.stdout).contains("eol: lf"));
 }
+
+#[test]
+fn maven_workflow_uses_pinned_actions_and_tag_only_publication() {
+    let text = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/.github/workflows/maven.yml"
+    ))
+    .unwrap();
+    assert!(text.contains("tags: ['v*']"));
+    assert!(text.contains("workflow_dispatch:"));
+    assert!(text.contains("if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')"));
+    assert!(text.contains("environment: maven-central"));
+    assert!(text.contains("Maven Central secrets are not set"));
+    assert!(text.contains("already on Maven Central"));
+    for line in text.lines().filter(|line| line.contains("uses:")) {
+        assert!(!line.contains("uses: ricemath/"));
+        let (_, revision) = line.split_once('@').unwrap();
+        let pin = revision.split_whitespace().next().unwrap();
+        assert_eq!(pin.len(), 40);
+        assert!(pin.bytes().all(|byte| byte.is_ascii_hexdigit()));
+    }
+    let c_release = include_str!("../.github/workflows/c-release.yml");
+    for line in c_release.lines().filter(|line| line.contains("- target:")) {
+        assert!(text.contains(line.trim()), "missing {line}");
+    }
+}
