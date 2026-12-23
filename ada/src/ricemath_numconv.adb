@@ -10,10 +10,12 @@ package body Ricemath_Numconv with SPARK_Mode => On is
 
    function Image (L : Label) return String is (L.Text (1 .. L.Len));
 
+   function Nat_Image (N : Natural) return String;
+
    function Nat_Image (N : Natural) return String is
       Digits_Text : constant String := "0123456789";
       Rest        : Natural := N;
-      Buf         : String (1 .. 10) := (others => '0');
+      Buf         : String (1 .. 10) := [others => '0'];
       Pos         : Natural := Buf'Last + 1;
    begin
       loop

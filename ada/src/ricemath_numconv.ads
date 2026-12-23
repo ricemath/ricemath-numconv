@@ -10,7 +10,7 @@ package Ricemath_Numconv with SPARK_Mode => On is
    --  A name or a rule: the Rust `&'static str` of an error.
    type Label is record
       Len  : Natural range 0 .. Max_Label := 0;
-      Text : String (1 .. Max_Label) := (others => ' ');
+      Text : String (1 .. Max_Label) := [others => ' '];
    end record;
 
    function To_Label (S : String) return Label
