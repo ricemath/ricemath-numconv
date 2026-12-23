@@ -65,3 +65,17 @@ errors ok
 threads ok
 JAVA TESTS PASS
 Java absent platform PASS
+
+== C# binding: build, format, fixture replay
+    Finished `release` profile [optimized] target(s) in 0.02s
+  Determining projects to restore...
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-149084-bf8bc79955594479b8c0ddfd71ac2adf/demand-205ad80be29444ef8a3779a851ee1a27-20261223-120634/work/csharp/src/RiceMath.Numconv.csproj (in 237 ms).
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-149084-bf8bc79955594479b8c0ddfd71ac2adf/demand-205ad80be29444ef8a3779a851ee1a27-20261223-120634/work/csharp/tests/RiceMath.Numconv.Tests.csproj (in 260 ms).
+  RiceMath.Numconv -> /home/kevin/.cache/skybuild-keeper-runs/run-149084-bf8bc79955594479b8c0ddfd71ac2adf/demand-205ad80be29444ef8a3779a851ee1a27-20261223-120634/work/target/csharp/out/RiceMath.Numconv.dll
+  RiceMath.Numconv.Tests -> /home/kevin/.cache/skybuild-keeper-runs/run-149084-bf8bc79955594479b8c0ddfd71ac2adf/demand-205ad80be29444ef8a3779a851ee1a27-20261223-120634/work/target/csharp/out/RiceMath.Numconv.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:12.14
