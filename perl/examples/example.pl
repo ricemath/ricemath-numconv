@@ -1,3 +1,5 @@
+package main;
+
 use strict;
 use warnings;
 use Math::RiceMath::Numconv qw(
@@ -18,3 +20,5 @@ my $err   = $@;
 if ( !defined $value && ref $err && $err->isa('Math::RiceMath::Numconv::Error::Invalid') ) {
     print 'error: ', $err->kind_name, ' status ', $err->status, "\n";
 }
+
+1;

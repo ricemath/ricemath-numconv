@@ -37,14 +37,22 @@ File::Find::find(
 my $here = Cwd::getcwd();
 chdir $copy or croak "$copy: $!";
 
-my $out = qx{"$^X" Makefile.PL 2>&1};
+sub run_cmd {
+    my @cmd = @_;
+    open my $pipe, '-|', @cmd or croak "run: $!";
+    my $text = do { local $/ = undef; <$pipe> };
+    close $pipe;
+    return $text;
+}
+
+my $out = run_cmd( $^X, 'Makefile.PL' );
 is( $? >> 8, 0, 'perl Makefile.PL works' ) or note $out;
 
-$out = qx{$make distcheck 2>&1};
+$out = run_cmd( $make, 'distcheck' );
 is( $? >> 8, 0, 'make distcheck works' ) or note $out;
 unlike( $out, qr{Not\ in\ MANIFEST|No\ such\ file}xms, 'distcheck finds no missing or extra file' );
 
-$out = qx{$make dist 2>&1};
+$out = run_cmd( $make, 'dist' );
 is( $? >> 8, 0, 'make dist works' ) or note $out;
 my @tarball = glob 'Math-RiceMath-Numconv-*.tar.gz';
 is( scalar @tarball, 1, 'make dist makes one tarball' );
