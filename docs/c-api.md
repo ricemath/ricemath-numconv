@@ -106,6 +106,25 @@ Other errors use zero for expected and found.
 Overflow uses the Rust function name as the argument. Other errors name the failed argument.
 Errors are checked in call order. A function need not report all invalid arguments at once.
 
+## Prebuilt archives
+
+You do not need a Rust toolchain to use the C library. Each tag `v*` or `c-v*` publishes archives on the release page.
+
+Each archive has `include/ricemath_numconv.h`, the shared and static library in `lib/`, and the licences. The release has a `SHA256SUMS.txt` file for all archives.
+
+Platforms:
+
+- Linux x86_64 and aarch64 (`.tar.gz`)
+- macOS x86_64 and aarch64 (`.tar.gz`)
+- Windows x86_64 (`.zip`, with the import library `ricemath_numconv_capi.dll.lib`)
+
+Steps:
+
+1. Download the archive for your platform and `SHA256SUMS.txt`.
+2. Check it: `sha256sum -c SHA256SUMS.txt --ignore-missing`.
+3. Unpack it.
+4. Compile with `-I <dir>/include`, and link with `-L <dir>/lib -lricemath_numconv_capi` (shared) or with `<dir>/lib/libricemath_numconv_capi.a -lm -ldl -lpthread` (static, Linux).
+
 ## Complete example
 
 This is `capi/examples/roman.c`. The gate checks the source and output.
