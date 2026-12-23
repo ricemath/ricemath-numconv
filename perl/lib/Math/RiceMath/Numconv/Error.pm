@@ -3,6 +3,7 @@ package Math::RiceMath::Numconv::Error;
 use strict;
 use warnings;
 
+use Carp qw(croak);
 use overload
     q{""}    => \&message,
     fallback => 1;
@@ -19,7 +20,7 @@ sub new {
 
 sub throw {
     my ( $class, %arg ) = @_;
-    die $class->new(%arg);
+    croak $class->new(%arg);
 }
 
 sub kind_name_of {
@@ -27,14 +28,45 @@ sub kind_name_of {
     return $KIND_NAMES[$kind];
 }
 
-sub status    { return $_[0]{status} }
-sub kind      { return $_[0]{kind} }
-sub field     { return $_[0]{field} }
-sub reason    { return $_[0]{reason} }
-sub position  { return $_[0]{position} }
-sub expected  { return $_[0]{expected} }
-sub found     { return $_[0]{found} }
-sub kind_name { return $_[0]{kind_name} }
+sub status {
+    my ($self) = @_;
+    return $self->{status};
+}
+
+sub kind {
+    my ($self) = @_;
+    return $self->{kind};
+}
+## no critic (Subroutines::ProhibitBuiltinHomonyms) -- the name of the field is part of the API
+sub field {
+    my ($self) = @_;
+    return $self->{field};
+}
+
+sub reason {
+    my ($self) = @_;
+    return $self->{reason};
+}
+
+sub position {
+    my ($self) = @_;
+    return $self->{position};
+}
+
+sub expected {
+    my ($self) = @_;
+    return $self->{expected};
+}
+
+sub found {
+    my ($self) = @_;
+    return $self->{found};
+}
+
+sub kind_name {
+    my ($self) = @_;
+    return $self->{kind_name};
+}
 
 sub message {
     my ($self) = @_;
@@ -45,22 +77,22 @@ sub message {
     return $text;
 }
 
-package Math::RiceMath::Numconv::Error::Invalid;
+package Math::RiceMath::Numconv::Error::Invalid;    ## no critic (Modules::ProhibitMultiplePackages) -- one file holds all error classes
 use parent -norequire, 'Math::RiceMath::Numconv::Error';
 
-package Math::RiceMath::Numconv::Error::Length;
+package Math::RiceMath::Numconv::Error::Length;     ## no critic (Modules::ProhibitMultiplePackages) -- one file holds all error classes
 use parent -norequire, 'Math::RiceMath::Numconv::Error';
 
-package Math::RiceMath::Numconv::Error::Overflow;
+package Math::RiceMath::Numconv::Error::Overflow;    ## no critic (Modules::ProhibitMultiplePackages) -- one file holds all error classes
 use parent -norequire, 'Math::RiceMath::Numconv::Error';
 
-package Math::RiceMath::Numconv::Error::Null;
+package Math::RiceMath::Numconv::Error::Null;        ## no critic (Modules::ProhibitMultiplePackages) -- one file holds all error classes
 use parent -norequire, 'Math::RiceMath::Numconv::Error';
 
-package Math::RiceMath::Numconv::Error::Internal;
+package Math::RiceMath::Numconv::Error::Internal;    ## no critic (Modules::ProhibitMultiplePackages) -- one file holds all error classes
 use parent -norequire, 'Math::RiceMath::Numconv::Error';
 
-package Math::RiceMath::Numconv::Error::LibraryNotFound;
+package Math::RiceMath::Numconv::Error::LibraryNotFound;    ## no critic (Modules::ProhibitMultiplePackages) -- one file holds all error classes
 use parent -norequire, 'Math::RiceMath::Numconv::Error';
 
 1;

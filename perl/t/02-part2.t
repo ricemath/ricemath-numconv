@@ -8,6 +8,7 @@ use Math::RiceMath::Numconv qw(
     write_balanced_ternary parse_balanced_ternary write_roman parse_roman
     write_cardinal write_ordinal write_ordinal_number
 );
+use Carp       qw(croak);
 use File::Spec ();
 use FindBin    ();
 
@@ -69,9 +70,9 @@ is( $err->found,    3,                   'words: found size' );
 # Every exported name has POD.
 my $pm = File::Spec->catfile( $FindBin::Bin, File::Spec->updir(), 'lib', 'Math', 'RiceMath',
     'Numconv.pm' );
-open my $fh, '<', $pm or die "$pm: $!";
+open my $fh, '<', $pm or croak "$pm: $!";
 my $text = do { local $/ = undef; <$fh> };
-close $fh or die "$pm: $!";
+close $fh or croak "$pm: $!";
 for my $name (@Math::RiceMath::Numconv::EXPORT_OK) {
     like( $text, qr{^=head2 \s+ \Q$name\E $}xms, "POD for $name" );
 }

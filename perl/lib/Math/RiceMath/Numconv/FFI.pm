@@ -11,15 +11,15 @@ use Math::RiceMath::Numconv::Error ();
 
 our $VERSION = '0.0.0';
 
-package Math::RiceMath::Numconv::FFI::I128;
+package Math::RiceMath::Numconv::FFI::I128;    ## no critic (Modules::ProhibitMultiplePackages) -- one file holds the C records
 use FFI::Platypus::Record;
 record_layout_1( sint64 => 'high', uint64 => 'low' );
 
-package Math::RiceMath::Numconv::FFI::U128;
+package Math::RiceMath::Numconv::FFI::U128;    ## no critic (Modules::ProhibitMultiplePackages) -- one file holds the C records
 use FFI::Platypus::Record;
 record_layout_1( uint64 => 'high', uint64 => 'low' );
 
-package Math::RiceMath::Numconv::FFI::Detail;
+package Math::RiceMath::Numconv::FFI::Detail;    ## no critic (Modules::ProhibitMultiplePackages) -- one file holds the C records
 use FFI::Platypus::Record;
 record_layout_1(
     sint32 => 'kind',
@@ -31,7 +31,7 @@ record_layout_1(
     size_t => 'found',
 );
 
-package Math::RiceMath::Numconv::FFI;
+package Math::RiceMath::Numconv::FFI;            ## no critic (Modules::ProhibitMultiplePackages) -- one file holds the C records
 
 my %ERROR_CLASS = (
     1 => 'Invalid',
