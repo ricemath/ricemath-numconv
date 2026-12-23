@@ -315,4 +315,45 @@ else
   echo "SKIPPED: excel/tools/addin.mjs does not exist yet"
 fi
 
+XLL_CC=x86_64-w64-mingw32-gcc
+XLL_TARGET=x86_64-pc-windows-gnu
+xll_ready() {
+  command -v "$XLL_CC" >/dev/null 2>&1 || { echo "SKIPPED: $XLL_CC is not installed"; return 1; }
+  rustup target list --installed 2>/dev/null | grep -qx "$XLL_TARGET" || { echo "SKIPPED: rust target $XLL_TARGET is not installed"; return 1; }
+}
+XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -Icapi/include -Iexcel-xll/src"
+XLL_LIB="target/$XLL_TARGET/release/libricemath_numconv_capi.a"
+XLL_READY=0
+step "XLL: capi static library (windows-gnu)"
+if xll_ready; then
+  XLL_READY=1
+  cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-numconv-capi
+fi
+step "XLL: cross build with -Werror"
+if [ "$XLL_READY" = 1 ]; then
+  mkdir -p target/xll
+  XLL_NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-numconv-capi --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p' | tail -n 1 | sed 's/-lmsvcrt//; s/-lgcc_eh//; s/-lgcc//' || true)
+  [ -n "$XLL_NATIVE" ] || XLL_NATIVE="-lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt"
+  # shellcheck disable=SC2086
+  $XLL_CC $XLL_FLAGS -shared -static-libgcc excel-xll/src/xll.c "$XLL_LIB" $XLL_NATIVE -o target/xll/ricemath_numconv.xll
+  # shellcheck disable=SC2086
+  $XLL_CC $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $XLL_NATIVE -o target/xll/harness.exe
+else echo "SKIPPED: XLL build tools are missing"; fi
+step "XLL: clang-tidy and cppcheck"
+if [ "$XLL_READY" = 1 ]; then
+  MINGW_INC=$(echo | $XLL_CC -E -Wp,-v -xc - 2>&1 >/dev/null | sed -n 's/^ *\(\/.*mingw.*include\)$/\1/p' | head -n 1)
+  if have clang-tidy; then
+    clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- -std=c11 --target=x86_64-w64-mingw32 -isystem "$MINGW_INC" -Icapi/include -Iexcel-xll/src
+  fi
+  if have cppcheck; then
+    cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -D_WIN64 -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
+  fi
+else echo "SKIPPED: XLL build tools are missing"; fi
+step "XLL: UDF harness under wine"
+if [ "$XLL_READY" = 1 ] && have wine; then
+  cargo run --offline --locked $J --quiet -p ricemath-numconv-wasm --example fixture_results > target/xll/fixture_results.tsv
+  mkdir -p target/xll/wine target/xll/tmp
+  TMPDIR="$PWD/target/xll/tmp" XDG_RUNTIME_DIR="$PWD/target/xll/tmp" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_numconv.xll target/xll/fixture_results.tsv tests/fixtures
+else echo "SKIPPED: XLL harness needs the cross build tools and wine"; fi
+
 printf '\nGATE GREEN\n'
