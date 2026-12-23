@@ -55,7 +55,7 @@ static int docs_make_lines(HMODULE module, char lines[DOCS_LINES][DOCS_LINE_SIZE
 }
 
 /* Compare the example lines with the text block after the marker; print the first difference. */
-static void docs_compare(const char *document, char lines[DOCS_LINES][DOCS_LINE_SIZE])
+static void docs_compare(const char *document, const char lines[DOCS_LINES][DOCS_LINE_SIZE])
 {
     const char *marker = strstr(document, DOCS_MARKER);
     check(marker != NULL, "the document has the example marker");
