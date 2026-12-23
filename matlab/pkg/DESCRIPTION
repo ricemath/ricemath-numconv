@@ -1,0 +1,9 @@
+Name: ricemath-numconv
+Version: 0.0.0
+Date: 2026-12-23
+Author: Kevin J. Rice
+Maintainer: Kevin J. Rice
+Title: ricemath numconv
+Description: Roman numerals, English number words and number bases. Each function calls the C library of the numconv crate.
+License: MIT OR Apache-2.0
+Depends: octave (>= 8.0.0)

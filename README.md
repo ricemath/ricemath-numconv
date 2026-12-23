@@ -38,6 +38,9 @@ assert_eq!(parse_roman("MCMXCIV"), Ok(1994));
 The workspace includes a static and shared C library. See [the C API](docs/c-api.md) for the header, build steps, functions, and a complete example.
 
 A pure Go port of every function is in `go/` (package `numconv`, standard library only); see [docs/go.md](docs/go.md).
+- [Excel add-in](docs/excel.md)
+- MATLAB and Octave functions (`ricemath.numconv`): see [docs/matlab.md](docs/matlab.md).
+- [Excel XLL](docs/excel-xll.md)
 
 The Perl module `Math::RiceMath::Numconv` in `perl/` calls the C library with FFI::Platypus; see [docs/perl.md](docs/perl.md).
 
