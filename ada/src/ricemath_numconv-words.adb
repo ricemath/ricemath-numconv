@@ -10,20 +10,50 @@ is
    type Name_List is array (Natural range <>) of Name;
 
    Small : constant Name_List (0 .. 19) :=
-     ["zero        ", "one         ", "two         ", "three       ",
-      "four        ", "five        ", "six         ", "seven       ",
-      "eight       ", "nine        ", "ten         ", "eleven      ",
-      "twelve      ", "thirteen    ", "fourteen    ", "fifteen     ",
-      "sixteen     ", "seventeen   ", "eighteen    ", "nineteen    "];
+     ["zero        ",
+      "one         ",
+      "two         ",
+      "three       ",
+      "four        ",
+      "five        ",
+      "six         ",
+      "seven       ",
+      "eight       ",
+      "nine        ",
+      "ten         ",
+      "eleven      ",
+      "twelve      ",
+      "thirteen    ",
+      "fourteen    ",
+      "fifteen     ",
+      "sixteen     ",
+      "seventeen   ",
+      "eighteen    ",
+      "nineteen    "];
 
    Tens : constant Name_List (2 .. 9) :=
-     ["twenty      ", "thirty      ", "forty       ", "fifty       ",
-      "sixty       ", "seventy     ", "eighty      ", "ninety      "];
+     ["twenty      ",
+      "thirty      ",
+      "forty       ",
+      "fifty       ",
+      "sixty       ",
+      "seventy     ",
+      "eighty      ",
+      "ninety      "];
 
    Scales : constant Name_List (1 .. 12) :=
-     ["thousand    ", "million     ", "billion     ", "trillion    ",
-      "quadrillion ", "quintillion ", "sextillion  ", "septillion  ",
-      "octillion   ", "nonillion   ", "decillion   ", "undecillion "];
+     ["thousand    ",
+      "million     ",
+      "billion     ",
+      "trillion    ",
+      "quadrillion ",
+      "quintillion ",
+      "sextillion  ",
+      "septillion  ",
+      "octillion   ",
+      "nonillion   ",
+      "decillion   ",
+      "undecillion "];
 
    --  Output under construction.
    type Sink is record
@@ -83,8 +113,10 @@ is
          Emit (S, " ");
       end if;
       if Value >= 20 then
-         Word (S, Trim (Tens (Natural (Value / 10))),
-               Ordinal and then Value mod 10 = 0);
+         Word
+           (S,
+            Trim (Tens (Natural (Value / 10))),
+            Ordinal and then Value mod 10 = 0);
          Value := Value mod 10;
          if Value = 0 then
             return;
@@ -124,8 +156,7 @@ is
    begin
       if S.Len > Out_Buf'Length then
          Result :=
-           (Ok  => False,
-            Err => Length_Error ("out", S.Len, Out_Buf'Length));
+           (Ok => False, Err => Length_Error ("out", S.Len, Out_Buf'Length));
       else
          Out_Buf (Out_Buf'First .. Out_Buf'First + S.Len - 1) :=
            S.Text (1 .. S.Len);
