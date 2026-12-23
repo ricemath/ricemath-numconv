@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 190" width="600" height="190" font-family="sans-serif" font-size="14" fill="currentColor">
+<title>MCMXCIV split into four parts that add to 1994</title>
+<desc>The Roman numeral MCMXCIV is split into the parts M, CM, XC and IV. Their values 1000, 900, 90 and 4 add up to 1994. The function write_roman builds the text from such parts and parse_roman reads it back.</desc>
+<text x="300" y="22" text-anchor="middle">A smaller letter before a larger one is taken away from it.</text>
+<g fill="none" stroke="#6b8fc4" stroke-width="2">
+<rect x="20" y="40" width="100" height="50" rx="6"/>
+<rect x="160" y="40" width="130" height="50" rx="6"/>
+<rect x="310" y="40" width="130" height="50" rx="6"/>
+<rect x="460" y="40" width="120" height="50" rx="6"/>
+</g>
+<g text-anchor="middle">
+<g font-size="26" font-weight="bold">
+<text x="70" y="75">M</text><text x="225" y="75">CM</text><text x="375" y="75">XC</text><text x="520" y="75">IV</text>
+</g>
+<text x="70" y="115">1000</text>
+<text x="225" y="115">1000 − 100 = 900</text>
+<text x="375" y="115">100 − 10 = 90</text>
+<text x="520" y="115">5 − 1 = 4</text>
+<text x="300" y="160" font-size="16">1000 + 900 + 90 + 4 = 1994, written MCMXCIV</text>
+</g>
+</svg>

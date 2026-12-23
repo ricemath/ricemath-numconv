@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" width="680" height="340" font-family="sans-serif" font-size="14" fill="currentColor">
+<title>Map of the functions: numbers on the left, text on the right</title>
+<desc>Three groups of functions. Each write function turns a number into text. Each parse function turns text back into a number. Roman numerals use a u16 and a string. English words use an i128 or u128 and a byte buffer. Digits in a base use an i128 and a byte buffer. Illustration, not to scale.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6b8fc4"/></marker></defs>
+<g fill="none" stroke="#6b8fc4" stroke-width="2">
+<rect x="10" y="40" width="110" height="285" rx="8"/>
+<rect x="560" y="40" width="110" height="285" rx="8"/>
+<line x1="125" y1="132" x2="555" y2="132" stroke-dasharray="4 4"/>
+<line x1="125" y1="232" x2="555" y2="232" stroke-dasharray="4 4"/>
+</g>
+<g text-anchor="middle" font-weight="bold">
+<text x="65" y="28">number</text><text x="615" y="28">text</text>
+<text x="65" y="90">u16</text><text x="65" y="190">i128, u128</text><text x="65" y="290">i128</text>
+<text x="615" y="90">Roman</text><text x="615" y="190">English words</text><text x="615" y="290">digits</text>
+</g>
+<g text-anchor="middle">
+<text x="340" y="62">write_roman</text>
+<text x="340" y="112">parse_roman</text>
+<text x="340" y="150">write_cardinal, write_ordinal,</text>
+<text x="340" y="168">write_ordinal_number</text>
+<text x="340" y="212">parse_cardinal (reads write_cardinal text)</text>
+<text x="340" y="250">write_radix, write_negative_radix,</text>
+<text x="340" y="268">write_balanced_ternary</text>
+<text x="340" y="312">parse_radix, parse_negative_radix,</text>
+<text x="340" y="330">parse_balanced_ternary</text>
+</g>
+<g stroke="#6b8fc4" stroke-width="2" fill="none" marker-end="url(#a)">
+<line x1="125" y1="72" x2="555" y2="72"/>
+<line x1="555" y1="90" x2="125" y2="90"/>
+<line x1="125" y1="175" x2="555" y2="175"/>
+<line x1="555" y1="190" x2="125" y2="190"/>
+<line x1="125" y1="275" x2="555" y2="275"/>
+<line x1="555" y1="290" x2="125" y2="290"/>
+</g>
+</svg>
