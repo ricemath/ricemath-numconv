@@ -44,7 +44,8 @@ static int32_t mex_call_write_balanced_ternary(const MexArg *args, uint8_t *out,
 }
 
 static int32_t mex_call_parse_roman(const uint8_t *input, size_t length,
-                                    const MexArg *args, MexArg *result, RmDetail *detail)
+                                    const MexArg *args, MexArg *result,
+                                    RmDetail *detail)
 {
     (void)args;
     uint16_t out = 0;
@@ -54,7 +55,8 @@ static int32_t mex_call_parse_roman(const uint8_t *input, size_t length,
 }
 
 static int32_t mex_call_parse_cardinal(const uint8_t *input, size_t length,
-                                    const MexArg *args, MexArg *result, RmDetail *detail)
+                                    const MexArg *args, MexArg *result,
+                                    RmDetail *detail)
 {
     (void)args;
     RmI128 out = {0, 0};
@@ -65,7 +67,8 @@ static int32_t mex_call_parse_cardinal(const uint8_t *input, size_t length,
 }
 
 static int32_t mex_call_parse_radix(const uint8_t *input, size_t length,
-                                    const MexArg *args, MexArg *result, RmDetail *detail)
+                                    const MexArg *args, MexArg *result,
+                                    RmDetail *detail)
 {
     RmI128 out = {0, 0};
     const int32_t status = rm_numconv_parse_radix(input, length, mex_u32(&args[0]), &out, detail);
@@ -75,7 +78,8 @@ static int32_t mex_call_parse_radix(const uint8_t *input, size_t length,
 }
 
 static int32_t mex_call_parse_negative_radix(const uint8_t *input, size_t length,
-                                    const MexArg *args, MexArg *result, RmDetail *detail)
+                                    const MexArg *args, MexArg *result,
+                                    RmDetail *detail)
 {
     RmI128 out = {0, 0};
     const int32_t status = rm_numconv_parse_negative_radix(input, length, mex_u32(&args[0]), &out, detail);
@@ -85,7 +89,8 @@ static int32_t mex_call_parse_negative_radix(const uint8_t *input, size_t length
 }
 
 static int32_t mex_call_parse_balanced_ternary(const uint8_t *input, size_t length,
-                                    const MexArg *args, MexArg *result, RmDetail *detail)
+                                    const MexArg *args, MexArg *result,
+                                    RmDetail *detail)
 {
     (void)args;
     RmI128 out = {0, 0};

@@ -13,6 +13,7 @@ import difflib
 import re
 import sys
 from pathlib import Path
+from typing import NoReturn
 
 ROOT = Path(__file__).resolve().parents[2]
 HEADER = ROOT / "capi" / "include" / "ricemath_numconv.h"
@@ -145,7 +146,8 @@ def c_wrapper(func: Func) -> str:
     unused = "" if func.args else "    (void)args;\n"
     return (
         f"static int32_t mex_call_{func.name}(const uint8_t *input, size_t length,\n"
-        "                                    const MexArg *args, MexArg *result, RmDetail *detail)\n"
+        "                                    const MexArg *args, MexArg *result,\n"
+        "                                    RmDetail *detail)\n"
         "{\n"
         f"{unused}"
         f"    {CTYPE[func.result]} out = {init};\n"
@@ -245,6 +247,7 @@ def version_text() -> str:
 
 
 def generate() -> dict[str, str]:
+    """Return every generated file as a path and its text."""
     funcs, _ = parse_header()
     files = {"ricemath_numconv_mex_table.h": table_text(funcs)}
     files["miss_hit.cfg"] = "enable: false\n"
@@ -255,12 +258,14 @@ def generate() -> dict[str, str]:
 
 
 def existing() -> set[str]:
+    """Return the paths of the files under matlab/generated/."""
     if not OUT.is_dir():
         return set()
     return {str(p.relative_to(OUT)) for p in OUT.rglob("*") if p.is_file()}
 
 
 def check() -> int:
+    """Compare the generated files with the files on disk."""
     want = generate()
     bad = False
     for rel in sorted(set(want) | existing()):
@@ -282,6 +287,7 @@ def check() -> int:
 
 
 def write() -> int:
+    """Write the generated files."""
     want = generate()
     for rel in existing() - set(want):
         (OUT / rel).unlink()
@@ -293,6 +299,7 @@ def write() -> int:
 
 
 def main(argv: list[str]) -> int:
+    """Run the command line."""
     if argv == ["--check"]:
         return check()
     if argv == ["--list"]:
