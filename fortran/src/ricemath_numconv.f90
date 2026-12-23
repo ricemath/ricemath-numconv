@@ -265,7 +265,7 @@ contains
       allocate(buf(needed))
     end do
     if (rc == 0) then
-      allocate(character(len=int(needed)) :: text)
+      text = repeat(" ", int(needed))
       do i = 1, int(needed)
         text(i:i) = buf(i)
       end do
