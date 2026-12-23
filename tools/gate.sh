@@ -226,11 +226,7 @@ if have_go "Go cross builds"; then
 fi
 
 step "Ada: build with warnings as errors (ada/)"
-for tool in gnat gprbuild gnatformat gnatcheck gnatprove aunit_gpr; do
-  if [ "$tool" = aunit_gpr ]; then
-    gprls -P aunit >/dev/null 2>&1 || { echo "AUnit is required for the Ada tests and is not installed"; exit 1; }
-    continue
-  fi
+for tool in gnat gprbuild gnatformat gnatcheck gnatprove; do
   command -v "$tool" >/dev/null || { echo "$tool is required for the Ada steps and is not installed"; exit 1; }
 done
 ADA_OBJ="$PWD/target/ada"
@@ -243,7 +239,7 @@ step "Ada: gnatcheck with ada/gnatcheck.rules"
 step "Ada: gnatprove level 2, silver"
 (cd ada && gnatprove -q -P ricemath_numconv.gpr "-XRICEMATH_ADA_OBJ=$ADA_OBJ" --level=2 --mode=silver --warnings=error -j 2)
 step "Ada: AUnit tests"
-gprbuild -q -P ada/tests.gpr "-XRICEMATH_ADA_OBJ=$ADA_OBJ"
+gprbuild -q -P ada/tests.gpr "-XRICEMATH_ADA_OBJ=$ADA_OBJ" || { echo "AUnit is required for the Ada tests and the test build failed"; exit 1; }
 "$ADA_OBJ/test_runner" | tee "$ADA_OBJ/test.out"
 grep -q 'OK' "$ADA_OBJ/test.out"
 
