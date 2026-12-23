@@ -153,10 +153,9 @@ def c_entry(func: Func) -> str:
     types += ["MEX_NONE"] * (2 - len(types))
     writer = f"mex_call_{func.name}" if func.kind == "WRITER" else "NULL"
     parser = f"mex_call_{func.name}" if func.kind == "PARSER" else "NULL"
-    return (
-        f'    {{"{func.name}", MEX_{func.kind}, {len(func.args)}U, [types0], '
-        f"MEX_{func.result}, {writer}, {parser}}},\n"
-    ).replace("[types0]", "{" + types[0] + ", " + types[1] + "}")
+    head = '    {"' + func.name + '", ' + f"{len(func.args)}U, {writer}, {parser}, "
+    tail = f"MEX_{func.kind}, MEX_{func.result}, " + "{" + ", ".join(types) + "}},\n"
+    return head + tail
 
 
 def table_text(funcs: list[Func]) -> str:
