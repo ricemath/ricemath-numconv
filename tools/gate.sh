@@ -3,7 +3,7 @@
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
 # "GATE GREEN".
 set -euo pipefail
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+export PATH="$HOME/.local/rlang/bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
@@ -63,6 +63,14 @@ step "Python wheel: offline build, coverage, fixture replay and four threads"
 cargo build --offline --locked $J --release -p ricemath-numconv-capi
 python3 -I python/build_backend.py target/python-wheel
 for wheel in target/python-wheel/*.whl; do python3 -I python/tests/run_tests.py "$wheel"; done
+step "R package: install, fixture replay, errors and examples"
+command -v R >/dev/null || { echo "R is required"; exit 1; }
+command -v Rscript >/dev/null || { echo "Rscript is required"; exit 1; }
+Rscript -e 'stopifnot(requireNamespace("testthat", quietly = TRUE))'
+export NUMCONV_ROOT="$PWD"
+mkdir -p target/r-library
+R CMD INSTALL --preclean --clean --library=target/r-library r
+R_LIBS="$PWD/target/r-library" Rscript r/tests/run-tests.R
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 

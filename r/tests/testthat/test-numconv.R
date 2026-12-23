@@ -6,7 +6,7 @@ test_that("Given header functions, when fixtures replay, then results agree", {
   seen <- character()
   for (i in seq_len(nrow(rows))) {
     row <- rows[i, ]
-    args <- strsplit(row$args, ";", fixed = TRUE)[[1]]
+    args <- if (row$args == "") "" else strsplit(row$args, ";", fixed = TRUE)[[1]]
     if (startsWith(row[["function"]], "parse_")) {
       expect_error(do.call(get(row[["function"]]), as.list(args)), row$error)
       seen <- c(seen, row[["function"]])
