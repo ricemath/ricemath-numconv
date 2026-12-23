@@ -67,6 +67,10 @@ step "R package: install, fixture replay, errors and examples"
 command -v R >/dev/null || { echo "R is required"; exit 1; }
 command -v Rscript >/dev/null || { echo "Rscript is required"; exit 1; }
 Rscript -e 'stopifnot(requireNamespace("testthat", quietly = TRUE))'
+if have gcc; then
+  R_INCLUDE=$(Rscript -e 'cat(R.home("include"))')
+  gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -isystem "$R_INCLUDE" -I capi/include -fsyntax-only r/src/numconv.c
+fi
 export NUMCONV_ROOT="$PWD"
 mkdir -p target/r-library
 R CMD INSTALL --preclean --clean --library=target/r-library r

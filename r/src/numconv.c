@@ -120,7 +120,7 @@ void R_init_rmathnumconv(DllInfo *dll);
 void R_init_rmathnumconv(DllInfo *dll)
 {
     static const R_CallMethodDef methods[] = {
-        {"convert", (DL_FUNC)&convert, 3},
+        {"convert", (DL_FUNC)(void (*)(void))&convert, 3},
         {NULL, NULL, 0}
     };
     R_registerRoutines(dll, NULL, methods, NULL, NULL);
