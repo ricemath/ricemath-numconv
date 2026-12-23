@@ -5,12 +5,12 @@ import * as wrapper from "../../wasm/js/index.js";
 import { engine, setEngine } from "../src/engine.ts";
 import * as fns from "../src/functions.ts";
 
-test("engine() before setEngine throws", (): void => {
+await test("engine() before setEngine throws", (): void => {
   assert.throws(() => engine(), /not loaded/);
 });
 
-test("functions equal the wrapper", (): void => {
-  const path = process.env["RICEMATH_NUMCONV_WASM"];
+await test("functions equal the wrapper", (): void => {
+  const path = process.env.RICEMATH_NUMCONV_WASM;
   assert.ok(path !== undefined && path !== "", "RICEMATH_NUMCONV_WASM is not set");
   wrapper.initSync(readFileSync(path));
   setEngine({ f64: wrapper });
@@ -35,7 +35,7 @@ test("functions equal the wrapper", (): void => {
   assert.equal(rows, 7);
 });
 
-test("invalid input throws #NUM! naming the input", (): void => {
+await test("invalid input throws #NUM! naming the input", (): void => {
   assert.throws(() => fns.writeRadix(1.5, 10), /#NUM!.*value/);
   assert.throws(() => fns.writeRadix(10, 99), /#NUM!.*base/);
   assert.throws(() => fns.parseCardinal("not a number"), /#NUM!/);
