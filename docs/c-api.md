@@ -117,6 +117,7 @@ Platforms:
 - Linux x86_64 and aarch64 (`.tar.gz`)
 - macOS x86_64 and aarch64 (`.tar.gz`)
 - Windows x86_64 (`.zip`, with the import library `ricemath_numconv_capi.dll.lib`)
+- Windows aarch64 (`.zip`, with the import library `ricemath_numconv_capi.dll.lib`)
 
 Steps:
 
