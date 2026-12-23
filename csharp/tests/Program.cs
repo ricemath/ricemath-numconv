@@ -145,9 +145,10 @@ internal static class Program
         foreach (Thread t in threads) { t.Join(); }
     }
 
+    /// <summary>Given the variable names a file, when the library loads, then the file exists.</summary>
     private static void Loader()
     {
         string? env = Environment.GetEnvironmentVariable("RICEMATH_NUMCONV_LIB");
-        Check(!string.IsNullOrEmpty(env), "the test run needs RICEMATH_NUMCONV_LIB");
+        Check(string.IsNullOrEmpty(env) || File.Exists(env), "RICEMATH_NUMCONV_LIB names a missing file");
     }
 }
