@@ -17,6 +17,7 @@ end
 %! mkdir(work);
 %! [old_prefix, old_arch] = pkg('prefix');
 %! old_list = pkg('local_list');
+%! old_path = path();
 %! unwind_protect
 %!   tarball = build_pkg(fullfile(work, 'out'), mex_file);
 %!   assert(exist(tarball, 'file') == 2);
@@ -38,6 +39,7 @@ end
 %!   end_try_catch
 %!   pkg('prefix', old_prefix, old_arch);
 %!   pkg('local_list', old_list);
+%!   path(old_path);
 %!   confirm_recursive_rmdir(false, 'local');
 %!   rmdir(work, 's');
 %! end_unwind_protect
