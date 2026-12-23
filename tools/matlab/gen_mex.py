@@ -192,7 +192,7 @@ def wrapper_text(func: Func) -> str:
         result = "text"
     arglist = ", ".join(names)
     lines = [
-        f"function {result} = {func.name}({arglist})",
+        f"function [{result}, err] = {func.name}({arglist})",
         f"%{func.name.upper()} {SUMMARY.get(func.name, func.name)}",
         f"%   {result} = ricemath.numconv.{func.name}({arglist})",
         "%",
@@ -217,13 +217,21 @@ def wrapper_text(func: Func) -> str:
         lines.append("%     value  decimal digit text (cell array of it for an array input)")
     lines += [
         "%",
+        "%     err    [] on success, or a struct (two-output form only)",
+        "%",
         "%   Errors:",
-        "%     ricemath:numconv:<kind> with the detail text of the C library;",
+        "%     One output: ricemath:numconv:<kind> with the detail text of the C library;",
         "%     kind is invalid, length, overflow, null or internal.",
+        "%     Two outputs: no error is thrown for a C status; result is [] and err holds",
+        "%     status, kind_name, message and the detail field (argument).",
         "%",
         f"%   {COPYRIGHT}",
         "",
-        f"    {result} = ricemath_numconv_call('{func.name}', {arglist});",
+        "    if nargout < 2",
+        f"        {result} = ricemath_numconv_call('{func.name}', {arglist});",
+        "    else",
+        f"        [{result}, err] = ricemath_numconv_call('{func.name}', {arglist});",
+        "    end",
         "end",
         "",
     ]

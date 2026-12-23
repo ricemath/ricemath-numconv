@@ -1,4 +1,4 @@
-function value = parse_balanced_ternary(text)
+function [value, err] = parse_balanced_ternary(text)
 %PARSE_BALANCED_TERNARY Read a whole number written in balanced ternary.
 %   value = ricemath.numconv.parse_balanced_ternary(text)
 %
@@ -9,11 +9,19 @@ function value = parse_balanced_ternary(text)
 %   Outputs:
 %     value  decimal digit text (cell array of it for an array input)
 %
+%     err    [] on success, or a struct (two-output form only)
+%
 %   Errors:
-%     ricemath:numconv:<kind> with the detail text of the C library;
+%     One output: ricemath:numconv:<kind> with the detail text of the C library;
 %     kind is invalid, length, overflow, null or internal.
+%     Two outputs: no error is thrown for a C status; result is [] and err holds
+%     status, kind_name, message and the detail field (argument).
 %
 %   Copyright (c) 2026 Kevin J. Rice
 
-    value = ricemath_numconv_call('parse_balanced_ternary', text);
+    if nargout < 2
+        value = ricemath_numconv_call('parse_balanced_ternary', text);
+    else
+        [value, err] = ricemath_numconv_call('parse_balanced_ternary', text);
+    end
 end
