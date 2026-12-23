@@ -32,8 +32,10 @@ for my $row ( @{$rows} ) {
     push @diff, "$name: want $want_status $want_result $want_detail, got $status $result $detail";
 }
 my $first = $#diff < 9 ? $#diff : 9;
-is( scalar @diff, 0, 'every R line has the same status, result bits and detail field' )
-    or note $_ for @diff[ 0 .. $first ];
+my $same = is( scalar @diff, 0, 'every R line has the same status, result bits and detail field' );
+if ( !$same ) {
+    note $_ for @diff[ 0 .. $first ];
+}
 my $n_diff = scalar @diff;
 note "replayed $count lines, $n_diff differences";
 
