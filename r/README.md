@@ -4,7 +4,7 @@ Turn whole numbers into text and text back into whole numbers.
 Write Roman numerals, English names, and digits in many bases.
 All values and bases have no units.
 
-Languages: [Rust](../docs/pages/functions.md) | [C](../docs/c-api.md) | [Python](../python/README.md) | [R](../r/README.md) | [Java](../java/README.md)
+Languages: [Rust](../docs/pages/functions.md) | [C](../docs/c-api.md) | [Python](../python/README.md) | R
 
 ## Install
 
