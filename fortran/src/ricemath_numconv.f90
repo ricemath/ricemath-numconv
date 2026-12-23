@@ -260,9 +260,10 @@ contains
       case default
         rc = c_write_balanced_ternary(to_c(value), buf, int(size(buf), c_size_t), needed, detail)
       end select
-      if (rc /= 0 .or. needed <= size(buf)) exit
+      if (rc == 0) exit
+      if (rc /= 2 .or. detail%expected <= int(size(buf), c_size_t)) exit
       deallocate(buf)
-      allocate(buf(needed))
+      allocate(buf(detail%expected))
     end do
     if (rc == 0) then
       text = repeat(" ", int(needed))
