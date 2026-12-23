@@ -1,0 +1,2 @@
+PKG_CPPFLAGS = -I"$(NUMCONV_ROOT)/capi/include"
+PKG_LIBS = "$(NUMCONV_ROOT)/target/release/libricemath_numconv_capi.a" -ldl -lpthread -lm
