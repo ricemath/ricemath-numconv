@@ -1,3 +1,4 @@
 - Plan: add Ricemath_Numconv.Roman and .Words (spec+body each), plus Roman_Tests and Words_Tests, wired into numconv_suite.
 - These modules use no floats: no generic Real, no f32 replay is possible; replay is exact text compare (tolerance 0).
 - Errors are values; buffer writers build in a local buffer, then copy, so a short buffer stays unchanged.
+- Packages and tests written, 24 AUnit tests pass; running gate.

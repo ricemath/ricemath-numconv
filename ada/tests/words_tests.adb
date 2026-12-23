@@ -124,26 +124,41 @@ package body Words_Tests is
          Assert (Got = R, "extra room");
          Assert (Extra (1 .. R.Len) = Full (1 .. R.Len), "text");
          Assert
-           (Extra (R.Len + 1 .. R.Len + 3) = [others => Character'Val (165)],
+           (Extra (R.Len + 1 .. R.Len + 3) = String'(1 .. 3 => Character'Val (165)),
             "tail unchanged");
       end;
    end Check_Short;
 
+   type Arg_List is array (Positive range <>) of access constant String;
+
+   Z   : aliased constant String := "0";
+   One : aliased constant String := "1";
+   M1  : aliased constant String := "-1";
+   T21 : aliased constant String := "21";
+   H   : aliased constant String := "100";
+   K   : aliased constant String := "1000";
+   K1  : aliased constant String := "1001";
+   Umx : aliased constant String :=
+     "340282366920938463463374607431768211455";
+   Imn : aliased constant String :=
+     "-170141183460469231731687303715884105728";
+   Imx : aliased constant String :=
+     "170141183460469231731687303715884105727";
+
+   Unsigned_Args : constant Arg_List := [Z'Access, One'Access, T21'Access,
+                                         H'Access, K'Access, K1'Access,
+                                         Umx'Access];
+   Signed_Args   : constant Arg_List := [Z'Access, M1'Access, T21'Access,
+                                         Imn'Access, Imx'Access];
+
    procedure Short_Buffers (T : in out Fixture) is
       pragma Unreferenced (T);
    begin
-      for Arg of [new String'("0"), new String'("1"), new String'("21"),
-                  new String'("100"), new String'("1000"),
-                  new String'("1001"),
-                  new String'("340282366920938463463374607431768211455")]
-      loop
+      for Arg of Unsigned_Args loop
          Check_Short (Ordinal, Arg.all);
          Check_Short (Number, Arg.all);
       end loop;
-      for Arg of [new String'("0"), new String'("-1"), new String'("21"),
-                  new String'("-170141183460469231731687303715884105728"),
-                  new String'("170141183460469231731687303715884105727")]
-      loop
+      for Arg of Signed_Args loop
          Check_Short (Cardinal, Arg.all);
       end loop;
    end Short_Buffers;

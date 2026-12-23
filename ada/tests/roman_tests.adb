@@ -11,6 +11,10 @@ package body Roman_Tests is
 
    Many_M : constant String := Ada.Strings.Fixed."*" (70_000, 'M');
 
+   type U16_List is array (Positive range <>) of U16;
+
+   Bad_Values : constant U16_List := [0, 4000, U16'Last];
+
    function Written (V : U16) return String is
       Buf : String (1 .. 32) := [others => '#'];
       R   : Text_Result;
@@ -63,7 +67,7 @@ package body Roman_Tests is
       Buf : String (1 .. 32);
       R   : Text_Result;
    begin
-      for V of [U16 (0), 4000, U16'Last] loop
+      for V of Bad_Values loop
          Write_Roman (V, Buf, R);
          Assert
            (not R.Ok and then R.Err.Kind = Invalid_Input
