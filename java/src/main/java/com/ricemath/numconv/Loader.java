@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import java.util.Locale;
 
 /** Finds the C library. Order: system property, environment variable, jar, system path. */
+@SuppressWarnings("restricted")
 final class Loader {
     static final String PROPERTY = "ricemath.numconv.lib";
     static final String ENVIRONMENT = "RICEMATH_NUMCONV_LIB";

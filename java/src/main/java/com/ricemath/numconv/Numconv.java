@@ -20,6 +20,7 @@ import java.util.Map;
  * Every method uses its own confined arena and keeps no memory after the call, so the methods
  * are safe to call from more than one thread. A failure throws {@link NumconvException}.
  */
+@SuppressWarnings("restricted")
 public final class Numconv {
     private static final BigInteger I128_MIN = BigInteger.ONE.shiftLeft(127).negate();
     private static final BigInteger I128_MAX = BigInteger.ONE.shiftLeft(127).subtract(BigInteger.ONE);
