@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Add-in manifest. The URLs on https://localhost:3000/ are a sideload placeholder:
+     serve the build folder there, or replace the host before you publish. -->
+<OfficeApp
+  xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+  xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
+  xsi:type="TaskPaneApp"
+>
+  <Id>7b1e4c52-3f0a-4d6e-9a25-5c8d1e0f6a37</Id>
+  <Version>0.1.0.0</Version>
+  <ProviderName>ricemath</ProviderName>
+  <DefaultLocale>en-US</DefaultLocale>
+  <DisplayName DefaultValue="Numconv" />
+  <Description DefaultValue="Numbers as text and back: Roman numerals, English words, digits in any base." />
+  <Hosts>
+    <Host Name="Workbook" />
+  </Hosts>
+  <Requirements>
+    <Sets DefaultMinVersion="1.1">
+      <Set Name="CustomFunctionsRuntime" MinVersion="1.1" />
+      <Set Name="SharedRuntime" MinVersion="1.1" />
+    </Sets>
+  </Requirements>
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://localhost:3000/excel/src/functions.html" />
+  </DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+  <VersionOverrides
+    xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
+    xsi:type="VersionOverridesV1_0"
+  >
+    <Hosts>
+      <Host xsi:type="Workbook">
+        <Runtimes>
+          <Runtime resid="Functions.Page" lifetime="long" />
+        </Runtimes>
+        <AllFormFactors>
+          <ExtensionPoint xsi:type="CustomFunctions">
+            <Script>
+              <SourceLocation resid="Functions.Script" />
+            </Script>
+            <Page>
+              <SourceLocation resid="Functions.Page" />
+            </Page>
+            <Metadata>
+              <SourceLocation resid="Functions.Metadata" />
+            </Metadata>
+            <Namespace resid="Functions.Namespace" />
+          </ExtensionPoint>
+        </AllFormFactors>
+      </Host>
+    </Hosts>
+    <Resources>
+      <bt:Urls>
+        <bt:Url id="Functions.Script" DefaultValue="https://localhost:3000/excel/src/register.js" />
+        <bt:Url id="Functions.Page" DefaultValue="https://localhost:3000/excel/src/functions.html" />
+        <bt:Url
+          id="Functions.Metadata"
+          DefaultValue="https://localhost:3000/excel/generated/functions.json"
+        />
+      </bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="Functions.Namespace" DefaultValue="NUMCONV" />
+      </bt:ShortStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>
