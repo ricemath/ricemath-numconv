@@ -359,7 +359,8 @@ static XLOPER12 *shape_num_base_text(WriteBaseFn function, double value, double 
 #define XLL_PARAMS_TEXT_NUM const XLOPER12 *text
 #define XLL_PARAMS_TEXT_BASE_NUM const XLOPER12 *text, double base
 #define XLL_PARAMS_NUM_BASE_TEXT double value, double base
-#define XLL_PROTO(fn, shape) XLL_EXPORT XLOPER12 *xll_##fn(XLL_PARAMS_##shape)
+#define XLL_NAME(fn) xll_##fn
+#define XLL_PROTO(fn, shape) XLL_EXPORT XLOPER12 *XLL_NAME(fn)(XLL_PARAMS_##shape)
 
 #define XLL_UDF(fn, name, shape, help) XLL_PROTO(fn, shape);
 XLL_UDF_LIST
