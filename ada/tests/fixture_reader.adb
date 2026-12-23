@@ -3,6 +3,7 @@ with Ada.Text_IO;
 package body Fixture_Reader is
 
    use Ada.Strings.Unbounded;
+   use type Ada.Containers.Count_Type;
 
    function Split
      (Text : String; Sep : Character) return String_Vectors.Vector
