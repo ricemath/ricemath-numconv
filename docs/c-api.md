@@ -152,3 +152,28 @@ Output:
 ```text
 MCMXCIV
 ```
+
+## Fixture results file
+
+The program `wasm/examples/fixture_results.rs` prints the result of the Rust core for each row of `tests/fixtures/values.tsv`. Run it from the repository root:
+
+```sh
+cargo run --offline --locked --quiet -p ricemath-numconv-wasm --example fixture_results
+```
+
+The other language rows replay the fixtures and compare their results with this output.
+
+Each `R` line has eight fields, separated by tabs:
+
+1. `R`.
+2. The type: `f64`, `f32`, or `text` for a function with text or integers only.
+3. The function number: the position of the function name in the sorted list of the function names of the fixture file, from 0.
+4. `name:case`. When a row has no case name, the case is the line number of the fixture row.
+5. The arguments, separated by commas.
+6. The results, separated by commas.
+7. The C status number. 0 is success.
+8. The name of the detail field that the C function sets, or `-`.
+
+A floating-point number is its bits as 16 (`f64`) or 8 (`f32`) hexadecimal digits. An integer is `i` and its decimal digits. A text is `t` and its UTF-8 bytes as hexadecimal digits. A complex number is two numbers. A slice argument is `n` and its length, then its elements. An empty list is `-`.
+
+The last line is `END` and the number of `R` lines. A fixture row that no public Rust function can run is listed by name, with the reason, in the constant `EXCEPTIONS` of the program. That list is empty now. The program ends with a failure status when a result differs from the fixture value.
