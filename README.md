@@ -42,6 +42,8 @@ A pure Go port of every function is in `go/` (package `numconv`, standard librar
 - MATLAB and Octave functions (`ricemath.numconv`): see [docs/matlab.md](docs/matlab.md).
 - [Excel XLL](docs/excel-xll.md)
 
+The Perl module `Math::RiceMath::Numconv` in `perl/` calls the C library with FFI::Platypus; see [docs/perl.md](docs/perl.md).
+
 ## WebAssembly package
 
 The `wasm/` crate builds for `wasm32-unknown-unknown` without wasm-bindgen. `wasm/js/` has the ES module, its types and `package.json` for `@ricemath/numconv`. See [its page](wasm/js/README.md).
