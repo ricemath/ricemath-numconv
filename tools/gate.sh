@@ -4,6 +4,7 @@
 # "GATE GREEN".
 set -euo pipefail
 export PATH="$HOME/.local/rlang/bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; fi
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
@@ -224,6 +225,24 @@ if have_go "Go cross builds"; then
   done
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
+
+step "Ada: build with warnings as errors (ada/)"
+for tool in gnat gprbuild gnatformat gnatcheck gnatprove; do
+  command -v "$tool" >/dev/null || { echo "$tool is required for the Ada steps and is not installed"; exit 1; }
+done
+ADA_OBJ="$PWD/target/ada"
+mkdir -p "$ADA_OBJ"
+gprbuild -q -P ada/ricemath_numconv.gpr "-XRICEMATH_ADA_OBJ=$ADA_OBJ"
+step "Ada: gnatformat --check"
+(cd ada && gnatformat --check -P ricemath_numconv.gpr "-XRICEMATH_ADA_OBJ=$ADA_OBJ")
+step "Ada: gnatcheck with ada/gnatcheck.rules"
+(cd ada && gnatcheck -q -P ricemath_numconv.gpr "-XRICEMATH_ADA_OBJ=$ADA_OBJ" -rules -from=gnatcheck.rules)
+step "Ada: gnatprove level 2, silver"
+(cd ada && gnatprove -q -P ricemath_numconv.gpr "-XRICEMATH_ADA_OBJ=$ADA_OBJ" --level=2 --mode=silver --warnings=error -j 2)
+step "Ada: AUnit tests"
+gprbuild -q -P ada/tests.gpr "-XRICEMATH_ADA_OBJ=$ADA_OBJ" || { echo "AUnit is required for the Ada tests and the test build failed"; exit 1; }
+"$ADA_OBJ/test_runner" | tee "$ADA_OBJ/test.out"
+grep -q 'OK' "$ADA_OBJ/test.out"
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
