@@ -134,6 +134,9 @@ static int is_text(const XLOPER12 *cell, const char *expected)
 /* The replay is a second source file of the harness; the gate compiles harness.c alone. */
 #include "replay.c" // NOLINT(bugprone-suspicious-include): the gate builds one unit
 
+/* The document check is a third source file of the harness, for the same reason. */
+#include "docs.c" // NOLINT(bugprone-suspicious-include): the gate builds one unit
+
 static void check_row(const char *procedure, const char *type_text, const char *excel_name)
 {
     size_t seen = 0;
@@ -333,6 +336,7 @@ int main(int argc, char **argv)
             check_registration();
             check_udfs(module);
             run_replay(module, argv[2]);
+            check_docs(module, "docs/excel-xll.md");
             check_exports(argv[3]);
         }
     }
