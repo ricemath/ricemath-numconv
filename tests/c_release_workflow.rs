@@ -67,3 +67,34 @@ fn only_a_tag_publishes() {
             .contains("gh release")
     );
 }
+
+#[test]
+fn six_targets_in_build_matrix_and_publish_list() {
+    let text = workflow();
+    let targets = [
+        "x86_64-unknown-linux-gnu",
+        "aarch64-unknown-linux-gnu",
+        "x86_64-apple-darwin",
+        "aarch64-apple-darwin",
+        "x86_64-pc-windows-msvc",
+        "aarch64-pc-windows-msvc",
+    ];
+    let build = text
+        .split("\n  build:")
+        .nth(1)
+        .unwrap()
+        .split("\n  release:")
+        .next()
+        .unwrap();
+    let release = text.split("\n  release:").nth(1).unwrap();
+    for target in targets {
+        assert!(build.contains(&format!("- target: {target}")), "{target}");
+        assert!(release.contains(target), "{target}");
+    }
+    assert_eq!(build.matches("- target: ").count(), 6);
+    assert!(build.contains("os: windows-11-arm"));
+    assert!(build.contains("vs_arch: arm64"));
+    assert!(build.contains("vs_arch: x64"));
+    assert!(text.contains("-arch=$env:VS_ARCH"));
+    assert!(release.contains("-eq 6"));
+}

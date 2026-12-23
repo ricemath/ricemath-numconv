@@ -1,0 +1,67 @@
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+fixtures: OK
+
+== C header and export coverage
+C header and public function coverage match
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+    Checking ricemath-numconv v0.0.0 (/home/kevin/.cache/skybuild-keeper-runs/run-149084-bf8bc79955594479b8c0ddfd71ac2adf/demand-205ad80be29444ef8a3779a851ee1a27-20261223-120634/work)
+    Checking ricemath-numconv-wasm v0.0.0 (/home/kevin/.cache/skybuild-keeper-runs/run-149084-bf8bc79955594479b8c0ddfd71ac2adf/demand-205ad80be29444ef8a3779a851ee1a27-20261223-120634/work/wasm)
+    Checking ricemath-numconv-capi v0.0.0 (/home/kevin/.cache/skybuild-keeper-runs/run-149084-bf8bc79955594479b8c0ddfd71ac2adf/demand-205ad80be29444ef8a3779a851ee1a27-20261223-120634/work/capi)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.63s
+
+== lint standard v1
+lint standard v1: ok, 1 baseline exceptions
+lint standard v1: ok, 1 baseline exceptions
+
+== C lint v1
+   Compiling ricemath-numconv v0.0.0 (/home/kevin/.cache/skybuild-keeper-runs/run-149084-bf8bc79955594479b8c0ddfd71ac2adf/demand-205ad80be29444ef8a3779a851ee1a27-20261223-120634/work)
+   Compiling ricemath-numconv-capi v0.0.0 (/home/kevin/.cache/skybuild-keeper-runs/run-149084-bf8bc79955594479b8c0ddfd71ac2adf/demand-205ad80be29444ef8a3779a851ee1a27-20261223-120634/work/capi)
+    Finished `release` profile [optimized] target(s) in 1.79s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-149084-bf8bc79955594479b8c0ddfd71ac2adf/demand-205ad80be29444ef8a3779a851ee1a27-20261223-120634/work/capi/examples/roman.c.
+1452 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-149084-bf8bc79955594479b8c0ddfd71ac2adf/demand-205ad80be29444ef8a3779a851ee1a27-20261223-120634/work/capi/tests/smoke.c.
+2319 warnings generated.
+
+== JavaScript lint v1
+
+== wasm package: build, JavaScript types, fixture replay under Node
+   Compiling ricemath-numconv v0.0.0 (/home/kevin/.cache/skybuild-keeper-runs/run-149084-bf8bc79955594479b8c0ddfd71ac2adf/demand-205ad80be29444ef8a3779a851ee1a27-20261223-120634/work)
+   Compiling ricemath-numconv-wasm v0.0.0 (/home/kevin/.cache/skybuild-keeper-runs/run-149084-bf8bc79955594479b8c0ddfd71ac2adf/demand-205ad80be29444ef8a3779a851ee1a27-20261223-120634/work/wasm)
+    Finished `release` profile [optimized] target(s) in 1.42s
+replayed 4641 fixture rows
+
+== Python lint v1
+All checks passed!
+SKIPPED: mypy is not installed
+
+== Python wheel: offline build, coverage, fixture replay and four threads
+    Finished `release` profile [optimized] target(s) in 0.01s
+pyrmathnumconv-0.0.0-py3-none-linux_x86_64.whl
+test_boundaries_and_keywords (test_package.PackageTests.test_boundaries_and_keywords)
+Check signed bounds in every base and each public keyword. ... ok
+test_errors (test_package.PackageTests.test_errors)
+Given rejected inputs, when called, then errors retain C detail. ... ok
+test_fixtures (test_package.PackageTests.test_fixtures)
+Given oracle fixtures, when replayed, then writers and parsers agree. ... ok
+test_four_threads (test_package.PackageTests.test_four_threads)
+Given four callers, when fixtures replay in parallel, then results agree. ... ok
+test_public_coverage (test_package.PackageTests.test_public_coverage)
+Given Rust functions, when inspected, then Python documents and types each. ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.876s
+
+OK
+
+== Java binding: javac, fixture replay, javadoc
+Java POM metadata and Cargo version PASS
+coverage ok
+replay ok: 4641
+errors ok
+threads ok
+JAVA TESTS PASS
+Java absent platform PASS
