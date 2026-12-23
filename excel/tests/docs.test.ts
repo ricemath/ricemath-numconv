@@ -75,5 +75,5 @@ await test("the document has its sections and no TODO", (): void => {
     assert.ok(doc.includes(`\n${heading}\n`), `heading ${heading} is missing`);
   }
   assert.ok(doc.includes("owner steps"), "sideload steps are not marked as owner steps");
-  assert.ok(!/TODO/.test(doc), "the document has a TODO");
+  assert.ok(!doc.includes("TODO"), "the document has a TODO");
 });
