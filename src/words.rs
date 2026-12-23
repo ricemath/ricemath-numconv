@@ -153,9 +153,16 @@ fn buffered(
     })
 }
 
-/// Writes the English cardinal name of any `i128`, including its smallest value.
+/// Writes a whole number in English words, for example `minus one hundred twenty-one`.
+/// Use it when a person must read the number as text.
+/// This is the English cardinal name of any `i128`, including its smallest value.
 /// Uses short scale names through undecillion, hyphens, and no `and`.
 /// Returns the written part of `out`. Bytes after that part do not change.
+///
+/// # How it fits
+/// [`crate::parse_cardinal`] reads this text back. For "first" and "second" use [`write_ordinal`].
+/// For "21st" use [`write_ordinal_number`]. The names follow the
+/// [short scale](https://en.wikipedia.org/wiki/Long_and_short_scales).
 ///
 /// # Errors
 /// Returns [`Error::Length`] with name `out` and the required byte length if
@@ -177,9 +184,15 @@ pub fn write_cardinal(value: i128, out: &mut [u8]) -> Result<&str, Error> {
     })
 }
 
-/// Writes the English ordinal name of any `u128`. Only the last word changes.
+/// Writes a position in English words, for example `one thousand twenty-first`.
+/// This is the English [ordinal](https://en.wikipedia.org/wiki/Ordinal_numeral) name of any `u128`.
+/// Only the last word changes.
 /// Uses short scale names through undecillion, hyphens, and no `and`.
 /// Returns the written part of `out`. Bytes after that part do not change.
+///
+/// # How it fits
+/// It uses the same words as [`write_cardinal`]. For digits with an ending, such as `21st`,
+/// use [`write_ordinal_number`].
 ///
 /// # Errors
 /// Returns [`Error::Length`] with name `out` and the required byte length if
@@ -196,10 +209,16 @@ pub fn write_ordinal(value: u128, out: &mut [u8]) -> Result<&str, Error> {
     buffered(out, |emit| number(value, true, emit))
 }
 
-/// Writes decimal digits and an ordinal suffix, such as `21st` or `112th`.
+/// Writes a position as digits with a short ending, such as `21st` or `112th`.
+/// Use it for labels such as "3rd place". The ending is an
+/// [ordinal indicator](https://en.wikipedia.org/wiki/Ordinal_indicator).
 /// Values ending in 11, 12, or 13 use `th`. Otherwise the last digit selects
 /// `st`, `nd`, `rd`, or `th`. All `u128` values are valid.
 /// Returns the written part of `out`. Bytes after that part do not change.
+///
+/// # How it fits
+/// For the same position in words use [`write_ordinal`]. For plain digits in base 10
+/// use [`crate::write_radix`].
 ///
 /// # Errors
 /// Returns [`Error::Length`] with name `out` and the required byte length if
