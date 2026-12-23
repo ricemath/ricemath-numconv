@@ -59,9 +59,11 @@ fn only_a_tag_publishes() {
     assert!(release.contains("github.event_name == 'push'"));
     assert!(release.contains("refs/tags/v"));
     assert!(release.contains("refs/tags/c-v"));
-    assert!(!text
-        .split("\n  release:")
-        .next()
-        .unwrap()
-        .contains("gh release"));
+    assert!(
+        !text
+            .split("\n  release:")
+            .next()
+            .unwrap()
+            .contains("gh release")
+    );
 }
