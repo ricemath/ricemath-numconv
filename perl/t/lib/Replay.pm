@@ -103,3 +103,17 @@ sub run_line {
 }
 
 1;
+
+__END__
+
+=head1 NAME
+
+Replay - helpers of the fixture replay test 10-replay.t
+
+=head1 DESCRIPTION
+
+Reads the results file of the Rust core, maps each function name to the
+public sub of Math::RiceMath::Numconv, and gives status, result and detail
+field in the form of the file.
+
+=cut
