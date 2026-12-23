@@ -13,18 +13,18 @@ our $VERSION = '0.0.0';
 # A writer result is 'text' (the out argument is a buffer size, default 1024).
 # A parser result is a record type, or 'u16' for the Roman parser.
 my @TABLE = (
-    [ 'parse_cardinal',         [ 'text:text' ],                    'i128' ],
+    [ 'parse_cardinal',         ['text:text'],                           'i128' ],
     [ 'write_radix',            [ 'value:i128', 'base:u32', 'out:buf' ], 'text' ],
-    [ 'parse_radix',            [ 'text:text', 'base:u32' ],        'i128' ],
+    [ 'parse_radix',            [ 'text:text', 'base:u32' ],             'i128' ],
     [ 'write_negative_radix',   [ 'value:i128', 'base:u32', 'out:buf' ], 'text' ],
-    [ 'parse_negative_radix',   [ 'text:text', 'base:u32' ],        'i128' ],
-    [ 'write_balanced_ternary', [ 'value:i128', 'out:buf' ],        'text' ],
-    [ 'parse_balanced_ternary', [ 'text:text' ],                    'i128' ],
-    [ 'write_roman',            [ 'value:u16', 'out:buf' ],         'text' ],
-    [ 'parse_roman',            [ 'text:text' ],                    'u16' ],
-    [ 'write_cardinal',         [ 'value:i128', 'out:buf' ],        'text' ],
-    [ 'write_ordinal',          [ 'value:u128', 'out:buf' ],        'text' ],
-    [ 'write_ordinal_number',   [ 'value:u128', 'out:buf' ],        'text' ],
+    [ 'parse_negative_radix',   [ 'text:text', 'base:u32' ],             'i128' ],
+    [ 'write_balanced_ternary', [ 'value:i128', 'out:buf' ],             'text' ],
+    [ 'parse_balanced_ternary', ['text:text'],                           'i128' ],
+    [ 'write_roman',            [ 'value:u16', 'out:buf' ],              'text' ],
+    [ 'parse_roman',            ['text:text'],                           'u16' ],
+    [ 'write_cardinal',         [ 'value:i128', 'out:buf' ],             'text' ],
+    [ 'write_ordinal',          [ 'value:u128', 'out:buf' ],             'text' ],
+    [ 'write_ordinal_number',   [ 'value:u128', 'out:buf' ],             'text' ],
 );
 
 our @EXPORT_OK = map { $_->[0] } @TABLE;
@@ -49,22 +49,31 @@ sub _c_args {
     return ($arg);
 }
 
+sub _native {
+    my ($type) = @_;
+    my %map = ( text => [ 'opaque', 'size_t' ], u32 => ['uint32'], u16 => ['uint16'] );
+    return @{ $map{$type} // [$type] };
+}
+
 sub _make_function {
     my ( $name, $specs, $result ) = @_;
-    my @in = grep { $_ !~ m{\Aout:}xms } @{$specs};
-    my @types = map { ( split /:/xms )[1] } @in;
+    my @in      = grep { $_ !~ m{\Aout:}xms } @{$specs};
+    my @types   = map  { ( split /:/xms )[1] } @in;
     my $is_text = $result eq 'text';
-    my $c_types = [ map { $_ eq 'text' ? ( 'opaque', 'size_t' ) : $_ } @types ];
-    my @tail = $is_text ? ( 'opaque', 'size_t', 'size_t*' ) : ( "record(Math::RiceMath::Numconv::FFI::\U$result\E)*" );
+    my $c_types = [ map { _native($_) } @types ];
+    my @tail
+        = $is_text
+        ? ( 'opaque', 'size_t', 'size_t*' )
+        : ( $result eq 'u16' ? 'uint16*' : "$result*" );
     $c_types = [ @{$c_types}, @tail, 'detail*' ];
-    $c_types->[-2] = 'uint16*' if $result eq 'u16';
     my $code;
     return sub {
         my @arg = @_;
-        $code //= Math::RiceMath::Numconv::FFI::ffi()->function( "rm_numconv_$name" => $c_types => 'sint32' );
+        $code //= Math::RiceMath::Numconv::FFI::ffi()
+            ->function( "rm_numconv_$name" => $c_types => 'sint32' );
         my $size = $is_text ? ( @arg > @in ? pop @arg : $DEFAULT_SIZE ) : 0;
         my @keep;
-        my @c = map { _c_args( $in[$_], $arg[$_], \@keep ) } 0 .. $#in;
+        my @c      = map { _c_args( $in[$_], $arg[$_], \@keep ) } 0 .. $#in;
         my $detail = Math::RiceMath::Numconv::FFI::new_detail();
         return $is_text
             ? _call_writer( $code, \@c, $size, $detail )
@@ -93,7 +102,7 @@ sub _call_parser {
 for my $row (@TABLE) {
     my ( $name, $specs, $result ) = @{$row};
     my $sub = _make_function( $name, $specs, $result );
-    no strict 'refs'; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- subs are made from one table
+    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- subs are made from one table
     *{$name} = $sub;
 }
 

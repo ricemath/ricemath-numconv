@@ -1,9 +1,9 @@
-lib/Math/RiceMath/Numconv/Error.pm
-lib/Math/RiceMath/Numconv/FFI.pm
-lib/Math/RiceMath/Numconv.pm
-Makefile.PL
-MANIFEST
 .perlcriticrc
 .perltidyrc
+MANIFEST
+Makefile.PL
+lib/Math/RiceMath/Numconv.pm
+lib/Math/RiceMath/Numconv/Error.pm
+lib/Math/RiceMath/Numconv/FFI.pm
 t/00-dist.t
 t/02-part2.t

@@ -39,8 +39,8 @@ sub kind_name { return $_[0]{kind_name} }
 sub message {
     my ($self) = @_;
     return $self->{message} if defined $self->{message};
-    my $text = join q{ }, grep { defined } $self->{kind_name}, 'error';
-    $text .= " in $self->{field}" if defined $self->{field} && length $self->{field};
+    my $text = join q{ }, grep {defined} $self->{kind_name}, 'error';
+    $text .= " in $self->{field}" if defined $self->{field}  && length $self->{field};
     $text .= ": $self->{reason}"  if defined $self->{reason} && length $self->{reason};
     return $text;
 }

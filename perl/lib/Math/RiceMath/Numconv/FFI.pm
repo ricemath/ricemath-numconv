@@ -3,10 +3,10 @@ package Math::RiceMath::Numconv::FFI;
 use strict;
 use warnings;
 
-use Carp qw(croak);
-use File::Spec ();
-use FFI::Platypus 2.00 ();
-use FFI::Platypus::Buffer qw(scalar_to_buffer buffer_to_scalar);
+use Carp                           qw(croak);
+use File::Spec                     ();
+use FFI::Platypus 2.00             ();
+use FFI::Platypus::Buffer          qw(scalar_to_buffer buffer_to_scalar);
 use Math::RiceMath::Numconv::Error ();
 
 our $VERSION = '0.0.0';
@@ -48,7 +48,8 @@ sub library_path {
     return $env if defined $env && length $env;
     my $suffix = $^O eq 'darwin' ? 'dylib' : 'so';
     my $file   = "libricemath_numconv_capi.$suffix";
-    my $root   = File::Spec->catdir( ( File::Spec->splitpath( __FILE__ ) )[1], ( File::Spec->updir() ) x 5 );
+    my $root
+        = File::Spec->catdir( ( File::Spec->splitpath(__FILE__) )[1], ( File::Spec->updir() ) x 5 );
     return File::Spec->catfile( $root, 'target', 'release', $file );
 }
 
@@ -62,9 +63,9 @@ sub _load {
         );
     }
     my $new = FFI::Platypus->new( api => 2, lib => $path );
-    $new->type('record(Math::RiceMath::Numconv::FFI::I128)'   => 'i128');
-    $new->type('record(Math::RiceMath::Numconv::FFI::U128)'   => 'u128');
-    $new->type('record(Math::RiceMath::Numconv::FFI::Detail)' => 'detail');
+    $new->type( 'record(Math::RiceMath::Numconv::FFI::I128)'   => 'i128' );
+    $new->type( 'record(Math::RiceMath::Numconv::FFI::U128)'   => 'u128' );
+    $new->type( 'record(Math::RiceMath::Numconv::FFI::Detail)' => 'detail' );
     return $new;
 }
 
@@ -124,8 +125,9 @@ sub throw_detail {
     my ( $status, $detail ) = @_;
     my $kind  = $detail->kind;
     my $class = 'Math::RiceMath::Numconv::Error::' . ( $ERROR_CLASS{$status} // 'Internal' );
-    my $field = $detail->argument ? buffer_to_scalar( $detail->argument, $detail->argument_len ) : q{};
-    my $why   = $detail->reason   ? buffer_to_scalar( $detail->reason,   $detail->reason_len )   : q{};
+    my $field
+        = $detail->argument ? buffer_to_scalar( $detail->argument, $detail->argument_len ) : q{};
+    my $why = $detail->reason ? buffer_to_scalar( $detail->reason, $detail->reason_len ) : q{};
     utf8::decode($field);
     utf8::decode($why);
     return $class->throw(
