@@ -5,6 +5,8 @@ import (
 	"errors"
 	"math/big"
 	"os"
+	"os/exec"
+	"path/filepath"
 	"reflect"
 	"regexp"
 	"slices"
@@ -144,5 +146,113 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	slices.Sort(have)
 	if want := exportedRustNames(t); !slices.Equal(have, want) {
 		t.Fatalf("Rust functions %v, Go functions %v", want, have)
+	}
+}
+
+// wheelCheck reads the Python program of the wheel checks from tests/shared_workflows.rs.
+func wheelCheck(t *testing.T) string {
+	t.Helper()
+	data, err := os.ReadFile("../tests/shared_workflows.rs")
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := regexp.MustCompile("(?s)WHEEL_CHECK: &str = r#\"(.*?)\"#;").FindSubmatch(data)
+	if m == nil {
+		t.Fatal("no WHEEL_CHECK in tests/shared_workflows.rs")
+	}
+	return string(m[1])
+}
+
+func wheelCase(t *testing.T, name string) {
+	t.Helper()
+	var exe string
+	for _, c := range []string{"python3", "python"} {
+		if exec.Command(c, "-I", "-c", "import sys; sys.exit(sys.version_info < (3, 10))").Run() == nil {
+			exe = c
+			break
+		}
+	}
+	if exe == "" {
+		t.Skip("Python 3.10 or later is required for repository wheel tests")
+	}
+	root, err := filepath.Abs("..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	out, err := exec.Command(exe, "-I", "-c", wheelCheck(t), root, name).CombinedOutput()
+	if err != nil {
+		t.Fatalf("%v\n%s", err, out)
+	}
+}
+
+func TestStagedLibraryUsedWhenTargetReleaseHasNone(t *testing.T) { wheelCase(t, "staged") }
+
+func TestTargetReleaseUsedWithoutStagedLibrary(t *testing.T) { wheelCase(t, "fallback") }
+
+func TestStagedLibraryTakesPrecedence(t *testing.T) { wheelCase(t, "precedence") }
+
+func TestPresentErrorWhenNoLibrary(t *testing.T) { wheelCase(t, "missing") }
+
+func TestWheelFromStagedCopyHoldsOneLibraryAndCallsOneFunction(t *testing.T) {
+	wheelCase(t, "isolated")
+}
+
+func readRepo(t *testing.T, path string) string {
+	t.Helper()
+	data, err := os.ReadFile("../" + path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(data)
+}
+
+func TestReleaseAndWheelWorkflowsCallSharedWorkflows(t *testing.T) {
+	pin := "cf8d8115f098bbce09c3b430c688cb653932723a"
+	release := readRepo(t, ".github/workflows/release-ci.yml")
+	wheels := readRepo(t, ".github/workflows/wheels.yml")
+	for text, workflow := range map[string]string{release: "platform-tests", wheels: "platform-wheels"} {
+		for _, want := range []string{
+			"uses: ricemath/ricemath-beams/.github/workflows/" + workflow + ".yml@" + pin,
+			"tags: ['v*']", "workflow_dispatch:", "c-library-package: ricemath-numconv-capi",
+		} {
+			if !strings.Contains(text, want) {
+				t.Fatalf("%s: missing %s", workflow, want)
+			}
+		}
+	}
+	for _, want := range []string{"crate-name: ricemath-numconv", "wasm-package: ricemath-numconv-wasm"} {
+		if !strings.Contains(release, want) {
+			t.Fatalf("missing %s", want)
+		}
+	}
+	for _, want := range []string{
+		"python-package: pyrmathnumconv", "package-kind: ctypes", "library-stem: ricemath_numconv_capi",
+		"c-library-dir: capi", "test-command: python -I -m unittest discover -s python/tests -v",
+	} {
+		if !strings.Contains(wheels, want) {
+			t.Fatalf("missing %s", want)
+		}
+	}
+	if strings.Contains(wheels, "environment: pypi") || strings.Contains(wheels, "id-token: write") {
+		t.Fatal("wheels workflow publishes")
+	}
+}
+
+func TestTextFilesUseLFAndLibrariesAreBinary(t *testing.T) {
+	attributes := readRepo(t, ".gitattributes")
+	if !slices.Contains(strings.Split(attributes, "\n"), "* text=auto eol=lf") {
+		t.Fatal("no eol rule")
+	}
+	for _, ext := range []string{"so", "dylib", "dll", "whl", "png"} {
+		if !strings.Contains(attributes, "*."+ext+" binary") {
+			t.Fatalf("%s is not binary", ext)
+		}
+	}
+	out, err := exec.Command("git", "-C", "..", "check-attr", "eol", "--", "python/build_backend.py").Output()
+	if err != nil {
+		t.Skip("git is required to check repository checkout attributes")
+	}
+	if !strings.Contains(string(out), "eol: lf") {
+		t.Fatalf("eol attribute: %s", out)
 	}
 }

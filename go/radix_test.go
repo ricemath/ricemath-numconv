@@ -7,8 +7,6 @@ import (
 	"testing"
 )
 
-type radixWriter func(*big.Int, []byte) (string, error)
-
 type radixShape struct {
 	function string
 	write    func(v *big.Int, args []string, out []byte) (string, error)
@@ -186,12 +184,6 @@ func TestParseRadixOverflowAndBoundaryCancellation(t *testing.T) {
 	for _, d := range []string{"+", "-"} {
 		got, err = ParseBalancedTernary(strings.Repeat(d, 100))
 		wantOverflow(t, got, err, "parse_balanced_ternary")
-	}
-	for _, c := range []struct {
-		got *big.Int
-		err error
-	}{} {
-		_ = c
 	}
 	a, _ := ParseRadix("0001", 2)
 	b, _ := ParseNegativeRadix("0001", 2)
