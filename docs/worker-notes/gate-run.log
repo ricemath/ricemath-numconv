@@ -79,3 +79,55 @@ Build succeeded.
     0 Error(s)
 
 Time Elapsed 00:00:12.14
+replayed 4641 fixtures; failures: 0
+
+== R package: install, fixture replay, errors and examples
+* installing *source* package ‘rmathnumconv’ ...
+** this is package ‘rmathnumconv’ version ‘0.1.0’
+** using staged installation
+** libs
+using C compiler: ‘x86_64-conda-linux-gnu-cc (conda-forge gcc 15.3.0-8) 15.3.0’
+x86_64-conda-linux-gnu-cc -I"/home/kevin/.local/rlang/lib/R/include" -DNDEBUG -I"/home/kevin/.cache/skybuild-keeper-runs/run-149084-bf8bc79955594479b8c0ddfd71ac2adf/demand-205ad80be29444ef8a3779a851ee1a27-20261223-120634/work/capi/include"  -DNDEBUG -D_FORTIFY_SOURCE=2 -O2 -isystem /home/kevin/.local/rlang/include -I/home/kevin/.local/rlang/include -Wl,-rpath-link,/home/kevin/.local/rlang/lib    -fpic  -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -fno-merge-constants -isystem /home/kevin/.local/rlang/include -fdebug-prefix-map=/home/conda/feedstock_root/build_artifacts/r-base-split_1796332145915/work=/usr/local/src/conda/r-base-4.6.2 -fdebug-prefix-map=/home/kevin/.local/rlang=/usr/local/src/conda-prefix  -c numconv.c -o numconv.o
+x86_64-conda-linux-gnu-cc -shared -L/home/kevin/.local/rlang/lib/R/lib -Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/home/kevin/.local/rlang/lib -Wl,-rpath-link,/home/kevin/.local/rlang/lib -L/home/kevin/.local/rlang/lib -o rmathnumconv.so numconv.o /home/kevin/.cache/skybuild-keeper-runs/run-149084-bf8bc79955594479b8c0ddfd71ac2adf/demand-205ad80be29444ef8a3779a851ee1a27-20261223-120634/work/target/release/libricemath_numconv_capi.a -ldl -lpthread -lm -L/home/kevin/.local/rlang/lib/R/lib -lR
+installing to /home/kevin/.cache/skybuild-keeper-runs/run-149084-bf8bc79955594479b8c0ddfd71ac2adf/demand-205ad80be29444ef8a3779a851ee1a27-20261223-120634/work/target/r-library/00LOCK-r/00new/rmathnumconv/libs
+** R
+** byte-compile and prepare package for lazy loading
+** help
+*** installing help indices
+** building package indices
+** testing if installed package can be loaded from temporary location
+** checking absolute paths in shared objects and dynamic libraries
+** testing if installed package can be loaded from final location
+** testing if installed package keeps a record of temporary installation path
+* DONE (rmathnumconv)
+R: all 12 functions, fixture replay, errors and examples passed (4.36 s)
+
+== Fortran package: build, fixture replay, errors and example
+    Finished `release` profile [optimized] target(s) in 0.01s
+ + mkdir -p build/dependencies
+[  0%]           ricemath_numconv.f90
+[ 16%]           ricemath_numconv.f90  done.
+[ 16%]                      roman.f90
+[ 16%]                     replay.f90
+[ 16%]          libricemath-numconv.a
+[ 33%]          libricemath-numconv.a  done.
+[ 50%]                      roman.f90  done.
+[ 66%]                     replay.f90  done.
+[ 66%]                         replay
+[ 66%]                          roman
+[ 83%]                          roman  done.
+[100%]                         replay  done.
+[100%] Project compiled successfully.
+Fortran: all 12 functions, fixture rows and error cases passed: 4641
+Project is up to date
+MMXXVI
+minus one hundred twenty-one
+ff
+255
+
+== shell lint v1
+
+== cargo test
+   Compiling ricemath-numconv-wasm v0.0.0 (/home/kevin/.cache/skybuild-keeper-runs/run-149084-bf8bc79955594479b8c0ddfd71ac2adf/demand-205ad80be29444ef8a3779a851ee1a27-20261223-120634/work/wasm)
+   Compiling ricemath-numconv-capi v0.0.0 (/home/kevin/.cache/skybuild-keeper-runs/run-149084-bf8bc79955594479b8c0ddfd71ac2adf/demand-205ad80be29444ef8a3779a851ee1a27-20261223-120634/work/capi)
+   Compiling ricemath-numconv v0.0.0 (/home/kevin/.cache/skybuild-keeper-runs/run-149084-bf8bc79955594479b8c0ddfd71ac2adf/demand-205ad80be29444ef8a3779a851ee1a27-20261223-120634/work)
