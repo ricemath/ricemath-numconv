@@ -50,7 +50,7 @@ function replayRow(
 ): void {
   const a0 = args[0] ?? "";
   const base = Number(args[1]);
-  if (tooBig(args, value)) {
+  if (tooBig(args)) {
     counts.skipped++;
     return;
   }
