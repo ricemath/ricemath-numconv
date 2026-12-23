@@ -1,5 +1,8 @@
 --  Numbers as text and back. An error is a value, not an exception.
-package Ricemath_Numconv with SPARK_Mode => On is
+
+package Ricemath_Numconv
+  with SPARK_Mode => On
+is
 
    Version : constant String := "0.0.0";
 
@@ -44,8 +47,8 @@ package Ricemath_Numconv with SPARK_Mode => On is
    function Invalid_Input_Error (Name, Reason : String) return Error
    with Pre => Name'Length <= Max_Label and then Reason'Length <= Max_Label;
 
-   function Length_Error (Name : String; Expected, Found : Natural)
-      return Error
+   function Length_Error
+     (Name : String; Expected, Found : Natural) return Error
    with Pre => Name'Length <= Max_Label;
 
    function Overflow_Error (Function_Name : String) return Error

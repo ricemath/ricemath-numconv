@@ -1,4 +1,6 @@
-package body Ricemath_Numconv with SPARK_Mode => On is
+package body Ricemath_Numconv
+  with SPARK_Mode => On
+is
 
    function To_Label (S : String) return Label is
       L : Label;
@@ -8,7 +10,8 @@ package body Ricemath_Numconv with SPARK_Mode => On is
       return L;
    end To_Label;
 
-   function Image (L : Label) return String is (L.Text (1 .. L.Len));
+   function Image (L : Label) return String
+   is (L.Text (1 .. L.Len));
 
    function Nat_Image (N : Natural) return String;
 
@@ -34,35 +37,38 @@ package body Ricemath_Numconv with SPARK_Mode => On is
          when Invalid_Input =>
             return Image (E.Name) & ": " & Image (E.Reason);
 
-         when Length =>
+         when Length        =>
             return
               Image (E.Length_Name)
-              & ": length " & Nat_Image (E.Found)
-              & ", expected " & Nat_Image (E.Expected);
+              & ": length "
+              & Nat_Image (E.Found)
+              & ", expected "
+              & Nat_Image (E.Expected);
 
-         when Overflow =>
+         when Overflow      =>
             return Image (E.Fn) & ": the value does not fit";
 
-         when Write =>
+         when Write         =>
             return "the writer reported an error";
       end case;
    end Error_Text;
 
-   function Invalid_Input_Error (Name, Reason : String) return Error is
-     ((Kind => Invalid_Input,
-       Name => To_Label (Name),
-       Reason => To_Label (Reason)));
+   function Invalid_Input_Error (Name, Reason : String) return Error
+   is ((Kind   => Invalid_Input,
+        Name   => To_Label (Name),
+        Reason => To_Label (Reason)));
 
-   function Length_Error (Name : String; Expected, Found : Natural)
-      return Error is
-     ((Kind => Length,
-       Length_Name => To_Label (Name),
-       Expected => Expected,
-       Found => Found));
+   function Length_Error
+     (Name : String; Expected, Found : Natural) return Error
+   is ((Kind        => Length,
+        Length_Name => To_Label (Name),
+        Expected    => Expected,
+        Found       => Found));
 
-   function Overflow_Error (Function_Name : String) return Error is
-     ((Kind => Overflow, Fn => To_Label (Function_Name)));
+   function Overflow_Error (Function_Name : String) return Error
+   is ((Kind => Overflow, Fn => To_Label (Function_Name)));
 
-   function Write_Error return Error is ((Kind => Write));
+   function Write_Error return Error
+   is ((Kind => Write));
 
 end Ricemath_Numconv;
