@@ -6,8 +6,6 @@ namespace RiceMath.Numconv;
 /// <summary>Turn whole numbers into text and text back into whole numbers.</summary>
 public static unsafe class Numconv
 {
-    private const int StartSize = 256;
-
     private delegate int Writer(byte* output, nuint size, nuint* needed, RmDetail* detail);
 
     private static RmI128 ToC(Int128 v) => new((long)(v >> 64), (ulong)(v & ulong.MaxValue));
@@ -27,29 +25,24 @@ public static unsafe class Numconv
     private static string Write(Writer call)
     {
         Native.EnsureResolver();
-        int size = StartSize;
-        for (int attempt = 0; attempt < 3; attempt++)
+        RmDetail detail = default;
+        nuint needed = 0;
+        int status = call(null, 0, &needed, &detail);
+        if (status != 0)
         {
-            byte[] buffer = new byte[size];
-            RmDetail detail = default;
-            nuint needed = 0;
-            int status;
-            fixed (byte* p = buffer)
-            {
-                status = call(p, (nuint)size, &needed, &detail);
-            }
-            if (status == 0)
-            {
-                return Encoding.ASCII.GetString(buffer, 0, checked((int)needed));
-            }
-            if (status == 2 && needed > (nuint)size)
-            {
-                size = checked((int)needed);
-                continue;
-            }
             throw Fail(status, detail);
         }
-        throw new NumconvException(NumconvErrorKind.Internal, "size", "buffer size did not settle", 0, 0);
+        byte[] buffer = new byte[Math.Max(checked((int)needed), 1)];
+        nuint written = 0;
+        fixed (byte* p = buffer)
+        {
+            status = call(p, (nuint)buffer.Length, &written, &detail);
+        }
+        if (status != 0)
+        {
+            throw Fail(status, detail);
+        }
+        return Encoding.ASCII.GetString(buffer, 0, checked((int)written));
     }
 
     private static T Parse<T>(string text, Func<byte[], T> call)
@@ -118,7 +111,7 @@ public static unsafe class Numconv
         RmDetail detail = default;
         ushort result = 0;
         int status;
-        fixed (byte* p = bytes)
+        fixed (byte* p = bytes.Length == 0 ? new byte[1] : bytes)
         {
             status = Native.ParseRoman(p, (nuint)bytes.Length, &result, &detail);
         }
@@ -148,7 +141,7 @@ public static unsafe class Numconv
         RmDetail detail = default;
         RmI128 result = default;
         int status;
-        fixed (byte* p = bytes)
+        fixed (byte* p = bytes.Length == 0 ? new byte[1] : bytes)
         {
             status = call(p, (nuint)bytes.Length, &result, &detail);
         }
