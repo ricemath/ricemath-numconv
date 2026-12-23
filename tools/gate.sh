@@ -75,6 +75,12 @@ export NUMCONV_ROOT="$PWD"
 mkdir -p target/r-library
 R CMD INSTALL --preclean --clean --library=target/r-library r
 R_LIBS="$PWD/target/r-library" Rscript r/tests/run-tests.R
+step "Fortran package: build, fixture replay, errors and example"
+command -v gfortran >/dev/null || { echo "gfortran is required"; exit 1; }
+command -v fpm >/dev/null || { echo "fpm is required"; exit 1; }
+cargo build --offline --locked $J --release -p ricemath-numconv-capi
+(cd fortran && LD_LIBRARY_PATH="$OLDPWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" NUMCONV_ROOT="$OLDPWD" fpm test --flag "-Wall -Wextra -std=f2018" --link-flag "-L$OLDPWD/target/release")
+(cd fortran && LD_LIBRARY_PATH="$OLDPWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" fpm run --example roman --flag "-Wall -Wextra -std=f2018" --link-flag "-L$OLDPWD/target/release")
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
