@@ -128,7 +128,7 @@ static int split_fields(char *line, char **fields)
 /* Replay a parse line: the text argument, a number or an error result. */
 static int replay_parse(void (*udf)(void), char **fields, int status)
 {
-    char text[MAX_TEXT];
+    char text[MAX_TEXT] = {0};
     XCHAR buffer[MAX_TEXT];
     XLOPER12 cell;
     double expected = 0.0;
@@ -146,7 +146,7 @@ static int replay_parse(void (*udf)(void), char **fields, int status)
 /* Replay a write line: one or two integer arguments, a text or an error result. */
 static int replay_write(void (*udf)(void), ReplayKind kind, char **fields, int status)
 {
-    char text[MAX_TEXT];
+    char text[MAX_TEXT] = {0};
     double first = 0.0;
     double second = 0.0;
     char *comma = strchr(fields[4], ',');
