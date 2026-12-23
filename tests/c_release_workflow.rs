@@ -1,0 +1,67 @@
+//! Checks of the C archive workflow file.
+
+use std::fs;
+
+fn workflow() -> String {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/.github/workflows/c-release.yml"
+    );
+    fs::read_to_string(path).unwrap()
+}
+
+#[test]
+fn each_action_has_a_full_commit_id() {
+    let text = workflow();
+    let mut count = 0;
+    for line in text.lines() {
+        let Some(rest) = line.trim().strip_prefix("- uses:") else {
+            continue;
+        };
+        let reference = rest.split_whitespace().next().unwrap();
+        let (_, id) = reference.split_once('@').unwrap();
+        assert_eq!(id.len(), 40, "{line}");
+        assert!(id.bytes().all(|b| b.is_ascii_hexdigit()), "{line}");
+        count += 1;
+    }
+    assert!(count >= 3);
+}
+
+#[test]
+fn no_retired_runner_and_no_shared_workflow_call() {
+    let text = workflow();
+    assert!(!text.contains("macos-13"));
+    assert!(!text.contains("macos-14"));
+    assert!(!text.contains("uses: ricemath/"));
+}
+
+#[test]
+fn names_match_cargo_toml() {
+    let text = workflow();
+    let root = fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/Cargo.toml")).unwrap();
+    assert!(root.contains("name = \"ricemath-numconv\""));
+    assert!(root.contains("name = \"ricemath_numconv\""));
+    let capi = fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/capi/Cargo.toml")).unwrap();
+    assert!(capi.contains("name = \"ricemath-numconv-capi\""));
+    assert!(capi.contains("name = \"ricemath_numconv_capi\""));
+    assert!(text.contains("LIB_CAPI_PACKAGE: ricemath-numconv-capi"));
+    assert!(text.contains("LIB_CAPI_FILE: ricemath_numconv_capi"));
+    assert!(text.contains("LIB_HEADER: ricemath_numconv.h"));
+    assert!(!text.contains("roots"));
+}
+
+#[test]
+fn only_a_tag_publishes() {
+    let text = workflow();
+    assert!(text.contains("tags: ['v*', 'c-v*']"));
+    assert!(text.contains("workflow_dispatch:"));
+    let release = text.split("\n  release:").nth(1).unwrap();
+    assert!(release.contains("github.event_name == 'push'"));
+    assert!(release.contains("refs/tags/v"));
+    assert!(release.contains("refs/tags/c-v"));
+    assert!(!text
+        .split("\n  release:")
+        .next()
+        .unwrap()
+        .contains("gh release"));
+}
