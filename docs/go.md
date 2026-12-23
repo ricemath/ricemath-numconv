@@ -11,7 +11,7 @@ This library turns whole numbers into text and text back into whole numbers. It 
 | 1 | Package, errors, bounds, fixture reader | done |
 | 2 | Replay helper and the 12 functions | done |
 | 3 | This document, the example and the README line | done |
-| 4 | cgo package | planned |
+| 4 | cgo package | done |
 
 ## Install
 
@@ -523,9 +523,34 @@ name = text
 text = text: must be a standard Roman numeral from I to MMMCMXCIX
 ```
 
+## cgo package
+
+The optional package `numconvcgo` calls the Rust code itself through the C library. It has the same 12 functions, with the same names and signatures as `numconv`, and the same error types.
+
+- Import path: `github.com/ricemath/ricemath-numconv/go/cgo`.
+- It needs cgo and a C compiler. Build the static library first, from the repository root:
+
+```sh
+cargo build --release -p ricemath-numconv-capi
+```
+
+- The package links `target/release/libricemath_numconv_capi.a`. With `CGO_ENABLED=0` the package has no function (only its comment is built).
+- It gives the exact results of the Rust code. A test checks every row of `tests/fixtures/values.tsv` against both packages: on every row the two results are equal.
+
+Results of one run of `go test -bench . ./cgo/` (CPU: Intel Xeon E5-2699 v4):
+
+| Benchmark | ns/op |
+| --- | --- |
+| `BenchmarkParseCardinalGo` | 91 |
+| `BenchmarkParseCardinalCgo` | 738 |
+| `BenchmarkWriteRadixGo` | 227 |
+| `BenchmarkWriteRadixCgo` | 810 |
+
+Each call into C costs time, and the package copies the values between `big.Int` and the C structs. For these short texts the pure Go package is faster. Use `numconv` by default. Use `numconvcgo` only when you need the Rust code itself, for example to run the same library as your C or Rust programs.
+
 ## Release notes
 
-Parts 1 to 3 of the Go port are done. The package version is `0.0.0`. Nothing is published.
+Parts 1 to 4 of the Go port are done. The package version is `0.0.0`. Nothing is published.
 
 ## Help
 
