@@ -211,7 +211,7 @@ is
             R : constant Int128 := V mod B;
          begin
             Push (Buf, Length, Symbol (Natural (R)), Ok);
-            V := -((V - R) / B);
+            V := -(V / B - (if V < 0 and then R /= 0 then 1 else 0));
          end;
          exit when V = 0 or else not Ok;
       end loop;
@@ -268,7 +268,7 @@ is
             R : constant Int128 := V mod 3;
             C : Character;
          begin
-            V := (V - R) / 3;
+            V := V / 3 - (if V < 0 and then R /= 0 then 1 else 0);
             if R = 0 then
                C := '0';
             elsif R = 1 then

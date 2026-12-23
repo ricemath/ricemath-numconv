@@ -108,7 +108,9 @@ is
          if Scales (I).all = Text then
             return Value;
          end if;
-         Value := Value * 1000;
+         if I < Scales'Last then
+            Value := Value * 1000;
+         end if;
       end loop;
       return 0;
    end Scale;
