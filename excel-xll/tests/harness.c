@@ -110,7 +110,11 @@ static void (*find_udf(HMODULE module, const char *name))(void)
 
 static int is_number(const XLOPER12 *cell, double expected)
 {
-    return cell->xltype == (uint32_t)xltypeNum && memcmp(&cell->val.num, &expected, sizeof expected) == 0;
+    uint64_t got = 0;
+    uint64_t want = 0;
+    memcpy(&got, &cell->val.num, sizeof got);
+    memcpy(&want, &expected, sizeof want);
+    return cell->xltype == (uint32_t)xltypeNum && got == want;
 }
 
 static int is_error(const XLOPER12 *cell, int code)
@@ -125,26 +129,29 @@ static int is_text(const XLOPER12 *cell, const char *expected)
     return (cell->xltype & 0xFFFU) == (uint32_t)xltypeStr && strcmp(text, expected) == 0;
 }
 
+static void check_row(const char *procedure, const char *type_text, const char *excel_name)
+{
+    size_t seen = 0;
+    for (size_t i = 0; i < g_call_count; i++) {
+        if (strcmp(g_calls[i].procedure, procedure) == 0) {
+            seen++;
+            check(strcmp(g_calls[i].type_text, type_text) == 0, procedure);
+            check(strcmp(g_calls[i].excel_name, excel_name) == 0, excel_name);
+            check(strcmp(g_calls[i].category, "ricemath numconv") == 0, "category");
+        }
+    }
+    check(seen == 1U, procedure);
+}
+
 static void check_registration(void)
 {
-    size_t row = 0;
+    size_t rows = 0;
 #define XLL_UDF(fn, name, shape, help) \
-    do { \
-        size_t seen = 0; \
-        for (size_t i = 0; i < g_call_count; i++) { \
-            if (strcmp(g_calls[i].procedure, "xll_" #fn) == 0) { \
-                seen++; \
-                check(strcmp(g_calls[i].type_text, XLL_SHAPE_TYPE_##shape) == 0, "type text of " #fn); \
-                check(strcmp(g_calls[i].excel_name, "NUMCONV." #name) == 0, "Excel name of " #fn); \
-                check(strcmp(g_calls[i].category, "ricemath numconv") == 0, "category of " #fn); \
-            } \
-        } \
-        check(seen == 1U, "registered once: " #fn); \
-        row++; \
-    } while (0);
+    check_row("xll_" #fn, XLL_SHAPE_TYPE_##shape, "NUMCONV." #name); \
+    rows++;
     XLL_UDF_LIST
 #undef XLL_UDF
-    check(g_call_count == row, "no extra registration");
+    check(g_call_count == rows, "no extra registration");
 }
 
 /* The UDFs: the bits of the C function for a valid input, #NUM! for an invalid input. */

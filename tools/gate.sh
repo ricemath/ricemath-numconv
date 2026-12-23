@@ -341,7 +341,7 @@ if [ "$XLL_READY" = 1 ]; then
 else echo "SKIPPED: XLL build tools are missing"; fi
 step "XLL: clang-tidy and cppcheck"
 if [ "$XLL_READY" = 1 ]; then
-  MINGW_INC=$(echo | $XLL_CC -E -Wp,-v -xc - 2>&1 >/dev/null | sed -n 's/^ *\(\/.*mingw.*include\)$/\1/p' | head -n 1)
+  MINGW_INC=$(echo | $XLL_CC -E -Wp,-v -xc - 2>&1 >/dev/null | sed -n 's/^ *\(\/.*x86_64-w64-mingw32\/include\)$/\1/p' | head -n 1)
   if have clang-tidy; then
     clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- -std=c11 --target=x86_64-w64-mingw32 -isystem "$MINGW_INC" -Icapi/include -Iexcel-xll/src
   fi

@@ -13,6 +13,7 @@
 #define XLL_MAX_TEXT 1024U
 #define XLL_MAX_OUT 256U
 #define XLL_EXACT_LIMIT 9007199254740992.0
+#define XLL_EXACT_INT 9007199254740992ULL
 #define XLL_TYPE_MASK 0x0FFFU
 
 static Excel12vProc g_excel12v = NULL;
@@ -269,7 +270,7 @@ static int base_argument(double value, uint32_t *base)
 
 static XLOPER12 *number_result(const RmI128 *value)
 {
-    const uint64_t limit = (uint64_t)XLL_EXACT_LIMIT;
+    const uint64_t limit = XLL_EXACT_INT;
     double number = 0.0;
     if (value->high == 0 && value->low <= limit) {
         number = (double)value->low;

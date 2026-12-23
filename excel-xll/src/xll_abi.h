@@ -6,7 +6,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#if !defined(_WIN64)
+#ifndef _WIN64
 #error "excel-xll supports 64-bit Windows only"
 #endif
 
@@ -66,7 +66,7 @@ enum { xlretSuccess = 0, xlretAbort = 1, xlretInvXlfn = 2, xlretInvCount = 4, xl
 
 enum {
     xlSpecial = 0x4000,
-    xlFree = 0 | xlSpecial,
+    xlFree = xlSpecial,
     xlCoerce = 2 | xlSpecial,
     xlGetName = 9 | xlSpecial,
     xlfRegister = 149
