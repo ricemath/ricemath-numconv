@@ -108,7 +108,7 @@ func exportedRustNames(t *testing.T) []string {
 	re := regexp.MustCompile(`(?m)^pub fn (\w+)`)
 	var names []string
 	for _, f := range []string{"parse", "radix", "roman", "words"} {
-		data, err := os.ReadFile("../src/" + f + ".rs")
+		data, err := os.ReadFile("../src/" + f + ".rs") //nolint:gosec // fixed names of repository files
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -136,7 +136,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"write_ordinal":          WriteOrdinal,
 		"write_ordinal_number":   WriteOrdinalNumber,
 	}
-	var have []string
+	have := make([]string, 0, len(ports))
 	for name, fn := range ports {
 		if reflect.TypeOf(fn).Kind() != reflect.Func {
 			t.Fatalf("%s is not a function", name)
@@ -167,7 +167,8 @@ func wheelCase(t *testing.T, name string) {
 	t.Helper()
 	var exe string
 	for _, c := range []string{"python3", "python"} {
-		if exec.Command(c, "-I", "-c", "import sys; sys.exit(sys.version_info < (3, 10))").Run() == nil {
+		if exec.Command(c, //nolint:gosec // fixed interpreter names
+			"-I", "-c", "import sys; sys.exit(sys.version_info < (3, 10))").Run() == nil {
 			exe = c
 			break
 		}
@@ -179,7 +180,8 @@ func wheelCase(t *testing.T, name string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	out, err := exec.Command(exe, "-I", "-c", wheelCheck(t), root, name).CombinedOutput()
+	out, err := exec.Command(exe, //nolint:gosec // fixed interpreter names
+		"-I", "-c", wheelCheck(t), root, name).CombinedOutput()
 	if err != nil {
 		t.Fatalf("%v\n%s", err, out)
 	}
@@ -199,7 +201,7 @@ func TestWheelFromStagedCopyHoldsOneLibraryAndCallsOneFunction(t *testing.T) {
 
 func readRepo(t *testing.T, path string) string {
 	t.Helper()
-	data, err := os.ReadFile("../" + path)
+	data, err := os.ReadFile("../" + path) //nolint:gosec // fixed names of repository files
 	if err != nil {
 		t.Fatal(err)
 	}

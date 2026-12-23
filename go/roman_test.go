@@ -19,7 +19,7 @@ func romanOf(v uint16) (string, error) {
 }
 
 func TestReplayParseRomanBothDirections(t *testing.T) {
-	rep := replayInt(t, "roman", func(v *big.Int, _ []string) (string, error) { return romanOf(uint16(v.Int64())) })
+	rep := replayInt(t, "roman", func(v *big.Int, _ []string) (string, error) { return romanOf(uint16(v.Int64())) }) //nolint:gosec // the fixture value is from 1 to 3999
 	if rep.Rows != 3999 {
 		t.Fatalf("rows %d", rep.Rows)
 	}

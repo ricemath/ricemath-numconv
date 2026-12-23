@@ -226,6 +226,8 @@ func asSigned(u *big.Int) *big.Int {
 	return new(big.Int).Set(u)
 }
 
+var errNone error
+
 type recorder struct{ messages []string }
 
 func (r *recorder) Helper() {}
@@ -236,7 +238,10 @@ func (r *recorder) Errorf(format string, args ...any) {
 func TestReplayFailsOnChangedValue(t *testing.T) {
 	rows := []fixtureRow{{Args: []string{"1"}, Value: "2.5"}, {Args: []string{"2"}, Value: "10"}}
 	exact := func(args []string) (string, error) {
-		return strconv.FormatFloat(map[string]float64{"1": 2.5, "2": 10}[args[0]], 'g', -1, 64), nil
+		if args[0] == "1" {
+			return "2.5", nil
+		}
+		return "10", errNone
 	}
 	rec := &recorder{}
 	if rep := replayRows(rec, rows, exact, "", 0); len(rec.messages) != 0 || rep.Rows != 2 || rep.Worst != 0 {
@@ -246,6 +251,10 @@ func TestReplayFailsOnChangedValue(t *testing.T) {
 		s, _ := exact(args)
 		o, _ := strconv.ParseFloat(s, 64)
 		return strconv.FormatFloat(o*(1+1e-6), 'g', -1, 64), nil
+	}
+	rec = &recorder{}
+	if replayRows(rec, rows, changed, "", 1e-5); len(rec.messages) != 0 {
+		t.Fatalf("a tolerance of 1e-5 must accept the change: %v", rec.messages)
 	}
 	rec = &recorder{}
 	rep := replayRows(rec, rows, changed, "", 0)
@@ -270,7 +279,7 @@ func TestReplayErrorRowsCheckKindAndName(t *testing.T) {
 }
 
 func TestReplayHelperRules(t *testing.T) {
-	if got := list(t, "1,,2,3", func(s string) (int, error) { return strconv.Atoi(s) }); len(got) != 3 || got[2] != 3 {
+	if got := list(t, "1,,2,3", strconv.Atoi); len(got) != 3 || got[2] != 3 {
 		t.Fatalf("list: %v", got)
 	}
 	if rows := loadRows(t, "roman"); len(rows) != 3999 {

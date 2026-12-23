@@ -112,7 +112,7 @@ func buffered(out []byte, render func(emitter)) (string, error) {
 // Errors: *LengthError with name "out" when out is too short; out stays
 // unchanged.
 func WriteCardinal(value *big.Int, out []byte) (string, error) {
-	if err := checkI128("value", value); err != nil {
+	if err := checkI128(value); err != nil {
 		return "", err
 	}
 	return buffered(out, func(emit emitter) {
@@ -133,7 +133,7 @@ func WriteCardinal(value *big.Int, out []byte) (string, error) {
 // 2^128-1, and *LengthError with name "out" when out is too short; out stays
 // unchanged.
 func WriteOrdinal(value *big.Int, out []byte) (string, error) {
-	if err := checkU128("value", value); err != nil {
+	if err := checkU128(value); err != nil {
 		return "", err
 	}
 	return buffered(out, func(emit emitter) { emitNumber(value, true, emit) })
@@ -150,7 +150,7 @@ func WriteOrdinal(value *big.Int, out []byte) (string, error) {
 // 2^128-1, and *LengthError with name "out" when out is too short; out stays
 // unchanged.
 func WriteOrdinalNumber(value *big.Int, out []byte) (string, error) {
-	if err := checkU128("value", value); err != nil {
+	if err := checkU128(value); err != nil {
 		return "", err
 	}
 	digits := value.String()

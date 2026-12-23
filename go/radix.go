@@ -32,12 +32,7 @@ func radixDigit(b byte, base uint32) (int64, error) {
 	return int64(v), nil
 }
 
-func radixSymbol(v int64) byte {
-	if v < 10 {
-		return byte('0' + v)
-	}
-	return byte('a' + v - 10)
-}
+func radixSymbol(v int64) byte { return "0123456789abcdefghijklmnopqrstuvwxyz"[v] }
 
 // step gives value*base + digit, and an *OverflowError when it leaves 128 signed bits.
 func step(value *big.Int, base, digit int64, function string) (*big.Int, error) {
@@ -62,7 +57,7 @@ func WriteRadix(value *big.Int, base uint32, out []byte) (string, error) {
 	if err := checkBase(base); err != nil {
 		return "", err
 	}
-	if err := checkI128("value", value); err != nil {
+	if err := checkI128(value); err != nil {
 		return "", err
 	}
 	mag := new(big.Int).Abs(value)
@@ -139,7 +134,7 @@ func WriteNegativeRadix(value *big.Int, base uint32, out []byte) (string, error)
 	if err := checkBase(base); err != nil {
 		return "", err
 	}
-	if err := checkI128("value", value); err != nil {
+	if err := checkI128(value); err != nil {
 		return "", err
 	}
 	v := new(big.Int).Set(value)
@@ -194,7 +189,7 @@ func ParseNegativeRadix(text string, base uint32) (*big.Int, error) {
 // Errors: *LengthError with name "out" when out is too short; out stays
 // unchanged.
 func WriteBalancedTernary(value *big.Int, out []byte) (string, error) {
-	if err := checkI128("value", value); err != nil {
+	if err := checkI128(value); err != nil {
 		return "", err
 	}
 	v := new(big.Int).Set(value)

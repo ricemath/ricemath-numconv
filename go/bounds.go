@@ -14,16 +14,16 @@ func fitsI128(x *big.Int) bool { return x.Cmp(minI128) >= 0 && x.Cmp(maxI128) <=
 // fitsU128 reports whether x is in the range of the Rust type u128.
 func fitsU128(x *big.Int) bool { return x.Sign() >= 0 && x.Cmp(maxU128) <= 0 }
 
-func checkI128(name string, x *big.Int) error {
+func checkI128(x *big.Int) error {
 	if x == nil || !fitsI128(x) {
-		return &InvalidInputError{Name: name, Reason: "must fit in 128 signed bits"}
+		return &InvalidInputError{Name: "value", Reason: "must fit in 128 signed bits"}
 	}
 	return nil
 }
 
-func checkU128(name string, x *big.Int) error {
+func checkU128(x *big.Int) error {
 	if x == nil || !fitsU128(x) {
-		return &InvalidInputError{Name: name, Reason: "must fit in 128 unsigned bits"}
+		return &InvalidInputError{Name: "value", Reason: "must fit in 128 unsigned bits"}
 	}
 	return nil
 }
