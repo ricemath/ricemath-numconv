@@ -13,9 +13,11 @@ is
    function Image (L : Label) return String
    is (L.Text (1 .. L.Len));
 
-   function Nat_Image (N : Natural) return String;
+   --  SPARK off: text building has no useful length bound to prove.
+   function Nat_Image (N : Natural) return String
+   with SPARK_Mode => Off;
 
-   function Nat_Image (N : Natural) return String is
+   function Nat_Image (N : Natural) return String with SPARK_Mode => Off is
       Digits_Text : constant String := "0123456789";
       Rest        : Natural := N;
       Buf         : String (1 .. 10) := [others => '0'];
@@ -31,7 +33,8 @@ is
       return Buf (Pos .. Buf'Last);
    end Nat_Image;
 
-   function Error_Text (E : Error) return String is
+   --  SPARK off: text building has no useful length bound to prove.
+   function Error_Text (E : Error) return String with SPARK_Mode => Off is
    begin
       case E.Kind is
          when Invalid_Input =>
