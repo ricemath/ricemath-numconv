@@ -356,13 +356,12 @@ static XLOPER12 *shape_num_base_text(WriteBaseFn function, double value, double 
     return &t_result;
 }
 
-#define XLL_PROTO_TEXT_NUM(fn) XLL_EXPORT XLOPER12 *xll_##fn(const XLOPER12 *text)
-#define XLL_PROTO_TEXT_BASE_NUM(fn) \
-    XLL_EXPORT XLOPER12 *xll_##fn(const XLOPER12 *text, double base)
-// NOLINTNEXTLINE(bugprone-macro-parentheses): a declaration macro; fn is a name, not an expression
-#define XLL_PROTO_NUM_BASE_TEXT(fn) XLL_EXPORT XLOPER12 *xll_##fn(double value, double base)
+#define XLL_PARAMS_TEXT_NUM const XLOPER12 *text
+#define XLL_PARAMS_TEXT_BASE_NUM const XLOPER12 *text, double base
+#define XLL_PARAMS_NUM_BASE_TEXT double value, double base
+#define XLL_PROTO(fn, shape) XLL_EXPORT XLOPER12 *xll_##fn(XLL_PARAMS_##shape)
 
-#define XLL_UDF(fn, name, shape, help) XLL_PROTO_##shape(fn);
+#define XLL_UDF(fn, name, shape, help) XLL_PROTO(fn, shape);
 XLL_UDF_LIST
 #undef XLL_UDF
 
@@ -371,7 +370,7 @@ XLL_UDF_LIST
 #define XLL_BODY_NUM_BASE_TEXT(fn) return shape_num_base_text(rm_numconv_##fn, value, base);
 
 #define XLL_UDF(fn, name, shape, help) \
-    XLL_PROTO_##shape(fn) \
+    XLL_PROTO(fn, shape) \
     { \
         XLL_BODY_##shape(fn) \
     }
