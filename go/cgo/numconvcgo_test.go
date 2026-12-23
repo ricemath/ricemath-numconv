@@ -238,6 +238,27 @@ func TestAgreeParsersOnWriterText(t *testing.T) {
 	}
 }
 
+// TestAgreeParseOnWriterRows reads the text of the good roman and cardinal rows with both parsers.
+func TestAgreeParseOnWriterRows(t *testing.T) {
+	for _, row := range loadRows(t, "cardinal") {
+		if row.Error != "" {
+			continue
+		}
+		g, gerr := intText(numconv.ParseCardinal(row.Value))
+		c, cerr := intText(ParseCardinal(row.Value))
+		if gerr != nil || cerr != nil || g != c || c != row.Args[0] {
+			t.Fatalf("parse_cardinal %q: go %q %v, cgo %q %v, want %s", row.Value, g, gerr, c, cerr, row.Args[0])
+		}
+	}
+	for _, row := range loadRows(t, "roman") {
+		g, gerr := numconv.ParseRoman(row.Value)
+		c, cerr := ParseRoman(row.Value)
+		if gerr != nil || cerr != nil || g != c || strconv.Itoa(int(c)) != row.Args[0] {
+			t.Fatalf("parse_roman %q: go %d %v, cgo %d %v, want %s", row.Value, g, gerr, c, cerr, row.Args[0])
+		}
+	}
+}
+
 // TestInvalidInputsHaveTheSameTypeAndName checks the error type and input name against package numconv.
 func TestInvalidInputsHaveTheSameTypeAndName(t *testing.T) {
 	huge := new(big.Int).Lsh(big.NewInt(1), 127)
@@ -340,7 +361,14 @@ func firstGood(b *testing.B, function string) []string {
 }
 
 func benchParseCardinal(b *testing.B, parse func(string) (*big.Int, error)) {
-	text := firstGood(b, "parse_cardinal")[0]
+	// values.tsv has no good parse_cardinal row: the text is the value of the first good cardinal row.
+	var text string
+	for _, r := range loadRows(b, "cardinal") {
+		if r.Error == "" {
+			text = r.Value
+			break
+		}
+	}
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
 		if _, err := parse(text); err != nil {
