@@ -35,9 +35,11 @@ is( $? >> 8, 0, 'the example exits with 0' );
 
 my @want = split /\n/xms, defined $expected ? $expected : q{};
 my @got  = split /\n/xms, $run;
-my $end = @want > @got ? $#want : $#got;
+my $end  = @want > @got ? $#want : $#got;
 my @bad  = grep { ( $want[$_] // '<none>' ) ne ( $got[$_] // '<none>' ) } 0 .. $end;
-my $diff = join q{; }, map { sprintf 'line %d: doc "%s", run "%s"', $_ + 1, $want[$_] // '<none>', $got[$_] // '<none>' } @bad;
+my $diff = join q{; }, map {
+    sprintf 'line %d: doc "%s", run "%s"', $_ + 1, $want[$_] // '<none>', $got[$_] // '<none>'
+} @bad;
 is( $diff, q{}, 'the output of the example equals the text block of the document' );
 
 # The perl block equals the script.
