@@ -35,12 +35,12 @@ typedef int32_t (*MexParseFn)(const uint8_t *, size_t, const MexArg *, MexArg *,
 
 typedef struct MexEntry {
     const char *name;
-    int kind;
     size_t nargs;
-    int types[MEX_MAX_EXTRA];
-    int result;
     MexWriteFn write;
     MexParseFn parse;
+    int kind;
+    int result;
+    int types[MEX_MAX_EXTRA];
 } MexEntry;
 
 typedef struct MexValue {
@@ -110,7 +110,7 @@ static void wide_negate(MexWide *x)
 {
     uint64_t carry = 1;
     for (size_t j = 0; j < 4U; j++) {
-        const uint64_t t = (uint64_t)(uint32_t)(~x->w[j]) + carry;
+        const uint64_t t = (uint64_t)(~x->w[j]) + carry;
         x->w[j] = (uint32_t)(t & MEX_MASK32);
         carry = t >> 32;
     }
@@ -225,7 +225,7 @@ static void wide_to_text(MexWide x, int is_signed, char *buffer)
 
 static size_t arg_count(const mxArray *arg)
 {
-    return mxIsChar(arg) ? 1U : (size_t)mxGetNumberOfElements(arg);
+    return mxIsChar(arg) ? 1U : mxGetNumberOfElements(arg);
 }
 
 static const mxArray *element_of(const mxArray *arg, size_t k)
@@ -244,7 +244,7 @@ static char *text_of(const char *name, const mxArray *element, size_t *length)
     if (element == NULL || !mxIsChar(element) || mxGetM(element) > 1U) {
         fail("ricemath:numconv:invalid", name, "text must be a char row vector");
     } else {
-        count = (size_t)mxGetNumberOfElements(element);
+        count = mxGetNumberOfElements(element);
     }
     buffer = (char *)mxCalloc(count + 1U, 1U);
     if (count > 0U && mxGetString(element, buffer, (mwSize)(count + 1U)) != 0) {
@@ -256,7 +256,7 @@ static char *text_of(const char *name, const mxArray *element, size_t *length)
 
 static void number_of(const char *name, const mxArray *element, size_t index, double *value)
 {
-    if (!mxIsDouble(element) || mxIsComplex(element) || index >= (size_t)mxGetNumberOfElements(element)) {
+    if (!mxIsDouble(element) || mxIsComplex(element) || index >= mxGetNumberOfElements(element)) {
         fail("ricemath:numconv:invalid", name, "a number must be a real double");
         return;
     }
