@@ -1,4 +1,4 @@
-//! Checks of the NuGet workflow file and the package metadata.
+//! Checks of the `NuGet` workflow file and the package metadata.
 
 use std::fs;
 
