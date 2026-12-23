@@ -14,6 +14,9 @@ package body Radix_Tests is
 
    Buf_Size : constant := 129;
 
+   type Int_List is array (Positive range <>) of Int128;
+   type Base_List is array (Positive range <>) of Base_Type;
+
    --  The two UTF-8 bytes of a non-ASCII letter.
    E_Acute : constant String := [Character'Val (195), Character'Val (169)];
 
@@ -113,7 +116,7 @@ package body Radix_Tests is
       return Bad;
    end Parse_Rows;
 
-   procedure Fixture_Replay (T : in out Fixture) is
+   procedure Replay_Rows (T : in out Fixture) is
       pragma Unreferenced (T);
       Tab : constant Table := Read (Values);
       R1  : constant Fixture_Replay.Report :=
@@ -130,7 +133,7 @@ package body Radix_Tests is
       Assert (Parse_Rows (Tab, "radix", "") = 0, "radix parse rows");
       Assert (Parse_Rows (Tab, "negative_radix", "") = 0, "negative parse rows");
       Assert (Parse_Rows (Tab, "balanced_ternary", "") = 0, "ternary parse rows");
-   end Fixture_Replay;
+   end Replay_Rows;
 
    function Upper (S : String) return String
    is (Ada.Characters.Handling.To_Upper (S));
@@ -165,7 +168,7 @@ package body Radix_Tests is
       pragma Unreferenced (T);
       Shifted : Int128 := 1;
    begin
-      for V of [Int128'First, Int128'First + 1, Int128'Last,
+      for V of Int_List'[Int128'First, Int128'First + 1, Int128'Last,
                 Int128'Last - 1, 0, 1, -1] loop
          Check_Value (V);
       end loop;
@@ -191,7 +194,7 @@ package body Radix_Tests is
       Buf : String (1 .. Buf_Size) := [others => '*'];
       R   : Text_Result;
    begin
-      for B of [Base_Type (0), 1, 37, Base_Type'Last] loop
+      for B of Base_List'[0, 1, 37, Base_Type'Last] loop
          Write_Radix (1, B, Buf, R);
          Assert (not R.Ok and then R.Err.Kind = Invalid_Input
                  and then Image (R.Err.Name) = "base", "write_radix base");
@@ -203,15 +206,15 @@ package body Radix_Tests is
                  "parse_negative_radix base");
          Assert (Buf = [1 .. Buf_Size => '*'], "buffer unchanged");
       end loop;
-      for Text of ["", "-", "+1", " 1", "1 ", "1_0", E_Acute, "2", "--1", "1" & ASCII.LF] loop
-         Assert (Names (Parse_Radix (Text, 2), "text"), "parse_radix text");
+      for Item of Split ("|-|+1| 1|1 |1_0|" & E_Acute & "|2|--1|1" & ASCII.LF, '|') loop
+         Assert (Names (Parse_Radix (To_String (Item), 2), "text"), "parse_radix text");
       end loop;
-      for Text of ["", "-1", "+1", " 1", "1_0", E_Acute, "2"] loop
-         Assert (Names (Parse_Negative_Radix (Text, 2), "text"),
+      for Item of Split ("|-1|+1| 1|1_0|" & E_Acute & "|2", '|') loop
+         Assert (Names (Parse_Negative_Radix (To_String (Item), 2), "text"),
                  "parse_negative_radix text");
       end loop;
-      for Text of ["", "1", "2", " +", "+ ", E_Acute, "_", "" & ASCII.LF] loop
-         Assert (Names (Parse_Balanced_Ternary (Text), "text"),
+      for Item of Split ("|1|2| +|+ |" & E_Acute & "|_|" & ASCII.LF, '|') loop
+         Assert (Names (Parse_Balanced_Ternary (To_String (Item)), "text"),
                  "parse_balanced_ternary text");
       end loop;
    end Invalid_Inputs;
@@ -241,7 +244,7 @@ package body Radix_Tests is
          end loop;
       end Check;
    begin
-      for V of [Int128'First, Int128'Last, 0, -1, 1] loop
+      for V of Int_List'[Int128'First, Int128'Last, 0, -1, 1] loop
          for B in Base_Type range 2 .. 36 loop
             Write_Radix (V, B, Full, R);
             Len := R.Len;
@@ -272,14 +275,14 @@ package body Radix_Tests is
       Assert (P.Ok and then P.Value = Int128'First, "minimum");
       P := Parse_Radix (Below, 10);
       Assert (not P.Ok and then P.Err.Kind = Overflow, "below minimum");
-      for Text of [Many, Zees] loop
-         P := Parse_Negative_Radix (Text, 36);
+      for Item of Split (Many & '|' & Zees, '|') loop
+         P := Parse_Negative_Radix (To_String (Item), 36);
          Assert (not P.Ok and then P.Err.Kind = Overflow, "negative wide");
-         P := Parse_Radix (Text, 36);
+         P := Parse_Radix (To_String (Item), 36);
          Assert (not P.Ok and then P.Err.Kind = Overflow, "radix wide");
       end loop;
-      for Text of [Plus, Minus] loop
-         P := Parse_Balanced_Ternary (Text);
+      for Item of Split (Plus & '|' & Minus, '|') loop
+         P := Parse_Balanced_Ternary (To_String (Item));
          Assert (not P.Ok and then P.Err.Kind = Overflow, "ternary wide");
       end loop;
       Assert (Parse_Radix ("0001", 2) = (Ok => True, Value => 1), "zeros");

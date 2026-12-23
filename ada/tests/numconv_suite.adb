@@ -39,7 +39,7 @@ package body Numconv_Suite is
            ("Relative error", Fixture_Tests.Rel_Error_Rules'Access));
       S.Add_Test
         (Radix_Caller.Create
-           ("Radix fixture replay", Radix_Tests.Fixture_Replay'Access));
+           ("Radix fixture replay", Radix_Tests.Replay_Rows'Access));
       S.Add_Test
         (Radix_Caller.Create
            ("Radix round trip", Radix_Tests.Round_Trip'Access));
@@ -54,7 +54,7 @@ package body Numconv_Suite is
            ("Radix overflow bounds", Radix_Tests.Overflow_Bounds'Access));
       S.Add_Test
         (Parse_Caller.Create
-           ("Parse fixture replay", Parse_Tests.Fixture_Replay'Access));
+           ("Parse fixture replay", Parse_Tests.Replay_Rows'Access));
       S.Add_Test
         (Parse_Caller.Create ("Parse examples", Parse_Tests.Examples'Access));
       S.Add_Test
