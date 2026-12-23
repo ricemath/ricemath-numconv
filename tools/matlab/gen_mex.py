@@ -202,9 +202,13 @@ def wrapper_text(func: Func) -> str:
         lines.append("%     text   char row vector, or cell array of char row vectors")
     for kind, name in func.args:
         lines.append(f"%     {name:<6} {INPUT_DOC[kind]}")
-    lines.append("%   Arrays and scalars broadcast. The shape of the array input is kept.")
-    lines.append("%")
-    lines.append("%   Outputs:")
+    lines.extend(
+        (
+            "%   Arrays and scalars broadcast. The shape of the array input is kept.",
+            "%",
+            "%   Outputs:",
+        )
+    )
     if func.kind == "WRITER":
         lines.append("%     text   char row vector (cell array of them for an array input)")
     elif func.result in ("U16", "U32"):
