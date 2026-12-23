@@ -27,7 +27,7 @@ fn counts_agree_with_the_fixture_rows() {
 
 #[test]
 fn the_exception_list_is_exact() {
-    assert!(program::EXCEPTIONS.is_empty());
+    assert_eq!(program::EXCEPTIONS, []);
 }
 
 #[test]
