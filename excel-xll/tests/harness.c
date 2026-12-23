@@ -226,6 +226,7 @@ static void check_more_udfs(HMODULE module)
     size_t needed = 0;
     RmI128 number = {0, 0U};
     uint16_t small = 0;
+    int32_t status = 0;
     RmDetail detail;
     memset(&detail, 0, sizeof detail);
     NumFn write_ternary = (NumFn)find_udf(module, "xll_write_balanced_ternary");
@@ -242,15 +243,20 @@ static void check_more_udfs(HMODULE module)
     }
     const RmI128 value = {0, 42U};
     const RmU128 unsigned_value = {0U, 42U};
-    check_written(write_ternary(42.0), rm_numconv_write_balanced_ternary(value, out, sizeof out, &needed, &detail), out, needed, "write_balanced_ternary valid");
+    status = rm_numconv_write_balanced_ternary(value, out, sizeof out, &needed, &detail);
+    check_written(write_ternary(42.0), status, out, needed, "write_balanced_ternary valid");
     check(is_error(write_ternary(0.5), xlerrNum), "write_balanced_ternary fraction");
-    check_written(write_roman(42.0), rm_numconv_write_roman(42U, out, sizeof out, &needed, &detail), out, needed, "write_roman valid");
+    status = rm_numconv_write_roman(42U, out, sizeof out, &needed, &detail);
+    check_written(write_roman(42.0), status, out, needed, "write_roman valid");
     check(is_error(write_roman(0.0), xlerrNum), "write_roman zero");
     check(is_error(write_roman(70000.0), xlerrNum), "write_roman too large");
-    check_written(write_cardinal(42.0), rm_numconv_write_cardinal(value, out, sizeof out, &needed, &detail), out, needed, "write_cardinal valid");
-    check_written(write_ordinal(42.0), rm_numconv_write_ordinal(unsigned_value, out, sizeof out, &needed, &detail), out, needed, "write_ordinal valid");
+    status = rm_numconv_write_cardinal(value, out, sizeof out, &needed, &detail);
+    check_written(write_cardinal(42.0), status, out, needed, "write_cardinal valid");
+    status = rm_numconv_write_ordinal(unsigned_value, out, sizeof out, &needed, &detail);
+    check_written(write_ordinal(42.0), status, out, needed, "write_ordinal valid");
     check(is_error(write_ordinal(-1.0), xlerrNum), "write_ordinal negative");
-    check_written(write_ordinal_number(42.0), rm_numconv_write_ordinal_number(unsigned_value, out, sizeof out, &needed, &detail), out, needed, "write_ordinal_number valid");
+    status = rm_numconv_write_ordinal_number(unsigned_value, out, sizeof out, &needed, &detail);
+    check_written(write_ordinal_number(42.0), status, out, needed, "write_ordinal_number valid");
 
     const char *roman = "XLII";
     make_text(&cell, buffer, roman);
@@ -258,7 +264,7 @@ static void check_more_udfs(HMODULE module)
     check(is_number(parse_roman(&cell), (double)small), "parse_roman valid");
     make_text(&cell, buffer, "IIII");
     check(is_error(parse_roman(&cell), xlerrNum), "parse_roman invalid");
-    const char *ternary = "1T10";
+    const char *ternary = "+0-";
     make_text(&cell, buffer, ternary);
     check(rm_numconv_parse_balanced_ternary((const uint8_t *)ternary, strlen(ternary), &number, &detail) == 0, "C parse_balanced_ternary");
     check(is_number(parse_ternary(&cell), (double)number.low), "parse_balanced_ternary valid");
