@@ -1,3 +1,0 @@
-NUMCONV-ADA-2: move fixture reader and replay helper into the library sources
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
