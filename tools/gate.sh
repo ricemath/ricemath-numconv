@@ -220,4 +220,44 @@ if have_go "Go cross builds"; then
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
 
+step "MATLAB: generated files match the C header"
+python3 -I tools/matlab/gen_mex.py --check
+
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+for tool in mh_style mh_lint mh_metric; do
+  command -v "$tool" >/dev/null || { echo "$tool is required for the MATLAB steps and is not installed"; exit 1; }
+done
+if grep -rnE 'mh:ignore_style' matlab --include='*.m' | grep -vE 'mh:ignore_style -- [^ ]'; then
+  echo "mh:ignore_style needs a reason after ' -- '"
+  exit 1
+fi
+if grep -rnE 'pragma Justify' matlab --include='*.m' | grep -vE 'pragma Justify\(mh_metric, "[^"]+", "[^"]+"\)'; then
+  echo "pragma Justify needs a metric and a reason"
+  exit 1
+fi
+mh_style matlab
+mh_lint matlab
+mh_metric --ci matlab
+
+step "MATLAB: MEX gateway C lint"
+for tool in mkoctfile gcc clang-tidy cppcheck; do
+  command -v "$tool" >/dev/null || { echo "$tool is required for the MATLAB steps and is not installed"; exit 1; }
+done
+OCT_INC="$(mkoctfile -p OCTINCLUDEDIR)"
+gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Imatlab/src -Imatlab/generated -isystem "$OCT_INC" -c matlab/src/mex_core.c -o /dev/null
+clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 -Icapi/include -Imatlab/src -Imatlab/generated -isystem "$OCT_INC"
+cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -Icapi/include -Imatlab/src -Imatlab/generated -isystem "$OCT_INC" matlab/src/mex_core.c
+
+step "MATLAB: mkoctfile --mex build and Octave tests"
+for tool in octave mkoctfile; do
+  command -v "$tool" >/dev/null || { echo "$tool is required for the MATLAB steps and is not installed"; exit 1; }
+done
+MATLAB_START=$SECONDS
+cargo build --offline --locked $J --release -p ricemath-numconv-capi
+mkdir -p target/matlab
+CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_numconv_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_numconv_mex.mex
+cargo run --offline --locked $J --quiet -p ricemath-numconv-wasm --example fixture_results > target/matlab/fixture_results.tsv
+RICEMATH_NUMCONV_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+echo "MATLAB build and tests: $((SECONDS - MATLAB_START)) s"
+
 printf '\nGATE GREEN\n'
