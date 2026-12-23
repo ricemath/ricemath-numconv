@@ -124,7 +124,11 @@ await test("every wrapper function has one custom function", (): void => {
     (k) => !NOT_MEMBERS.has(k) && typeof (wrapper as Record<string, unknown>)[k] === "function",
   );
   const missing = members.filter((k) => typeof (fns as Record<string, unknown>)[k] !== "function");
-  assert.deepEqual(missing, [...UNBOUND], `wrapper members without a custom function: ${missing.join(", ")}`);
+  assert.deepEqual(
+    missing,
+    [...UNBOUND],
+    `wrapper members without a custom function: ${missing.join(", ")}`,
+  );
   assert.equal(members.length, 12);
 });
 
@@ -136,7 +140,9 @@ await test("every fixture row of a bound function replays", (): void => {
   for (const r of rows) {
     replayRow(r.fn, r.args, r.error, r.value, counts);
   }
-  console.log(`replayed ${String(counts.replayed)} rows, skipped ${String(counts.skipped)} above 2^53`);
+  console.log(
+    `replayed ${String(counts.replayed)} rows, skipped ${String(counts.skipped)} above 2^53`,
+  );
   assert.equal(counts.replayed + counts.skipped, 4641);
   assert.ok(counts.replayed > 4000, "replay count is too small");
 });
