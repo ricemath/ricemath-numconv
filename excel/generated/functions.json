@@ -1,0 +1,232 @@
+{
+  "functions": [
+    {
+      "id": "PARSE_CARDINAL",
+      "name": "PARSE_CARDINAL",
+      "description": "Value of the exact English cardinal text, as digit text.",
+      "parameters": [
+        {
+          "name": "text",
+          "description": "English cardinal name, such as \"forty-two\".",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WRITE_RADIX",
+      "name": "WRITE_RADIX",
+      "description": "Digits of a whole number in a base.",
+      "parameters": [
+        {
+          "name": "value",
+          "description": "Whole number, absolute value up to 2^53.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Base, whole number from 2 to 36.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PARSE_RADIX",
+      "name": "PARSE_RADIX",
+      "description": "Value of digits in a base, as digit text.",
+      "parameters": [
+        {
+          "name": "text",
+          "description": "Digits in the base.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Base, whole number from 2 to 36.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WRITE_NEGATIVE_RADIX",
+      "name": "WRITE_NEGATIVE_RADIX",
+      "description": "Digits of a whole number in a negative base.",
+      "parameters": [
+        {
+          "name": "value",
+          "description": "Whole number, absolute value up to 2^53.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Size of the negative base, whole number from 2 to 36.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PARSE_NEGATIVE_RADIX",
+      "name": "PARSE_NEGATIVE_RADIX",
+      "description": "Value of digits in a negative base, as digit text.",
+      "parameters": [
+        {
+          "name": "text",
+          "description": "Digits in the negative base.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Size of the negative base, whole number from 2 to 36.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WRITE_BALANCED_TERNARY",
+      "name": "WRITE_BALANCED_TERNARY",
+      "description": "Balanced ternary of a whole number, with the signs - 0 +.",
+      "parameters": [
+        {
+          "name": "value",
+          "description": "Whole number, absolute value up to 2^53.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PARSE_BALANCED_TERNARY",
+      "name": "PARSE_BALANCED_TERNARY",
+      "description": "Value of balanced ternary text, as digit text.",
+      "parameters": [
+        {
+          "name": "text",
+          "description": "Balanced ternary digits with the signs - 0 +.",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WRITE_ROMAN",
+      "name": "WRITE_ROMAN",
+      "description": "Roman numeral of a whole number.",
+      "parameters": [
+        {
+          "name": "value",
+          "description": "Whole number from 1 to 3999.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PARSE_ROMAN",
+      "name": "PARSE_ROMAN",
+      "description": "Value of a strict Roman numeral.",
+      "parameters": [
+        {
+          "name": "text",
+          "description": "Strict Roman numeral in upper case.",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WRITE_CARDINAL",
+      "name": "WRITE_CARDINAL",
+      "description": "English cardinal name of a whole number.",
+      "parameters": [
+        {
+          "name": "value",
+          "description": "Whole number, absolute value up to 2^53.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WRITE_ORDINAL",
+      "name": "WRITE_ORDINAL",
+      "description": "English ordinal name of a whole number.",
+      "parameters": [
+        {
+          "name": "value",
+          "description": "Whole number from 0 to 2^53.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WRITE_ORDINAL_NUMBER",
+      "name": "WRITE_ORDINAL_NUMBER",
+      "description": "Ordinal digits of a whole number, such as \"21st\".",
+      "parameters": [
+        {
+          "name": "value",
+          "description": "Whole number from 0 to 2^53.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    }
+  ]
+}
