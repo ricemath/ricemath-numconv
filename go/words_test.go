@@ -108,7 +108,7 @@ func exportedRustNames(t *testing.T) []string {
 	re := regexp.MustCompile(`(?m)^pub fn (\w+)`)
 	var names []string
 	for _, f := range []string{"parse", "radix", "roman", "words"} {
-		data, err := os.ReadFile("../src/" + f + ".rs") //nolint:gosec // fixed names of repository files
+		data, err := os.ReadFile(filepath.Clean("../src/" + f + ".rs"))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -163,25 +163,38 @@ func wheelCheck(t *testing.T) string {
 	return string(m[1])
 }
 
+// python gives a command for the first Python of version 3.10 or later, or nil.
+func python(extra ...string) *exec.Cmd {
+	for _, name := range []string{"python3", "python"} {
+		var cmd *exec.Cmd
+		if name == "python3" {
+			cmd = exec.Command("python3", "-I", "-")
+		} else {
+			cmd = exec.Command("python", "-I", "-")
+		}
+		cmd.Stdin = strings.NewReader("import sys; sys.exit(sys.version_info < (3, 10))")
+		if cmd.Run() != nil {
+			continue
+		}
+		cmd = exec.Command(name, "-I", "-")
+		cmd.Args = append(cmd.Args, extra...)
+		return cmd
+	}
+	return nil
+}
+
 func wheelCase(t *testing.T, name string) {
 	t.Helper()
-	var exe string
-	for _, c := range []string{"python3", "python"} {
-		if exec.Command(c, //nolint:gosec // fixed interpreter names
-			"-I", "-c", "import sys; sys.exit(sys.version_info < (3, 10))").Run() == nil {
-			exe = c
-			break
-		}
-	}
-	if exe == "" {
-		t.Skip("Python 3.10 or later is required for repository wheel tests")
-	}
 	root, err := filepath.Abs("..")
 	if err != nil {
 		t.Fatal(err)
 	}
-	out, err := exec.Command(exe, //nolint:gosec // fixed interpreter names
-		"-I", "-c", wheelCheck(t), root, name).CombinedOutput()
+	cmd := python(root, name)
+	if cmd == nil {
+		t.Skip("Python 3.10 or later is required for repository wheel tests")
+	}
+	cmd.Stdin = strings.NewReader(wheelCheck(t))
+	out, err := cmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("%v\n%s", err, out)
 	}
@@ -201,7 +214,7 @@ func TestWheelFromStagedCopyHoldsOneLibraryAndCallsOneFunction(t *testing.T) {
 
 func readRepo(t *testing.T, path string) string {
 	t.Helper()
-	data, err := os.ReadFile("../" + path) //nolint:gosec // fixed names of repository files
+	data, err := os.ReadFile(filepath.Clean("../" + path))
 	if err != nil {
 		t.Fatal(err)
 	}
