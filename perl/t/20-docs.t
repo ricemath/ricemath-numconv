@@ -28,13 +28,15 @@ my ($expected) = $md =~ m{\Q$marker\E\s*\n```text\n(.*?)```}xms;
 ok( defined $expected, 'the document has the marker and a text block' );
 
 my $lib = File::Spec->catdir( $perl_dir, 'lib' );
-my $run = qx{"$^X" "-I$lib" "$script" 2>&1};
+open my $pipe, '-|', $^X, "-I$lib", $script or croak "run: $!";
+my $run = do { local $/ = undef; <$pipe> };
+close $pipe;
 is( $? >> 8, 0, 'the example exits with 0' );
 
 my @want = split /\n/xms, defined $expected ? $expected : q{};
 my @got  = split /\n/xms, $run;
-my $last = @want > @got ? $#want : $#got;
-my @bad  = grep { ( $want[$_] // '<none>' ) ne ( $got[$_] // '<none>' ) } 0 .. $last;
+my $end = @want > @got ? $#want : $#got;
+my @bad  = grep { ( $want[$_] // '<none>' ) ne ( $got[$_] // '<none>' ) } 0 .. $end;
 my $diff = join q{; }, map { sprintf 'line %d: doc "%s", run "%s"', $_ + 1, $want[$_] // '<none>', $got[$_] // '<none>' } @bad;
 is( $diff, q{}, 'the output of the example equals the text block of the document' );
 
