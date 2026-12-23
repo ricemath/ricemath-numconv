@@ -9,5 +9,19 @@
     <RootNamespace>RiceMath.Numconv</RootNamespace>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <PackageId>RiceMath.Numconv</PackageId>
+    <Version>$(NumconvVersion)</Version>
+    <Description>Numbers as text and back: Roman numerals, English cardinal and ordinal names, and digits in many bases. Binds the numconv C library; the package holds the library for each platform.</Description>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-numconv</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <Authors>Kevin J. Rice</Authors>
   </PropertyGroup>
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+    <!-- NativeDir holds runtimes/<rid>/native/<library>; the gate and nuget.yml set it. -->
+    <None Include="$(NativeDir)/runtimes/**" Pack="true" PackagePath="runtimes" Condition="'$(NativeDir)' != ''" />
+  </ItemGroup>
 </Project>
