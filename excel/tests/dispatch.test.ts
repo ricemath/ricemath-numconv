@@ -15,7 +15,8 @@ await test("functions equal the wrapper", (): void => {
   wrapper.initSync(readFileSync(path));
   setEngine({ f64: wrapper });
   let rows = 0;
-  for (const text of ["forty-two", "negative seven", "zero"]) {
+  for (const n of [0, 42, -7]) {
+    const text = wrapper.writeCardinal(n);
     assert.equal(fns.parseCardinal(text), wrapper.parseCardinal(text).toString());
     rows++;
   }
