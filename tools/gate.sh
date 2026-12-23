@@ -63,6 +63,16 @@ step "Python wheel: offline build, coverage, fixture replay and four threads"
 cargo build --offline --locked $J --release -p ricemath-numconv-capi
 python3 -I python/build_backend.py target/python-wheel
 for wheel in target/python-wheel/*.whl; do python3 -I python/tests/run_tests.py "$wheel"; done
+step "Java binding: javac, fixture replay, javadoc"
+for tool in javac java javadoc; do
+  command -v "$tool" >/dev/null || { echo "$tool is required for the Java binding and is not installed"; exit 1; }
+done
+mkdir -p target/java/main target/java/test target/java/doc
+javac -Xlint:all -Werror --release 22 -d target/java/main java/src/main/java/com/ricemath/numconv/*.java
+javac -Xlint:all -Werror --release 22 -cp target/java/main -d target/java/test java/src/test/java/com/ricemath/numconv/*.java
+java --enable-native-access=ALL-UNNAMED -Dricemath.numconv.lib="$PWD/target/release/libricemath_numconv_capi.so" -cp target/java/main:target/java/test com.ricemath.numconv.NumconvTests "$PWD"
+JAVADOC_OUT=$(javadoc -Xdoclint:all -quiet -d target/java/doc java/src/main/java/com/ricemath/numconv/*.java 2>&1 || true)
+if printf '%s' "$JAVADOC_OUT" | grep -qi 'warning\|error'; then printf '%s\n' "$JAVADOC_OUT"; exit 1; fi
 step "R package: install, fixture replay, errors and examples"
 command -v R >/dev/null || { echo "R is required"; exit 1; }
 command -v Rscript >/dev/null || { echo "Rscript is required"; exit 1; }
