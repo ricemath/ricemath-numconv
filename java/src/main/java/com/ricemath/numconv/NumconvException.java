@@ -4,10 +4,15 @@ package com.ricemath.numconv;
 public final class NumconvException extends RuntimeException {
     private static final long serialVersionUID = 1L;
 
+    /** The error kind. */
     private final ErrorKind kind;
+    /** The argument name. */
     private final String argument;
+    /** The rule that failed. */
     private final String reason;
+    /** The expected size. */
     private final long expected;
+    /** The size found. */
     private final long found;
 
     /**
