@@ -56,28 +56,31 @@ sub _hex_text { my ($s) = @_; return 't' . unpack 'H*', $s; }
 sub _decode_arg {
     my ( $kind, $field ) = @_;
     if ( $kind eq 't' ) {
-        croak "bad text $field" if $field !~ m{\At([0-9a-f]*)\z}xms;
-        return pack 'H*', $1;
+        my ($hex) = $field =~ m{\At([0-9a-f]*)\z}xms;
+        croak "bad text $field" if !defined $hex;
+        return pack 'H*', $hex;
     }
-    croak "bad integer $field" if $field !~ m{\Ai(-?\d+)\z}xms;
-    return split_i128($1) if $kind eq 'i128' || $kind eq 'u128';
-    return $1 + 0;
+    my ($dec) = $field =~ m{\Ai(-?\d+)\z}xms;
+    croak "bad integer $field" if !defined $dec;
+    return split_i128($dec) if $kind eq 'i128' || $kind eq 'u128';
+    return $dec + 0;
 }
 
 # Reads the results file. Returns ( [R lines as array refs], END count or undef ).
 sub read_results {
     my ($path) = @_;
     open my $fh, '<', $path or croak "$path: $!";
+    my @lines = <$fh>;
+    close $fh or croak "$path: $!";
     my ( @rows, $end );
-    while ( my $line = <$fh> ) {
+    for my $line (@lines) {
         chomp $line;
-        if ( $line =~ m{\AEND\s+(\d+)\z}xms ) { $end = $1; next; }
         next if $line eq q{};
+        if ( $line =~ m{\AEND\s+(\d+)\z}xms ) { $end = $LAST_PAREN_MATCH; next; }
         my @f = split /\t/xms, $line, -1;
-        croak "bad line $.: $line" if @f != 8 || $f[0] ne 'R';
+        croak "bad line: $line" if @f != 8 || $f[0] ne 'R';
         push @rows, \@f;
     }
-    close $fh or croak "$path: $!";
     return ( \@rows, $end );
 }
 
