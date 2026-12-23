@@ -7,6 +7,7 @@
 #define DOCS_FENCE "```text\n"
 #define DOCS_LINES 4U
 #define DOCS_LINE_SIZE 160U
+#define DOCS_SHOWN 64U
 #define DOCS_BUFFER 65536U
 
 /* Write one result cell as text: a number with 12 significant digits, a text, or an error name. */
@@ -19,7 +20,7 @@ static void docs_show(const XLOPER12 *cell, char *target, size_t size)
     } else if ((cell->xltype & 0xFFFU) == (uint32_t)xltypeStr) {
         char text[MAX_TEXT];
         narrow(cell, text);
-        (void)snprintf(target, size, "%s", text);
+        (void)snprintf(target, size, "%.*s", (int)size - 1, text);
     } else if (is_error(cell, xlerrNum)) {
         (void)snprintf(target, size, "#NUM!");
     } else if (is_error(cell, xlerrValue)) {
@@ -34,7 +35,7 @@ static int docs_make_lines(HMODULE module, char lines[DOCS_LINES][DOCS_LINE_SIZE
 {
     XCHAR buffer[MAX_TEXT];
     XLOPER12 cell;
-    char shown[MAX_TEXT];
+    char shown[DOCS_SHOWN];
     NumFn write_roman = (NumFn)find_udf(module, "xll_write_roman");
     NumBaseFn write_radix = (NumBaseFn)find_udf(module, "xll_write_radix");
     TextFn parse_cardinal = (TextFn)find_udf(module, "xll_parse_cardinal");
