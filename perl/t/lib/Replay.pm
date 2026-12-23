@@ -5,7 +5,7 @@ use warnings;
 
 use Carp qw(croak);
 use Exporter 'import';
-use Math::BigInt ();
+use Math::BigInt            ();
 use Math::RiceMath::Numconv ();
 
 our @EXPORT_OK = qw(read_results table run_line bits_f64 bits_f32 split_i128 join_i128);
@@ -35,9 +35,9 @@ sub bits_f32 { my ($x) = @_; return sprintf '%08x',  unpack 'L<', pack 'f<', $x;
 # Splits a decimal i128 into the record of the C header.
 sub split_i128 {
     my ($dec) = @_;
-    my $n    = Math::BigInt->new($dec);
-    my $p64  = Math::BigInt->new(2)->bpow(64);
-    my $p128 = Math::BigInt->new(2)->bpow(128);
+    my $n     = Math::BigInt->new($dec);
+    my $p64   = Math::BigInt->new(2)->bpow(64);
+    my $p128  = Math::BigInt->new(2)->bpow(128);
     $n->badd($p128) if $n->is_neg;
     my $low  = $n->copy->bmod($p64);
     my $high = $n->copy->brsft(64);
@@ -62,7 +62,7 @@ sub _decode_arg {
     }
     my ($dec) = $field =~ m{\Ai(-?\d+)\z}xms;
     croak "bad integer $field" if !defined $dec;
-    return split_i128($dec) if $kind eq 'i128' || $kind eq 'u128';
+    return split_i128($dec)    if $kind eq 'i128' || $kind eq 'u128';
     return $dec + 0;
 }
 
