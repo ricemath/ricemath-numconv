@@ -185,10 +185,13 @@ fn maven_workflow_uses_pinned_actions_and_tag_only_publication() {
     .unwrap();
     assert!(text.contains("tags: ['v*']"));
     assert!(text.contains("workflow_dispatch:"));
-    assert!(text.contains("if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')"));
+    assert!(
+        text.contains("if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')")
+    );
     assert!(text.contains("environment: maven-central"));
-    assert!(text.contains("Maven Central secrets are not set"));
-    assert!(text.contains("already on Maven Central"));
+    let publisher = include_str!("../java/tools/publish.py");
+    assert!(publisher.contains("Maven Central secrets are not set"));
+    assert!(publisher.contains("already on Maven Central"));
     for line in text.lines().filter(|line| line.contains("uses:")) {
         assert!(!line.contains("uses: ricemath/"));
         let (_, revision) = line.split_once('@').unwrap();
