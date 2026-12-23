@@ -90,19 +90,20 @@ sub run_line {
     my ($row) = @_;
     my ( undef, undef, undef, $name, $args ) = @{$row};
     my ($function) = split /:/xms, $name;
-    my $entry = $TABLE{$function} or croak "no table entry for $function";
+    my $entry      = $TABLE{$function} or croak "no table entry for $function";
     my ( $sub, $kinds, $result ) = @{$entry};
     my @fields = split /,/xms, $args;
-    my @arg = map { _decode_arg( $kinds->[$_], $fields[$_] ) } 0 .. $#{$kinds};
-    my $code = Math::RiceMath::Numconv->can($sub) or croak "no sub $sub";
-    my $value = eval { $code->(@arg) };
+    my @arg    = map { _decode_arg( $kinds->[$_], $fields[$_] ) } 0 .. $#{$kinds};
+    my $code   = Math::RiceMath::Numconv->can($sub) or croak "no sub $sub";
+    my $value  = eval { $code->(@arg) };
+
     if ( my $err = $@ ) {
         croak "$err" if !ref $err || !$err->can('status');
         my $field = $err->field;
         return ( $err->status, q{-}, length $field ? $field : q{-} );
     }
-    return ( 0, _hex_text($value), q{-} ) if $result eq 'text';
-    return ( 0, 'i' . $value,      q{-} ) if $result eq 'u16';
+    return ( 0, _hex_text($value),       q{-} ) if $result eq 'text';
+    return ( 0, 'i' . $value,            q{-} ) if $result eq 'u16';
     return ( 0, 'i' . join_i128($value), q{-} );
 }
 
