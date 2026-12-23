@@ -39,7 +39,7 @@ my $diff = join q{; }, map { sprintf 'line %d: doc "%s", run "%s"', $_ + 1, $wan
 is( $diff, q{}, 'the output of the example equals the text block of the document' );
 
 # The perl block equals the script.
-my ($code) = $md =~ m{```perl\n(.*?)```}xms;
+my ($code) = $md =~ m{example[.]pl`:\s*\n```perl\n(.*?)```}xms;
 is( $code, slurp($script), 'the perl block of the document equals the script' );
 
 # Every exported name is in the document.
