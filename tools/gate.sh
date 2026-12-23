@@ -64,13 +64,33 @@ cargo build --offline --locked $J --release -p ricemath-numconv-capi
 python3 -I python/build_backend.py target/python-wheel
 for wheel in target/python-wheel/*.whl; do python3 -I python/tests/run_tests.py "$wheel"; done
 step "Java binding: javac, fixture replay, javadoc"
-for tool in javac java javadoc; do
+for tool in javac java javadoc jar; do
   command -v "$tool" >/dev/null || { echo "$tool is required for the Java binding and is not installed"; exit 1; }
 done
 mkdir -p target/java/main target/java/test target/java/doc
 javac -Xlint:all -Werror --release 22 -d target/java/main java/src/main/java/com/ricemath/numconv/*.java
 javac -Xlint:all -Werror --release 22 -cp target/java/main -d target/java/test java/src/test/java/com/ricemath/numconv/*.java
-java --enable-native-access=ALL-UNNAMED -Dricemath.numconv.lib="$PWD/target/release/libricemath_numconv_capi.so" -cp target/java/main:target/java/test com.ricemath.numconv.NumconvTests "$PWD"
+python3 -I java/tools/check_pom.py
+case "$(uname -s)" in
+  Linux) JAVA_OS=linux; JAVA_LIB=libricemath_numconv_capi.so ;;
+  Darwin) JAVA_OS=macos; JAVA_LIB=libricemath_numconv_capi.dylib ;;
+  MINGW*|MSYS*|CYGWIN*) JAVA_OS=windows; JAVA_LIB=ricemath_numconv_capi.dll ;;
+  *) echo "Unsupported Java gate OS"; exit 1 ;;
+esac
+case "$(uname -m)" in
+  x86_64|amd64) JAVA_ARCH=x86_64 ;;
+  aarch64|arm64) JAVA_ARCH=aarch64 ;;
+  *) echo "Unsupported Java gate architecture"; exit 1 ;;
+esac
+JAVA_NATIVE="target/java/resources/native/$JAVA_OS-$JAVA_ARCH"
+mkdir -p "$JAVA_NATIVE" target/java/tmp
+cp "target/release/$JAVA_LIB" "$JAVA_NATIVE/"
+jar --create --file target/java/ricemath-numconv.jar -C target/java/main . -C target/java/resources .
+env -u RICEMATH_NUMCONV_LIB -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH java --enable-native-access=ALL-UNNAMED -Djava.library.path= -Djava.io.tmpdir="$PWD/target/java/tmp" -cp target/java/ricemath-numconv.jar:target/java/test com.ricemath.numconv.NumconvTests "$PWD"
+if [ -n "$(find target/java/tmp -mindepth 1 -print -quit)" ]; then
+  echo "Java loader did not remove its temporary library"; exit 1
+fi
+env -u RICEMATH_NUMCONV_LIB -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS java --enable-native-access=ALL-UNNAMED -Djava.library.path= -cp target/java/ricemath-numconv.jar:target/java/test com.ricemath.numconv.LoaderTests
 JAVADOC_OUT=$(javadoc -Xdoclint:all -quiet -d target/java/doc java/src/main/java/com/ricemath/numconv/*.java 2>&1 || true)
 if printf '%s' "$JAVADOC_OUT" | grep -qi 'warning\|error'; then printf '%s\n' "$JAVADOC_OUT"; exit 1; fi
 step "R package: install, fixture replay, errors and examples"
