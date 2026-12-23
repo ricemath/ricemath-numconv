@@ -2,6 +2,7 @@ package numconv
 
 import (
 	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -9,7 +10,7 @@ import (
 
 func readText(t *testing.T, path string) string {
 	t.Helper()
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(filepath.Clean(path))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -27,7 +28,8 @@ func markedParts(t *testing.T, source string) (parts, output []string) {
 		trimmed := strings.TrimSpace(line)
 		switch {
 		case trimmed == "// docs:start":
-			inside, cur = true, nil
+			inside = true
+			cur = cur[:0]
 		case trimmed == "// docs:end":
 			inside = false
 			parts = append(parts, strings.Join(cur, "\n"))
