@@ -66,6 +66,11 @@ internal static unsafe partial class Native
         {
             return packagedHandle;
         }
+        string packagedRid = Path.Combine(AppContext.BaseDirectory, "runtimes", RuntimeInformation.RuntimeIdentifier, "native", FileName);
+        if (File.Exists(packagedRid) && NativeLibrary.TryLoad(packagedRid, out IntPtr ridHandle))
+        {
+            return ridHandle;
+        }
         if (NativeLibrary.TryLoad(FileName, assembly, path, out IntPtr systemHandle))
         {
             return systemHandle;

@@ -8,9 +8,17 @@ Languages: [Rust](../docs/pages/functions.md) | [C](../docs/c-api.md) | [Python]
 
 ## Install
 
-The assembly is `RiceMath.Numconv`. It targets `net10.0`. It has no other package.
-It calls the C library `ricemath_numconv_capi` with `LibraryImport`.
-Add a reference to `RiceMath.Numconv.dll`.
+```text
+dotnet add package RiceMath.Numconv
+```
+
+The package is `RiceMath.Numconv`. It targets `net10.0`. It depends on no other package.
+It holds the C library `ricemath_numconv_capi` for each platform in `runtimes/<rid>/native/`.
+You install no C library.
+
+Platforms in the package: `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`.
+The platform `win-arm64` is not built, so the package has no library for it.
+On `win-arm64` set `RICEMATH_NUMCONV_LIB` to a library that you built.
 
 The library file is found in this order:
 

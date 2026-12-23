@@ -98,6 +98,7 @@ step "C# binding: build, format, fixture replay"
 command -v dotnet >/dev/null || { echo "dotnet is required for the C# binding and is not installed"; exit 1; }
 cargo build --offline --locked $J --release -p ricemath-numconv-capi
 bash csharp/run-tests.sh
+bash csharp/pack-test.sh
 step "R package: install, fixture replay, errors and examples"
 command -v R >/dev/null || { echo "R is required"; exit 1; }
 command -v Rscript >/dev/null || { echo "Rscript is required"; exit 1; }
