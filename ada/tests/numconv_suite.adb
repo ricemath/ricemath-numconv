@@ -3,6 +3,8 @@ with Error_Tests;
 with Fixture_Tests;
 with Parse_Tests;
 with Radix_Tests;
+with Roman_Tests;
+with Words_Tests;
 
 package body Numconv_Suite is
 
@@ -13,6 +15,10 @@ package body Numconv_Suite is
    package Radix_Caller is new AUnit.Test_Caller (Radix_Tests.Fixture);
 
    package Parse_Caller is new AUnit.Test_Caller (Parse_Tests.Fixture);
+
+   package Roman_Caller is new AUnit.Test_Caller (Roman_Tests.Fixture);
+
+   package Words_Caller is new AUnit.Test_Caller (Words_Tests.Fixture);
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       S : constant AUnit.Test_Suites.Access_Test_Suite :=
@@ -63,6 +69,24 @@ package body Numconv_Suite is
       S.Add_Test
         (Parse_Caller.Create
            ("Parse signed overflow", Parse_Tests.Signed_Overflow'Access));
+      S.Add_Test
+        (Roman_Caller.Create
+           ("Roman fixture replay", Roman_Tests.Replay_Rows'Access));
+      S.Add_Test
+        (Roman_Caller.Create
+           ("Roman input rules", Roman_Tests.Input_Rules'Access));
+      S.Add_Test
+        (Roman_Caller.Create
+           ("Roman writer errors", Roman_Tests.Writer_Errors'Access));
+      S.Add_Test
+        (Words_Caller.Create
+           ("Words fixture replay", Words_Tests.Replay_Rows'Access));
+      S.Add_Test
+        (Words_Caller.Create
+           ("Words clean spacing", Words_Tests.Clean_Spacing'Access));
+      S.Add_Test
+        (Words_Caller.Create
+           ("Words short buffers", Words_Tests.Short_Buffers'Access));
       return S;
    end Suite;
 
