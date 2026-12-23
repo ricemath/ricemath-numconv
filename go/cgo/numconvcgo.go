@@ -152,9 +152,13 @@ func WriteRoman(value uint16, out io.Writer) error {
 
 // ParseRoman calls the Rust function parse_roman.
 func ParseRoman(text string) (uint16, error) {
+	return parseRoman(textOf(text), C.size_t(len(text)))
+}
+
+func parseRoman(in *C.uint8_t, n C.size_t) (uint16, error) {
 	var out C.uint16_t
 	var d C.RmDetail
-	status := C.rm_numconv_parse_roman(textOf(text), C.size_t(len(text)), &out, &d)
+	status := C.rm_numconv_parse_roman(in, n, &out, &d) //nolint:gocritic // false positive on the call code that cgo generates
 	if err := statusError(status, &d); err != nil {
 		return 0, err
 	}

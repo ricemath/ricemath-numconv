@@ -314,7 +314,7 @@ func TestConcurrentCalls(t *testing.T) {
 		go func() {
 			defer wg.Done()
 			for i := 0; i < 300; i++ {
-				v := big.NewInt(int64(g)*100000+int64(i))
+				v := big.NewInt(int64(g)*100000 + int64(i))
 				if g%2 == 1 { // invalid: base outside 2 to 36, or a bad text
 					if _, err := WriteRadix(v, 37+g, make([]byte, 64)); kindOf(err) != "invalid" {
 						errs <- fmt.Sprintf("g%d i%d: want invalid, got %v", g, i, err)
