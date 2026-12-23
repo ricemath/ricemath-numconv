@@ -39,6 +39,7 @@ The workspace includes a static and shared C library. See [the C API](docs/c-api
 
 A pure Go port of every function is in `go/` (package `numconv`, standard library only); see [docs/go.md](docs/go.md).
 - [Excel add-in](docs/excel.md)
+- MATLAB and Octave functions (`ricemath.numconv`): see [docs/matlab.md](docs/matlab.md).
 
 ## WebAssembly package
 

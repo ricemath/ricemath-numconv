@@ -14,7 +14,7 @@ function tarball = build_pkg(out_dir, mex_file)
     tok = regexp(desc, '^Version:\s*(\S+)', 'tokens', 'lineanchors', 'once');
     name = ['ricemath-numconv-' tok{1}];
     stage = fullfile(out_dir, name);
-    if ! isfolder(stage)
+    if ~isfolder(stage)
         mkdir(stage);
     end
     inst = fullfile(stage, 'inst');
@@ -24,14 +24,14 @@ function tarball = build_pkg(out_dir, mex_file)
     copyfile(mex_file, inst);
     copyfile(fullfile(here, 'DESCRIPTION'), stage);
     copyfile(fullfile(root, 'LICENSE-MIT'), stage);
+    copyfile(fullfile(root, 'LICENSE-MIT'), fullfile(stage, 'COPYING'));
     copyfile(fullfile(root, 'LICENSE-APACHE'), stage);
     write_index(stage, root);
-    tarball = fullfile(out_dir, [name '.tar.gz']);
     tar_name = [name '.tar'];
     tar(fullfile(out_dir, tar_name), name, out_dir);
     gzip(fullfile(out_dir, tar_name), out_dir);
     delete(fullfile(out_dir, tar_name));
-    movefile(fullfile(out_dir, [tar_name '.gz']), tarball);
+    tarball = fullfile(out_dir, [name '.tar.gz']);
 end
 
 function write_index(stage, root)

@@ -22,10 +22,11 @@ end
 %! root = pwd();
 %! doc = fileread(fullfile(root, 'docs', 'matlab.md'));
 %! want = doc_block(doc, '^<!-- expected output of matlab/examples/example.m -->$');
-%! got = strsplit(strtrim(evalc('run(fullfile(root, ''matlab'', ''examples'', ''example.m''))')), "\n");
+%! script = fullfile(root, 'matlab', 'examples', 'example.m');
+%! got = strsplit(strtrim(evalc('run(script)')), "\n");
 %! assert(numel(got), numel(want), 'the example prints a different number of lines');
 %! for k = 1:numel(want)
-%!   assert(got{k}, want{k}, sprintf('line %d of the example output differs from docs/matlab.md', k));
+%!   assert(got{k}, want{k}, sprintf('output line %d differs from docs/matlab.md', k));
 %! end
 
 %!test
