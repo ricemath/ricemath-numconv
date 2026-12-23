@@ -1,0 +1,10 @@
+NUMCONV-EXCEL-2: 8 custom functions and the fixture replay
+
+Adds PARSE_NEGATIVE_RADIX, WRITE_BALANCED_TERNARY, PARSE_BALANCED_TERNARY,
+WRITE_ROMAN, PARSE_ROMAN, WRITE_CARDINAL, WRITE_ORDINAL, WRITE_ORDINAL_NUMBER.
+Replay of tests/fixtures/values.tsv through the custom functions and the wrapper.
+Wrapper functions with no custom function: none (the list in the test is empty).
+Rows with an integer argument above 2^53 are skipped by an exact rule and counted.
+The eslint program lists the two new test files.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
