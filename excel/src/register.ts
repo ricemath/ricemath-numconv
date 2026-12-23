@@ -37,7 +37,11 @@ export const FUNCTION_MAP: Readonly<Record<string, (...args: never[]) => unknown
 
 function excelError(code: ExcelErrorCode, message: string): Error {
   const codes = CustomFunctions.ErrorCode;
-  const map = { "#NUM!": codes.invalidNumber, "#N/A": codes.notAvailable, "#VALUE!": codes.invalidValue };
+  const map = {
+    "#NUM!": codes.invalidNumber,
+    "#N/A": codes.notAvailable,
+    "#VALUE!": codes.invalidValue,
+  };
   return new CustomFunctions.Error(map[code], message);
 }
 

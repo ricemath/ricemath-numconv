@@ -1,7 +1,14 @@
 // Add-in tool: functions.json from the JSDoc, manifest check, and the build.
 // Standard library only. Commands: functions-json [--check], check-manifest, build <out>.
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -36,7 +43,9 @@ function typeOf(tsType) {
 function parseFunctions() {
   const dir = join(root, "excel", "src");
   const out = [];
-  for (const file of readdirSync(dir).filter((f) => f.endsWith(".ts")).sort()) {
+  for (const file of readdirSync(dir)
+    .filter((f) => f.endsWith(".ts"))
+    .sort()) {
     const text = readFileSync(join(dir, file), "utf8");
     const re =
       /\/\*\*((?:(?!\*\/)[\s\S])*?@customfunction[\s\S]*?)\*\/\s*export function (\w+)\(([^)]*)\)\s*:\s*(\w+)/g;
@@ -64,7 +73,10 @@ function parseFunctions() {
       if (id === "") fail(m[2] + ": no @customfunction id");
       if (description.length === 0) fail(id + ": the block has no description");
       const parameters = [];
-      const declared = m[3].split(",").map((s) => s.trim()).filter((s) => s !== "");
+      const declared = m[3]
+        .split(",")
+        .map((s) => s.trim())
+        .filter((s) => s !== "");
       for (const p of declared) {
         const [name, type] = p.split(":");
         const doc = params.get(name.trim());
@@ -109,8 +121,14 @@ function functionsJson() {
       }
     }
     fail(
-      "functions.json differs at line " + (i + 1) + " (function " + name + "): have " +
-        JSON.stringify(a[i]) + ", want " + JSON.stringify(b[i]),
+      "functions.json differs at line " +
+        (i + 1) +
+        " (function " +
+        name +
+        "): have " +
+        JSON.stringify(a[i]) +
+        ", want " +
+        JSON.stringify(b[i]),
     );
   }
   mkdirSync(dirname(path), { recursive: true });
@@ -199,5 +217,6 @@ function build() {
 
 const commands = { "functions-json": functionsJson, "check-manifest": checkManifest, build };
 const run = commands[args[0]];
-if (run === undefined) fail("usage: addin.mjs functions-json [--check] | check-manifest | build <out>");
+if (run === undefined)
+  fail("usage: addin.mjs functions-json [--check] | check-manifest | build <out>");
 run();
