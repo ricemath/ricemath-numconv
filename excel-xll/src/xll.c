@@ -324,6 +324,22 @@ static XLOPER12 *shape_text_base_num(ParseBaseFn function, const XLOPER12 *text,
     return status == RM_NUMCONV_OK ? number_result(&out) : status_error(status);
 }
 
+/* Answer a text result from the bytes that a write function made. */
+static XLOPER12 *text_result(const uint8_t *output, size_t needed)
+{
+    if (needed >= XLL_MAX_OUT) {
+        return error_result(xlerrValue);
+    }
+    memset(&t_result, 0, sizeof t_result);
+    t_text[0] = (XCHAR)needed;
+    for (size_t i = 0; i < needed; i++) {
+        t_text[i + 1U] = output[i];
+    }
+    t_result.val.str = t_text;
+    t_result.xltype = xltypeStr;
+    return &t_result;
+}
+
 static XLOPER12 *shape_num_base_text(WriteBaseFn function, double value, double base_value)
 {
     uint8_t output[XLL_MAX_OUT];
@@ -340,25 +356,86 @@ static XLOPER12 *shape_num_base_text(WriteBaseFn function, double value, double 
         return error_result(failure);
     }
     const int32_t status = function(number, base, output, sizeof output, &needed, &detail);
+    return status == RM_NUMCONV_OK ? text_result(output, needed) : status_error(status);
+}
+
+typedef int32_t (*WriteSignedFn)(RmI128, uint8_t *, size_t, size_t *, RmDetail *);
+typedef int32_t (*WriteUnsignedFn)(RmU128, uint8_t *, size_t, size_t *, RmDetail *);
+typedef int32_t (*WriteShortFn)(uint16_t, uint8_t *, size_t, size_t *, RmDetail *);
+typedef int32_t (*ParseShortFn)(const uint8_t *, size_t, uint16_t *, RmDetail *);
+
+static XLOPER12 *shape_num_text_signed(WriteSignedFn function, double value)
+{
+    uint8_t output[XLL_MAX_OUT];
+    size_t needed = 0;
+    RmI128 number = {0, 0U};
+    RmDetail detail;
+    memset(&detail, 0, sizeof detail);
+    const int failure = integer_argument(value, &number);
+    if (failure != 0) {
+        return error_result(failure);
+    }
+    const int32_t status = function(number, output, sizeof output, &needed, &detail);
+    return status == RM_NUMCONV_OK ? text_result(output, needed) : status_error(status);
+}
+
+static XLOPER12 *shape_num_text_unsigned(WriteUnsignedFn function, double value)
+{
+    uint8_t output[XLL_MAX_OUT];
+    size_t needed = 0;
+    RmI128 number = {0, 0U};
+    RmDetail detail;
+    memset(&detail, 0, sizeof detail);
+    if (integer_argument(value, &number) != 0 || number.high != 0) {
+        return error_result(xlerrNum);
+    }
+    const RmU128 unsigned_number = {0U, number.low};
+    const int32_t status = function(unsigned_number, output, sizeof output, &needed, &detail);
+    return status == RM_NUMCONV_OK ? text_result(output, needed) : status_error(status);
+}
+
+static XLOPER12 *shape_num_text_short(WriteShortFn function, double value)
+{
+    uint8_t output[XLL_MAX_OUT];
+    size_t needed = 0;
+    RmI128 number = {0, 0U};
+    RmDetail detail;
+    memset(&detail, 0, sizeof detail);
+    if (integer_argument(value, &number) != 0 || number.high != 0 || number.low > UINT16_MAX) {
+        return error_result(xlerrNum);
+    }
+    const int32_t status = function((uint16_t)number.low, output, sizeof output, &needed, &detail);
+    return status == RM_NUMCONV_OK ? text_result(output, needed) : status_error(status);
+}
+
+static XLOPER12 *shape_text_short(ParseShortFn function, const XLOPER12 *text)
+{
+    uint8_t input[XLL_MAX_TEXT];
+    size_t length = 0;
+    uint16_t out = 0;
+    RmDetail detail;
+    memset(&detail, 0, sizeof detail);
+    const int failure = text_argument(text, input, &length);
+    if (failure != 0) {
+        return error_result(failure);
+    }
+    const int32_t status = function(input, length, &out, &detail);
     if (status != RM_NUMCONV_OK) {
         return status_error(status);
     }
-    if (needed >= XLL_MAX_OUT) {
-        return error_result(xlerrValue);
-    }
     memset(&t_result, 0, sizeof t_result);
-    t_text[0] = (XCHAR)needed;
-    for (size_t i = 0; i < needed && i < sizeof output; i++) {
-        t_text[i + 1U] = output[i];
-    }
-    t_result.val.str = t_text;
-    t_result.xltype = xltypeStr;
+    t_result.val.num = (double)out;
+    t_result.xltype = xltypeNum;
     return &t_result;
 }
 
 #define XLL_PARAMS_TEXT_NUM const XLOPER12 *text
 #define XLL_PARAMS_TEXT_BASE_NUM const XLOPER12 *text, double base
 #define XLL_PARAMS_NUM_BASE_TEXT double value, double base
+#define XLL_PARAMS_NUM_TEXT_SIGNED double value
+#define XLL_PARAMS_NUM_TEXT_UNSIGNED double value
+#define XLL_PARAMS_NUM_TEXT_SHORT double value
+#define XLL_PARAMS_TEXT_SHORT const XLOPER12 *text
 #define XLL_NAME(fn) xll_##fn
 #define XLL_PROTO(fn, shape) XLL_EXPORT XLOPER12 *XLL_NAME(fn)(XLL_PARAMS_##shape)
 
@@ -369,6 +446,10 @@ XLL_UDF_LIST
 #define XLL_BODY_TEXT_NUM(fn) return shape_text_num(rm_numconv_##fn, text);
 #define XLL_BODY_TEXT_BASE_NUM(fn) return shape_text_base_num(rm_numconv_##fn, text, base);
 #define XLL_BODY_NUM_BASE_TEXT(fn) return shape_num_base_text(rm_numconv_##fn, value, base);
+#define XLL_BODY_NUM_TEXT_SIGNED(fn) return shape_num_text_signed(rm_numconv_##fn, value);
+#define XLL_BODY_NUM_TEXT_UNSIGNED(fn) return shape_num_text_unsigned(rm_numconv_##fn, value);
+#define XLL_BODY_NUM_TEXT_SHORT(fn) return shape_num_text_short(rm_numconv_##fn, value);
+#define XLL_BODY_TEXT_SHORT(fn) return shape_text_short(rm_numconv_##fn, text);
 
 #define XLL_UDF(fn, name, shape, help) \
     XLL_PROTO(fn, shape) \

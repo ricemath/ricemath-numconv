@@ -3,6 +3,7 @@
  * It exports its own MdCallBack12, loads the XLL, checks the registration and calls each UDF. */
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <windows.h>
 
@@ -100,6 +101,7 @@ static void make_text(XLOPER12 *cell, XCHAR *buffer, const char *text)
 typedef XLOPER12 *(*TextFn)(const XLOPER12 *);
 typedef XLOPER12 *(*TextBaseFn)(const XLOPER12 *, double);
 typedef XLOPER12 *(*NumBaseFn)(double, double);
+typedef XLOPER12 *(*NumFn)(double);
 
 static void (*find_udf(HMODULE module, const char *name))(void)
 {
@@ -129,6 +131,9 @@ static int is_text(const XLOPER12 *cell, const char *expected)
     return (cell->xltype & 0xFFFU) == (uint32_t)xltypeStr && strcmp(text, expected) == 0;
 }
 
+/* The replay is a second source file of the harness; the gate compiles harness.c alone. */
+#include "replay.c" // NOLINT(bugprone-suspicious-include): the gate builds one unit
+
 static void check_row(const char *procedure, const char *type_text, const char *excel_name)
 {
     size_t seen = 0;
@@ -153,6 +158,8 @@ static void check_registration(void)
 #undef XLL_UDF
     check(g_call_count == rows, "no extra registration");
 }
+
+static void check_more_udfs(HMODULE module);
 
 /* The UDFs: the bits of the C function for a valid input, #NUM! for an invalid input. */
 static void check_udfs(HMODULE module)
@@ -200,6 +207,107 @@ static void check_udfs(HMODULE module)
     out[needed] = 0U;
     check(is_text(write_negative(255.0, 2.0), (const char *)out), "write_negative_radix valid");
     check(is_error(write_negative(255.0, 1.0), xlerrNum), "write_negative_radix invalid base");
+    check_more_udfs(module);
+}
+
+/* Compare a text UDF result with the text that a C write function made. */
+static void check_written(const XLOPER12 *cell, int32_t status, const uint8_t *out, size_t needed, const char *what)
+{
+    check(status == 0, what);
+    check(same_text(cell, (const char *)out, (int)needed), what);
+}
+
+/* The 8 UDFs of radix, roman and words: the C bits for one valid input and one invalid input. */
+static void check_more_udfs(HMODULE module)
+{
+    XCHAR buffer[MAX_TEXT];
+    XLOPER12 cell;
+    uint8_t out[MAX_TEXT];
+    size_t needed = 0;
+    RmI128 number = {0, 0U};
+    uint16_t small = 0;
+    int32_t status = 0;
+    RmDetail detail;
+    memset(&detail, 0, sizeof detail);
+    NumFn write_ternary = (NumFn)find_udf(module, "xll_write_balanced_ternary");
+    NumFn write_roman = (NumFn)find_udf(module, "xll_write_roman");
+    NumFn write_cardinal = (NumFn)find_udf(module, "xll_write_cardinal");
+    NumFn write_ordinal = (NumFn)find_udf(module, "xll_write_ordinal");
+    NumFn write_ordinal_number = (NumFn)find_udf(module, "xll_write_ordinal_number");
+    TextFn parse_ternary = (TextFn)find_udf(module, "xll_parse_balanced_ternary");
+    TextFn parse_roman = (TextFn)find_udf(module, "xll_parse_roman");
+    TextBaseFn parse_negative = (TextBaseFn)find_udf(module, "xll_parse_negative_radix");
+    if (write_ternary == NULL || write_roman == NULL || write_cardinal == NULL || write_ordinal == NULL ||
+        write_ordinal_number == NULL || parse_ternary == NULL || parse_roman == NULL || parse_negative == NULL) {
+        return;
+    }
+    const RmI128 value = {0, 42U};
+    const RmU128 unsigned_value = {0U, 42U};
+    status = rm_numconv_write_balanced_ternary(value, out, sizeof out, &needed, &detail);
+    check_written(write_ternary(42.0), status, out, needed, "write_balanced_ternary valid");
+    check(is_error(write_ternary(0.5), xlerrNum), "write_balanced_ternary fraction");
+    status = rm_numconv_write_roman(42U, out, sizeof out, &needed, &detail);
+    check_written(write_roman(42.0), status, out, needed, "write_roman valid");
+    check(is_error(write_roman(0.0), xlerrNum), "write_roman zero");
+    check(is_error(write_roman(70000.0), xlerrNum), "write_roman too large");
+    status = rm_numconv_write_cardinal(value, out, sizeof out, &needed, &detail);
+    check_written(write_cardinal(42.0), status, out, needed, "write_cardinal valid");
+    status = rm_numconv_write_ordinal(unsigned_value, out, sizeof out, &needed, &detail);
+    check_written(write_ordinal(42.0), status, out, needed, "write_ordinal valid");
+    check(is_error(write_ordinal(-1.0), xlerrNum), "write_ordinal negative");
+    status = rm_numconv_write_ordinal_number(unsigned_value, out, sizeof out, &needed, &detail);
+    check_written(write_ordinal_number(42.0), status, out, needed, "write_ordinal_number valid");
+
+    const char *roman = "XLII";
+    make_text(&cell, buffer, roman);
+    check(rm_numconv_parse_roman((const uint8_t *)roman, strlen(roman), &small, &detail) == 0, "C parse_roman");
+    check(is_number(parse_roman(&cell), (double)small), "parse_roman valid");
+    make_text(&cell, buffer, "IIII");
+    check(is_error(parse_roman(&cell), xlerrNum), "parse_roman invalid");
+    const char *ternary = "+0-";
+    make_text(&cell, buffer, ternary);
+    check(rm_numconv_parse_balanced_ternary((const uint8_t *)ternary, strlen(ternary), &number, &detail) == 0, "C parse_balanced_ternary");
+    check(is_number(parse_ternary(&cell), (double)number.low), "parse_balanced_ternary valid");
+    make_text(&cell, buffer, "12");
+    check(is_error(parse_ternary(&cell), xlerrNum), "parse_balanced_ternary invalid");
+    const char *negative = "11011";
+    make_text(&cell, buffer, negative);
+    check(rm_numconv_parse_negative_radix((const uint8_t *)negative, strlen(negative), 2U, &number, &detail) == 0, "C parse_negative_radix");
+    check(is_number(parse_negative(&cell, 2.0), (double)number.low), "parse_negative_radix valid");
+    check(is_error(parse_negative(&cell, 1.0), xlerrNum), "parse_negative_radix invalid base");
+}
+
+/* Every C export of the header (no callback) must have a UDF row: scan the header, name the gap. */
+static void check_exports(const char *fixture_directory)
+{
+    char path[MAX_PATH];
+    char line[512];
+    (void)snprintf(path, sizeof path, "%s/../../capi/include/ricemath_numconv.h", fixture_directory);
+    FILE *header = fopen(path, "r");
+    check(header != NULL, "the C header opens");
+    if (header == NULL) {
+        return;
+    }
+    static const char prefix[] = "int32_t rm_numconv_";
+    while (fgets(line, sizeof line, header) != NULL) {
+        const char *start = strstr(line, prefix);
+        char *end = start == NULL ? NULL : strchr(start, '(');
+        if (end == NULL || strstr(line, "(*") != NULL) {
+            continue;
+        }
+        *end = '\0';
+        char procedure[MAX_TEXT];
+        (void)snprintf(procedure, sizeof procedure, "xll_%s", &start[sizeof prefix - 1U]);
+        int found = 0;
+        for (size_t i = 0; i < g_call_count; i++) {
+            found = found || strcmp(g_calls[i].procedure, procedure) == 0;
+        }
+        if (!found) {
+            (void)printf("FAIL: no UDF row for the C export rm_numconv_%s\n", &start[sizeof prefix - 1U]);
+        }
+        check(found, "every C export has a UDF row");
+    }
+    (void)fclose(header);
 }
 
 int main(int argc, char **argv)
@@ -224,6 +332,8 @@ int main(int argc, char **argv)
             check(auto_open() == 1, "xlAutoOpen returns 1");
             check_registration();
             check_udfs(module);
+            run_replay(module, argv[2]);
+            check_exports(argv[3]);
         }
     }
     (void)printf("harness: %d checks, %d failures\n", g_checks, g_failures);
