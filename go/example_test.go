@@ -16,6 +16,7 @@ func ExampleParseCardinal() {
 	}
 	fmt.Printf("value = %s\n", value.String())
 	// docs:end
+
 	// Output:
 	// value = -121
 }
@@ -30,8 +31,9 @@ func Example_errors() {
 		fmt.Printf("text = %s\n", err.Error())
 	}
 	// docs:end
+
 	// Output:
 	// is invalid input: true
 	// name = text
-	// text = ?
+	// text = text: must be a standard Roman numeral from I to MMMCMXCIX
 }
