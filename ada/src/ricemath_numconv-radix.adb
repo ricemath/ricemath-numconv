@@ -81,7 +81,7 @@ is
          when 'A' .. 'Z' =>
             V := Character'Pos (C) - Character'Pos ('A') + 10;
 
-         when others =>
+         when others     =>
             return -1;
       end case;
       return (if Base_Type (V) < Base then V else -1);
@@ -115,8 +115,7 @@ is
    begin
       if Out_Buf'Length < Length then
          Result :=
-           (Ok  => False,
-            Err => Length_Error ("out", Length, Out_Buf'Length));
+           (Ok => False, Err => Length_Error ("out", Length, Out_Buf'Length));
          return;
       end if;
       for I in 1 .. Length loop
@@ -257,9 +256,7 @@ is
    end Parse_Negative_Radix;
 
    procedure Write_Balanced_Ternary
-     (Value   : Int128;
-      Out_Buf : in out String;
-      Result  : out Text_Result)
+     (Value : Int128; Out_Buf : in out String; Result : out Text_Result)
    is
       Buf    : Digit_Text := [others => ' '];
       Length : Natural := 0;

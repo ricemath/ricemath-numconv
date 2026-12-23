@@ -43,9 +43,7 @@ is
    --  Writes balanced ternary: digits `-`, `0`, `+` worth -1, 0, 1.
    --  Errors: Length naming `out` for a short buffer.
    procedure Write_Balanced_Ternary
-     (Value   : Int128;
-      Out_Buf : in out String;
-      Result  : out Text_Result);
+     (Value : Int128; Out_Buf : in out String; Result : out Text_Result);
 
    --  Reads balanced ternary text; `+-` is 2. Leading zeroes are accepted.
    --  Errors: Invalid_Input naming `text`; Overflow of

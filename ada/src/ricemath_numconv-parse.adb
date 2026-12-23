@@ -195,16 +195,16 @@ is
    end Group;
 
    function Parse_Cardinal (Text : String) return Int_Result is
-      Prefix   : constant String := "minus ";
-      Negative : constant Boolean :=
+      Prefix    : constant String := "minus ";
+      Negative  : constant Boolean :=
         Text'Length >= Prefix'Length
         and then Text (Text'First .. Text'First + Prefix'Length - 1) = Prefix;
-      Start    : constant Integer :=
+      Start     : constant Integer :=
         (if Negative then Text'First + Prefix'Length else Text'First);
       Body_Text : String renames Text (Start .. Text'Last);
-      C        : Cursor := (Pos => Start, Has_Next => True);
-      Previous : Int128 := Int128'Last;
-      Total    : Int128 := 0;
+      C         : Cursor := (Pos => Start, Has_Next => True);
+      Previous  : Int128 := Int128'Last;
+      Total     : Int128 := 0;
    begin
       if Text = "zero" then
          return (Ok => True, Value => 0);
