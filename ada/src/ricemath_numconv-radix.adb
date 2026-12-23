@@ -3,6 +3,8 @@ package body Ricemath_Numconv.Radix
 is
    --  SPARK off: 128-bit checked arithmetic with no useful proof bound.
 
+   use type Interfaces.Unsigned_32;
+
    Max_Digits : constant := 129;
 
    Half : constant U128 := 2**127;

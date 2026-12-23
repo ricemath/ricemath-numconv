@@ -89,14 +89,15 @@ is
                   return T * 10;
                end if;
                declare
-                  U : constant Natural := Small (Text (Hyphen + 1 .. Text'Last));
+                  U : constant Natural :=
+                    Small (Text (Hyphen + 1 .. Text'Last));
                begin
                   return (if U in 1 .. 9 then T * 10 + U else 0);
                end;
             end if;
          end loop;
-      end loop;
-      return 0;
+         return 0;
+      end;
    end Below_Hundred;
 
    --  A scale word as a power of one thousand; 0 for no match.
@@ -224,7 +225,8 @@ is
             end if;
             declare
                W     : constant Word := Peek (Body_Text, C);
-               Place : constant Int128 := Scale (Body_Text (W.First .. W.Last));
+               Place : constant Int128 :=
+                 Scale (Body_Text (W.First .. W.Last));
             begin
                Skip (Body_Text, C);
                if Place = 0 then
