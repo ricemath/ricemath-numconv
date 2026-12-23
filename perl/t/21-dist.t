@@ -10,7 +10,7 @@ use File::Find ();
 use File::Path qw(make_path);
 use File::Spec ();
 use File::Temp qw(tempdir);
-use FindBin ();
+use FindBin    ();
 
 my $make = $ENV{MAKE} // 'make';
 if ( system("$make -v >/dev/null 2>&1") != 0 ) {
@@ -27,8 +27,8 @@ File::Find::find(
         wanted   => sub {
             my $rel = File::Spec->abs2rel( $File::Find::name, $perl_dir );
             my $to  = File::Spec->catfile( $copy, $rel );
-            if   ( -d $File::Find::name ) { make_path($to); }
-            else                          { File::Copy::copy( $File::Find::name, $to ) or croak "$rel: $!"; }
+            if ( -d $File::Find::name ) { make_path($to); }
+            else { File::Copy::copy( $File::Find::name, $to ) or croak "$rel: $!"; }
         },
     },
     $perl_dir,
