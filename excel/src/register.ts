@@ -5,6 +5,7 @@ import * as fns from "./functions.ts";
 
 // Ambient declarations for the parts of Office.js that this page uses.
 declare const Office: { onReady(callback: () => void): void };
+// eslint-disable-next-line @typescript-eslint/no-namespace -- Office.js declares this global as a namespace
 declare namespace CustomFunctions {
   type ErrorCode = "#NUM!" | "#N/A" | "#VALUE!";
   const ErrorCode: {

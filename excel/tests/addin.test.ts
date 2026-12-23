@@ -40,8 +40,8 @@ interface Metadata {
 
 await test("functions.json is current and holds 12 functions", (): void => {
   assert.equal(run(repo, "functions-json", "--check").status, 0);
-  const meta = JSON.parse(readFileSync(join(repo, "excel", "generated", "functions.json"), "utf8"));
-  assert.equal((meta as Metadata).functions.length, 12);
+  const meta = JSON.parse(readFileSync(join(repo, "excel", "generated", "functions.json"), "utf8")) as Metadata;
+  assert.equal(meta.functions.length, 12);
 });
 
 await test("a changed @param makes --check fail and name the function", (): void => {
@@ -95,8 +95,8 @@ await test("a wrong namespace or a missing resource fails check-manifest", (): v
 });
 
 await test("the map of register.ts holds every id of functions.json and no other", (): void => {
-  const meta = JSON.parse(readFileSync(join(repo, "excel", "generated", "functions.json"), "utf8"));
-  const ids = (meta as Metadata).functions.map((f) => f.id).sort();
+  const meta = JSON.parse(readFileSync(join(repo, "excel", "generated", "functions.json"), "utf8")) as Metadata;
+  const ids = meta.functions.map((f) => f.id).sort();
   const source = readFileSync(join(repo, "excel", "src", "register.ts"), "utf8");
   const keys = [...source.matchAll(/^ {2}([A-Z][A-Z_]*): fns\./gm)].map((m) => m[1] ?? "").sort();
   assert.deepEqual(keys, ids);
