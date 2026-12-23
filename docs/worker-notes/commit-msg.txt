@@ -1,0 +1,9 @@
+NUMCONV-PERL-1: Perl dist perl/, lint configs and Perl gate steps
+
+Add perl/ (Makefile.PL, MANIFEST, .perlcriticrc, .perltidyrc, Numconv.pm, t/00-dist.t),
+the four Perl steps in tools/gate.sh and the AGENTS.md quality item 7.
+Deviation: wasm/examples/fixture_results.rs is not on the base, so the prove step
+writes an empty TSV when it is missing. The fixture rows add the producer.
+Platypus-less hosts print SKIPPED for the prove step.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
