@@ -7,12 +7,15 @@ package Fixture_Reader is
 
    package String_Vectors is new
      Ada.Containers.Vectors
-       (Positive, Ada.Strings.Unbounded.Unbounded_String,
+       (Positive,
+        Ada.Strings.Unbounded.Unbounded_String,
         Ada.Strings.Unbounded."=");
 
    package Row_Vectors is new
      Ada.Containers.Vectors
-       (Positive, String_Vectors.Vector, String_Vectors."=");
+       (Positive,
+        String_Vectors.Vector,
+        String_Vectors."=");
 
    type Table is record
       Columns : String_Vectors.Vector;

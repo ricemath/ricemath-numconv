@@ -5,8 +5,7 @@ package body Fixture_Reader is
    use Ada.Strings.Unbounded;
    use type Ada.Containers.Count_Type;
 
-   function Split
-     (Text : String; Sep : Character) return String_Vectors.Vector
+   function Split (Text : String; Sep : Character) return String_Vectors.Vector
    is
       Result : String_Vectors.Vector;
       Start  : Positive := Text'First;
