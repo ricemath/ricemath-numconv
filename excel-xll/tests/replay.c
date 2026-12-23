@@ -173,7 +173,7 @@ static void count_line(const ReplayRoute *route, HMODULE module, char **fields, 
         return;
     }
     void (*udf)(void) = (void (*)(void))raw;
-    const int status = atoi(fields[6]);
+    const int status = (int)strtol(fields[6], NULL, 10);
     const int verdict = route->kind == KIND_PARSE_ONE ? replay_parse(udf, fields, status)
                                                       : replay_write(udf, route->kind, fields, status);
     if (verdict < 0) {
@@ -218,9 +218,12 @@ static void run_replay(HMODULE module, const char *path)
     long declared = -1;
     while (fgets(line, sizeof line, file) != NULL) {
         char *fields[REPLAY_FIELDS];
-        line[strcspn(line, "\r\n")] = '\0';
+        char *eol = strpbrk(line, "\r\n");
+        if (eol != NULL) {
+            *eol = '\0';
+        }
         if (strncmp(line, "END ", 4) == 0) {
-            declared = atol(&line[4]);
+            declared = strtol(&line[4], NULL, 10);
         } else if (line[0] == 'R' && split_fields(line, fields)) {
             lines++;
             count_line(find_route(fields[3], fields[1]), module, fields, &counts);
