@@ -220,4 +220,99 @@ if have_go "Go cross builds"; then
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
 
+step "MATLAB: generated files match the C header"
+python3 -I tools/matlab/gen_mex.py --check
+
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+for tool in mh_style mh_lint mh_metric; do
+  command -v "$tool" >/dev/null || { echo "$tool is required for the MATLAB steps and is not installed"; exit 1; }
+done
+if grep -rnE 'mh:ignore_style' matlab --include='*.m' | grep -vE 'mh:ignore_style -- [^ ]'; then
+  echo "mh:ignore_style needs a reason after ' -- '"
+  exit 1
+fi
+if grep -rnE 'pragma Justify' matlab --include='*.m' | grep -vE 'pragma Justify\(mh_metric, "[^"]+", "[^"]+"\)'; then
+  echo "pragma Justify needs a metric and a reason"
+  exit 1
+fi
+mh_style matlab
+mh_lint matlab
+mh_metric --ci matlab
+
+step "MATLAB: MEX gateway C lint"
+for tool in mkoctfile gcc clang-tidy cppcheck; do
+  command -v "$tool" >/dev/null || { echo "$tool is required for the MATLAB steps and is not installed"; exit 1; }
+done
+OCT_INC="$(mkoctfile -p OCTINCLUDEDIR)"
+gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Imatlab/src -Imatlab/generated -isystem "$OCT_INC" -c matlab/src/mex_core.c -o /dev/null
+clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 -Icapi/include -Imatlab/src -Imatlab/generated -isystem "$OCT_INC"
+cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c
+
+step "MATLAB: mkoctfile --mex build and Octave tests"
+for tool in octave mkoctfile; do
+  command -v "$tool" >/dev/null || { echo "$tool is required for the MATLAB steps and is not installed"; exit 1; }
+done
+MATLAB_START=$SECONDS
+cargo build --offline --locked $J --release -p ricemath-numconv-capi
+mkdir -p target/matlab
+CFLAGS="-std=c99 -O2 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_numconv_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_numconv_mex.mex
+cargo run --offline --locked $J --quiet -p ricemath-numconv-wasm --example fixture_results > target/matlab/fixture_results.tsv
+RICEMATH_NUMCONV_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+echo "MATLAB build and tests: $((SECONDS - MATLAB_START)) s"
+
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+
+step "Excel: functions.json matches the JSDoc"
+if [ -f excel/tools/addin.mjs ] && have node; then
+  node excel/tools/addin.mjs functions-json --check
+else
+  echo "SKIPPED: excel/tools/addin.mjs does not exist yet"
+fi
+
+step "Excel: tsc --strict --noEmit"
+if have tsc; then
+  tsc -p excel/tsconfig.json --noEmit
+  if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
+    tsc --noEmit --strict --erasableSyntaxOnly --allowImportingTsExtensions --module nodenext \
+      --moduleResolution nodenext --target es2022 --skipLibCheck --noUncheckedIndexedAccess \
+      --verbatimModuleSyntax --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+  else
+    echo "SKIPPED: @types/node is not installed; test files are not type-checked"
+  fi
+fi
+
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+if have eslint && [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
+  eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+else
+  echo "SKIPPED: eslint with typescript-eslint is not installed"
+fi
+if have prettier; then prettier --config excel/package.json --check excel; fi
+if grep -rnE 'eslint-disable' excel --include='*.ts' --include='*.mjs' | grep -vE 'eslint-disable-next-line [@a-z0-9/-]+ -- .+'; then
+  echo "eslint-disable needs a rule and ' -- <reason>'"
+  exit 1
+fi
+
+step "Excel: manifest check"
+if [ -f excel/manifest.xml ] && have node; then
+  node excel/tools/addin.mjs check-manifest
+else
+  echo "SKIPPED: excel/manifest.xml does not exist yet"
+fi
+
+step "Excel: custom functions under Node over the wasm module"
+EXCEL_WASM="$PWD/target/wasm32-unknown-unknown/release/ricemath_numconv_wasm.wasm"
+if have node && [ -f "$EXCEL_WASM" ]; then
+  RICEMATH_NUMCONV_WASM="$EXCEL_WASM" node --experimental-strip-types --test excel/tests/*.test.ts
+else
+  echo "SKIPPED: node or the wasm target is missing"
+fi
+
+step "Excel: add-in build"
+if [ -f excel/tools/addin.mjs ] && have tsc; then
+  node excel/tools/addin.mjs build target/excel/dist
+else
+  echo "SKIPPED: excel/tools/addin.mjs does not exist yet"
+fi
+
 printf '\nGATE GREEN\n'
