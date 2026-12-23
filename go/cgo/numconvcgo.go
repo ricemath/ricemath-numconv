@@ -31,23 +31,23 @@ var spare [1]byte
 
 func bytesOf(b []byte) *C.uint8_t {
 	if len(b) == 0 {
-		return (*C.uint8_t)(unsafe.Pointer(&spare[0])) //nolint:gosec // C boundary: valid address for an empty slice
+		return (*C.uint8_t)(unsafe.Pointer(&spare[0]))
 	}
-	return (*C.uint8_t)(unsafe.Pointer(&b[0])) //nolint:gosec // C boundary: pointer to the first byte
+	return (*C.uint8_t)(unsafe.Pointer(&b[0]))
 }
 
 func textOf(s string) *C.uint8_t {
 	if s == "" {
-		return (*C.uint8_t)(unsafe.Pointer(&spare[0])) //nolint:gosec // C boundary: valid address for empty text
+		return (*C.uint8_t)(unsafe.Pointer(&spare[0]))
 	}
-	return (*C.uint8_t)(unsafe.Pointer(unsafe.StringData(s))) //nolint:gosec // C boundary: pointer to the text bytes
+	return (*C.uint8_t)(unsafe.Pointer(unsafe.StringData(s)))
 }
 
 func detailText(p *C.uint8_t, n C.size_t) string {
 	if p == nil {
 		return ""
 	}
-	return C.GoStringN((*C.char)(unsafe.Pointer(p)), C.int(n)) //nolint:gosec // C boundary: static bytes of the detail
+	return C.GoStringN((*C.char)(unsafe.Pointer(p)), C.int(n))
 }
 
 // statusError maps a status and its detail to the error of package numconv.
@@ -75,7 +75,7 @@ func signed(v *big.Int) (C.RmI128, error) {
 	u := new(big.Int).And(v, maxU128) // two's complement
 	high := new(big.Int).Rsh(u, 64).Uint64()
 	low := new(big.Int).And(u, mask64).Uint64()
-	return C.RmI128{high: C.int64_t(int64(high)), low: C.uint64_t(low)}, nil //nolint:gosec // two's complement halves
+	return C.RmI128{high: C.int64_t(int64(high)), low: C.uint64_t(low)}, nil
 }
 
 func unsigned(v *big.Int) (C.RmU128, error) {
@@ -154,8 +154,9 @@ func WriteRoman(value uint16, out io.Writer) error {
 func ParseRoman(text string) (uint16, error) {
 	var out C.uint16_t
 	var d C.RmDetail
-	if status := C.rm_numconv_parse_roman(textOf(text), C.size_t(len(text)), &out, &d); status != C.RM_NUMCONV_OK {
-		return 0, statusError(status, &d)
+	status := C.rm_numconv_parse_roman(textOf(text), C.size_t(len(text)), &out, &d)
+	if err := statusError(status, &d); err != nil {
+		return 0, err
 	}
 	return uint16(out), nil
 }

@@ -309,18 +309,18 @@ func second[T any](_ T, err error) error { return err }
 func TestConcurrentCalls(t *testing.T) {
 	var wg sync.WaitGroup
 	errs := make(chan string, 8)
-	for g := 0; g < 8; g++ {
+	for g := uint32(0); g < 8; g++ {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
 			for i := 0; i < 300; i++ {
-				v := big.NewInt(int64(g*100000 + i))
+				v := big.NewInt(int64(g)*100000+int64(i))
 				if g%2 == 1 { // invalid: base outside 2 to 36, or a bad text
-					if _, err := WriteRadix(v, uint32(37+g), make([]byte, 64)); kindOf(err) != "invalid" {
+					if _, err := WriteRadix(v, 37+g, make([]byte, 64)); kindOf(err) != "invalid" {
 						errs <- fmt.Sprintf("g%d i%d: want invalid, got %v", g, i, err)
 						return
 					}
-					_, err := ParseRoman(strings.Repeat("I", 4+g))
+					_, err := ParseRoman(strings.Repeat("I", int(4+g)))
 					var in *numconv.InvalidInputError
 					if !errors.As(err, &in) || in.Name != "text" {
 						errs <- fmt.Sprintf("g%d i%d: roman %v", g, i, err)
@@ -328,13 +328,13 @@ func TestConcurrentCalls(t *testing.T) {
 					}
 					continue
 				}
-				got, err := WriteRadix(v, uint32(2+g), make([]byte, 64))
-				want := strconv.FormatInt(v.Int64(), 2+g)
+				got, err := WriteRadix(v, 2+g, make([]byte, 64))
+				want := strconv.FormatInt(v.Int64(), int(2+g))
 				if err != nil || got != want {
 					errs <- fmt.Sprintf("g%d i%d: got %q %v, want %q", g, i, got, err, want)
 					return
 				}
-				back, err := ParseRadix(got, uint32(2+g))
+				back, err := ParseRadix(got, 2+g)
 				if err != nil || back.Cmp(v) != 0 {
 					errs <- fmt.Sprintf("g%d i%d: parse back %v %v", g, i, back, err)
 					return
