@@ -163,22 +163,24 @@ func wheelCheck(t *testing.T) string {
 	return string(m[1])
 }
 
+// pythonCommand gives a command for Python with the name from the choice.
+func pythonCommand(second bool, extra []string) *exec.Cmd {
+	cmd := exec.Command("python3", "-I", "-")
+	if second {
+		cmd = exec.Command("python", "-I", "-")
+	}
+	cmd.Args = append(cmd.Args, extra...)
+	return cmd
+}
+
 // python gives a command for the first Python of version 3.10 or later, or nil.
 func python(extra ...string) *exec.Cmd {
-	for _, name := range []string{"python3", "python"} {
-		var cmd *exec.Cmd
-		if name == "python3" {
-			cmd = exec.Command("python3", "-I", "-")
-		} else {
-			cmd = exec.Command("python", "-I", "-")
+	for _, second := range []bool{false, true} {
+		check := pythonCommand(second, nil)
+		check.Stdin = strings.NewReader("import sys; sys.exit(sys.version_info < (3, 10))")
+		if check.Run() == nil {
+			return pythonCommand(second, extra)
 		}
-		cmd.Stdin = strings.NewReader("import sys; sys.exit(sys.version_info < (3, 10))")
-		if cmd.Run() != nil {
-			continue
-		}
-		cmd = exec.Command(name, "-I", "-")
-		cmd.Args = append(cmd.Args, extra...)
-		return cmd
 	}
 	return nil
 }
