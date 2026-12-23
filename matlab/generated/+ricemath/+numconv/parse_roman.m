@@ -1,4 +1,4 @@
-function value = parse_roman(text)
+function [value, err] = parse_roman(text)
 %PARSE_ROMAN Read a Roman numeral.
 %   value = ricemath.numconv.parse_roman(text)
 %
@@ -9,11 +9,19 @@ function value = parse_roman(text)
 %   Outputs:
 %     value  double
 %
+%     err    [] on success, or a struct (two-output form only)
+%
 %   Errors:
-%     ricemath:numconv:<kind> with the detail text of the C library;
+%     One output: ricemath:numconv:<kind> with the detail text of the C library;
 %     kind is invalid, length, overflow, null or internal.
+%     Two outputs: no error is thrown for a C status; result is [] and err holds
+%     status, kind_name, message and the detail field (argument).
 %
 %   Copyright (c) 2026 Kevin J. Rice
 
-    value = ricemath_numconv_call('parse_roman', text);
+    if nargout < 2
+        value = ricemath_numconv_call('parse_roman', text);
+    else
+        [value, err] = ricemath_numconv_call('parse_roman', text);
+    end
 end
