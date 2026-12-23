@@ -17,19 +17,48 @@ final class Loader {
     private Loader() {
     }
 
+    private static String os() {
+        String name = System.getProperty("os.name", "unknown").toLowerCase(Locale.ROOT);
+        if (name.startsWith("windows")) {
+            return "windows";
+        }
+        if (name.contains("mac") || name.equals("darwin")) {
+            return "macos";
+        }
+        return name.startsWith("linux") ? "linux" : name;
+    }
+
+    private static String platform() {
+        String arch = System.getProperty("os.arch", "unknown").toLowerCase(Locale.ROOT);
+        arch = switch (arch) {
+            case "amd64", "x86_64" -> "x86_64";
+            case "arm64", "aarch64" -> "aarch64";
+            default -> arch;
+        };
+        return os() + "-" + arch;
+    }
+
     private static String fileName() {
-        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
-        if (os.contains("win")) {
-            return "ricemath_numconv_capi.dll";
+        return switch (os()) {
+            case "windows" -> "ricemath_numconv_capi.dll";
+            case "macos" -> "libricemath_numconv_capi.dylib";
+            default -> "libricemath_numconv_capi.so";
+        };
+    }
+
+    private static void cleanup(Arena arena, Path file, Path dir) {
+        arena.close();
+        try {
+            Files.deleteIfExists(file);
+            Files.deleteIfExists(dir);
+        } catch (IOException error) {
+            // A locked library can remain until the operating system releases it.
+            dir.toFile().deleteOnExit();
+            file.toFile().deleteOnExit();
         }
-        if (os.contains("mac")) {
-            return "libricemath_numconv_capi.dylib";
-        }
-        return "libricemath_numconv_capi.so";
     }
 
     static SymbolLookup open() {
-        Arena arena = Arena.global();
         String name = fileName();
         String path = System.getProperty(PROPERTY);
         if (path == null || path.isEmpty()) {
@@ -37,25 +66,35 @@ final class Loader {
         }
         if (path != null && !path.isEmpty()) {
             try {
-                return SymbolLookup.libraryLookup(Path.of(path), arena);
+                return SymbolLookup.libraryLookup(Path.of(path), Arena.global());
             } catch (IllegalArgumentException e) {
                 throw new UnsatisfiedLinkError(message(name, path));
             }
         }
-        try (InputStream in = Loader.class.getResourceAsStream("/native/" + name)) {
+        String resource = "/native/" + platform() + "/" + name;
+        try (InputStream in = Loader.class.getResourceAsStream(resource)) {
             if (in != null) {
-                Path dir = Files.createTempDirectory("numconv");
+                // The default permissions of a new temporary directory restrict access to its owner.
+                Path dir = Files.createTempDirectory("numconv-");
                 Path file = dir.resolve(name);
-                Files.copy(in, file);
-                file.toFile().deleteOnExit();
-                dir.toFile().deleteOnExit();
-                return SymbolLookup.libraryLookup(file, arena);
+                Arena arena = Arena.ofShared();
+                try {
+                    Files.copy(in, file);
+                    SymbolLookup library = SymbolLookup.libraryLookup(file, arena);
+                    Runtime.getRuntime().addShutdownHook(new Thread(() -> cleanup(arena, file, dir)));
+                    return library;
+                } catch (IOException | RuntimeException | Error error) {
+                    cleanup(arena, file, dir);
+                    throw error;
+                }
             }
-        } catch (IOException | IllegalArgumentException e) {
-            // The packed library failed. Try the system library path.
+        } catch (IOException | IllegalArgumentException error) {
+            UnsatisfiedLinkError failure = new UnsatisfiedLinkError(message(name, resource));
+            failure.initCause(error);
+            throw failure;
         }
         try {
-            return SymbolLookup.libraryLookup(name, arena);
+            return SymbolLookup.libraryLookup(name, Arena.global());
         } catch (IllegalArgumentException e) {
             throw new UnsatisfiedLinkError(message(name, null));
         }
@@ -63,7 +102,8 @@ final class Loader {
 
     private static String message(String name, String path) {
         String tried = path == null ? "" : " The file " + path + " did not load.";
-        return "Cannot load the library " + name + "." + tried + " Set the system property " + PROPERTY
-            + " or the environment variable " + ENVIRONMENT + " to the file " + name + ".";
+        return "Cannot load the library for " + platform() + " (" + name + ")." + tried
+            + " Set the system property " + PROPERTY + " or the environment variable " + ENVIRONMENT
+            + " to the file " + name + ".";
     }
 }
