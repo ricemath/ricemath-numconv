@@ -1,0 +1,133 @@
+//! Replays the fixture rows against the crate and writes the validation report as JSON.
+//!
+//! Usage: `cargo run --example validation_report [path]`. Without a path the report goes to
+//! standard output. Every function of this crate gives an exact result (text or an integer),
+//! so each record has type `exact`, worst 0, and one difference ends the program with an error.
+
+#[path = "../tests/common/mod.rs"]
+#[expect(
+    clippy::indexing_slicing,
+    clippy::unwrap_used,
+    reason = "the shared fixture reader is written for tests, where these lints are relaxed"
+)]
+mod common;
+
+use std::io::Write;
+
+use ricemath_numconv::roman::{parse_roman, write_roman};
+use ricemath_numconv::{
+    Error, parse_balanced_ternary, parse_cardinal, parse_negative_radix, parse_radix,
+    write_balanced_ternary, write_cardinal, write_negative_radix, write_ordinal,
+    write_ordinal_number, write_radix,
+};
+
+/// The fixture functions of the report, in the order of the report.
+const FUNCTIONS: [&str; 9] = [
+    "balanced_ternary",
+    "cardinal",
+    "negative_radix",
+    "ordinal",
+    "ordinal_number",
+    "parse_cardinal",
+    "parse_roman",
+    "radix",
+    "roman",
+];
+
+/// Gives the error kind name of a failed call, or an empty text.
+fn kind(result: &Result<(), Error>) -> &'static str {
+    match result {
+        Ok(()) => "",
+        Err(Error::InvalidInput { .. }) => "invalid",
+        Err(_) => "other",
+    }
+}
+
+/// Checks one row, and gives the reason of a difference.
+fn check(function: &str, row: &common::Row) -> Result<(), String> {
+    let mut buf = [0_u8; 1024];
+    let arg0 = row.args.first().copied().ok_or("no argument")?;
+    let big = |t: &str| t.parse::<i128>().map_err(|e| e.to_string());
+    let ubig = |t: &str| t.parse::<u128>().map_err(|e| e.to_string());
+    let text_is = |got: Result<&str, Error>| match got {
+        Ok(text) if text == row.value => Ok(()),
+        other => Err(format!("{other:?}")),
+    };
+    let int_is = |got: Result<i128, Error>, want: i128| match got {
+        Ok(v) if v == want => Ok(()),
+        other => Err(format!("{other:?}")),
+    };
+    match function {
+        "radix" | "negative_radix" => {
+            let value = big(arg0)?;
+            let base: u32 = row
+                .args
+                .get(1)
+                .ok_or("no base")?
+                .parse()
+                .map_err(|_| "base".to_owned())?;
+            if function == "radix" {
+                text_is(write_radix(value, base, &mut buf))?;
+                int_is(parse_radix(row.value, base), value)
+            } else {
+                text_is(write_negative_radix(value, base, &mut buf))?;
+                int_is(parse_negative_radix(row.value, base), value)
+            }
+        }
+        "balanced_ternary" => {
+            let value = big(arg0)?;
+            text_is(write_balanced_ternary(value, &mut buf))?;
+            int_is(parse_balanced_ternary(row.value), value)
+        }
+        "cardinal" => {
+            let value = big(arg0)?;
+            text_is(write_cardinal(value, &mut buf))?;
+            int_is(parse_cardinal(row.value), value)
+        }
+        "ordinal" => text_is(write_ordinal(ubig(arg0)?, &mut buf)),
+        "ordinal_number" => text_is(write_ordinal_number(ubig(arg0)?, &mut buf)),
+        "parse_cardinal" => match kind(&parse_cardinal(arg0).map(drop)) {
+            k if k == row.error => Ok(()),
+            k => Err(format!("error kind {k:?}")),
+        },
+        "parse_roman" => match kind(&parse_roman(arg0).map(drop)) {
+            k if k == row.error => Ok(()),
+            k => Err(format!("error kind {k:?}")),
+        },
+        "roman" => {
+            let value: u16 = arg0.parse().map_err(|_| "value".to_owned())?;
+            let mut out = String::new();
+            write_roman(value, &mut out).map_err(|e| format!("{e:?}"))?;
+            if out != row.value {
+                return Err(format!("{out:?}"));
+            }
+            match parse_roman(row.value) {
+                Ok(v) if v == value => Ok(()),
+                other => Err(format!("{other:?}")),
+            }
+        }
+        _ => Err("unknown function".to_owned()),
+    }
+}
+
+fn main() -> Result<(), String> {
+    let mut records = Vec::new();
+    for function in FUNCTIONS {
+        let rows = common::rows(function);
+        for row in &rows {
+            check(function, row).map_err(|why| format!("{function} {:?}: {why}", row.args))?;
+        }
+        records.push(format!(
+            "{{\"name\":\"{function}\",\"type\":\"exact\",\"rows\":{},\"error_rows\":{},\"worst\":0}}",
+            rows.len(),
+            rows.iter().filter(|r| !r.error.is_empty()).count()
+        ));
+    }
+    let report = format!("[\n{}\n]\n", records.join(",\n"));
+    match std::env::args().nth(1) {
+        Some(path) => std::fs::write(path, report).map_err(|e| e.to_string()),
+        None => std::io::stdout()
+            .write_all(report.as_bytes())
+            .map_err(|e| e.to_string()),
+    }
+}

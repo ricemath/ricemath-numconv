@@ -1,0 +1,32 @@
+name: roman
+module: src/roman.rs
+status: implemented
+functions:
+  - write_roman
+  - parse_roman
+signatures: |
+  pub fn write_roman<W: Write>(value: u16, out: &mut W) -> Result<(), Error>
+  pub fn parse_roman(text: &str) -> Result<u16, Error>
+summary: "Writes a number from 1 to 3999 as an upper case Roman numeral, and reads the standard form back."
+fixture: "tests/fixtures/values.tsv function=roman"
+formula: "Greedy: take the largest part of the fixed table M 1000, CM 900, D 500, CD 400, C 100, XC 90, L 50, XL 40, X 10, IX 9, V 5, IV 4, I 1 as often as it fits. parse_roman adds the parts, writes the sum again and compares the two texts."
+range_note: "write_roman: value 1 to 3999, else InvalidInput. parse_roman: only the standard form of 1 to 3999 (IIII and IC are errors)."
+citations:
+  - source: "PROVENANCE.md: rules as commonly known, no upstream text"
+    locator: "missing"
+    read: none
+  - source: "Greedy algorithm https://en.wikipedia.org/wiki/Greedy_algorithm"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "every numeral 1 to 3999 and the 10 invalid texts replay against the fixture (every_numeral_replays_in_both_directions)"
+    test: tests/roman.rs
+  - route: O
+    what: "invalid texts of parse_roman and the range errors of write_roman (input_rules)"
+    test: tests/roman.rs
+types:
+  - "u16"
+  - "&str"
+  - "core::fmt::Write"
+  - "Error"

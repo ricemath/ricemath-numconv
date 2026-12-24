@@ -1,0 +1,39 @@
+name: negative_radix
+module: src/radix.rs
+status: implemented
+functions:
+  - write_negative_radix
+  - parse_negative_radix
+signatures: |
+  pub fn write_negative_radix(mut value: i128, base: u32, out: &mut [u8]) -> Result<&str, Error>
+  pub fn parse_negative_radix(text: &str, base: u32) -> Result<i128, Error>
+summary: "Writes a whole number in the negative base -base, base 2 to 36, with no sign, and reads it back."
+fixture: "tests/fixtures/values.tsv function=negative_radix"
+formula: "Repeated division by the negative base with the remainder kept in 0 to base-1; the digits are written in reverse after the length is counted. The form is unique and has no leading zero except for zero."
+range_note: "base 2 to 36, else InvalidInput naming base. Any i128 is valid. parse_negative_radix rejects signs, spaces, separators and empty text; Overflow if the value does not fit in i128."
+citations:
+  - source: "PROVENANCE.md: rules as commonly known, no upstream text"
+    locator: "missing"
+    read: none
+  - source: "Negative base https://en.wikipedia.org/wiki/Negative_base"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "46 fixture rows of negative_radix, written and read back (every_radix_fixture_agrees)"
+    test: tests/radix.rs
+  - route: P
+    what: "write then parse gives the value for all bases 2 to 36 (all_bases_round_trip_full_width_values)"
+    test: tests/radix.rs
+  - route: P
+    what: "invalid base and text name the argument (invalid_inputs_name_the_argument)"
+    test: tests/radix.rs
+  - route: P
+    what: "a short buffer gives Length and stays unchanged (short_buffers_stay_unchanged)"
+    test: tests/radix.rs
+types:
+  - "i128"
+  - "u32"
+  - "&mut [u8]"
+  - "&str"
+  - "Error"
