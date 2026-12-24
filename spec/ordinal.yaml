@@ -1,0 +1,32 @@
+name: ordinal
+module: src/words.rs
+status: implemented
+functions:
+  - write_ordinal
+signatures: |
+  pub fn write_ordinal(value: u128, out: &mut [u8]) -> Result<&str, Error>
+summary: "Writes any u128 position as English words, for example one thousand twenty-first."
+fixture: "tests/fixtures/values.tsv function=ordinal"
+formula: "The same words as write_cardinal; only the last word changes to its ordinal form."
+range_note: "Every u128 is valid. A short buffer gives Length and leaves the buffer unchanged."
+citations:
+  - source: "PROVENANCE.md: rules as commonly known, no upstream text"
+    locator: "missing"
+    read: none
+  - source: "Ordinal numeral https://en.wikipedia.org/wiki/Ordinal_numeral"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "139 fixture rows of ordinal (every_word_fixture_agrees)"
+    test: tests/words.rs
+  - route: P
+    what: "full width values have clean spacing (full_width_values_have_clean_spacing)"
+    test: tests/words.rs
+  - route: P
+    what: "a short buffer gives Length and stays unchanged (short_buffers_name_out_and_stay_unchanged)"
+    test: tests/words.rs
+types:
+  - "u128"
+  - "&mut [u8]"
+  - "Error"
