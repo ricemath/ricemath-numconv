@@ -131,13 +131,10 @@ fn wheel_from_staged_copy_holds_one_library_and_calls_one_function() {
 
 #[test]
 fn release_and_wheel_workflows_call_shared_workflows() {
-    let pin = "cf8d8115f098bbce09c3b430c688cb653932723a";
     let release = include_str!("../.github/workflows/release-ci.yml");
     let wheels = include_str!("../.github/workflows/wheels.yml");
     for (text, workflow) in [(release, "platform-tests"), (wheels, "platform-wheels")] {
-        assert!(text.contains(&format!(
-            "uses: ricemath/ricemath-beams/.github/workflows/{workflow}.yml@{pin}"
-        )));
+        assert!(text.contains(&format!("uses: ./.github/workflows/{workflow}.yml")));
         let tags = if workflow == "platform-wheels" {
             "tags: ['py-v*']"
         } else {
@@ -212,4 +209,39 @@ fn maven_workflow_uses_pinned_actions_and_tag_only_publication() {
     for line in c_release.lines().filter(|line| line.contains("- target:")) {
         assert!(text.contains(line.trim()), "missing {line}");
     }
+}
+
+#[test]
+fn every_uses_line_is_local_or_pinned_to_a_full_commit_id() {
+    let directory = concat!(env!("CARGO_MANIFEST_DIR"), "/.github/workflows");
+    let mut seen = 0;
+    for entry in std::fs::read_dir(directory).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|extension| extension != "yml") {
+            continue;
+        }
+        let text = std::fs::read_to_string(&path).unwrap();
+        for line in text.lines() {
+            let Some(target) = line
+                .trim_start()
+                .trim_start_matches("- ")
+                .strip_prefix("uses:")
+            else {
+                continue;
+            };
+            let target = target.split_whitespace().next().unwrap_or("");
+            seen += 1;
+            assert!(!target.contains("ricemath"), "{}: {line}", path.display());
+            if target.starts_with("./") {
+                continue;
+            }
+            let pin = target.split_once('@').map_or("", |(_, pin)| pin);
+            assert!(
+                pin.len() == 40 && pin.bytes().all(|byte| byte.is_ascii_hexdigit()),
+                "{}: {line}",
+                path.display()
+            );
+        }
+    }
+    assert!(seen > 0);
 }

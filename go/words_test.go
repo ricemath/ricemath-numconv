@@ -224,7 +224,6 @@ func readRepo(t *testing.T, path string) string {
 }
 
 func TestReleaseAndWheelWorkflowsCallSharedWorkflows(t *testing.T) {
-	pin := "cf8d8115f098bbce09c3b430c688cb653932723a"
 	release := readRepo(t, ".github/workflows/release-ci.yml")
 	wheels := readRepo(t, ".github/workflows/wheels.yml")
 	for text, workflow := range map[string]string{release: "platform-tests", wheels: "platform-wheels"} {
@@ -233,7 +232,7 @@ func TestReleaseAndWheelWorkflowsCallSharedWorkflows(t *testing.T) {
 			tags = "tags: ['py-v*']"
 		}
 		for _, want := range []string{
-			"uses: ricemath/ricemath-beams/.github/workflows/" + workflow + ".yml@" + pin,
+			"uses: ./.github/workflows/" + workflow + ".yml",
 			tags, "workflow_dispatch:", "c-library-package: ricemath-numconv-capi",
 		} {
 			if !strings.Contains(text, want) {

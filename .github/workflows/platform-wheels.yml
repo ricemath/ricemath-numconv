@@ -1,4 +1,4 @@
-# Shared workflow: builds the Python wheels of a library on every platform and tests each wheel with
+# Workflow of this repository (numconv): builds the Python wheels on every platform and tests each wheel with
 # the replay of the fixtures. It builds with maturin. It does not publish and does not tag.
 # The caller keeps the publish job, because PyPI checks the file that starts the upload.
 # Each wheel is one artifact named wheels-<platform>.
