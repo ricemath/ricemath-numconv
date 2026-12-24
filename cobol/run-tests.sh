@@ -10,6 +10,8 @@ case "$(cobc --version | head -n 1)" in
   *"GnuCOBOL) 3."*|*"GnuCOBOL) 4."*|*"GnuCOBOL) 5."*) ;;
   *) echo "GnuCOBOL 3 or later is required"; exit 1 ;;
 esac
+# cobc calls the C compiler named by COB_CC. Use the system one: another gcc on PATH can lack gmp.h.
+if [ -z "${COB_CC:-}" ] && [ -x /usr/bin/gcc ]; then export COB_CC=/usr/bin/gcc; fi
 for prog in tests/replay examples/roman; do
   cobc -x -free -fstatic-call -Wall -I "$ROOT/cobol/copy" -L "$ROOT/target/release" -l ricemath_numconv_capi \
     -o "$OUT/$(basename "$prog")" "$ROOT/cobol/$prog.cob"
