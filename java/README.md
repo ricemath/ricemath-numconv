@@ -18,14 +18,14 @@ Maven:
 <dependency>
   <groupId>com.ricemath</groupId>
   <artifactId>ricemath-numconv</artifactId>
-  <version>0.0.0</version>
+  <version>0.1.0</version>
 </dependency>
 ```
 
 Gradle:
 
 ```groovy
-implementation 'com.ricemath:ricemath-numconv:0.0.0'
+implementation 'com.ricemath:ricemath-numconv:0.1.0'
 ```
 
 The jar supports Linux x86_64 and aarch64, macOS x86_64 and aarch64,
