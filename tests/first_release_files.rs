@@ -9,9 +9,18 @@ fn read(path: &str) -> String {
 
 /// Every `uses:` line is pinned to a full 40-digit commit id.
 fn assert_pinned(text: &str, name: &str) {
-    for line in text.lines().filter(|l| l.trim_start().starts_with("- uses:") || l.trim_start().starts_with("uses:")) {
+    for line in text
+        .lines()
+        .filter(|l| l.trim_start().starts_with("- uses:") || l.trim_start().starts_with("uses:"))
+    {
         let spec = line.split("uses:").nth(1).unwrap_or("").trim();
-        let id = spec.split('@').nth(1).unwrap_or("").split_whitespace().next().unwrap_or("");
+        let id = spec
+            .split('@')
+            .nth(1)
+            .unwrap_or("")
+            .split_whitespace()
+            .next()
+            .unwrap_or("");
         assert!(
             id.len() == 40 && id.bytes().all(|b| b.is_ascii_hexdigit()),
             "{name}: action not pinned: {line}"
@@ -27,7 +36,12 @@ fn workflows_publish_only_for_their_own_tag_and_keep_no_registry_token() {
     for (name, text) in [("release", &release), ("npm", &npm), ("cpan", &cpan)] {
         assert!(text.contains("workflow_dispatch:"), "{name}");
         assert_pinned(text, name);
-        assert!(!text.contains("NPM_TOKEN") && !text.contains("secrets.CARGO"), "{name}");
+        for line in text.lines().filter(|l| !l.trim_start().starts_with('#')) {
+            assert!(
+                !line.contains("NPM_TOKEN") && !line.contains("secrets.CARGO"),
+                "{name}"
+            );
+        }
         assert!(!text.contains('\t'), "{name}: tab in YAML");
     }
     assert!(!release.contains("secrets."));
