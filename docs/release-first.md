@@ -2,7 +2,7 @@
 
 This document gives the steps of the owner for the first release, one registry at a time.
 The factory does not publish, push or tag. The owner does these steps.
-The crate and the packages have version `0.0.0` and the crate has `publish = false`. Before the
+The crate and the packages have version `0.1.0` and the crate has `publish = false`. Before the
 first release, the owner sets the real version and removes `publish = false`.
 
 | Registry | Tag | Workflow | GitHub environment |

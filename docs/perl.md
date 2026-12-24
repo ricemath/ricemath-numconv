@@ -361,7 +361,7 @@ error: invalid status 1
 
 ## Release notes
 
-Parts 1 to 4 of the Perl binding are done. The version is `0.0.0`. The module is not on CPAN.
+Parts 1 to 4 of the Perl binding are done. The version is `0.1.0`. The module is not on CPAN.
 
 ## Help
 

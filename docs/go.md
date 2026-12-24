@@ -20,7 +20,7 @@ This library turns whole numbers into text and text back into whole numbers. It 
 - The package is not published. Use it from a clone. Add a `replace` line to your `go.mod`:
 
 ```text
-require ricemath.com/numconv v0.0.0
+require ricemath.com/numconv v0.1.0
 replace ricemath.com/numconv => ../ricemath-numconv/go
 ```
 
@@ -550,7 +550,7 @@ Each call into C costs time, and the package copies the values between `big.Int`
 
 ## Release notes
 
-Parts 1 to 4 of the Go port are done. The package version is `0.0.0`. Nothing is published.
+Parts 1 to 4 of the Go port are done. The package version is `0.1.0`. Nothing is published.
 
 ## Help
 

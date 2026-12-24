@@ -4,7 +4,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>com.ricemath</groupId>
   <artifactId>ricemath-numconv</artifactId>
-  <version>0.0.0</version>
+  <version>0.1.0</version>
   <name>ricemath-numconv</name>
   <description>Numbers as text and back: Roman numerals, English names, and digits in many bases.</description>
   <url>https://ricemath.com</url>

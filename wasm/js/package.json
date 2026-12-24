@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/numconv",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Numbers as text and back: Roman numerals, English number words, and digits in any base. WebAssembly, no dependencies.",
   "license": "MIT OR Apache-2.0",
   "type": "module",

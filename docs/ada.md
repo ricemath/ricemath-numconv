@@ -541,7 +541,7 @@ The Ada tests are AUnit tests in `ada/tests/`. They replay the rows of `tests/fi
 
 ## Release notes
 
-Parts 1 to 5 of the Ada port are done. The crate version is `0.0.0`. Nothing is published.
+Parts 1 to 5 of the Ada port are done. The crate version is `0.1.0`. Nothing is published.
 
 ## Help
 
