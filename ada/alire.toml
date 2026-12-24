@@ -1,6 +1,6 @@
 name = "ricemath_numconv"
 description = "Roman numerals, English words and digits in any base"
-version = "0.0.0"
+version = "0.1.0"
 licenses = "MIT OR Apache-2.0"
 project-files = ["ricemath_numconv.gpr"]
 maintainers = ["ricemath"]

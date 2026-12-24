@@ -1,7 +1,7 @@
 # PLAN: ricemath-numconv
 
 Status: seeded. The seed holds the error type, `roman::{write_roman, parse_roman}`, the fixtures of every planned function and
-the gate. The other functions come row by row. Nothing is published (`publish = false`).
+the gate. The other functions come row by row. The crate is public with version 0.1.0.
 
 Numbers as text and back: Roman numerals, English words for cardinal and ordinal numbers, and digits in any base from 2 to 36, in a negative base and in balanced ternary. no_std, no allocation.
 

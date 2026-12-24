@@ -228,9 +228,13 @@ func TestReleaseAndWheelWorkflowsCallSharedWorkflows(t *testing.T) {
 	release := readRepo(t, ".github/workflows/release-ci.yml")
 	wheels := readRepo(t, ".github/workflows/wheels.yml")
 	for text, workflow := range map[string]string{release: "platform-tests", wheels: "platform-wheels"} {
+		tags := "tags: ['v*']"
+		if workflow == "platform-wheels" {
+			tags = "tags: ['py-v*']"
+		}
 		for _, want := range []string{
 			"uses: ricemath/ricemath-beams/.github/workflows/" + workflow + ".yml@" + pin,
-			"tags: ['v*']", "workflow_dispatch:", "c-library-package: ricemath-numconv-capi",
+			tags, "workflow_dispatch:", "c-library-package: ricemath-numconv-capi",
 		} {
 			if !strings.Contains(text, want) {
 				t.Fatalf("%s: missing %s", workflow, want)
@@ -250,8 +254,10 @@ func TestReleaseAndWheelWorkflowsCallSharedWorkflows(t *testing.T) {
 			t.Fatalf("missing %s", want)
 		}
 	}
-	if strings.Contains(wheels, "environment: pypi") || strings.Contains(wheels, "id-token: write") {
-		t.Fatal("wheels workflow publishes")
+	for _, want := range []string{"needs: platform-wheels", "environment: pypi", "id-token: write", "if: startsWith(github.ref, 'refs/tags/py-v')"} {
+		if !strings.Contains(wheels, want) {
+			t.Fatalf("wheels publish job: missing %s", want)
+		}
 	}
 }
 

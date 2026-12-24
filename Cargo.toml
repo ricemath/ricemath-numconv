@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-numconv"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Numbers as text and back: Roman numerals, English words for cardinal and ordinal numbers, and digits in any base from 2 to 36, in a negative base and in balanced ternary. no_std, no allocation."
@@ -9,8 +9,7 @@ readme = "README.md"
 keywords = ["roman-numerals", "number-to-words", "radix", "ordinal", "no-std"]
 categories = ["text-processing", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-numconv"
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
-publish = false
+include = ["/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT", "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md", "/CITATION.cff", "/Cargo.toml"]
 
 [lib]
 name = "ricemath_numconv"

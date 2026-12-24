@@ -7,7 +7,7 @@ This library turns whole numbers into text and text back into whole numbers. It 
 ## Install
 
 - Perl 5.20 or newer. The only run-time dependency is `FFI::Platypus` 2.00 or newer. The tests use `Test2::V0`.
-- The module is not on CPAN. Use it from a clone of the repository.
+- Use it from a clone of the repository.
 - Build the C library: `cargo build --release -p ricemath-numconv-capi`.
 - Set `RICEMATH_NUMCONV_LIB` to the path of `libricemath_numconv_capi.so` (`.dylib` on macOS). If you do not set it, the module looks in `target/release/` under the repository root.
 - Run Perl with `-Iperl/lib`.
@@ -361,7 +361,7 @@ error: invalid status 1
 
 ## Release notes
 
-Parts 1 to 4 of the Perl binding are done. The version is `0.0.0`. The module is not on CPAN.
+Parts 1 to 4 of the Perl binding are done. The version is `0.0.0`.
 
 ## Help
 

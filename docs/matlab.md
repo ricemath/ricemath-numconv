@@ -6,7 +6,7 @@ The package `ricemath.numconv` writes numbers as Roman numerals, English words a
 
 ## Install
 
-**Status:** the package is not published.
+**Status:** the package is not in a registry.
 
 **Build with Octave.** Run these commands in the repository folder. The gate runs the same commands.
 
@@ -27,7 +27,7 @@ Or build the Octave package and install it. `build_pkg` writes only into the fol
 ```matlab
 addpath('matlab/pkg');
 build_pkg('target/pkg', 'target/matlab/ricemath_numconv_mex.mex');
-pkg install target/pkg/ricemath-numconv-0.0.0.tar.gz
+pkg install target/pkg/ricemath-numconv-0.1.0.tar.gz
 pkg load ricemath-numconv
 ```
 
@@ -434,7 +434,7 @@ Printed output:
 
 **Inputs:** None.
 
-**Result:** A char row vector, for example `0.0.0`.
+**Result:** A char row vector, for example `0.1.0`.
 
 **Errors:** None.
 
@@ -447,7 +447,7 @@ ricemath.numconv.version()
 Printed output:
 
 ```text
-0.0.0
+0.1.0
 ```
 
 **Method:** The function reads the version text of the C library.
@@ -468,7 +468,7 @@ The text results hold the same bytes as the Rust core. The tests replay every fi
 
 ## Release notes
 
-Version 0.0.0. First version. It is not published.
+Version 0.1.0. First version.
 
 ## Help
 

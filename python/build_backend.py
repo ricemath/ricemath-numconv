@@ -18,7 +18,7 @@ __all__ = ["build_sdist", "build_wheel"]
 HERE = Path(__file__).resolve().parent
 ROOT = HERE if (HERE / "python").is_dir() else HERE.parent
 PACKAGE = ROOT / "python"
-VERSION = "0.0.0"
+VERSION = "0.1.0"
 DIST = f"pyrmathnumconv-{VERSION}"
 INFO = f"{DIST}.dist-info"
 
