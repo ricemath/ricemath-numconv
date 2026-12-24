@@ -254,8 +254,10 @@ func TestReleaseAndWheelWorkflowsCallSharedWorkflows(t *testing.T) {
 			t.Fatalf("missing %s", want)
 		}
 	}
-	if strings.Contains(wheels, "environment: pypi") || strings.Contains(wheels, "id-token: write") {
-		t.Fatal("wheels workflow publishes")
+	for _, want := range []string{"needs: platform-wheels", "environment: pypi", "id-token: write", "if: startsWith(github.ref, 'refs/tags/py-v')"} {
+		if !strings.Contains(wheels, want) {
+			t.Fatalf("wheels publish job: missing %s", want)
+		}
 	}
 }
 
