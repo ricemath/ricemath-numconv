@@ -127,19 +127,20 @@ package body Docs_Tests is
    procedure Every_Function_Documented (T : in out Fixture) is
       pragma Unreferenced (T);
       Lines : constant Vector := Read_Lines (Doc);
-      Specs : constant array (1 .. 4) of access constant String :=
-        [new String'("ada/src/ricemath_numconv-parse.ads"),
-         new String'("ada/src/ricemath_numconv-radix.ads"),
-         new String'("ada/src/ricemath_numconv-roman.ads"),
-         new String'("ada/src/ricemath_numconv-words.ads")];
+      Specs : Vector;
+      Kinds : Vector;
       Found : Natural := 0;
    begin
+      Specs.Append ("ada/src/ricemath_numconv-parse.ads");
+      Specs.Append ("ada/src/ricemath_numconv-radix.ads");
+      Specs.Append ("ada/src/ricemath_numconv-roman.ads");
+      Specs.Append ("ada/src/ricemath_numconv-words.ads");
+      Kinds.Append ("   procedure ");
+      Kinds.Append ("   function ");
       for Spec of Specs loop
-         for L of Read_Lines (Spec.all) loop
-            for Kind of [new String'("   procedure "),
-                         new String'("   function ")]
-            loop
-               if Starts (L, Kind.all) then
+         for L of Read_Lines (Spec) loop
+            for Kind of Kinds loop
+               if Starts (L, Kind) then
                   declare
                      Rest : constant String := L (L'First + Kind'Length .. L'Last);
                      Stop : constant Natural :=
@@ -172,14 +173,18 @@ package body Docs_Tests is
       pragma Unreferenced (T);
       Lines : constant Vector := Read_Lines ("ada/alire.toml");
       Desc  : constant String := Key_Line (Lines, "description");
+      Keys  : Vector;
    begin
-      for Key of [new String'("description"), new String'("long-description"),
-                  new String'("website"), new String'("authors"),
-                  new String'("maintainers"),
-                  new String'("maintainers-logins"),
-                  new String'("licenses"), new String'("tags")]
-      loop
-         Assert (Key_Line (Lines, Key.all) /= "", "alire.toml has " & Key.all);
+      Keys.Append ("description");
+      Keys.Append ("long-description");
+      Keys.Append ("website");
+      Keys.Append ("authors");
+      Keys.Append ("maintainers");
+      Keys.Append ("maintainers-logins");
+      Keys.Append ("licenses");
+      Keys.Append ("tags");
+      for Key of Keys loop
+         Assert (Key_Line (Lines, Key) /= "", "alire.toml has " & Key);
       end loop;
       --  The text is `description = "..."`: 15 characters, 2 quotes.
       Assert (Desc'Length - 15 <= 72, "description has at most 72 characters");
