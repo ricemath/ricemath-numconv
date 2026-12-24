@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add the COBOL binding in `cobol/`: copybooks and `CALL` of all 12 C functions for GnuCOBOL 3 or later, a fixture replay test and a user page.
+
 - Add the Windows aarch64 C library archive (`aarch64-pc-windows-msvc`, built on `windows-11-arm`) to `c-release.yml`.
 
 - Add the Fortran module `ricemath_numconv` in `fortran/`: iso_c_binding bindings for all 12 functions, an fpm package, a fixture replay test and a user page.

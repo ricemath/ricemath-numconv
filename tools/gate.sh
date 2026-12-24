@@ -117,6 +117,14 @@ command -v fpm >/dev/null || { echo "fpm is required"; exit 1; }
 cargo build --offline --locked $J --release -p ricemath-numconv-capi
 (cd fortran && LD_LIBRARY_PATH="$OLDPWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" NUMCONV_ROOT="$OLDPWD" fpm test --flag "-Wall -Wextra -std=f2018" --link-flag "-L$OLDPWD/target/release")
 (cd fortran && LD_LIBRARY_PATH="$OLDPWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" fpm run --example roman --flag "-Wall -Wextra -std=f2018" --link-flag "-L$OLDPWD/target/release")
+step "COBOL binding: cobc build, fixture replay, errors and example"
+command -v cobc >/dev/null || { echo "cobc (GnuCOBOL 3 or later) is required for the COBOL binding and is not installed"; exit 1; }
+cargo build --offline --locked $J --release -p ricemath-numconv-capi
+bash cobol/run-tests.sh
+if [ "$(cat target/cobol/roman.out)" != "$(sed -n '/^```text$/,/^```$/p' cobol/README.md | sed '1d;$d')" ]; then
+  echo "COBOL documentation example output differs"
+  exit 1
+fi
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 

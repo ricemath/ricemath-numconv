@@ -118,11 +118,10 @@ It holds the kind, the argument name and the reason (a pointer and a length each
 
 A whole number is a 128-bit value in two parts: a signed 64-bit `HIGH` and an unsigned 64-bit `LOW`.
 For a number from 0 to 2^63 - 1, set `HIGH` to 0 and `LOW` to the number.
-For a smaller number than 0, set `HIGH` to -1 and `LOW` to 2^64 minus the size of the number.
+For a negative number n from -2^63 up, set `HIGH` to -1 and `LOW` to 2^64 + n.
 For a big number, read it from decimal text with `rm_numconv_parse_radix` and base 10.
 COBOL has no 128-bit number type, and a 39-digit number does not fit in a COBOL field.
 Write calls fill a buffer of the caller (`out` and `size`) and give the length in `needed`.
-The buffer has no end mark.
 Text is in bytes, with no end mark: give its length.
 
 Every one of the 12 functions can be called from COBOL. No function takes a callback, a float or a double.
