@@ -1,5 +1,5 @@
 name = "ricemath_numconv"
-description = "Numbers as text and back: Roman numerals, English words, digits in any base"
+description = "Roman numerals, English words and digits in any base"
 version = "0.0.0"
 licenses = "MIT OR Apache-2.0"
 project-files = ["ricemath_numconv.gpr"]

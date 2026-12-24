@@ -1,4 +1,5 @@
 with AUnit.Test_Caller;
+with Docs_Tests;
 with Error_Tests;
 with Fixture_Tests;
 with Parse_Tests;
@@ -19,6 +20,8 @@ package body Numconv_Suite is
    package Roman_Caller is new AUnit.Test_Caller (Roman_Tests.Fixture);
 
    package Words_Caller is new AUnit.Test_Caller (Words_Tests.Fixture);
+
+   package Docs_Caller is new AUnit.Test_Caller (Docs_Tests.Fixture);
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       S : constant AUnit.Test_Suites.Access_Test_Suite :=
@@ -87,6 +90,15 @@ package body Numconv_Suite is
       S.Add_Test
         (Words_Caller.Create
            ("Words short buffers", Words_Tests.Short_Buffers'Access));
+      S.Add_Test
+        (Docs_Caller.Create
+           ("Example equals document", Docs_Tests.Example_Equals_Doc'Access));
+      S.Add_Test
+        (Docs_Caller.Create
+           ("Every function documented",
+            Docs_Tests.Every_Function_Documented'Access));
+      S.Add_Test
+        (Docs_Caller.Create ("Alire fields", Docs_Tests.Alire_Fields'Access));
       return S;
    end Suite;
 
