@@ -138,7 +138,12 @@ fn release_and_wheel_workflows_call_shared_workflows() {
         assert!(text.contains(&format!(
             "uses: ricemath/ricemath-beams/.github/workflows/{workflow}.yml@{pin}"
         )));
-        assert!(text.contains("tags: ['v*']"));
+        let tags = if workflow == "platform-wheels" {
+            "tags: ['py-v*']"
+        } else {
+            "tags: ['v*']"
+        };
+        assert!(text.contains(tags));
         assert!(text.contains("workflow_dispatch:"));
         assert!(text.contains("c-library-package: ricemath-numconv-capi"));
     }
@@ -153,8 +158,12 @@ fn release_and_wheel_workflows_call_shared_workflows() {
     ] {
         assert!(wheels.contains(input), "missing {input}");
     }
-    assert!(!wheels.contains("environment: pypi"));
-    assert!(!wheels.contains("id-token: write"));
+    let publish = wheels.split("  publish:").nth(1).unwrap();
+    assert!(publish.contains("needs: platform-wheels"));
+    assert!(publish.contains("environment: pypi"));
+    assert!(publish.contains("id-token: write"));
+    assert!(publish.contains("if: startsWith(github.ref, 'refs/tags/py-v')"));
+    assert!(!wheels.contains("tags: ['v*']"));
 }
 
 #[test]

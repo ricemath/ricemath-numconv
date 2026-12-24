@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.0 - 2026-12-24
+
 - Add the Windows aarch64 C library archive (`aarch64-pc-windows-msvc`, built on `windows-11-arm`) to `c-release.yml`.
 
 - Add the Fortran module `ricemath_numconv` in `fortran/`: iso_c_binding bindings for all 12 functions, an fpm package, a fixture replay test and a user page.

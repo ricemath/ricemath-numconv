@@ -4,7 +4,7 @@ package Ricemath_Numconv
   with SPARK_Mode => On
 is
 
-   Version : constant String := "0.0.0";
+   Version : constant String := "0.1.0";
 
    --  The Rust i128 and u128.
    type Int128 is range -(2**127) .. 2**127 - 1;
