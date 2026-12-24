@@ -15,7 +15,7 @@ import (
 	"math/big"
 	"unsafe"
 
-	numconv "github.com/ricemath/ricemath-numconv/go"
+	numconv "ricemath.com/numconv"
 )
 
 var (

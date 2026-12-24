@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-numconv/go
+module ricemath.com/numconv
 
 go 1.24

@@ -13,8 +13,8 @@ import (
 	"sync"
 	"testing"
 
-	numconv "github.com/ricemath/ricemath-numconv/go"
-	"github.com/ricemath/ricemath-numconv/go/internal/fixture"
+	numconv "ricemath.com/numconv"
+	"ricemath.com/numconv/internal/fixture"
 )
 
 // tolerance is the relative tolerance of the row check (the replay helper

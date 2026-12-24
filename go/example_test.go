@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	numconv "github.com/ricemath/ricemath-numconv/go"
+	numconv "ricemath.com/numconv"
 )
 
 func ExampleParseCardinal() {
