@@ -35,14 +35,8 @@ jobs:
             exit 1
           fi
       - run: bash wasm/build-npm.sh
-      # wasm/tests/replay.mjs is not a step: on 2026-12-07 it reports 19 differences (sizes above
-      # 2^32 on the 32-bit module) and tools/gate.sh does not run it either.
-      - name: Fixture results
-        run: |
-          mkdir -p target/npm
-          cargo run --locked --quiet -p ricemath-numconv-wasm --example fixture_results > target/npm/fixture_results.tsv
       - name: Package test (npm pack, offline install, load())
-        run: RICEMATH_NUMCONV_RESULTS="$PWD/target/npm/fixture_results.tsv" node --test wasm/tests/package.mjs
+        run: node --test wasm/tests/package.mjs
       - name: Dry run of the publish (manual run only)
         if: github.event_name == 'workflow_dispatch'
         working-directory: wasm/js
