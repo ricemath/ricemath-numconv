@@ -1,4 +1,4 @@
-      * struct RmDetail (56 bytes). The FILLER is the C padding after kind.
+*> struct RmDetail (56 bytes). The FILLER is the C padding after kind.
        01  RM-DETAIL.
            05  RM-DETAIL-KIND          BINARY-LONG.
            05  FILLER                  PIC X(4).

@@ -1,4 +1,4 @@
-      * Status codes of ricemath_numconv.h (enum RM_NUMCONV_*).
+*> Status codes of ricemath_numconv.h (enum RM_NUMCONV_*).
        01  RM-NUMCONV-STATUS-CODES.
            05  RM-NUMCONV-OK        BINARY-LONG VALUE 0.
            05  RM-NUMCONV-INVALID   BINARY-LONG VALUE 1.

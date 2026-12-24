@@ -1,4 +1,4 @@
-      * Example: Roman numeral, English words, base 16 and a parse.
+*> Example: Roman numeral, English words, base 16 and a parse.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ROMAN.
        DATA DIVISION.
@@ -12,7 +12,7 @@
        01  WS-TEXT       PIC X(2) VALUE "ff".
        01  WS-BASE       BINARY-LONG UNSIGNED VALUE 16.
        01  WS-LEN        BINARY-C-LONG UNSIGNED VALUE 2.
-       01  WS-NUMBER     PIC -9(5).
+       01  WS-NUMBER     PIC -(5)9.
        PROCEDURE DIVISION.
            CALL "rm_numconv_write_roman" USING
                BY VALUE WS-ROMAN-IN
