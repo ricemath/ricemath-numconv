@@ -15,13 +15,13 @@ This library turns whole numbers into text and text back into whole numbers. It 
 
 ## Install
 
-- Module path: `github.com/ricemath/ricemath-numconv/go`. Package: `numconv`.
+- Module path: `ricemath.com/numconv`. Package: `numconv`.
 - Go 1.24 or newer. The package uses the standard library only.
 - The package is not published. Use it from a clone. Add a `replace` line to your `go.mod`:
 
 ```text
-require github.com/ricemath/ricemath-numconv/go v0.0.0
-replace github.com/ricemath/ricemath-numconv/go => ../ricemath-numconv/go
+require ricemath.com/numconv v0.0.0
+replace ricemath.com/numconv => ../ricemath-numconv/go
 ```
 
 ## Quick start
@@ -527,7 +527,7 @@ text = text: must be a standard Roman numeral from I to MMMCMXCIX
 
 The optional package `numconvcgo` calls the Rust code itself through the C library. It has the same 12 functions, with the same names and signatures as `numconv`, and the same error types.
 
-- Import path: `github.com/ricemath/ricemath-numconv/go/cgo`.
+- Import path: `ricemath.com/numconv/cgo`.
 - It needs cgo and a C compiler. Build the static library first, from the repository root:
 
 ```sh

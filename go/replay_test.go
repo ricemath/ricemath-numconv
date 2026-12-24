@@ -10,7 +10,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/ricemath/ricemath-numconv/go/internal/fixture"
+	"ricemath.com/numconv/internal/fixture"
 )
 
 // fixtureRow is one row of tests/fixtures/values.tsv (the Rust struct Row).
