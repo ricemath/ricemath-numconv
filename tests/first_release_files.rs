@@ -76,8 +76,8 @@ fn go_has_licence_files_and_the_module_path() {
         assert_eq!(read(name), read(&format!("go/{name}")), "{name}");
     }
     assert!(read("go/go.mod").starts_with("module ricemath.com/numconv\n"));
-    assert!(!read("go/CHANGELOG.md").is_empty());
-    assert!(!read("go/INSTALL.md").is_empty());
+    assert_ne!(read("go/CHANGELOG.md"), "");
+    assert_ne!(read("go/INSTALL.md"), "");
 }
 
 #[test]
