@@ -4,18 +4,18 @@ version = 4
 
 [[package]]
 name = "ricemath-numconv"
-version = "0.0.0"
+version = "0.1.0"
 
 [[package]]
 name = "ricemath-numconv-capi"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "ricemath-numconv",
 ]
 
 [[package]]
 name = "ricemath-numconv-wasm"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "ricemath-numconv",
 ]
