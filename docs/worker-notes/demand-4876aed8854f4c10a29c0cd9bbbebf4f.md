@@ -1,2 +1,3 @@
 Plan: add release.yml, npm.yml, cpan.yml, wasm/build-npm.sh, wasm/tests/package.mjs, go licence files, module path ricemath.com/numconv, docs/release-first.md, tests/first_release_files.rs.
 All written; running the Rust test, rustfmt and the gate next.
+- 2026-12-24T11:29:49Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: .github/workflows/cpan.yml, .github/workflows/npm.yml, .github/workflows/release.yml, docs/go.md, docs/release-first.md, docs/worker-notes/demand-4876aed8854f4c10a29c0cd9bbbebf4f.md, go/CHANGELOG.md, go/INSTALL.md, go/LICENSE-APACHE, go/LICENSE-MIT, go/NOTICE, go/cgo/numconvcgo.go.
