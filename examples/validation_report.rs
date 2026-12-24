@@ -5,6 +5,11 @@
 //! so each record has type `exact`, worst 0, and one difference ends the program with an error.
 
 #[path = "../tests/common/mod.rs"]
+#[expect(
+    clippy::indexing_slicing,
+    clippy::unwrap_used,
+    reason = "the shared fixture reader is written for tests, where these lints are relaxed"
+)]
 mod common;
 
 use std::io::Write;
@@ -41,7 +46,7 @@ fn kind(result: &Result<(), Error>) -> &'static str {
 /// Checks one row, and gives the reason of a difference.
 fn check(function: &str, row: &common::Row) -> Result<(), String> {
     let mut buf = [0_u8; 1024];
-    let arg0 = row.args[0];
+    let arg0 = row.args.first().copied().ok_or("no argument")?;
     let big = |t: &str| t.parse::<i128>().map_err(|e| e.to_string());
     let ubig = |t: &str| t.parse::<u128>().map_err(|e| e.to_string());
     let text_is = |got: Result<&str, Error>| match got {
@@ -55,7 +60,12 @@ fn check(function: &str, row: &common::Row) -> Result<(), String> {
     match function {
         "radix" | "negative_radix" => {
             let value = big(arg0)?;
-            let base: u32 = row.args[1].parse().map_err(|_| "base".to_owned())?;
+            let base: u32 = row
+                .args
+                .get(1)
+                .ok_or("no base")?
+                .parse()
+                .map_err(|_| "base".to_owned())?;
             if function == "radix" {
                 text_is(write_radix(value, base, &mut buf))?;
                 int_is(parse_radix(row.value, base), value)
