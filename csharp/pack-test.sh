@@ -35,7 +35,8 @@ for field in "<id>RiceMath.Numconv</id>" "<version>$VERSION</version>" '<license
   printf '%s' "$SPEC" | grep -qF "$field" || { echo "nuspec lacks $field"; exit 1; }
 done
 if printf '%s' "$SPEC" | grep -q '<dependency '; then echo "package has a dependency"; exit 1; fi
-unzip -l "$PKG" | grep -q "runtimes/$RID/native/$LIB" || { echo "package lacks the C library"; exit 1; }
+LISTING=$(unzip -l "$PKG")
+printf '%s' "$LISTING" | grep -q "runtimes/$RID/native/$LIB" || { echo "package lacks the C library"; exit 1; }
 dotnet build csharp/package-test -c Release -o target/csharp/pkgtest -p:NumconvVersion="$VERSION" \
   --source "$PWD/target/csharp/pkg" --packages target/csharp/pkgcache -warnaserror
 env -u RICEMATH_NUMCONV_LIB dotnet target/csharp/pkgtest/RiceMath.Numconv.PackageTest.dll "$PWD"
