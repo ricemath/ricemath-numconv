@@ -2,4 +2,3 @@ extend = "ruff.toml"
 
 [lint.extend-per-file-ignores]
 "tools/lint/check_lints.py" = ["S603"]
-"tools/check_specs.py" = ["C901", "D103", "D401", "E501", "EM101", "EM102", "FURB167", "PERF401", "PLR0912", "TRY003"]

@@ -20,10 +20,13 @@ def _clean(val: str) -> str:
 
 
 def _list_line(items: list, line: str) -> bool:
-    """Adds a list item or a continuation field; False when the line is neither."""
+    """Add a list item or a continuation field; return False when the line is neither."""
     item = re.match(r"^  - (?:([a-z_]+):\s*(.*)|(.*))$", line)
     if item:
-        items.append({item.group(1): _clean(item.group(2))} if item.group(1) else _clean(item.group(3)))
+        if item.group(1):
+            items.append({item.group(1): _clean(item.group(2))})
+        else:
+            items.append(_clean(item.group(3)))
         return True
     more = re.match(r"^    ([a-z_]+):\s*(.*)$", line)
     if more and items and isinstance(items[-1], dict):
@@ -32,15 +35,15 @@ def _list_line(items: list, line: str) -> bool:
     return False
 
 
-def _start(val: str):
-    """The empty value for a new top-level key."""
+def _start(val: str) -> str | list:
+    """Return the empty value for a new top-level key."""
     if val == "|":
         return ""
     return [] if val == "" else _clean(val)
 
 
 def parse(text: str) -> dict:
-    """Reads the small YAML subset of the spec files."""
+    """Read the small YAML subset of the spec files."""
     out: dict = {}
     key = None
     for line in text.splitlines():
@@ -51,16 +54,18 @@ def parse(text: str) -> dict:
             key = top.group(1)
             out[key] = _start(top.group(2).strip())
         elif key is None:
-            raise ValueError("line before first key")
+            msg = "line before first key"
+            raise ValueError(msg)
         elif isinstance(out[key], str):
             out[key] += line.strip() + "\n"
         elif not _list_line(out[key], line):
-            raise ValueError(f"cannot read line: {line}")
+            msg = f"cannot read line: {line}"
+            raise ValueError(msg)
     return out
 
 
 def public_functions() -> set:
-    """The `pub fn` names of the four modules that the crate root exports."""
+    """Return the `pub fn` names of the four modules that the crate root exports."""
     lib = (ROOT / "src/lib.rs").read_text()
     names = set()
     for module in MODULES:
@@ -73,7 +78,7 @@ def public_functions() -> set:
 
 
 def check_spec(path: Path, known: set, seen: set) -> list:
-    """The faults of one spec file."""
+    """Return the faults of one spec file."""
     try:
         spec = parse(path.read_text())
     except ValueError as err:
@@ -88,13 +93,16 @@ def check_spec(path: Path, known: set, seen: set) -> list:
             faults.append(f"{path.name}: a validation entry needs route, what and test")
         elif not (ROOT / entry["test"]).is_file():
             faults.append(f"{path.name}: test file {entry['test']} does not exist")
-    for entry in spec.get("citations", []):
-        if not isinstance(entry, dict) or not {"source", "locator", "read"} <= entry.keys():
-            faults.append(f"{path.name}: a citation needs source, locator and read")
+    faults.extend(
+        f"{path.name}: a citation needs source, locator and read"
+        for entry in spec.get("citations", [])
+        if not isinstance(entry, dict) or not {"source", "locator", "read"} <= entry.keys()
+    )
     return faults
 
 
 def main() -> int:
+    """Check every spec file and print the faults."""
     known = public_functions()
     seen: set = set()
     faults = []
