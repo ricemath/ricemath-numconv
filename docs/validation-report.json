@@ -1,0 +1,11 @@
+[
+{"name":"balanced_ternary","type":"exact","rows":23,"error_rows":0,"worst":0},
+{"name":"cardinal","type":"exact","rows":141,"error_rows":0,"worst":0},
+{"name":"negative_radix","type":"exact","rows":46,"error_rows":0,"worst":0},
+{"name":"ordinal","type":"exact","rows":139,"error_rows":0,"worst":0},
+{"name":"ordinal_number","type":"exact","rows":139,"error_rows":0,"worst":0},
+{"name":"parse_cardinal","type":"exact","rows":6,"error_rows":6,"worst":0},
+{"name":"parse_roman","type":"exact","rows":10,"error_rows":10,"worst":0},
+{"name":"radix","type":"exact","rows":138,"error_rows":0,"worst":0},
+{"name":"roman","type":"exact","rows":3999,"error_rows":0,"worst":0}
+]
