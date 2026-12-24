@@ -41,7 +41,7 @@ package body Docs_Tests is
    is
    begin
       for I in From .. Natural (Lines.Length) loop
-         if Lines (I) = Text then
+         if Lines.Element (I) = Text then
             return I;
          end if;
       end loop;
@@ -94,12 +94,12 @@ package body Docs_Tests is
       for I in 1 .. Natural (Expected.Length) loop
          Assert
            (Fence_At + I <= Natural (Lines.Length)
-            and then Lines (Fence_At + I) = Expected (I),
+            and then Lines.Element (Fence_At + I) = Expected.Element (I),
             Doc & " line " & Number (Fence_At + I) & ": " & What
             & " differs from the example");
       end loop;
       Assert
-        (Lines (Fence_At + Natural (Expected.Length) + 1) = Fence,
+        (Lines.Element (Fence_At + Natural (Expected.Length) + 1) = Fence,
          Doc & " line " & Number (Fence_At + Natural (Expected.Length) + 1)
          & ": " & What & " has extra lines");
    end Compare;
