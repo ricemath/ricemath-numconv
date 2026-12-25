@@ -124,7 +124,8 @@ end
 
 %!test
 %! % the bound functions with no fixture row: the test fails when this list changes
-%! listed = sort({'parse_radix', 'parse_negative_radix', 'parse_balanced_ternary'});
+%! listed = sort({'parse_radix', 'parse_negative_radix', 'parse_balanced_ternary', ...
+%!                'write_mixed', 'write_fraction'});
 %! files = dir(fullfile(fileparts(which('ricemath.numconv.parse_radix')), '*.m'));
 %! names = strrep({files.name}, '.m', '');
 %! names = names(~strcmp(names, 'version'));

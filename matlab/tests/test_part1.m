@@ -89,8 +89,8 @@ end
 %! names = {'write_roman', 'write_cardinal', 'write_ordinal', 'write_ordinal_number', ...
 %!          'write_radix', 'write_negative_radix', 'write_balanced_ternary', ...
 %!          'parse_roman', 'parse_cardinal', 'parse_radix', 'parse_negative_radix', ...
-%!          'parse_balanced_ternary'};
-%! assert(numel(names), 12);
+%!          'parse_balanced_ternary', 'write_mixed', 'write_fraction'};
+%! assert(numel(names), 14);
 %! listed = ricemath_numconv_mex('functions');
 %! assert(sort(listed(:))', sort(names));
 %! for k = 1:numel(names)
@@ -99,4 +99,22 @@ end
 %! end
 %! [status, out] = system('python3 -I tools/matlab/gen_mex.py --list');
 %! assert(status, 0);
-%! assert(strsplit(strtrim(out), "\n"), names);
+%! assert(sort(strsplit(strtrim(out), "\n")), sort(names));
+
+%!test
+%! % write_mixed and write_fraction replay tests/fixtures/fraction.tsv; a zero denominator is rejected
+%! rows = strsplit(fileread(fullfile(pwd(), 'tests', 'fixtures', 'fraction.tsv')), "\n");
+%! count = 0;
+%! for k = 1:numel(rows)
+%!   cols = strsplit(rows{k}, "\t", 'CollapseDelimiters', false);
+%!   if numel(cols) >= 4 && strcmp(cols{1}, 'write_mixed')
+%!     nd = strsplit(cols{2}, ';');
+%!     assert(ricemath.numconv.write_mixed(nd{1}, nd{2}), cols{4});
+%!     count = count + 1;
+%!   end
+%! end
+%! assert(count > 0);
+%! assert(ricemath.numconv.write_fraction(37, 16), '37/16');
+%! [text, err] = ricemath.numconv.write_mixed(1, 0);
+%! assert(isempty(text));
+%! assert(err.status, 1);
