@@ -67,7 +67,7 @@ package body Docs_Tests is
       First      : constant Natural :=
         Find (Body_Lines, "      --  Example begin", 1);
       Last       : constant Natural :=
-        Find (Body_Lines, "      --  Example end", 1);
+        Find (Body_Lines, "   --  Example end", 1);
       Result     : Vector;
    begin
       Assert (First > 0 and then Last > First, "example markers");
