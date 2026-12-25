@@ -47,8 +47,8 @@ package body Fraction_Tests is
       Bad_8'Access,
       Bad_9'Access];
 
-   Zero         : Long_Float := 0.0;
-   Not_A_Number : Long_Float := Zero / Zero;
+   Not_A_Number : constant Long_Float :=
+     Long_Float'Value ("0.0") / Long_Float'Value ("0.0");
 
    function Limit (S : String) return U64
    is (U64'Value (S));
