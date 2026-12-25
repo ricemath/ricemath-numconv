@@ -758,6 +758,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     const char *name;
     const MexEntry *entry;
+    const MexSpecial *special;
     size_t expected;
     (void)nlhs;
     if (nrhs < 1 || !mxIsChar(prhs[0])) {
@@ -774,8 +775,9 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         return;
     }
     entry = find_entry(name);
-    if (entry == NULL && find_special(name) != NULL) {
-        plhs[0] = run_special(find_special(name), nrhs - 1, &prhs[1]);
+    special = find_special(name);
+    if (entry == NULL && special != NULL) {
+        plhs[0] = run_special(special, nrhs - 1, &prhs[1]);
         return;
     }
     if (entry == NULL) {
