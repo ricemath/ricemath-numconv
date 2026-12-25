@@ -9,3 +9,4 @@ removed noqa (lint forbids it); using importlib at module level
 - 2026-12-25T00:55:40Z launcher: no commit for 60 s; 424 s elapsed. Files changed so far: docs/worker-notes/demand-8caacfb4029a4ceea3e308c54274d3df.md, python/tests/test_package.py.
 - 2026-12-25T00:56:40Z launcher: no commit for 60 s; 484 s elapsed. Files changed so far: docs/worker-notes/demand-8caacfb4029a4ceea3e308c54274d3df.md, python/tests/test_package.py.
 - 2026-12-25T00:57:41Z launcher: no commit for 60 s; 545 s elapsed. Files changed so far: docs/worker-notes/demand-8caacfb4029a4ceea3e308c54274d3df.md, python/tests/test_package.py.
+Last: gate green (exit 0). Committed. Nothing left.
