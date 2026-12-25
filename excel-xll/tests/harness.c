@@ -163,6 +163,7 @@ static void check_registration(void)
 }
 
 static void check_more_udfs(HMODULE module);
+static void check_fraction_udfs(HMODULE module);
 
 /* The UDFs: the bits of the C function for a valid input, #NUM! for an invalid input. */
 static void check_udfs(HMODULE module)
@@ -211,6 +212,7 @@ static void check_udfs(HMODULE module)
     check(is_text(write_negative(255.0, 2.0), (const char *)out), "write_negative_radix valid");
     check(is_error(write_negative(255.0, 1.0), xlerrNum), "write_negative_radix invalid base");
     check_more_udfs(module);
+    check_fraction_udfs(module);
 }
 
 /* Compare a text UDF result with the text that a C write function made. */
@@ -278,6 +280,54 @@ static void check_more_udfs(HMODULE module)
     check(rm_numconv_parse_negative_radix((const uint8_t *)negative, strlen(negative), 2U, &number, &detail) == 0, "C parse_negative_radix");
     check(is_number(parse_negative(&cell, 2.0), (double)number.low), "parse_negative_radix valid");
     check(is_error(parse_negative(&cell, 1.0), xlerrNum), "parse_negative_radix invalid base");
+}
+
+typedef XLOPER12 *(*Num2Fn)(double, double);
+typedef XLOPER12 *(*Num3Fn)(double, double, double);
+
+/* The fraction UDFs: the C bits for valid inputs and one invalid input for each shape. */
+static void check_fraction_udfs(HMODULE module)
+{
+    uint8_t out[MAX_TEXT];
+    size_t needed = 0;
+    RmDetail detail;
+    memset(&detail, 0, sizeof detail);
+    Num2Fn write_mixed = (Num2Fn)find_udf(module, "xll_write_mixed");
+    Num2Fn write_fraction = (Num2Fn)find_udf(module, "xll_write_fraction");
+    Num2Fn best_fraction = (Num2Fn)find_udf(module, "xll_best_fraction");
+    Num3Fn best_exact = (Num3Fn)find_udf(module, "xll_best_fraction_exact");
+    NumFn terminating = (NumFn)find_udf(module, "xll_is_terminating_decimal");
+    NumFn digits_needed = (NumFn)find_udf(module, "xll_decimal_digits_needed");
+    TextFn from_text = (TextFn)find_udf(module, "xll_decimal_text_to_fraction");
+    if (write_mixed == NULL || write_fraction == NULL || best_fraction == NULL || best_exact == NULL ||
+        terminating == NULL || digits_needed == NULL || from_text == NULL) {
+        return;
+    }
+    const RmI128 n133 = {0, 133U};
+    const RmI128 n37 = {0, 37U};
+    const RmU128 d26 = {0U, 26U};
+    const RmU128 d16 = {0U, 16U};
+    int32_t status = rm_numconv_write_mixed(n133, d26, out, sizeof out, &needed, &detail);
+    check_written(write_mixed(133.0, 26.0), status, out, needed, "write_mixed valid");
+    status = rm_numconv_write_fraction(n37, d16, out, sizeof out, &needed, &detail);
+    check_written(write_fraction(37.0, 16.0), status, out, needed, "write_fraction valid");
+    check(is_error(write_mixed(1.0, 0.0), xlerrNum) || is_error(write_mixed(1.0, 0.0), xlerrValue),
+          "write_mixed zero denominator");
+    check(is_error(write_fraction(1.0, -1.0), xlerrNum), "write_fraction negative denominator");
+    check(same_text(best_fraction(3.141592653589793, 10.0), "22/7", 4), "best_fraction pi");
+    check(is_error(best_fraction(0.5, 0.0), xlerrNum), "best_fraction zero limit");
+    check(same_text(best_exact(355.0, 113.0, 10.0), "22/7", 4), "best_fraction_exact");
+    check(is_number(terminating(8.0), 1.0), "is_terminating_decimal 8");
+    check(is_number(terminating(3.0), 0.0), "is_terminating_decimal 3");
+    check(is_number(digits_needed(8.0), 3.0), "decimal_digits_needed 8");
+    check(is_error(digits_needed(-1.0), xlerrNum), "decimal_digits_needed negative");
+    XCHAR buffer[MAX_TEXT];
+    XLOPER12 cell;
+    make_text(&cell, buffer, "0.125");
+    check(same_text(from_text(&cell), "1/8", 3), "decimal_text_to_fraction 0.125");
+    make_text(&cell, buffer, "banana");
+    check(is_error(from_text(&cell), xlerrNum) || is_error(from_text(&cell), xlerrValue),
+          "decimal_text_to_fraction invalid");
 }
 
 /* Every C export of the header (no callback) must have a UDF row: scan the header, name the gap. */
