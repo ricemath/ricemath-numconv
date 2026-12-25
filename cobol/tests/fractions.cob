@@ -36,6 +36,7 @@
        01  WS-TXT            PIC X(60).
        01  WS-TXT-LEN        BINARY-C-LONG UNSIGNED.
        01  WS-SHOWN          PIC X(200).
+       01  WS-WHOLE-TXT      PIC X(60).
        01  WS-SHOWN2         PIC X(200).
        01  WS-NEEDED         BINARY-C-LONG UNSIGNED.
        01  WS-STATUS         BINARY-LONG.
@@ -358,11 +359,11 @@
                MOVE RM-WHOLE-HIGH TO RM-I128-HIGH
                MOVE RM-WHOLE-LOW TO RM-I128-LOW
                PERFORM SHOW-I128
-               MOVE SPACES TO WS-SHOWN
-               MOVE WS-TXT(1:WS-TXT-LEN) TO WS-SHOWN
+               MOVE SPACES TO WS-WHOLE-TXT
+               MOVE WS-TXT(1:WS-TXT-LEN) TO WS-WHOLE-TXT
                PERFORM SHOW-FRACTION
                MOVE SPACES TO WS-SHOWN2
-               STRING FUNCTION TRIM(WS-SHOWN) "," FUNCTION TRIM(WS-GOT)
+               STRING FUNCTION TRIM(WS-WHOLE-TXT) "," FUNCTION TRIM(WS-GOT)
                    DELIMITED BY SIZE INTO WS-SHOWN2
                INSPECT WS-SHOWN2 REPLACING ALL "/" BY ","
                MOVE WS-SHOWN2 TO WS-GOT
@@ -480,7 +481,8 @@
            END-IF.
 
 *> write_mixed on the row, and write_fraction on the same fraction: the
-*> text read back by parse_fraction is the same value as the input.
+*> text of write_fraction, read back and written as a mixed number, is the
+*> text of the row.
        ROW-MIXED.
            PERFORM NUM-FROM-A1
            PERFORM DEN-FROM-A2
@@ -516,15 +518,30 @@
            MOVE WS-NEEDED TO WS-LEN
            CALL "rm_numconv_parse_fraction" USING
                BY REFERENCE WS-GOT BY VALUE WS-LEN
-               BY REFERENCE RM-I128 RM-FRACTION-WHOLE
+               BY REFERENCE RM-FRACTION-NUM RM-FRACTION-DEN
                BY VALUE 0
                RETURNING WS-STATUS
            IF WS-STATUS NOT = RM-NUMCONV-OK
-              OR RM-I128-HIGH NOT = RM-FRACTION-NUM-HIGH
-              OR RM-I128-LOW NOT = RM-FRACTION-NUM-LOW
+               MOVE "write_fraction text not read" TO WS-WHAT
+               PERFORM FAIL
+               EXIT PARAGRAPH
+           END-IF
+           MOVE SPACES TO WS-GOT
+           CALL "rm_numconv_write_mixed" USING
+               BY VALUE RM-FRACTION-NUM-HIGH RM-FRACTION-NUM-LOW
+               BY VALUE RM-FRACTION-DEN-HIGH RM-FRACTION-DEN-LOW
+               BY REFERENCE WS-GOT BY VALUE LENGTH OF WS-GOT
+               BY REFERENCE WS-NEEDED BY VALUE 0
+               RETURNING WS-STATUS
+           IF WS-STATUS NOT = RM-NUMCONV-OK
                MOVE "write_fraction did not round trip" TO WS-WHAT
                PERFORM FAIL
-           END-IF.
+               EXIT PARAGRAPH
+           END-IF
+           MOVE SPACES TO WS-SHOWN
+           MOVE WS-GOT(1:WS-NEEDED) TO WS-SHOWN
+           MOVE WS-SHOWN TO WS-GOT
+           PERFORM COMPARE-GOT.
 
 *> One invalid input per kind; each call must give the status and go on.
        REJECTED-INPUT.
@@ -575,10 +592,12 @@
                BY REFERENCE WS-NEEDED BY VALUE 0
                RETURNING WS-STATUS
            IF WS-STATUS NOT = RM-NUMCONV-LENGTH PERFORM FAIL END-IF
-           MOVE "zero denominator, is_terminating_decimal" TO WS-WHAT
+           MOVE "zero denominator, write_mixed" TO WS-WHAT
            MOVE 0 TO RM-FRACTION-DEN-HIGH RM-FRACTION-DEN-LOW
-           CALL "rm_numconv_is_terminating_decimal" USING
+           CALL "rm_numconv_write_mixed" USING
+               BY VALUE RM-FRACTION-NUM-HIGH RM-FRACTION-NUM-LOW
                BY VALUE RM-FRACTION-DEN-HIGH RM-FRACTION-DEN-LOW
-               BY REFERENCE RM-FRACTION-FLAG BY VALUE 0
+               BY REFERENCE WS-GOT BY VALUE LENGTH OF WS-GOT
+               BY REFERENCE WS-NEEDED BY VALUE 0
                RETURNING WS-STATUS
-           IF WS-STATUS = RM-NUMCONV-OK PERFORM FAIL END-IF.
+           IF WS-STATUS NOT = RM-NUMCONV-INVALID PERFORM FAIL END-IF.
