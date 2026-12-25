@@ -1,5 +1,5 @@
 name: fraction
-module: src/fraction.rs
+module: src/fraction/exact.rs
 status: implemented
 functions:
   - decimal_text_to_fraction

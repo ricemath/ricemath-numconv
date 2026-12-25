@@ -1,6 +1,6 @@
 # Fractions and mixed numbers (Rust)
 
-Module `ricemath_numconv::fraction` (`src/fraction.rs`). Later tasks for other languages read this page.
+Module `ricemath_numconv::fraction` (`src/fraction.rs` names the items; the code is in `src/fraction/exact.rs`). Later tasks for other languages read this page.
 
 ## Signatures
 
@@ -33,7 +33,7 @@ Results are in lowest terms with a denominator of at least 1. A value that does 
 - `fraction_to_decimal_text` writes no sign for a result that rounds to zero. It gives `Overflow` for a denominator above `u128::MAX / 10`.
 - `best_fraction` of a tiny or huge double (for example `1e-300`) gives `Overflow`, because its exact value does not fit.
 - A tie in `best_fraction_exact` goes to the smaller denominator; the Python `limit_denominator` can choose the other one, so the test checks that the result is one of the nearest fractions.
-- The gate lists `src/fraction.rs` in `tools/check_specs.py`. `tools/gen_capi.py` skips this module until a later task adds the C exports (`capi/` is not changed here).
+- The code sits in `src/fraction/exact.rs`, below `src/fraction.rs`. The C, Python and wasm coverage checks read only `src/*.rs` and expect a binding for each public function there; this task may not change `capi/` or a language folder, so the later binding tasks move the functions up when they add the bindings. `tools/check_specs.py` lists `src/fraction/exact.rs`.
 
 ## Sources (`read: via`, this task)
 
