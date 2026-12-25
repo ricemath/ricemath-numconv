@@ -473,7 +473,7 @@ Fraction(22, 7)
 
 - **C#, Java, R and Fortran**: the same 14 functions with the names of each language (see its README). A fraction is a pair of integers; a value that does not fit gives an overflow error.
 - **Perl** (`Math::RiceMath::Numconv::Fraction`): the same names. A fraction is a hash ref `{ num => '...', den => '...' }` of decimal strings. Text is UTF-8. The Perl tests need `FFI::Platypus`.
-- **MATLAB and Octave** (`ricemath.numconv`): `write_mixed` and `write_fraction` only. The other 12 functions return a fraction, a tuple or a double, and the generator of the MEX gateway binds only functions with text or one whole-number result. They are not offered there yet.
+- **MATLAB and Octave** (`ricemath.numconv`): the same 14 functions with the same names. They take scalars only. A fraction is a struct `{num, den}` of decimal digit text; `nearest_fraction_of` gives `{whole, num, den}`; `fraction_to_decimal_text` gives `{text, exact}`.
 
 The Excel XLL has all the functions as text results. COBOL has no folder in this repository.
 

@@ -58,6 +58,18 @@ The first call gives `MCMXCIV`. The second call gives an empty `value` and an `e
 | [`parse_radix`](#parse_radix) | `rm_numconv_parse_radix` | `value = ricemath.numconv.parse_radix(text, base)` |
 | [`parse_negative_radix`](#parse_negative_radix) | `rm_numconv_parse_negative_radix` | `value = ricemath.numconv.parse_negative_radix(text, base)` |
 | [`parse_balanced_ternary`](#parse_balanced_ternary) | `rm_numconv_parse_balanced_ternary` | `value = ricemath.numconv.parse_balanced_ternary(text)` |
+| [`decimal_text_to_fraction`](#decimal_text_to_fraction) | `rm_numconv_decimal_text_to_fraction` | `frac = ricemath.numconv.decimal_text_to_fraction(text)` |
+| [`float_to_fraction_exact`](#float_to_fraction_exact) | `rm_numconv_float_to_fraction_exact` | `frac = ricemath.numconv.float_to_fraction_exact(x)` |
+| [`best_fraction`](#best_fraction) | `rm_numconv_best_fraction` | `frac = ricemath.numconv.best_fraction(x, max_den)` |
+| [`best_fraction_exact`](#best_fraction_exact) | `rm_numconv_best_fraction_exact` | `frac = ricemath.numconv.best_fraction_exact(num, den, max_den)` |
+| [`best_fraction_text`](#best_fraction_text) | `rm_numconv_best_fraction_text` | `frac = ricemath.numconv.best_fraction_text(text, max_den)` |
+| [`nearest_fraction_of`](#nearest_fraction_of) | `rm_numconv_nearest_fraction_of` | `parts = ricemath.numconv.nearest_fraction_of(x, den)` |
+| [`nearest_fraction_error`](#nearest_fraction_error) | `rm_numconv_nearest_fraction_error` | `value = ricemath.numconv.nearest_fraction_error(x, den)` |
+| [`parse_fraction`](#parse_fraction) | `rm_numconv_parse_fraction` | `frac = ricemath.numconv.parse_fraction(text)` |
+| [`is_terminating_decimal`](#is_terminating_decimal) | `rm_numconv_is_terminating_decimal` | `value = ricemath.numconv.is_terminating_decimal(den)` |
+| [`decimal_digits_needed`](#decimal_digits_needed) | `rm_numconv_decimal_digits_needed` | `value = ricemath.numconv.decimal_digits_needed(den)` |
+| [`fraction_to_decimal_text`](#fraction_to_decimal_text) | `rm_numconv_fraction_to_decimal_text` | `dec = ricemath.numconv.fraction_to_decimal_text(num, den, digits, rounding)` |
+| [`write_feet_inches`](#write_feet_inches) | `rm_numconv_write_feet_inches` | `text = ricemath.numconv.write_feet_inches(inches, den)` |
 | [`version`](#version) | none | `value = ricemath.numconv.version()` |
 
 All numbers are double. A whole number above 2^53 goes in and out as decimal digit text. An array input gives a cell array of the same shape. A scalar and an array broadcast together.
@@ -578,6 +590,108 @@ error: status 1, kind invalid, argument text
 
 <!-- user-page -->
 
+## Fraction functions
+
+These 12 functions take scalars only (a number, or a char row vector where the call says text). A fraction result is a struct with the fields `num` and `den`, both decimal digit text. In the two-output form the result is `[]` when the call fails. One output raises `ricemath:numconv:<kind>`; see Errors. The tests replay `tests/fixtures/fraction.tsv` through each function (`matlab/tests/test_fractions.m`).
+
+### `decimal_text_to_fraction`
+
+**In plain words:** Reads a decimal text such as 1.50 as an exact fraction.
+
+**Call:** `frac = ricemath.numconv.decimal_text_to_fraction(text)`.
+
+**Example:** `ricemath.numconv.decimal_text_to_fraction(1.50)` gives 3/2.
+
+### `float_to_fraction_exact`
+
+**In plain words:** Writes a double as the exact fraction of its bits.
+
+**Call:** `frac = ricemath.numconv.float_to_fraction_exact(x)`.
+
+**Example:** `ricemath.numconv.float_to_fraction_exact(0.5)` gives 1/2.
+
+### `best_fraction`
+
+**In plain words:** Finds the nearest fraction with a denominator up to `max_den`.
+
+**Call:** `frac = ricemath.numconv.best_fraction(x, max_den)`.
+
+**Example:** `ricemath.numconv.best_fraction(3.141592653589793, 10)` gives 22/7.
+
+### `best_fraction_exact`
+
+**In plain words:** Finds the nearest fraction to an exact fraction, with a denominator up to `max_den`.
+
+**Call:** `frac = ricemath.numconv.best_fraction_exact(num, den, max_den)`.
+
+**Example:** `ricemath.numconv.best_fraction_exact(355, 113, 10)` gives 22/7.
+
+### `best_fraction_text`
+
+**In plain words:** Finds the nearest fraction of a decimal text.
+
+**Call:** `frac = ricemath.numconv.best_fraction_text(text, max_den)`.
+
+**Example:** `ricemath.numconv.best_fraction_text('0.333', 10)` gives 1/3.
+
+### `nearest_fraction_of`
+
+**In plain words:** Splits a number into a whole part and a fraction with the given denominator.
+
+**Call:** `parts = ricemath.numconv.nearest_fraction_of(x, den)`.
+
+**Example:** `ricemath.numconv.nearest_fraction_of(63.44, 16)` gives whole 63, num 7, den 16.
+
+### `nearest_fraction_error`
+
+**In plain words:** Gives the error of the nearest fraction with the given denominator (double).
+
+**Call:** `value = ricemath.numconv.nearest_fraction_error(x, den)`.
+
+**Example:** `ricemath.numconv.nearest_fraction_error(0.5, 1)` gives 0.5.
+
+### `parse_fraction`
+
+**In plain words:** Reads a fraction such as 37/16 or a mixed number such as 2 5/16.
+
+**Call:** `frac = ricemath.numconv.parse_fraction(text)`.
+
+**Example:** `ricemath.numconv.parse_fraction('2 5/16')` gives 37/16.
+
+### `is_terminating_decimal`
+
+**In plain words:** Tells if 1/den has a finite decimal form (logical).
+
+**Call:** `value = ricemath.numconv.is_terminating_decimal(den)`.
+
+**Example:** `ricemath.numconv.is_terminating_decimal(8)` gives 1.
+
+### `decimal_digits_needed`
+
+**In plain words:** Counts the decimal places of 1/den when it is finite (double).
+
+**Call:** `value = ricemath.numconv.decimal_digits_needed(den)`.
+
+**Example:** `ricemath.numconv.decimal_digits_needed(8)` gives 3.
+
+### `fraction_to_decimal_text`
+
+**In plain words:** Writes a fraction as decimal text. `rounding` is 0, 1, 2 or the text `half-even`, `half-up`, `toward-zero`. The result is a struct with `text` and `exact` (logical).
+
+**Call:** `dec = ricemath.numconv.fraction_to_decimal_text(num, den, digits, rounding)`.
+
+**Example:** `ricemath.numconv.fraction_to_decimal_text(1, 8, 3, 'half-even')` gives text 0.125, exact 1.
+
+### `write_feet_inches`
+
+**In plain words:** Writes inches as feet, inches and a fraction.
+
+**Call:** `text = ricemath.numconv.write_feet_inches(inches, den)`.
+
+**Example:** `ricemath.numconv.write_feet_inches(63.44, 16)` gives 5' 3 7/16".
+
+**Errors:** an invalid input (zero denominator, a value that is not finite, a text that is not a number, an array input) gives `ricemath:numconv:invalid`. A value that is too large gives `ricemath:numconv:overflow`.
+
 ## Functions that MATLAB and Octave do not have
 
-The other 12 fraction functions (`decimal_text_to_fraction`, `float_to_fraction_exact`, `best_fraction`, `best_fraction_exact`, `best_fraction_text`, `nearest_fraction_of`, `nearest_fraction_error`, `parse_fraction`, `is_terminating_decimal`, `decimal_digits_needed`, `fraction_to_decimal_text`, `write_feet_inches`) are not offered. Reason: the MEX gateway generator binds only a writer with whole-number or double inputs and a parser with one scalar result. These functions return a fraction (two values), a flag, a double or two results. A later task adds those shapes.
+None. Each function of the C header is in the package `ricemath.numconv`. The test `matlab/tests/test_fractions.m` reads the header and fails when a function has no wrapper.

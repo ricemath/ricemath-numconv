@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add the 12 missing fraction functions to MATLAB/Octave (hand-written gateway entries, generated wrappers, fixture replay and a coverage test of the C header).
+
 - Add the fraction functions to Go, Ada, JavaScript (wasm) and the Excel add-in.
 
 - Add the fraction functions to C#, Java, Perl, R, Fortran, the Excel XLL and MATLAB/Octave (the two writers); wasm follows.
