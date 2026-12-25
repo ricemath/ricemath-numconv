@@ -138,6 +138,10 @@ cmp docs/validation-report.json target/validation-report.json
 step "spec files cover every public function"
 python3 -I tools/check_specs.py
 
+step "language pages cover every function of docs/pages/functions.md"
+python3 -I tools/check_pages.py
+python3 -I tools/check_pages.py --self-test
+
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
 

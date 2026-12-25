@@ -1,8 +1,8 @@
 # ricemath-numconv for COBOL
 
-Turn whole numbers into text and text back into whole numbers.
-Write Roman numerals, English names, and digits in many bases.
-All values and bases have no units.
+Turn whole numbers and fractions into text and text back into numbers.
+Write Roman numerals, English names, digits in many bases, and mixed numbers.
+All whole-number values and bases have no units; `rm_numconv_write_feet_inches` takes inches.
 
 Languages: [Rust](../docs/pages/functions.md) | [C](../docs/c-api.md) | [Python](../python/README.md) | [R](../r/README.md) | [Fortran](../fortran/README.md) | [C# and .NET](../csharp/README.md) | COBOL
 
@@ -18,7 +18,7 @@ bash cobol/run-tests.sh
 
 Copy the folder `cobol/copy` to your project. It holds the copybooks:
 `RMSTATUS` (status codes), `RMI128` and `RMU128` (the 128-bit number structs),
-`RMDETAIL` (the error detail struct) and `RMCONST` (ranges).
+`RMDETAIL` (the error detail struct), `RMFRAC` (fraction structs and rounding codes) and `RMCONST` (ranges).
 
 Compile your program with a static call and link the C library:
 
@@ -104,6 +104,31 @@ ff
 The last argument of each call is the optional `RmDetail` struct.
 `BY VALUE 0` means no detail.
 
+Fraction example (displays `22/7`):
+
+```cobol
+    MOVE 3.141592653589793 TO WS-X
+    MOVE 10 TO WS-LIMIT
+    CALL "rm_numconv_best_fraction" USING
+        BY VALUE WS-X
+        BY VALUE WS-LIMIT
+        BY REFERENCE RM-FRACTION-NUM
+        BY REFERENCE RM-FRACTION-DEN
+        BY VALUE 0
+        RETURNING WS-STATUS
+    CALL "rm_numconv_write_fraction" USING
+        BY VALUE RM-FRACTION-NUM-HIGH
+        BY VALUE RM-FRACTION-NUM-LOW
+        BY VALUE RM-FRACTION-DEN-HIGH
+        BY VALUE RM-FRACTION-DEN-LOW
+        BY REFERENCE WS-OUT
+        BY VALUE LENGTH OF WS-OUT
+        BY REFERENCE WS-NEEDED
+        BY VALUE 0
+        RETURNING WS-STATUS
+    DISPLAY WS-OUT(1:WS-NEEDED)
+```
+
 ## Errors
 
 Each call returns a status. `RM-NUMCONV-OK` (0) means success.
@@ -131,269 +156,319 @@ A double from text: call the C function `sscanf` with `"%lf"` and a zero byte at
 
 ## Functions
 
+The test program `tests/fractions.cob` replays `tests/fixtures/fraction.tsv` through all 14 fraction functions and checks the error cases. The test `tests/coverage.sh` reads the C header and fails when a function has no section here or no call in a test.
+
 ### `rm_numconv_write_roman`
 
-Writes a number from 1 to 3999 as a Roman numeral in upper case. Use it for dates, chapter numbers and similar labels.
+**In plain words:** Writes a number from 1 to 3999 as a Roman numeral in upper case. Use it for dates, chapter numbers and similar labels.
 
-`CALL "rm_numconv_write_roman" USING <value (BY VALUE, BINARY-SHORT UNSIGNED)>, out, size, needed, detail RETURNING status`
+**Call:** `CALL "rm_numconv_write_roman" USING value (BY VALUE, BINARY-SHORT UNSIGNED), out, size (BY VALUE), needed, detail RETURNING status`
 
-Inputs: `value` is a whole number from 1 to 3999.
+**Inputs:** `value` is a whole number from 1 to 3999 (no unit).
 
-Result: `status`. The text is in `out` and its length is in `needed`. Inputs and results have no units.
+**Result:** `status`. The text is in `out` and its length is in `needed`.
 
-### `rm_numconv_write_cardinal`
-
-Writes a whole number in English words, for example "minus one hundred twenty-one". Use it when a person must read the number as text.
-
-`CALL "rm_numconv_write_cardinal" USING <value high, value low (both BY VALUE)>, out, size, needed, detail RETURNING status`
-
-Inputs: `value` is a signed 128-bit whole number, given as two 64-bit parts (`RM-I128-HIGH`, `RM-I128-LOW`).
-
-Result: `status`. The text is in `out` and its length is in `needed`. Inputs and results have no units.
-
-### `rm_numconv_write_ordinal`
-
-Writes a position in English words, for example "one thousand twenty-first". Use it for "first", "second", "third" in running text.
-
-`CALL "rm_numconv_write_ordinal" USING <value high, value low (both BY VALUE, unsigned)>, out, size, needed, detail RETURNING status`
-
-Inputs: `value` is a whole number from 0 up, given as two unsigned 64-bit parts (`RM-U128-HIGH`, `RM-U128-LOW`).
-
-Result: `status`. The text is in `out` and its length is in `needed`. Inputs and results have no units.
-
-### `rm_numconv_write_ordinal_number`
-
-Writes a position as digits with a short ending, for example "21st" or "112th". Use it for labels such as "3rd place".
-
-`CALL "rm_numconv_write_ordinal_number" USING <value high, value low (both BY VALUE, unsigned)>, out, size, needed, detail RETURNING status`
-
-Inputs: `value` is a whole number from 0 up, given as two unsigned 64-bit parts (`RM-U128-HIGH`, `RM-U128-LOW`).
-
-Result: `status`. The text is in `out` and its length is in `needed`. Inputs and results have no units.
-
-### `rm_numconv_write_radix`
-
-Writes a whole number in a base from 2 to 36, for example −255 in base 16 as `-ff`. Use it to print binary, octal or hexadecimal numbers.
-
-`CALL "rm_numconv_write_radix" USING <value high, value low (both BY VALUE), base (BY VALUE, BINARY-LONG UNSIGNED)>, out, size, needed, detail RETURNING status`
-
-Inputs: `value` is a signed 128-bit whole number, given as two 64-bit parts (`RM-I128-HIGH`, `RM-I128-LOW`). `base` is a whole number from 2 to 36 (`BINARY-LONG UNSIGNED`).
-
-Result: `status`. The text is in `out` and its length is in `needed`. Inputs and results have no units.
-
-### `rm_numconv_write_negative_radix`
-
-Writes a whole number in a negative base such as −2, with no minus sign. For example −9 in base −2 is `1011`. Use it to study or test this unusual number system.
-
-`CALL "rm_numconv_write_negative_radix" USING <value high, value low (both BY VALUE), base (BY VALUE, BINARY-LONG UNSIGNED)>, out, size, needed, detail RETURNING status`
-
-Inputs: `value` is a signed 128-bit whole number, given as two 64-bit parts (`RM-I128-HIGH`, `RM-I128-LOW`). `base` is a whole number from 2 to 36 (`BINARY-LONG UNSIGNED`). The actual base is minus `base`.
-
-Result: `status`. The text is in `out` and its length is in `needed`. Inputs and results have no units.
-
-### `rm_numconv_write_balanced_ternary`
-
-Writes a whole number in balanced ternary, base 3 with the digits −1, 0 and +1. For example 2 is `+-`. Use it to study this system, which some early computers used.
-
-`CALL "rm_numconv_write_balanced_ternary" USING <value high, value low (both BY VALUE)>, out, size, needed, detail RETURNING status`
-
-Inputs: `value` is a signed 128-bit whole number, given as two 64-bit parts (`RM-I128-HIGH`, `RM-I128-LOW`).
-
-Result: `status`. The text is in `out` and its length is in `needed`. Inputs and results have no units.
+**Errors:** `RM-NUMCONV-INVALID` if `value` is outside 1 to 3999; `RM-NUMCONV-LENGTH` if `out` is too short; `RM-NUMCONV-NULL` if `needed` is null.
 
 ### `rm_numconv_parse_roman`
 
-Reads a Roman numeral in upper case and gives its value. It accepts only the standard form, so `IIII` and `IC` are errors.
+**In plain words:** Reads a Roman numeral in upper case and gives its value. It accepts only the standard form, so `IIII` and `IC` are errors.
 
-`CALL "rm_numconv_parse_roman" USING input, length (BY VALUE), out (BINARY-SHORT UNSIGNED), detail RETURNING status`
+**Call:** `CALL "rm_numconv_parse_roman" USING input, length (BY VALUE), out (BINARY-SHORT UNSIGNED), detail RETURNING status`
 
-Inputs: `input` is the text and `length` is its length in bytes. Use the form described above.
+**Inputs:** `input` is the text and `length` is its length in bytes (no unit).
 
-Result: `status`. The number is in `out`. Inputs and results have no units.
+**Result:** `status`. The number is in `out`.
+
+**Errors:** `RM-NUMCONV-INVALID` for non-standard text; `RM-NUMCONV-LENGTH`; `RM-NUMCONV-NULL`.
+
+### `rm_numconv_write_cardinal`
+
+**In plain words:** Writes a whole number in English words, for example "minus one hundred twenty-one". Use it when a person must read the number as text.
+
+**Call:** `CALL "rm_numconv_write_cardinal" USING value high, value low (both BY VALUE), out, size (BY VALUE), needed, detail RETURNING status`
+
+**Inputs:** `value` is a signed 128-bit whole number (`RM-I128-HIGH`, `RM-I128-LOW`, no unit).
+
+**Result:** `status`. The text is in `out` and its length is in `needed`.
+
+**Errors:** `RM-NUMCONV-LENGTH` if `out` is too short; `RM-NUMCONV-NULL`.
+
+### `rm_numconv_write_ordinal`
+
+**In plain words:** Writes a position in English words, for example "one thousand twenty-first". Use it for "first", "second", "third" in running text.
+
+**Call:** `CALL "rm_numconv_write_ordinal" USING value high, value low (both BY VALUE, unsigned), out, size (BY VALUE), needed, detail RETURNING status`
+
+**Inputs:** `value` is an unsigned 128-bit whole number (`RM-U128-HIGH`, `RM-U128-LOW`, no unit).
+
+**Result:** `status`. The text is in `out` and its length is in `needed`.
+
+**Errors:** `RM-NUMCONV-LENGTH` if `out` is too short; `RM-NUMCONV-NULL`.
+
+### `rm_numconv_write_ordinal_number`
+
+**In plain words:** Writes a position as digits with a short ending, for example "21st" or "112th". Use it for labels such as "3rd place".
+
+**Call:** `CALL "rm_numconv_write_ordinal_number" USING value high, value low (both BY VALUE, unsigned), out, size (BY VALUE), needed, detail RETURNING status`
+
+**Inputs:** `value` is an unsigned 128-bit whole number (`RM-U128-HIGH`, `RM-U128-LOW`, no unit).
+
+**Result:** `status`. The text is in `out` and its length is in `needed`.
+
+**Errors:** `RM-NUMCONV-LENGTH` if `out` is too short; `RM-NUMCONV-NULL`.
 
 ### `rm_numconv_parse_cardinal`
 
-Reads English number words and gives the number, for example "one million one" gives 1000001. Use it to read text that `rm_numconv_write_cardinal` wrote.
+**In plain words:** Reads English number words and gives the number, for example "one million one" gives 1000001. Use it to read text that `write_cardinal` wrote.
 
-`CALL "rm_numconv_parse_cardinal" USING input, length (BY VALUE), out (RM-I128), detail RETURNING status`
+**Call:** `CALL "rm_numconv_parse_cardinal" USING input, length (BY VALUE), out (RM-I128), detail RETURNING status`
 
-Inputs: `input` is the text and `length` is its length in bytes. Use the form described above.
+**Inputs:** `input` is the text and `length` is its length in bytes (no unit).
 
-Result: `status`. The number is in `out`. Inputs and results have no units.
+**Result:** `status`. The number is in `out`.
+
+**Errors:** `RM-NUMCONV-INVALID`, `RM-NUMCONV-OVERFLOW`, `RM-NUMCONV-LENGTH`, `RM-NUMCONV-NULL`.
+
+### `rm_numconv_write_radix`
+
+**In plain words:** Writes a whole number in a base from 2 to 36, for example −255 in base 16 as `-ff`. Use it to print binary, octal or hexadecimal numbers.
+
+**Call:** `CALL "rm_numconv_write_radix" USING value high, value low (both BY VALUE), base (BY VALUE, BINARY-LONG UNSIGNED), out, size (BY VALUE), needed, detail RETURNING status`
+
+**Inputs:** `value` (`RM-I128`, no unit), `base` (`BINARY-LONG UNSIGNED`, no unit, 2 to 36).
+
+**Result:** `status`. The text is in `out` and its length is in `needed`.
+
+**Errors:** `RM-NUMCONV-INVALID` (`base` outside 2 to 36), `RM-NUMCONV-LENGTH`, `RM-NUMCONV-NULL`.
 
 ### `rm_numconv_parse_radix`
 
-Reads digits in a base from 2 to 36 and gives the number, for example `-FF` in base 16 gives −255.
+**In plain words:** Reads digits in a base from 2 to 36 and gives the number, for example `-FF` in base 16 gives −255.
 
-`CALL "rm_numconv_parse_radix" USING input, length (BY VALUE), base (BY VALUE), out (RM-I128), detail RETURNING status`
+**Call:** `CALL "rm_numconv_parse_radix" USING input, length (BY VALUE), base (BY VALUE), out (RM-I128), detail RETURNING status`
 
-Inputs: `input` is the text and `length` is its length in bytes. Use the form described above. `base` is a whole number from 2 to 36 (`BINARY-LONG UNSIGNED`).
+**Inputs:** `input`, `length` (bytes), `base` (`BINARY-LONG UNSIGNED`, no unit, 2 to 36).
 
-Result: `status`. The number is in `out`. Inputs and results have no units.
+**Result:** `status`. The number is in `out`.
+
+**Errors:** `RM-NUMCONV-INVALID`, `RM-NUMCONV-OVERFLOW`, `RM-NUMCONV-LENGTH`, `RM-NUMCONV-NULL`.
+
+### `rm_numconv_write_negative_radix`
+
+**In plain words:** Writes a whole number in a negative base such as −2, with no minus sign. For example −9 in base −2 is `1011`. Use it to study or test this unusual number system.
+
+**Call:** `CALL "rm_numconv_write_negative_radix" USING value high, value low (both BY VALUE), base (BY VALUE, BINARY-LONG UNSIGNED), out, size (BY VALUE), needed, detail RETURNING status`
+
+**Inputs:** `value` (`RM-I128`, no unit), `base` (`BINARY-LONG UNSIGNED`, no unit, magnitude 2 to 36 for base minus `base`).
+
+**Result:** `status`. The text is in `out` and its length is in `needed`.
+
+**Errors:** `RM-NUMCONV-INVALID`, `RM-NUMCONV-LENGTH`, `RM-NUMCONV-NULL`.
 
 ### `rm_numconv_parse_negative_radix`
 
-Reads signless digits in a negative base such as −2 and gives the number. For example `1011` in base −2 gives −9.
+**In plain words:** Reads signless digits in a negative base such as −2 and gives the number. For example `1011` in base −2 gives −9.
 
-`CALL "rm_numconv_parse_negative_radix" USING input, length (BY VALUE), base (BY VALUE), out (RM-I128), detail RETURNING status`
+**Call:** `CALL "rm_numconv_parse_negative_radix" USING input, length (BY VALUE), base (BY VALUE), out (RM-I128), detail RETURNING status`
 
-Inputs: `input` is the text and `length` is its length in bytes. Use the form described above. `base` is a whole number from 2 to 36 (`BINARY-LONG UNSIGNED`). The actual base is minus `base`.
+**Inputs:** `input`, `length` (bytes), `base` (`BINARY-LONG UNSIGNED`, no unit, magnitude 2 to 36 for base minus `base`).
 
-Result: `status`. The number is in `out`. Inputs and results have no units.
+**Result:** `status`. The number is in `out`.
+
+**Errors:** `RM-NUMCONV-INVALID`, `RM-NUMCONV-OVERFLOW`, `RM-NUMCONV-LENGTH`, `RM-NUMCONV-NULL`.
+
+### `rm_numconv_write_balanced_ternary`
+
+**In plain words:** Writes a whole number in balanced ternary, base 3 with the digits −1, 0 and +1. For example 2 is `+-`. Use it to study this system, which some early computers used.
+
+**Call:** `CALL "rm_numconv_write_balanced_ternary" USING value high, value low (both BY VALUE), out, size (BY VALUE), needed, detail RETURNING status`
+
+**Inputs:** `value` (`RM-I128`, no unit).
+
+**Result:** `status`. The text is in `out` and its length is in `needed`.
+
+**Errors:** `RM-NUMCONV-LENGTH`, `RM-NUMCONV-NULL`.
 
 ### `rm_numconv_parse_balanced_ternary`
 
-Reads balanced ternary text made of `-`, `0` and `+` and gives the number. For example `+-` gives 2.
+**In plain words:** Reads balanced ternary text made of `-`, `0` and `+` and gives the number. For example `+-` gives 2.
 
-`CALL "rm_numconv_parse_balanced_ternary" USING input, length (BY VALUE), out (RM-I128), detail RETURNING status`
+**Call:** `CALL "rm_numconv_parse_balanced_ternary" USING input, length (BY VALUE), out (RM-I128), detail RETURNING status`
 
-Inputs: `input` is the text and `length` is its length in bytes. Use the form described above.
+**Inputs:** `input`, `length` (bytes).
 
-Result: `status`. The number is in `out`. Inputs and results have no units.
+**Result:** `status`. The number is in `out`.
 
-## Fraction functions
-
-The test program `tests/fractions.cob` replays `tests/fixtures/fraction.tsv` through all 14 functions and checks the error cases. The test `tests/coverage.sh` reads the C header and fails when a function has no section here or no call in a test.
-
-### `rm_numconv_write_mixed`
-
-Writes a fraction as a mixed number such as `133 15/26`.
-
-`CALL "rm_numconv_write_mixed" USING num (two parts, BY VALUE), den (two parts, BY VALUE), out, size, needed, detail RETURNING status`
-
-Inputs: `num` is a signed 128-bit whole number. `den` is an unsigned 128-bit whole number and must not be 0.
-
-Result: `status`. The text is in `out` and its length is in `needed`. A bad input gives a status that is not 0.
-
-### `rm_numconv_write_fraction`
-
-Writes a fraction such as `37/16`.
-
-`CALL "rm_numconv_write_fraction" USING num (two parts, BY VALUE), den (two parts, BY VALUE), out, size, needed, detail RETURNING status`
-
-Inputs: `num` is a signed 128-bit whole number. `den` is an unsigned 128-bit whole number and must not be 0.
-
-Result: `status`. The text is in `out` and its length is in `needed`. A bad input gives a status that is not 0.
+**Errors:** `RM-NUMCONV-INVALID`, `RM-NUMCONV-OVERFLOW`, `RM-NUMCONV-LENGTH`, `RM-NUMCONV-NULL`.
 
 ### `rm_numconv_decimal_text_to_fraction`
 
-Reads a decimal text such as `1.50` as the exact fraction `3/2`.
+**In plain words:** Reads a decimal text such as `0.125`, `-0.75` or `2.5E2` as an exact fraction.
 
-`CALL "rm_numconv_decimal_text_to_fraction" USING input, length (BY VALUE), num (RM-FRACTION-NUM), den (RM-FRACTION-DEN), detail RETURNING status`
+**Call:** `CALL "rm_numconv_decimal_text_to_fraction" USING input, length (BY VALUE), num (RM-FRACTION-NUM), den (RM-FRACTION-DEN), detail RETURNING status`
 
-Inputs: `input` is the text and `length` is its length in bytes.
+**Inputs:** `input` is decimal text and `length` is its length in bytes (no unit).
 
-Result: `status`. The fraction is in `num` and `den`, reduced. A bad input gives a status that is not 0.
+**Result:** `status`. The reduced fraction is in `num` and `den`.
+
+**Errors:** `RM-NUMCONV-INVALID`, `RM-NUMCONV-OVERFLOW`, `RM-NUMCONV-LENGTH`, `RM-NUMCONV-NULL`.
 
 ### `rm_numconv_float_to_fraction_exact`
 
-Gives the exact fraction of the bits of a double.
+**In plain words:** Gives the exact value of a double as a fraction: `0.1` is really 3602879701896397/36028797018963968.
 
-`CALL "rm_numconv_float_to_fraction_exact" USING x (FLOAT-LONG, BY VALUE), num, den, detail RETURNING status`
+**Call:** `CALL "rm_numconv_float_to_fraction_exact" USING x (FLOAT-LONG, BY VALUE), num, den, detail RETURNING status`
 
-Inputs: `x` is a finite double.
+**Inputs:** `x` is a finite double (no unit).
 
-Result: `status`. The fraction is in `num` and `den`. A bad input gives a status that is not 0.
+**Result:** `status`. The fraction is in `num` and `den`.
+
+**Errors:** `RM-NUMCONV-INVALID` (NaN or infinity), `RM-NUMCONV-OVERFLOW`, `RM-NUMCONV-NULL`.
 
 ### `rm_numconv_best_fraction`
 
-Finds the nearest fraction of a double with a denominator up to a limit.
+**In plain words:** Finds the fraction nearest to a double with a denominator up to a limit, for example 355/113 for pi with a limit of 1000.
 
-`CALL "rm_numconv_best_fraction" USING x (FLOAT-LONG, BY VALUE), max_denominator (BINARY-DOUBLE UNSIGNED, BY VALUE), num, den, detail RETURNING status`
+**Call:** `CALL "rm_numconv_best_fraction" USING x (FLOAT-LONG, BY VALUE), max_denominator (BINARY-DOUBLE UNSIGNED, BY VALUE), num, den, detail RETURNING status`
 
-Inputs: `x` is a finite double. The limit is 1 or more.
+**Inputs:** `x` is a finite double (no unit); `max_denominator` is at least 1 (no unit).
 
-Result: `status`. The fraction is in `num` and `den`. A bad input gives a status that is not 0.
+**Result:** `status`. The fraction is in `num` and `den`.
+
+**Errors:** `RM-NUMCONV-INVALID`, `RM-NUMCONV-OVERFLOW`, `RM-NUMCONV-NULL`.
 
 ### `rm_numconv_best_fraction_exact`
 
-Finds the nearest fraction of an exact fraction with a denominator up to a limit.
+**In plain words:** Like best_fraction, for an exact fraction `num/den`.
 
-`CALL "rm_numconv_best_fraction_exact" USING in_num (two parts, BY VALUE), in_den (two parts, BY VALUE), max_denominator (BY VALUE), num, den, detail RETURNING status`
+**Call:** `CALL "rm_numconv_best_fraction_exact" USING in_num (two parts, BY VALUE), in_den (two parts, BY VALUE), max_denominator (BY VALUE), num, den, detail RETURNING status`
 
-Inputs: `in_den` must not be 0. The limit is 1 or more.
+**Inputs:** `in_num` (`RM-I128`, no unit), `in_den` (`RM-U128`, no unit, at least 1), `max_denominator` (at least 1).
 
-Result: `status`. The fraction is in `num` and `den`. A bad input gives a status that is not 0.
+**Result:** `status`. The fraction is in `num` and `den`.
+
+**Errors:** `RM-NUMCONV-INVALID`, `RM-NUMCONV-OVERFLOW`, `RM-NUMCONV-NULL`.
 
 ### `rm_numconv_best_fraction_text`
 
-Finds the nearest fraction of a decimal text with a denominator up to a limit.
+**In plain words:** Like best_fraction, for a decimal text: `0.333` is read as 333/1000, not as a double.
 
-`CALL "rm_numconv_best_fraction_text" USING input, length (BY VALUE), max_denominator (BY VALUE), num, den, detail RETURNING status`
+**Call:** `CALL "rm_numconv_best_fraction_text" USING input, length (BY VALUE), max_denominator (BY VALUE), num, den, detail RETURNING status`
 
-Inputs: `input` is a decimal text. The limit is 1 or more.
+**Inputs:** `input` is decimal text, `length` in bytes, `max_denominator` is at least 1 (no unit).
 
-Result: `status`. The fraction is in `num` and `den`. A bad input gives a status that is not 0.
+**Result:** `status`. The fraction is in `num` and `den`.
+
+**Errors:** `RM-NUMCONV-INVALID`, `RM-NUMCONV-OVERFLOW`, `RM-NUMCONV-LENGTH`, `RM-NUMCONV-NULL`.
 
 ### `rm_numconv_nearest_fraction_of`
 
-Splits a double into a whole part and a fraction with a given denominator.
+**In plain words:** Rounds a number to the nearest multiple of 1/`denominator` and gives a mixed number: 2.3 with 16 is 2 5/16.
 
-`CALL "rm_numconv_nearest_fraction_of" USING x (FLOAT-LONG, BY VALUE), denominator (BY VALUE), whole (RM-I128), num (RM-I128), den (RM-U128), detail RETURNING status`
+**Call:** `CALL "rm_numconv_nearest_fraction_of" USING x (FLOAT-LONG, BY VALUE), denominator (BY VALUE), whole (RM-I128), num (RM-I128), den (RM-U128), detail RETURNING status`
 
-Inputs: `x` is a finite double. The denominator is 1 or more.
+**Inputs:** `x` is a finite double (no unit); `denominator` is at least 1 (no unit).
 
-Result: `status`. `whole`, `num` and `den`. A bad input gives a status that is not 0.
+**Result:** `status`. `whole`, `num` and `den`.
+
+**Errors:** `RM-NUMCONV-INVALID`, `RM-NUMCONV-OVERFLOW`, `RM-NUMCONV-NULL`.
 
 ### `rm_numconv_nearest_fraction_error`
 
-Gives the error of the nearest fraction with a given denominator, as a double.
+**In plain words:** Gives the error `x - result` of nearest_fraction_of.
 
-`CALL "rm_numconv_nearest_fraction_error" USING x (FLOAT-LONG, BY VALUE), denominator (BY VALUE), out (FLOAT-LONG), detail RETURNING status`
+**Call:** `CALL "rm_numconv_nearest_fraction_error" USING x (FLOAT-LONG, BY VALUE), denominator (BY VALUE), out (FLOAT-LONG), detail RETURNING status`
 
-Inputs: `x` is a finite double. The denominator is 1 or more.
+**Inputs:** `x` is a finite double (no unit); `denominator` is at least 1 (no unit).
 
-Result: `status`. The error is in `out`. A bad input gives a status that is not 0.
+**Result:** `status`. The signed error is in `out`.
+
+**Errors:** `RM-NUMCONV-INVALID`, `RM-NUMCONV-OVERFLOW`, `RM-NUMCONV-NULL`.
+
+### `rm_numconv_write_mixed`
+
+**In plain words:** Writes an improper fraction as a mixed number: `2 5/16`, `-2 5/16`, `5/16`, `3`, `0`.
+
+**Call:** `CALL "rm_numconv_write_mixed" USING num (two parts, BY VALUE), den (two parts, BY VALUE), out, size (BY VALUE), needed, detail RETURNING status`
+
+**Inputs:** `num` (`RM-I128`, no unit), `den` (`RM-U128`, no unit, at least 1).
+
+**Result:** `status`. The text is in `out` and its length is in `needed`.
+
+**Errors:** `RM-NUMCONV-INVALID`, `RM-NUMCONV-LENGTH`, `RM-NUMCONV-NULL`.
+
+### `rm_numconv_write_fraction`
+
+**In plain words:** Writes a fraction in lowest terms as `37/16`.
+
+**Call:** `CALL "rm_numconv_write_fraction" USING num (two parts, BY VALUE), den (two parts, BY VALUE), out, size (BY VALUE), needed, detail RETURNING status`
+
+**Inputs:** `num` (`RM-I128`, no unit), `den` (`RM-U128`, no unit, at least 1).
+
+**Result:** `status`. The text is in `out` and its length is in `needed`.
+
+**Errors:** `RM-NUMCONV-INVALID`, `RM-NUMCONV-LENGTH`, `RM-NUMCONV-NULL`.
 
 ### `rm_numconv_parse_fraction`
 
-Reads a fraction such as `37/16` or a mixed number such as `2 5/16`.
+**In plain words:** Reads `37/16`, `2 5/16`, `-1 1/2`, `3` or a single Unicode fraction character, alone or after a whole number.
 
-`CALL "rm_numconv_parse_fraction" USING input, length (BY VALUE), num, den, detail RETURNING status`
+**Call:** `CALL "rm_numconv_parse_fraction" USING input, length (BY VALUE), num, den, detail RETURNING status`
 
-Inputs: `input` is the text. The denominator must not be 0.
+**Inputs:** `input` is UTF-8 text and `length` is its length in bytes (no unit).
 
-Result: `status`. The fraction is in `num` and `den`. A bad input gives a status that is not 0.
+**Result:** `status`. The reduced fraction is in `num` and `den`.
+
+**Errors:** `RM-NUMCONV-INVALID`, `RM-NUMCONV-OVERFLOW`, `RM-NUMCONV-LENGTH`, `RM-NUMCONV-NULL`.
 
 ### `rm_numconv_is_terminating_decimal`
 
-Tells if a fraction with this denominator has a finite decimal form.
+**In plain words:** Tells whether a denominator gives a decimal that ends (only the prime factors 2 and 5).
 
-`CALL "rm_numconv_is_terminating_decimal" USING den (two parts, BY VALUE), out (BINARY-CHAR UNSIGNED), detail RETURNING status`
+**Call:** `CALL "rm_numconv_is_terminating_decimal" USING den (two parts, BY VALUE), out (BINARY-CHAR UNSIGNED), detail RETURNING status`
 
-Inputs: `den` is an unsigned 128-bit whole number.
+**Inputs:** `den` (`RM-U128`, no unit, reduced denominator).
 
-Result: `status`. `out` is 1 for yes and 0 for no. A bad input gives a status that is not 0.
+**Result:** `status`. `out` is 1 for yes and 0 for no.
+
+**Errors:** `RM-NUMCONV-NULL`.
 
 ### `rm_numconv_decimal_digits_needed`
 
-Counts the decimal places that a fraction with this denominator needs.
+**In plain words:** Gives the number of decimal places that a terminating decimal needs: the larger exponent of 2 and 5 in the denominator.
 
-`CALL "rm_numconv_decimal_digits_needed" USING den (two parts, BY VALUE), out (BINARY-LONG UNSIGNED), detail RETURNING status`
+**Call:** `CALL "rm_numconv_decimal_digits_needed" USING den (two parts, BY VALUE), out (BINARY-LONG UNSIGNED), detail RETURNING status`
 
-Inputs: `den` is an unsigned 128-bit whole number.
+**Inputs:** `den` (`RM-U128`, no unit, reduced denominator).
 
-Result: `status`. The count is in `out`. A bad input gives a status that is not 0.
+**Result:** `status`. The count is in `out`.
+
+**Errors:** `RM-NUMCONV-INVALID`, `RM-NUMCONV-NULL`.
 
 ### `rm_numconv_fraction_to_decimal_text`
 
-Writes a fraction as decimal text with a number of places.
+**In plain words:** Writes a fraction with a fixed number of decimal places, using integers only, and tells whether a digit was lost.
 
-`CALL "rm_numconv_fraction_to_decimal_text" USING num (two parts, BY VALUE), den (two parts, BY VALUE), digits (BY VALUE), rounding (BY VALUE), out, size, needed, exact (BINARY-CHAR UNSIGNED), detail RETURNING status`
+**Call:** `CALL "rm_numconv_fraction_to_decimal_text" USING num (two parts, BY VALUE), den (two parts, BY VALUE), digits (BY VALUE), rounding (BY VALUE), out, size (BY VALUE), needed, exact (BINARY-CHAR UNSIGNED), detail RETURNING status`
 
-Inputs: `rounding` is `RM-ROUND-HALF-EVEN` (0), `RM-ROUND-HALF-UP` (1) or `RM-ROUND-TOWARD-ZERO` (2).
+**Inputs:** `num` (`RM-I128`), `den` (`RM-U128`, at least 1), `digits` (0 to 100), `rounding` (`RM-ROUND-HALF-EVEN` = 0, `RM-ROUND-HALF-UP` = 1, or `RM-ROUND-TOWARD-ZERO` = 2).
 
-Result: `status`. The text is in `out` and its length is in `needed`. `exact` is 1 when no digit was cut. A bad input gives a status that is not 0.
+**Result:** `status`. The text is in `out`, its length in `needed`, and `exact` is 1 when no digit was lost.
+
+**Errors:** `RM-NUMCONV-INVALID`, `RM-NUMCONV-OVERFLOW`, `RM-NUMCONV-LENGTH`, `RM-NUMCONV-NULL`.
 
 ### `rm_numconv_write_feet_inches`
 
-Writes inches as feet, inches and a fraction such as `5' 3 7/16"`.
+**In plain words:** Writes a length in inches as feet and inches with the nearest fraction of an inch: 63.44 with 16 is `5' 3 7/16"`.
 
-`CALL "rm_numconv_write_feet_inches" USING total_inches (FLOAT-LONG, BY VALUE), denominator (BY VALUE), out, size, needed, detail RETURNING status`
+**Call:** `CALL "rm_numconv_write_feet_inches" USING total_inches (FLOAT-LONG, BY VALUE), denominator (BY VALUE), out, size (BY VALUE), needed, detail RETURNING status`
 
-Inputs: `total_inches` is a finite double. The denominator is 1 or more.
+**Inputs:** `total_inches` is a finite double (unit: inches); `denominator` is at least 1 (no unit).
 
-Result: `status`. The text is in `out` and its length is in `needed`. A bad input gives a status that is not 0.
+**Result:** `status`. The text is in `out` and its length is in `needed`.
+
+**Errors:** `RM-NUMCONV-INVALID`, `RM-NUMCONV-OVERFLOW`, `RM-NUMCONV-LENGTH`, `RM-NUMCONV-NULL`.
 
 ## Release notes
 
