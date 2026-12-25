@@ -689,7 +689,7 @@ func FractionToDecimalText(num, den *big.Int, digits int, rounding Rounding) (st
 	if digits > 0 {
 		sb.WriteString(".")
 		for _, p := range places {
-			sb.WriteByte('0' + byte(p))
+			sb.WriteByte("0123456789"[p])
 		}
 	}
 	return sb.String(), exact, nil
