@@ -31,11 +31,13 @@ package body Numconv_Suite is
         new AUnit.Test_Suites.Test_Suite;
    begin
       S.Add_Test
-        (Caller.Create ("Version equals Cargo.toml", Error_Tests.Version'Access));
+        (Caller.Create
+           ("Version equals Cargo.toml", Error_Tests.Version'Access));
       S.Add_Test
         (Caller.Create ("Invalid_Input text", Error_Tests.Invalid'Access));
       S.Add_Test (Caller.Create ("Length text", Error_Tests.Length'Access));
-      S.Add_Test (Caller.Create ("Overflow text", Error_Tests.Overflow'Access));
+      S.Add_Test
+        (Caller.Create ("Overflow text", Error_Tests.Overflow'Access));
       S.Add_Test (Caller.Create ("Write text", Error_Tests.Write'Access));
       S.Add_Test
         (Fix_Caller.Create

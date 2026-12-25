@@ -43,7 +43,7 @@ package body Numconv_Example is
             Say ("error: " & Error_Text (Bad.Err));
          end if;
       end;
-      --  Example end
+   --  Example end
    end Run;
 
 end Numconv_Example;

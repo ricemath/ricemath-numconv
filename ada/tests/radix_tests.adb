@@ -1,10 +1,10 @@
-with AUnit.Assertions; use AUnit.Assertions;
+with AUnit.Assertions;       use AUnit.Assertions;
 with Ada.Characters.Handling;
 with Ada.Strings.Fixed;
-with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
-with Fixture_Reader; use Fixture_Reader;
+with Ada.Strings.Unbounded;  use Ada.Strings.Unbounded;
+with Fixture_Reader;         use Fixture_Reader;
 with Fixture_Replay;
-with Ricemath_Numconv; use Ricemath_Numconv;
+with Ricemath_Numconv;       use Ricemath_Numconv;
 with Ricemath_Numconv.Radix; use Ricemath_Numconv.Radix;
 
 package body Radix_Tests is
@@ -26,18 +26,19 @@ package body Radix_Tests is
    function Kind_Name (E : Error) return String
    is (case E.Kind is
          when Invalid_Input => "invalid",
-         when Length => "length",
-         when Overflow => "overflow",
-         when Write => "write");
+         when Length        => "length",
+         when Overflow      => "overflow",
+         when Write         => "write");
 
-   function To_Outcome (R : Text_Result; Buf : String) return Fixture_Replay.Outcome
-   is
+   function To_Outcome
+     (R : Text_Result; Buf : String) return Fixture_Replay.Outcome is
    begin
       if R.Ok then
          return
            (Failed => False,
             Kind   => Null_Unbounded_String,
-            Value  => To_Unbounded_String (Buf (Buf'First .. Buf'First + R.Len - 1)));
+            Value  =>
+              To_Unbounded_String (Buf (Buf'First .. Buf'First + R.Len - 1)));
       end if;
       return
         (Failed => True,
@@ -51,7 +52,8 @@ package body Radix_Tests is
    function Value_Of (Args : String_Vectors.Vector) return Int128
    is (Int128'Value (To_String (Args (1))));
 
-   function Radix_Call (Args : String_Vectors.Vector) return Fixture_Replay.Outcome
+   function Radix_Call
+     (Args : String_Vectors.Vector) return Fixture_Replay.Outcome
    is
       Buf : String (1 .. Buf_Size);
       R   : Text_Result;
@@ -60,7 +62,8 @@ package body Radix_Tests is
       return To_Outcome (R, Buf);
    end Radix_Call;
 
-   function Negative_Call (Args : String_Vectors.Vector) return Fixture_Replay.Outcome
+   function Negative_Call
+     (Args : String_Vectors.Vector) return Fixture_Replay.Outcome
    is
       Buf : String (1 .. Buf_Size);
       R   : Text_Result;
@@ -69,7 +72,8 @@ package body Radix_Tests is
       return To_Outcome (R, Buf);
    end Negative_Call;
 
-   function Ternary_Call (Args : String_Vectors.Vector) return Fixture_Replay.Outcome
+   function Ternary_Call
+     (Args : String_Vectors.Vector) return Fixture_Replay.Outcome
    is
       Buf : String (1 .. Buf_Size);
       R   : Text_Result;
@@ -122,17 +126,21 @@ package body Radix_Tests is
       R1  : constant Fixture_Replay.Report :=
         Fixture_Replay.Replay (Tab, "radix", Radix_Call'Access, 0.0);
       R2  : constant Fixture_Replay.Report :=
-        Fixture_Replay.Replay (Tab, "negative_radix", Negative_Call'Access, 0.0);
+        Fixture_Replay.Replay
+          (Tab, "negative_radix", Negative_Call'Access, 0.0);
       R3  : constant Fixture_Replay.Report :=
         Fixture_Replay.Replay
           (Tab, "balanced_ternary", Ternary_Call'Access, 0.0);
    begin
       Assert (R1.Rows > 0 and then R1.Failures = 0, "radix write rows");
-      Assert (R2.Rows > 0 and then R2.Failures = 0, "negative radix write rows");
+      Assert
+        (R2.Rows > 0 and then R2.Failures = 0, "negative radix write rows");
       Assert (R3.Rows > 0 and then R3.Failures = 0, "ternary write rows");
       Assert (Parse_Rows (Tab, "radix", "") = 0, "radix parse rows");
-      Assert (Parse_Rows (Tab, "negative_radix", "") = 0, "negative parse rows");
-      Assert (Parse_Rows (Tab, "balanced_ternary", "") = 0, "ternary parse rows");
+      Assert
+        (Parse_Rows (Tab, "negative_radix", "") = 0, "negative parse rows");
+      Assert
+        (Parse_Rows (Tab, "balanced_ternary", "") = 0, "ternary parse rows");
    end Replay_Rows;
 
    function Upper (S : String) return String
@@ -168,8 +176,16 @@ package body Radix_Tests is
       pragma Unreferenced (T);
       Shifted : Int128 := 1;
    begin
-      for V of Int_List'[Int128'First, Int128'First + 1, Int128'Last,
-                Int128'Last - 1, 0, 1, -1] loop
+      for V of
+        Int_List'
+          [Int128'First,
+           Int128'First + 1,
+           Int128'Last,
+           Int128'Last - 1,
+           0,
+           1,
+           -1]
+      loop
          Check_Value (V);
       end loop;
       for V in Int128 range -256 .. 256 loop
@@ -196,26 +212,39 @@ package body Radix_Tests is
    begin
       for B of Base_List'[0, 1, 37, Base_Type'Last] loop
          Write_Radix (1, B, Buf, R);
-         Assert (not R.Ok and then R.Err.Kind = Invalid_Input
-                 and then Image (R.Err.Name) = "base", "write_radix base");
+         Assert
+           (not R.Ok
+            and then R.Err.Kind = Invalid_Input
+            and then Image (R.Err.Name) = "base",
+            "write_radix base");
          Write_Negative_Radix (1, B, Buf, R);
-         Assert (not R.Ok and then R.Err.Kind = Invalid_Input
-                 and then Image (R.Err.Name) = "base", "write_negative base");
+         Assert
+           (not R.Ok
+            and then R.Err.Kind = Invalid_Input
+            and then Image (R.Err.Name) = "base",
+            "write_negative base");
          Assert (Names (Parse_Radix ("1", B), "base"), "parse_radix base");
-         Assert (Names (Parse_Negative_Radix ("1", B), "base"),
-                 "parse_negative_radix base");
+         Assert
+           (Names (Parse_Negative_Radix ("1", B), "base"),
+            "parse_negative_radix base");
          Assert (Buf = [1 .. Buf_Size => '*'], "buffer unchanged");
       end loop;
-      for Item of Split ("|-|+1| 1|1 |1_0|" & E_Acute & "|2|--1|1" & ASCII.LF, '|') loop
-         Assert (Names (Parse_Radix (To_String (Item), 2), "text"), "parse_radix text");
+      for Item of
+        Split ("|-|+1| 1|1 |1_0|" & E_Acute & "|2|--1|1" & ASCII.LF, '|')
+      loop
+         Assert
+           (Names (Parse_Radix (To_String (Item), 2), "text"),
+            "parse_radix text");
       end loop;
       for Item of Split ("|-1|+1| 1|1_0|" & E_Acute & "|2", '|') loop
-         Assert (Names (Parse_Negative_Radix (To_String (Item), 2), "text"),
-                 "parse_negative_radix text");
+         Assert
+           (Names (Parse_Negative_Radix (To_String (Item), 2), "text"),
+            "parse_negative_radix text");
       end loop;
       for Item of Split ("|1|2| +|+ |" & E_Acute & "|_|" & ASCII.LF, '|') loop
-         Assert (Names (Parse_Balanced_Ternary (To_String (Item)), "text"),
-                 "parse_balanced_ternary text");
+         Assert
+           (Names (Parse_Balanced_Ternary (To_String (Item)), "text"),
+            "parse_balanced_ternary text");
       end loop;
    end Invalid_Inputs;
 
@@ -232,13 +261,18 @@ package body Radix_Tests is
                Out_Buf : String (1 .. Size) := [others => '*'];
             begin
                case Kind is
-                  when 0 => Write_Radix (V, B, Out_Buf, R);
-                  when 1 => Write_Negative_Radix (V, B, Out_Buf, R);
-                  when others => Write_Balanced_Ternary (V, Out_Buf, R);
+                  when 0      =>
+                     Write_Radix (V, B, Out_Buf, R);
+
+                  when 1      =>
+                     Write_Negative_Radix (V, B, Out_Buf, R);
+
+                  when others =>
+                     Write_Balanced_Ternary (V, Out_Buf, R);
                end case;
                Assert
-                 (not R.Ok and then R.Err
-                  = Length_Error ("out", Len, Size), "length error");
+                 (not R.Ok and then R.Err = Length_Error ("out", Len, Size),
+                  "length error");
                Assert (Out_Buf = [1 .. Size => '*'], "buffer unchanged");
             end;
          end loop;
@@ -286,12 +320,15 @@ package body Radix_Tests is
          Assert (not P.Ok and then P.Err.Kind = Overflow, "ternary wide");
       end loop;
       Assert (Parse_Radix ("0001", 2) = (Ok => True, Value => 1), "zeros");
-      Assert (Parse_Negative_Radix ("0001", 2) = (Ok => True, Value => 1),
-              "negative zeros");
-      Assert (Parse_Balanced_Ternary ("00+") = (Ok => True, Value => 1),
-              "ternary zeros");
-      Assert (Error_Text (P.Err) = "parse_balanced_ternary: the value does not fit",
-              "overflow text");
+      Assert
+        (Parse_Negative_Radix ("0001", 2) = (Ok => True, Value => 1),
+         "negative zeros");
+      Assert
+        (Parse_Balanced_Ternary ("00+") = (Ok => True, Value => 1),
+         "ternary zeros");
+      Assert
+        (Error_Text (P.Err) = "parse_balanced_ternary: the value does not fit",
+         "overflow text");
    end Overflow_Bounds;
 
 end Radix_Tests;

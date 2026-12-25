@@ -1,7 +1,7 @@
-with AUnit.Assertions; use AUnit.Assertions;
+with AUnit.Assertions;       use AUnit.Assertions;
 with Ada.Strings.Fixed;
-with Fixture_Reader; use Fixture_Reader;
-with Ricemath_Numconv; use Ricemath_Numconv;
+with Fixture_Reader;         use Fixture_Reader;
+with Ricemath_Numconv;       use Ricemath_Numconv;
 with Ricemath_Numconv.Roman; use Ricemath_Numconv.Roman;
 
 package body Roman_Tests is
@@ -27,13 +27,13 @@ package body Roman_Tests is
    --  Replays both directions of every `roman` row and every error row.
    procedure Replay_Rows (T : in out Fixture) is
       pragma Unreferenced (T);
-      Tab   : constant Table := Read (Values);
-      C_Fn  : constant Natural := Col (Tab, "function");
-      C_Ar  : constant Natural := Col (Tab, "args");
-      C_Va  : constant Natural := Col (Tab, "value");
-      C_Er  : constant Natural := Col (Tab, "error");
-      Rows  : Natural := 0;
-      Errs  : Natural := 0;
+      Tab  : constant Table := Read (Values);
+      C_Fn : constant Natural := Col (Tab, "function");
+      C_Ar : constant Natural := Col (Tab, "args");
+      C_Va : constant Natural := Col (Tab, "value");
+      C_Er : constant Natural := Col (Tab, "error");
+      Rows : Natural := 0;
+      Errs : Natural := 0;
    begin
       for R in 1 .. Natural (Tab.Rows.Length) loop
          if Field (Tab, R, C_Fn) = "roman" then
@@ -42,8 +42,12 @@ package body Roman_Tests is
                Got : constant Int_Result := Parse_Roman (Field (Tab, R, C_Va));
             begin
                Rows := Rows + 1;
-               Assert (Written (N) = Field (Tab, R, C_Va), "write " & Field (Tab, R, C_Ar));
-               Assert (Got = (Ok => True, Value => Int128 (N)), "parse " & Field (Tab, R, C_Va));
+               Assert
+                 (Written (N) = Field (Tab, R, C_Va),
+                  "write " & Field (Tab, R, C_Ar));
+               Assert
+                 (Got = (Ok => True, Value => Int128 (N)),
+                  "parse " & Field (Tab, R, C_Va));
             end;
          elsif Field (Tab, R, C_Fn) = "parse_roman" then
             declare
@@ -52,7 +56,8 @@ package body Roman_Tests is
                Errs := Errs + 1;
                Assert (Field (Tab, R, C_Er) = "invalid", "error kind");
                Assert
-                 (not Got.Ok and then Got.Err.Kind = Invalid_Input
+                 (not Got.Ok
+                  and then Got.Err.Kind = Invalid_Input
                   and then Image (Got.Err.Name) = "text",
                   "error row " & Field (Tab, R, C_Ar));
             end;
@@ -70,7 +75,8 @@ package body Roman_Tests is
       for V of Bad_Values loop
          Write_Roman (V, Buf, R);
          Assert
-           (not R.Ok and then R.Err.Kind = Invalid_Input
+           (not R.Ok
+            and then R.Err.Kind = Invalid_Input
             and then Image (R.Err.Name) = "value",
             "value out of range");
       end loop;

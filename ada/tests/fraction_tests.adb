@@ -1,7 +1,7 @@
-with AUnit.Assertions; use AUnit.Assertions;
-with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
-with Fixture_Reader; use Fixture_Reader;
-with Ricemath_Numconv; use Ricemath_Numconv;
+with AUnit.Assertions;          use AUnit.Assertions;
+with Ada.Strings.Unbounded;     use Ada.Strings.Unbounded;
+with Fixture_Reader;            use Fixture_Reader;
+with Ricemath_Numconv;          use Ricemath_Numconv;
 with Ricemath_Numconv.Fraction; use Ricemath_Numconv.Fraction;
 
 package body Fraction_Tests is
@@ -23,6 +23,32 @@ package body Fraction_Tests is
 
    function Show (R : Fraction_Result) return String
    is (if R.Ok then Img (R.Value.Num) & "/" & Img (R.Value.Den) else "error");
+
+   type Text_List is array (Positive range <>) of access constant String;
+
+   Bad_1 : aliased constant String := "";
+   Bad_2 : aliased constant String := ".";
+   Bad_3 : aliased constant String := "e5";
+   Bad_4 : aliased constant String := "1e";
+   Bad_5 : aliased constant String := "1.2.3";
+   Bad_6 : aliased constant String := "abc";
+   Bad_7 : aliased constant String := "--1";
+   Bad_8 : aliased constant String := "1e+";
+   Bad_9 : aliased constant String := " 1";
+
+   Bad_Texts : constant Text_List :=
+     [Bad_1'Access,
+      Bad_2'Access,
+      Bad_3'Access,
+      Bad_4'Access,
+      Bad_5'Access,
+      Bad_6'Access,
+      Bad_7'Access,
+      Bad_8'Access,
+      Bad_9'Access];
+
+   Zero         : Long_Float := 0.0;
+   Not_A_Number : Long_Float := Zero / Zero;
 
    function Limit (S : String) return U64
    is (U64'Value (S));
@@ -97,8 +123,12 @@ package body Fraction_Tests is
                begin
                   Assert (M.Ok, Fn & A1);
                   Assert
-                    (Img (M.Value.Whole) & "," & Img (M.Value.Num) & ","
-                     & Img (M.Value.Den) = Want,
+                    (Img (M.Value.Whole)
+                     & ","
+                     & Img (M.Value.Num)
+                     & ","
+                     & Img (M.Value.Den)
+                     = Want,
                      Fn & A1 & " " & A (2));
                end;
             elsif Fn = "nearest_fraction_error" then
@@ -108,7 +138,8 @@ package body Fraction_Tests is
                     Nearest_Fraction_Error (X, Limit (A (2)));
                begin
                   Assert (Got.Ok, Fn & A1);
-                  Assert (Close (Got.Value, Long_Float'Value (Want), X), Fn & A1);
+                  Assert
+                    (Close (Got.Value, Long_Float'Value (Want), X), Fn & A1);
                end;
             elsif Fn = "write_feet_inches" then
                Write_Feet_Inches
@@ -170,16 +201,18 @@ package body Fraction_Tests is
    begin
       Assert (not Best_Fraction (0.5, 0).Ok, "max_denominator 0");
       Assert (not Best_Fraction_Exact (1, 0, 5).Ok, "den 0");
-      Assert (not Best_Fraction (Long_Float'Last * 0.0 / 0.0, 5).Ok, "NaN");
+      Assert (not Best_Fraction (Not_A_Number, 5).Ok, "NaN");
       Assert (not Nearest_Fraction_Of (1.0, 0).Ok, "denominator 0");
       Assert
-        (Float_To_Fraction_Exact (1.0e300) = (Ok => False, Err => Overflow_Error ("float_to_fraction_exact")),
+        (Float_To_Fraction_Exact (1.0e300)
+         = (Ok => False, Err => Overflow_Error ("float_to_fraction_exact")),
          "overflow big");
       Assert
-        (Float_To_Fraction_Exact (1.0e-300).Err.Kind = Overflow, "overflow tiny");
+        (Float_To_Fraction_Exact (1.0e-300).Err.Kind = Overflow,
+         "overflow tiny");
       Assert (Decimal_Text_To_Fraction ("1e40").Err.Kind = Overflow, "1e40");
-      for Bad of ["", ".", "e5", "1e", "1.2.3", "abc", "--1", "1e+", " 1"] loop
-         Assert (not Decimal_Text_To_Fraction (Bad).Ok, "bad " & Bad);
+      for Bad of Bad_Texts loop
+         Assert (not Decimal_Text_To_Fraction (Bad.all).Ok, "bad " & Bad.all);
       end loop;
       Write_Mixed (1, 0, Big, Txt);
       Assert (not Txt.Ok, "write_mixed den 0");
@@ -206,7 +239,10 @@ package body Fraction_Tests is
       Assert (Show (Best_Fraction (0.5, 1)) = "0/1", "tie");
       Assert (Show (Best_Fraction (-2.5, 1)) = "-2/1", "tie negative");
       Assert (Show (Parse_Fraction (Half)) = "5/2", "vulgar");
-      Assert (Show (Float_To_Fraction_Exact (0.1)) = "3602879701896397/36028797018963968", "0.1");
+      Assert
+        (Show (Float_To_Fraction_Exact (0.1))
+         = "3602879701896397/36028797018963968",
+         "0.1");
       Write_Feet_Inches (23.99, 16, Buf, Txt);
       Assert (Txt.Ok and then Buf (1 .. Txt.Len) = "2' 0""", "feet carry");
       Write_Mixed (37, 16, Buf, Txt);

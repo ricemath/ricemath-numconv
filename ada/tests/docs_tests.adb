@@ -37,8 +37,8 @@ package body Docs_Tests is
    end Read_Lines;
 
    --  The index of the first line from From that equals Text, or 0.
-   function Find (Lines : Vector; Text : String; From : Positive) return Natural
-   is
+   function Find
+     (Lines : Vector; Text : String; From : Positive) return Natural is
    begin
       for I in From .. Natural (Lines.Length) loop
          if Lines.Element (I) = Text then
@@ -95,13 +95,21 @@ package body Docs_Tests is
          Assert
            (Fence_At + I <= Natural (Lines.Length)
             and then Lines.Element (Fence_At + I) = Expected.Element (I),
-            Doc & " line " & Number (Fence_At + I) & ": " & What
+            Doc
+            & " line "
+            & Number (Fence_At + I)
+            & ": "
+            & What
             & " differs from the example");
       end loop;
       Assert
         (Lines.Element (Fence_At + Natural (Expected.Length) + 1) = Fence,
-         Doc & " line " & Number (Fence_At + Natural (Expected.Length) + 1)
-         & ": " & What & " has extra lines");
+         Doc
+         & " line "
+         & Number (Fence_At + Natural (Expected.Length) + 1)
+         & ": "
+         & What
+         & " has extra lines");
    end Compare;
 
    procedure Example_Equals_Doc (T : in out Fixture) is
@@ -120,7 +128,10 @@ package body Docs_Tests is
       Compare
         (Lines, Find (Lines, Fence & "ada", Section), Example_Code, "code");
       Compare
-        (Lines, Find (Lines, Fence & "text", Marker), Output, "printed output");
+        (Lines,
+         Find (Lines, Fence & "text", Marker),
+         Output,
+         "printed output");
    end Example_Equals_Doc;
 
    --  Every subprogram of the four public packages has a section.
@@ -142,7 +153,8 @@ package body Docs_Tests is
             for Kind of Kinds loop
                if Starts (L, Kind) then
                   declare
-                     Rest : constant String := L (L'First + Kind'Length .. L'Last);
+                     Rest : constant String :=
+                       L (L'First + Kind'Length .. L'Last);
                      Stop : constant Natural :=
                        Ada.Strings.Fixed.Index (Rest & " ", " ");
                      Name : constant String := Rest (Rest'First .. Stop - 1);
@@ -196,7 +208,9 @@ package body Docs_Tests is
          for I in Tags'Range loop
             if Tags (I) = '"' then
                if In_Tag then
-                  Assert (I - Start - 1 <= 15, "each tag has at most 15 characters");
+                  Assert
+                    (I - Start - 1 <= 15,
+                     "each tag has at most 15 characters");
                else
                   Start := I;
                end if;
@@ -205,9 +219,12 @@ package body Docs_Tests is
          end loop;
       end;
       Assert
-        (Has (Key_Line (Lines, "maintainers"), "Kevin J. Rice <info@ricemath.com>"),
+        (Has
+           (Key_Line (Lines, "maintainers"),
+            "Kevin J. Rice <info@ricemath.com>"),
          "maintainer");
-      Assert (Has (Key_Line (Lines, "maintainers-logins"), "justanyone"), "login");
+      Assert
+        (Has (Key_Line (Lines, "maintainers-logins"), "justanyone"), "login");
    end Alire_Fields;
 
 end Docs_Tests;

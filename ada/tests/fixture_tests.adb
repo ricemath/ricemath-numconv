@@ -1,8 +1,8 @@
-with AUnit.Assertions; use AUnit.Assertions;
+with AUnit.Assertions;      use AUnit.Assertions;
 with Ada.Exceptions;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Ada.Text_IO;
-with Fixture_Reader; use Fixture_Reader;
+with Fixture_Reader;        use Fixture_Reader;
 with Fixture_Replay;
 
 package body Fixture_Tests is
@@ -70,9 +70,7 @@ package body Fixture_Tests is
    is
    begin
       return
-        (Failed => False,
-         Kind   => Null_Unbounded_String,
-         Value  => Args (1));
+        (Failed => False, Kind => Null_Unbounded_String, Value => Args (1));
    end Echo;
 
    function Always_Error
@@ -88,8 +86,8 @@ package body Fixture_Tests is
 
    procedure Replay_Rules (T : in out Fixture) is
       pragma Unreferenced (T);
-      Tab : constant Table := Read (Values);
-      Err : constant Fixture_Replay.Report :=
+      Tab   : constant Table := Read (Values);
+      Err   : constant Fixture_Replay.Report :=
         Fixture_Replay.Replay (Tab, "roman", Always_Error'Access, 0.0);
       Tight : constant Fixture_Replay.Report :=
         Fixture_Replay.Replay (Tab, "roman", Echo'Access, 0.5);
