@@ -43,6 +43,7 @@ func errMaxDen() error  { return invalid("max_denominator", "must be at least 1"
 func errDenominator() error {
 	return invalid("denominator", "must be at least 1")
 }
+
 func errText() error {
 	return invalid("text", "must be a decimal number, a fraction or a mixed number")
 }
