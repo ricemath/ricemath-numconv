@@ -114,9 +114,13 @@ Values of 128 bits use `Int128` and `UInt128`. Each method uses its own memory a
 Calls can run from many threads.
 The C library has no callback and no `f32` form.
 
-## Fractions: not offered yet
+## Fractions
 
-The C library has 14 fraction functions. The C# methods are not written yet: a later task adds them, with `BigInteger` for the numerator and the denominator. Until then these names have no C# method: `DecimalTextToFraction(`, `FloatToFractionExact(`, `BestFraction(`, `BestFractionExact(`, `BestFractionText(`, `NearestFractionOf(`, `NearestFractionError(`, `WriteMixed(`, `WriteFraction(`, `ParseFraction(`, `IsTerminatingDecimal(`, `DecimalDigitsNeeded(`, `FractionToDecimalText(`, `WriteFeetInches(`.
+A fraction is the record `Fraction(Int128 Numerator, UInt128 Denominator)` in lowest terms. The largest numerator is 2^127 - 1 and the largest denominator is 2^128 - 1. A larger value throws `NumconvException` with kind `Overflow`. There is no `float` form, because Rust has none. The plain call comes first:
+
+```csharp
+Fraction f = Numconv.BestFraction(3.141592653589793, 10); // 22/7
+```
 
 | Method | Result and rule |
 |---|---|
@@ -132,6 +136,20 @@ The C library has 14 fraction functions. The C# methods are not written yet: a l
 | `ParseNegativeRadix(string text, int radix)` | `Int128`. Reads digits in base -radix. |
 | `WriteBalancedTernary(Int128 value)` | `string`. Digits `-`, `0` and `+`. |
 | `ParseBalancedTernary(string text)` | `Int128`. Reads balanced ternary. |
+| `DecimalTextToFraction(string text)` | `Fraction`. Exact value of a decimal text such as `1.50`. |
+| `FloatToFractionExact(double x)` | `Fraction`. Exact value of a double. |
+| `BestFraction(double x, ulong maxDenominator)` | `Fraction`. Nearest fraction with a denominator of at most `maxDenominator`. |
+| `BestFractionExact(Int128 numerator, UInt128 denominator, ulong maxDenominator)` | `Fraction`. The same for an exact fraction. |
+| `BestFractionText(string text, ulong maxDenominator)` | `Fraction`. The same for a decimal text. |
+| `NearestFractionOf(double x, ulong denominator)` | `(Int128 Whole, Int128 Numerator, UInt128 Denominator)`. Not reduced. |
+| `NearestFractionError(double x, ulong denominator)` | `double`. Signed error of that fraction. |
+| `WriteMixed(Int128 numerator, UInt128 denominator)` | `string`. Mixed number such as `133 15/26`. |
+| `WriteFraction(Int128 numerator, UInt128 denominator)` | `string`. Fraction such as `37/16`. |
+| `ParseFraction(string text)` | `Fraction`. Reads `37/16` or `2 5/16`. |
+| `IsTerminatingDecimal(UInt128 denominator)` | `bool`. True when the decimal form is finite. |
+| `DecimalDigitsNeeded(UInt128 denominator)` | `uint`. Digits of a finite decimal form. |
+| `FractionToDecimalText(Int128 numerator, UInt128 denominator, uint digits, Rounding rounding)` | `(string Text, bool Exact)`. `Rounding` is `HalfEven`, `HalfUp` or `TowardZero`. |
+| `WriteFeetInches(double totalInches, ulong denominator)` | `string`. Text such as `5' 3 7/16"`. |
 
 English only. No currency or fractions.
 
