@@ -9,6 +9,7 @@ TYPES = {
     "i32": "int32_t",
     "i64": "int64_t",
     "u64": "uint64_t",
+    "f64": "double",
     "u32": "uint32_t",
     "u16": "uint16_t",
     "u8": "uint8_t",
@@ -28,8 +29,15 @@ def c_type(rust: str) -> str:
     return TYPES[rust]
 
 
-# Modules whose functions have no C export yet; a later row adds the exports and removes the name.
-NOT_EXPORTED_YET = {"fraction.rs"}
+# The fraction code is in src/fraction/exact.rs; src/fraction.rs names the public items.
+FACADE_ITEMS = ROOT / "src/fraction.rs"
+
+
+def facade_functions() -> set[str]:
+    """Names of the public functions that src/fraction.rs re-exports (types start upper-case)."""
+    block = re.search(r"pub use exact::\{(.*?)\};", FACADE_ITEMS.read_text(), re.DOTALL)
+    names = re.findall(r"\w+", block.group(1)) if block else []
+    return {name for name in names if name[0].islower()}
 
 
 def header() -> str:
@@ -40,7 +48,8 @@ def header() -> str:
     )
     public = set()
     for path in (ROOT / "src").glob("*.rs"):
-        if path.name in NOT_EXPORTED_YET:
+        if path.name == "fraction.rs":
+            public.update(facade_functions())
             continue
         public.update(re.findall(r"pub fn (\w+)", path.read_text()))
     names = [name.removeprefix("rm_numconv_") for name, _ in exports]

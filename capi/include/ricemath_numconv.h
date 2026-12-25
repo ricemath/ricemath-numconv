@@ -37,6 +37,20 @@ int32_t rm_numconv_parse_cardinal(const uint8_t * input, size_t length, RmI128 *
 int32_t rm_numconv_parse_radix(const uint8_t * input, size_t length, uint32_t base, RmI128 * out, RmDetail * detail);
 int32_t rm_numconv_parse_negative_radix(const uint8_t * input, size_t length, uint32_t base, RmI128 * out, RmDetail * detail);
 int32_t rm_numconv_parse_balanced_ternary(const uint8_t * input, size_t length, RmI128 * out, RmDetail * detail);
+int32_t rm_numconv_decimal_text_to_fraction(const uint8_t * input, size_t length, RmI128 * num, RmU128 * den, RmDetail * detail);
+int32_t rm_numconv_float_to_fraction_exact(double x, RmI128 * num, RmU128 * den, RmDetail * detail);
+int32_t rm_numconv_best_fraction(double x, uint64_t max_denominator, RmI128 * num, RmU128 * den, RmDetail * detail);
+int32_t rm_numconv_best_fraction_exact(RmI128 in_num, RmU128 in_den, uint64_t max_denominator, RmI128 * num, RmU128 * den, RmDetail * detail);
+int32_t rm_numconv_best_fraction_text(const uint8_t * input, size_t length, uint64_t max_denominator, RmI128 * num, RmU128 * den, RmDetail * detail);
+int32_t rm_numconv_nearest_fraction_of(double x, uint64_t denominator, RmI128 * whole, RmI128 * num, RmU128 * den, RmDetail * detail);
+int32_t rm_numconv_nearest_fraction_error(double x, uint64_t denominator, double * out, RmDetail * detail);
+int32_t rm_numconv_write_mixed(RmI128 num, RmU128 den, uint8_t * out, size_t size, size_t * needed, RmDetail * detail);
+int32_t rm_numconv_write_fraction(RmI128 num, RmU128 den, uint8_t * out, size_t size, size_t * needed, RmDetail * detail);
+int32_t rm_numconv_parse_fraction(const uint8_t * input, size_t length, RmI128 * num, RmU128 * den, RmDetail * detail);
+int32_t rm_numconv_is_terminating_decimal(RmU128 den, uint8_t * out, RmDetail * detail);
+int32_t rm_numconv_decimal_digits_needed(RmU128 den, uint32_t * out, RmDetail * detail);
+int32_t rm_numconv_fraction_to_decimal_text(RmI128 num, RmU128 den, uint32_t digits, uint32_t rounding, uint8_t * out, size_t size, size_t * needed, uint8_t * exact, RmDetail * detail);
+int32_t rm_numconv_write_feet_inches(double total_inches, uint64_t denominator, uint8_t * out, size_t size, size_t * needed, RmDetail * detail);
 #ifdef __cplusplus
 }
 #endif
