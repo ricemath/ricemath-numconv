@@ -53,17 +53,17 @@ func overflowOf(function string) error {
 }
 
 // checkU reports an error when v is not in the range of a u128.
-func checkU(v *big.Int, name string) error {
+func checkU(v *big.Int) error {
 	if v == nil || v.Sign() < 0 || v.Cmp(maxU128) > 0 {
-		return invalid(name, "must fit in an unsigned 128-bit integer")
+		return invalid("den", "must fit in an unsigned 128-bit integer")
 	}
 	return nil
 }
 
 // checkI reports an error when v is not in the range of an i128.
-func checkI(v *big.Int, name string) error {
+func checkI(v *big.Int) error {
 	if v == nil || v.Cmp(minI128) < 0 || v.Cmp(maxI128) > 0 {
-		return invalid(name, "must fit in a signed 128-bit integer")
+		return invalid("num", "must fit in a signed 128-bit integer")
 	}
 	return nil
 }
@@ -304,10 +304,10 @@ func BestFractionExact(num, den *big.Int, maxDenominator uint64) (Fraction, erro
 	if maxDenominator < 1 {
 		return Fraction{}, errMaxDen()
 	}
-	if err := checkI(num, "num"); err != nil {
+	if err := checkI(num); err != nil {
 		return Fraction{}, err
 	}
-	if err := checkU(den, "den"); err != nil {
+	if err := checkU(den); err != nil {
 		return Fraction{}, err
 	}
 	negative := num.Sign() < 0
@@ -429,10 +429,10 @@ func fractionText(n, d *big.Int) string { return n.String() + "/" + d.String() }
 
 // WriteMixed writes num/den as a mixed number such as "2 5/16", "-3/4" or "5".
 func WriteMixed(num, den *big.Int) (string, error) {
-	if err := checkI(num, "num"); err != nil {
+	if err := checkI(num); err != nil {
 		return "", err
 	}
-	if err := checkU(den, "den"); err != nil {
+	if err := checkU(den); err != nil {
 		return "", err
 	}
 	r, err := reduce(false, new(big.Int).Abs(num), den, "write_mixed")
@@ -459,10 +459,10 @@ func WriteMixed(num, den *big.Int) (string, error) {
 
 // WriteFraction writes num/den in lowest terms as "n/d", for example "-5/2".
 func WriteFraction(num, den *big.Int) (string, error) {
-	if err := checkI(num, "num"); err != nil {
+	if err := checkI(num); err != nil {
 		return "", err
 	}
-	if err := checkU(den, "den"); err != nil {
+	if err := checkU(den); err != nil {
 		return "", err
 	}
 	r, err := reduce(false, new(big.Int).Abs(num), den, "write_fraction")
@@ -578,7 +578,7 @@ func factors(den *big.Int) (twos, fives uint, ok bool) {
 // IsTerminatingDecimal reports whether 1/den has a finite decimal form, that
 // is whether den is above zero and has only the prime factors 2 and 5.
 func IsTerminatingDecimal(den *big.Int) bool {
-	if checkU(den, "den") != nil {
+	if checkU(den) != nil {
 		return false
 	}
 	_, _, ok := factors(den)
@@ -588,7 +588,7 @@ func IsTerminatingDecimal(den *big.Int) bool {
 // DecimalDigitsNeeded gives the number of decimal places of 1/den, or
 // ErrInvalidInput when den is zero or has a prime factor other than 2 and 5.
 func DecimalDigitsNeeded(den *big.Int) (uint, error) {
-	if err := checkU(den, "den"); err != nil {
+	if err := checkU(den); err != nil {
 		return 0, err
 	}
 	if den.Sign() == 0 {
@@ -601,7 +601,7 @@ func DecimalDigitsNeeded(den *big.Int) (uint, error) {
 	return max(twos, fives), nil
 }
 
-func roundUp(digits []byte) bool {
+func roundUp(digits []int) bool {
 	for i := len(digits) - 1; i >= 0; i-- {
 		if digits[i] == 9 {
 			digits[i] = 0
@@ -613,15 +613,49 @@ func roundUp(digits []byte) bool {
 	return true
 }
 
+// decimalPlaces gives the whole part, the decimal digits before rounding,
+// whether the digits are exact and whether the last digit rounds up.
+func decimalPlaces(num, den *big.Int, digits int, rounding Rounding) (whole *big.Int, places []int, exact, up bool, err error) {
+	const name = "fraction_to_decimal_text"
+	whole, rest := new(big.Int).QuoRem(new(big.Int).Abs(num), den, new(big.Int))
+	places = make([]int, digits)
+	for i := range places {
+		rest.Mul(rest, bigTen)
+		if !fitsU(rest) {
+			return nil, nil, false, false, overflowOf(name)
+		}
+		q, r := new(big.Int).QuoRem(rest, den, new(big.Int))
+		places[i] = int(q.Int64())
+		rest = r
+	}
+	twice := new(big.Int).Lsh(rest, 1)
+	if !fitsU(twice) {
+		return nil, nil, false, false, overflowOf(name)
+	}
+	lastOdd := whole.Bit(0) == 1
+	if digits > 0 {
+		lastOdd = places[digits-1]%2 == 1
+	}
+	c := twice.Cmp(den)
+	switch rounding {
+	case HalfUp:
+		up = c >= 0
+	case HalfEven:
+		up = c > 0 || (c == 0 && lastOdd)
+	case TowardZero:
+	}
+	return whole, places, rest.Sign() == 0, up, nil
+}
+
 // FractionToDecimalText writes num/den with the given number of decimal
 // places (0 to 100) and rounding rule. The bool is true when the text is the
 // exact value. A result that rounds to zero has no sign.
 func FractionToDecimalText(num, den *big.Int, digits int, rounding Rounding) (string, bool, error) {
 	const name = "fraction_to_decimal_text"
-	if err := checkI(num, "num"); err != nil {
+	if err := checkI(num); err != nil {
 		return "", false, err
 	}
-	if err := checkU(den, "den"); err != nil {
+	if err := checkU(den); err != nil {
 		return "", false, err
 	}
 	if den.Sign() == 0 {
@@ -633,34 +667,9 @@ func FractionToDecimalText(num, den *big.Int, digits int, rounding Rounding) (st
 	if rounding != HalfEven && rounding != HalfUp && rounding != TowardZero {
 		return "", false, invalid("rounding", "must be half-even, half-up or toward-zero")
 	}
-	whole, rest := new(big.Int).QuoRem(new(big.Int).Abs(num), den, new(big.Int))
-	places := make([]byte, digits)
-	for i := range places {
-		rest.Mul(rest, bigTen)
-		if !fitsU(rest) {
-			return "", false, overflowOf(name)
-		}
-		q, r := new(big.Int).QuoRem(rest, den, new(big.Int))
-		places[i] = byte(q.Uint64())
-		rest = r
-	}
-	exact := rest.Sign() == 0
-	twice := new(big.Int).Lsh(rest, 1)
-	if !fitsU(twice) {
-		return "", false, overflowOf(name)
-	}
-	lastOdd := whole.Bit(0) == 1
-	if digits > 0 {
-		lastOdd = places[digits-1]%2 == 1
-	}
-	c := twice.Cmp(den)
-	up := false
-	switch rounding {
-	case HalfUp:
-		up = c >= 0
-	case HalfEven:
-		up = c > 0 || (c == 0 && lastOdd)
-	case TowardZero:
+	whole, places, exact, up, err := decimalPlaces(num, den, digits, rounding)
+	if err != nil {
+		return "", false, err
 	}
 	if up && roundUp(places) {
 		whole.Add(whole, bigOne)
@@ -680,7 +689,7 @@ func FractionToDecimalText(num, den *big.Int, digits int, rounding Rounding) (st
 	if digits > 0 {
 		sb.WriteString(".")
 		for _, p := range places {
-			sb.WriteByte('0' + p)
+			sb.WriteByte('0' + byte(p))
 		}
 	}
 	return sb.String(), exact, nil
