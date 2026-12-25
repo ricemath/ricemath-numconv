@@ -70,7 +70,7 @@ def build_wheel(
             f"Metadata-Version: 2.4\nName: pyrmathnumconv\nVersion: {VERSION}\n"
             "Summary: Number text conversions through the C library\n"
             "Requires-Python: >=3.10\nLicense-Expression: MIT OR Apache-2.0\n"
-            "License-File: licenses/LICENSE-MIT\nLicense-File: licenses/LICENSE-APACHE\n"
+            "License-File: LICENSE-MIT\nLicense-File: LICENSE-APACHE\n"
             "Description-Content-Type: text/markdown\n\n" + (PACKAGE / "README.md").read_text()
         ).encode(),
     }
