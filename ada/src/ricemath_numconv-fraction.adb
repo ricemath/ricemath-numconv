@@ -12,8 +12,7 @@ is
 
    function Text_Error return Error
    is (Invalid_Input_Error
-         ("text",
-          "must be a decimal number, a fraction or a mixed number"));
+         ("text", "must be a decimal number, a fraction or a mixed number"));
 
    function Not_Finite return Error
    is (Invalid_Input_Error ("x", "must be finite"));
@@ -41,8 +40,10 @@ is
    end GCD;
 
    function Magnitude (V : Int128) return U128
-   is (if V = Int128'First then Two_127
-       elsif V < 0 then U128 (-V)
+   is (if V = Int128'First
+       then Two_127
+       elsif V < 0
+       then U128 (-V)
        else U128 (V));
 
    --  Gives +-M as an Int128. Ok is false when it does not fit.
@@ -65,8 +66,8 @@ is
    function Reduce
      (Negative : Boolean; N, D : U128; Fn : String) return Fraction_Result
    is
-      G : U128;
-      V : Int128;
+      G  : U128;
+      V  : Int128;
       Ok : Boolean;
    begin
       if D = 0 then
@@ -116,7 +117,8 @@ is
    begin
       for Shift in reverse 0 .. 3 loop
          Sum :=
-           Sum * 4_294_967_296.0
+           Sum
+           * 4_294_967_296.0
            + Long_Float ((V / U128 (2)**(32 * Shift)) mod 2**32);
       end loop;
       return Sum;
@@ -139,7 +141,8 @@ is
    begin
       loop
          Start := Start - 1;
-         Digits_Buf (Start) := Character'Val (Character'Pos ('0') + Natural (T mod 10));
+         Digits_Buf (Start) :=
+           Character'Val (Character'Pos ('0') + Natural (T mod 10));
          T := T / 10;
          exit when T = 0;
       end loop;
@@ -154,8 +157,7 @@ is
    begin
       if Out_Buf'Length < Len then
          Result :=
-           (Ok  => False,
-            Err => Length_Error ("out", Len, Out_Buf'Length));
+           (Ok => False, Err => Length_Error ("out", Len, Out_Buf'Length));
       else
          Out_Buf (Out_Buf'First .. Out_Buf'First + Len - 1) := Buf (1 .. Len);
          Result := (Ok => True, Len => Len);
@@ -212,8 +214,7 @@ is
       return 0;
    end Find;
 
-   function Decimal_Text_To_Fraction (Text : String) return Fraction_Result
-   is
+   function Decimal_Text_To_Fraction (Text : String) return Fraction_Result is
       Name     : constant String := "decimal_text_to_fraction";
       T        : constant String (1 .. Text'Length) := Text;
       Negative : Boolean;
@@ -227,11 +228,14 @@ is
       Split_Sign (T, Negative, First);
       E_At := Find (T (First .. T'Last), 'e', 'E');
       declare
-         Last_M   : constant Natural := (if E_At = 0 then T'Last else E_At - 1);
+         Last_M   : constant Natural :=
+           (if E_At = 0 then T'Last else E_At - 1);
          Mantissa : constant String := T (First .. Last_M);
          Dot      : constant Natural := Find (Mantissa, '.', '.');
          Whole    : constant String :=
-           (if Dot = 0 then Mantissa else Mantissa (Mantissa'First .. Dot - 1));
+           (if Dot = 0
+            then Mantissa
+            else Mantissa (Mantissa'First .. Dot - 1));
          Fraction : constant String :=
            (if Dot = 0 then "" else Mantissa (Dot + 1 .. Mantissa'Last));
          Last_F   : Natural := Fraction'Last;
@@ -252,7 +256,8 @@ is
             Last_F := Last_F - 1;
          end loop;
          declare
-            Trimmed : constant String := Fraction (Fraction'First .. Last_F);
+            Trimmed    : constant String :=
+              Fraction (Fraction'First .. Last_F);
             Digits_All : constant String := Whole & Trimmed;
          begin
             for C of Digits_All loop
@@ -285,8 +290,7 @@ is
       return Reduce (Negative, Value, Pow10 (-Scale), Name);
    end Decimal_Text_To_Fraction;
 
-   function Float_To_Fraction_Exact (X : Long_Float) return Fraction_Result
-   is
+   function Float_To_Fraction_Exact (X : Long_Float) return Fraction_Result is
       Name     : constant String := "float_to_fraction_exact";
       Negative : Boolean;
       M        : U64;
@@ -342,19 +346,18 @@ is
    procedure Best_Magnitude
      (N, D : U128; Max : U64; P, Q : out U128; Ok : out Boolean)
    is
-      Limit      : constant U128 := U128 (Max);
-      P0         : U128 := 0;
-      Q0         : U128 := 1;
-      P1         : U128 := 1;
-      Q1         : U128 := 0;
-      Nn         : U128 := N;
-      Dd         : U128 := D;
-      A, P2, Q2  : U128;
-      K          : U128;
-      LH, LL     : U128;
-      RH, RL     : U128;
-      Use_Conv   : Boolean;
-      Cand_P     : U128;
+      Limit     : constant U128 := U128 (Max);
+      P0        : U128 := 0;
+      Q0        : U128 := 1;
+      P1        : U128 := 1;
+      Q1        : U128 := 0;
+      Nn        : U128 := N;
+      Dd        : U128 := D;
+      A, P2, Q2 : U128;
+      K         : U128;
+      LH, LL    : U128;
+      RH, RL    : U128;
+      Use_Conv  : Boolean;
 
       function Candidate_Ok return Boolean
       is (Mul_Ok (K, P1) and then Add_Ok (K * P1, P0));
@@ -386,28 +389,19 @@ is
       --  Dd (Q0 + 2 K Q1) < Q1 Nn.
       Mul_Wide (Dd, Q0 + 2 * K * Q1, LH, LL);
       Mul_Wide (Q1, Nn, RH, RL);
-      if LH < RH or else (LH = RH and then LL < RL) then
-         Use_Conv := True;
-      elsif LH = RH and then LL = RL then
-         Use_Conv := Q1 <= Q0 + K * Q1 and then True;
-      else
-         Use_Conv := False;
-      end if;
-      if Use_Conv and then not (LH = RH and then LL = RL) then
-         P := P1;
-         Q := Q1;
-         return;
-      end if;
-      if not Candidate_Ok then
+      Use_Conv := LH < RH or else (LH = RH and then LL < RL);
+      if not Use_Conv and then not Candidate_Ok then
          Ok := False;
          return;
       end if;
-      Cand_P := K * P1 + P0;
+      if LH = RH and then LL = RL then
+         Use_Conv := Q1 <= Q0 + K * Q1;
+      end if;
       if Use_Conv then
          P := P1;
          Q := Q1;
       else
-         P := Cand_P;
+         P := K * P1 + P0;
          Q := Q0 + K * Q1;
       end if;
    end Best_Magnitude;
@@ -423,8 +417,7 @@ is
       if Max_Denominator < 1 then
          return
            Fail
-             (Invalid_Input_Error
-                ("max_denominator", "must be at least 1"));
+             (Invalid_Input_Error ("max_denominator", "must be at least 1"));
       end if;
       R := Reduce (False, Magnitude (Num), Den, Name);
       if not R.Ok then
@@ -775,8 +768,7 @@ is
       return Reduce (Negative, Whole * D + N, D, Name);
    end Parse_Fraction;
 
-   procedure Factors
-     (Den : U128; Twos, Fives : out Natural; Ok : out Boolean)
+   procedure Factors (Den : U128; Twos, Fives : out Natural; Ok : out Boolean)
    is
       D : U128 := Den;
    begin
@@ -824,32 +816,32 @@ is
    end Decimal_Digits_Needed;
 
    procedure Fraction_To_Decimal_Text
-     (Num     : Int128;
-      Den     : U128;
-      Digits  : Natural;
-      Mode    : Rounding;
-      Out_Buf : in out String;
-      Result  : out Decimal_Result)
+     (Num      : Int128;
+      Den      : U128;
+      Decimals : Natural;
+      Mode     : Rounding;
+      Out_Buf  : in out String;
+      Result   : out Decimal_Result)
    is
-      Name   : constant String := "fraction_to_decimal_text";
-      Places : array (1 .. 100) of Natural := [others => 0];
-      Whole  : U128;
-      Rest   : U128;
-      Twice  : U128;
-      Exact  : Boolean;
+      Name     : constant String := "fraction_to_decimal_text";
+      Places   : array (1 .. 100) of Natural := [others => 0];
+      Whole    : U128;
+      Rest     : U128;
+      Twice    : U128;
+      Exact    : Boolean;
       Last_Odd : Boolean;
-      Up     : Boolean;
-      Carry  : Boolean := True;
-      Buf    : Buffer;
-      Len    : Natural := 0;
-      Plain  : Text_Result;
-      Nonzero : Boolean;
+      Up       : Boolean;
+      Carry    : Boolean := True;
+      Buf      : Buffer;
+      Len      : Natural := 0;
+      Plain    : Text_Result;
+      Nonzero  : Boolean;
    begin
       if Den = 0 then
          Result := (Ok => False, Err => Den_Zero);
          return;
       end if;
-      if Digits > 100 then
+      if Decimals > 100 then
          Result :=
            (Ok  => False,
             Err => Invalid_Input_Error ("digits", "must be at most 100"));
@@ -857,7 +849,7 @@ is
       end if;
       Whole := Magnitude (Num) / Den;
       Rest := Magnitude (Num) mod Den;
-      for I in 1 .. Digits loop
+      for I in 1 .. Decimals loop
          if not Mul_Ok (Rest, 10) then
             Result := (Ok => False, Err => Overflow_Error (Name));
             return;
@@ -873,19 +865,21 @@ is
       end if;
       Twice := Rest * 2;
       Last_Odd :=
-        (if Digits = 0 then Whole mod 2 = 1 else Places (Digits) mod 2 = 1);
+        (if Decimals = 0
+         then Whole mod 2 = 1
+         else Places (Decimals) mod 2 = 1);
       case Mode is
          when Toward_Zero =>
             Up := False;
 
-         when Half_Up =>
+         when Half_Up     =>
             Up := Twice >= Den;
 
-         when Half_Even =>
+         when Half_Even   =>
             Up := Twice > Den or else (Twice = Den and then Last_Odd);
       end case;
       if Up then
-         for I in reverse 1 .. Digits loop
+         for I in reverse 1 .. Decimals loop
             if Places (I) = 9 then
                Places (I) := 0;
             else
@@ -903,16 +897,16 @@ is
          end if;
       end if;
       Nonzero := Whole /= 0;
-      for I in 1 .. Digits loop
+      for I in 1 .. Decimals loop
          Nonzero := Nonzero or else Places (I) /= 0;
       end loop;
       if Num < 0 and then Nonzero then
          Put (Buf, Len, "-");
       end if;
       Put_Number (Buf, Len, Whole);
-      if Digits > 0 then
+      if Decimals > 0 then
          Put (Buf, Len, ".");
-         for I in 1 .. Digits loop
+         for I in 1 .. Decimals loop
             Put (Buf, Len, [1 => Character'Val (48 + Places (I))]);
          end loop;
       end if;
@@ -941,8 +935,7 @@ is
          return;
       end if;
       Whole := Magnitude (M.Value.Whole);
-      if Total_Inches < 0.0 and then (Whole /= 0 or else M.Value.Num /= 0)
-      then
+      if Total_Inches < 0.0 and then (Whole /= 0 or else M.Value.Num /= 0) then
          Put (Buf, Len, "-");
       end if;
       if Whole >= 12 then

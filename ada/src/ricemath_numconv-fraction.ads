@@ -135,16 +135,16 @@ is
    --  The decimal places of 1/Den. Errors: Invalid_Input naming `den`.
    function Decimal_Digits_Needed (Den : U128) return Count_Result;
 
-   --  Num/Den with Digits places (0 to 100). A result that rounds to zero has
-   --  no sign. Errors: Invalid_Input naming `den` or `digits`; Overflow
+   --  Num/Den with Decimals places (0 to 100). A result that rounds to zero
+   --  has no sign. Errors: Invalid_Input naming `den` or `digits`; Overflow
    --  (Den above 2**128 / 10); Length.
    procedure Fraction_To_Decimal_Text
-     (Num     : Int128;
-      Den     : U128;
-      Digits  : Natural;
-      Mode    : Rounding;
-      Out_Buf : in out String;
-      Result  : out Decimal_Result);
+     (Num      : Int128;
+      Den      : U128;
+      Decimals : Natural;
+      Mode     : Rounding;
+      Out_Buf  : in out String;
+      Result   : out Decimal_Result);
 
    --  23.99 with 16 gives `2' 0"`. Errors: as Nearest_Fraction_Of, Length.
    procedure Write_Feet_Inches
