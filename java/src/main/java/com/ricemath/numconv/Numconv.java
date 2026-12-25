@@ -56,6 +56,7 @@ public final class Numconv {
         for (String name : new String[] {"parse_radix", "parse_negative_radix"}) {
             parseHandle(lookup, linker, name, true);
         }
+        registerFractions(lookup, linker);
     }
 
     private Numconv() {
@@ -396,5 +397,333 @@ public final class Numconv {
      */
     public static BigInteger parseBalancedTernary(String text) {
         return parse("parse_balanced_ternary", text, null);
+    }
+
+    /** A fraction in lowest terms. The numerator fits 127 bits and the denominator fits 128 bits. */
+    public record Fraction(BigInteger numerator, BigInteger denominator) {
+    }
+
+    /** How a decimal text rounds the last digit. */
+    public enum Rounding {
+        /** Ties go to the even digit. */
+        HALF_EVEN,
+        /** Ties go away from zero. */
+        HALF_UP,
+        /** The extra digits are cut off. */
+        TOWARD_ZERO
+    }
+
+    /** The parts of {@link #nearestFractionOf}: not reduced, with the sign of the value on the numerator. */
+    public record Parts(BigInteger whole, BigInteger numerator, BigInteger denominator) {
+    }
+
+    /** Result of {@link #fractionToDecimalText}: the text, and whether no digit was lost. */
+    public record DecimalText(String text, boolean exact) {
+    }
+
+    private static void fractionHandle(SymbolLookup lookup, Linker linker, String name, MemoryLayout... args) {
+        HANDLES.put(name, linker.downcallHandle(lookup.find("rm_numconv_" + name).orElseThrow(),
+            FunctionDescriptor.of(INT, args)));
+    }
+
+    private static void registerFractions(SymbolLookup lookup, Linker linker) {
+        MemoryLayout dbl = ValueLayout.JAVA_DOUBLE;
+        fractionHandle(lookup, linker, "decimal_text_to_fraction", PTR, LONG, PTR, PTR, PTR);
+        fractionHandle(lookup, linker, "float_to_fraction_exact", dbl, PTR, PTR, PTR);
+        fractionHandle(lookup, linker, "best_fraction", dbl, LONG, PTR, PTR, PTR);
+        fractionHandle(lookup, linker, "best_fraction_exact", I128, I128, LONG, PTR, PTR, PTR);
+        fractionHandle(lookup, linker, "best_fraction_text", PTR, LONG, LONG, PTR, PTR, PTR);
+        fractionHandle(lookup, linker, "nearest_fraction_of", dbl, LONG, PTR, PTR, PTR, PTR);
+        fractionHandle(lookup, linker, "nearest_fraction_error", dbl, LONG, PTR, PTR);
+        fractionHandle(lookup, linker, "write_mixed", I128, I128, PTR, LONG, PTR, PTR);
+        fractionHandle(lookup, linker, "write_fraction", I128, I128, PTR, LONG, PTR, PTR);
+        fractionHandle(lookup, linker, "parse_fraction", PTR, LONG, PTR, PTR, PTR);
+        fractionHandle(lookup, linker, "is_terminating_decimal", I128, PTR, PTR);
+        fractionHandle(lookup, linker, "decimal_digits_needed", I128, PTR, PTR);
+        fractionHandle(lookup, linker, "fraction_to_decimal_text", I128, I128, INT, INT, PTR, LONG, PTR, PTR, PTR);
+        fractionHandle(lookup, linker, "write_feet_inches", dbl, LONG, PTR, LONG, PTR, PTR);
+    }
+
+    private static long u64(long value, String name) {
+        if (value < 0) {
+            throw overflow(name, "must be 0 or more");
+        }
+        return value;
+    }
+
+    private static Fraction readFraction(MemorySegment num, MemorySegment den) {
+        BigInteger d = new BigInteger(Long.toUnsignedString(den.get(LONG, 0))).shiftLeft(64)
+            .add(new BigInteger(Long.toUnsignedString(den.get(LONG, 8))));
+        return new Fraction(readI128(num), d);
+    }
+
+    /** Calls a function that gives a fraction. The arguments before the two result slots come from the caller. */
+    private static Fraction fraction(String name, java.util.function.Function<Arena, Object[]> head) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment num = arena.allocate(I128);
+            MemorySegment den = arena.allocate(I128);
+            MemorySegment detail = arena.allocate(DETAIL);
+            Object[] first = head.apply(arena);
+            Object[] args = java.util.Arrays.copyOf(first, first.length + 3);
+            args[first.length] = num;
+            args[first.length + 1] = den;
+            args[first.length + 2] = detail;
+            int status = (Integer) invoke(name, args);
+            if (status != 0) {
+                throw failure(status, detail);
+            }
+            return readFraction(num, den);
+        }
+    }
+
+    /** Calls a text writer in two passes: the size first, then the bytes. */
+    private static String writeText(Arena arena, String name, MemorySegment detail,
+        java.util.function.BiFunction<MemorySegment, Long, Object[]> args, MemorySegment needed) {
+        int status = (Integer) invoke(name, args.apply(MemorySegment.NULL, 0L));
+        if (status != 0) {
+            throw failure(status, detail);
+        }
+        long length = needed.get(LONG, 0);
+        MemorySegment out = arena.allocate(Math.max(length, 1));
+        status = (Integer) invoke(name, args.apply(out, length));
+        if (status != 0) {
+            throw failure(status, detail);
+        }
+        return new String(out.asSlice(0, length).toArray(ValueLayout.JAVA_BYTE), StandardCharsets.UTF_8);
+    }
+
+    /**
+     * Reads a decimal text such as {@code 1.50} as an exact fraction.
+     *
+     * @param text the decimal text
+     * @return the fraction in lowest terms
+     */
+    public static Fraction decimalTextToFraction(String text) {
+        return fraction("decimal_text_to_fraction", arena -> {
+            long[] length = new long[1];
+            MemorySegment in = utf8(arena, text, length);
+            return new Object[] {in, length[0]};
+        });
+    }
+
+    /**
+     * Gives the exact value of a double as a fraction.
+     *
+     * @param x the double
+     * @return the fraction in lowest terms
+     */
+    public static Fraction floatToFractionExact(double x) {
+        return fraction("float_to_fraction_exact", arena -> new Object[] {x});
+    }
+
+    /**
+     * Gives the fraction nearest to a double with a denominator of at most {@code maxDenominator}.
+     *
+     * @param x the double
+     * @param maxDenominator the largest denominator, 1 or more
+     * @return the fraction in lowest terms
+     */
+    public static Fraction bestFraction(double x, long maxDenominator) {
+        long limit = u64(maxDenominator, "max_denominator");
+        return fraction("best_fraction", arena -> new Object[] {x, limit});
+    }
+
+    /**
+     * Gives the fraction nearest to {@code numerator/denominator}.
+     *
+     * @param numerator a signed 128-bit integer
+     * @param denominator an unsigned 128-bit integer, 1 or more
+     * @param maxDenominator the largest denominator, 1 or more
+     * @return the fraction in lowest terms
+     */
+    public static Fraction bestFractionExact(BigInteger numerator, BigInteger denominator, long maxDenominator) {
+        long limit = u64(maxDenominator, "max_denominator");
+        return fraction("best_fraction_exact",
+            arena -> new Object[] {i128(arena, numerator), u128(arena, denominator), limit});
+    }
+
+    /**
+     * Gives the best fraction of a decimal text.
+     *
+     * @param text the decimal text
+     * @param maxDenominator the largest denominator, 1 or more
+     * @return the fraction in lowest terms
+     */
+    public static Fraction bestFractionText(String text, long maxDenominator) {
+        long limit = u64(maxDenominator, "max_denominator");
+        return fraction("best_fraction_text", arena -> {
+            long[] length = new long[1];
+            MemorySegment in = utf8(arena, text, length);
+            return new Object[] {in, length[0], limit};
+        });
+    }
+
+    /**
+     * Splits a double into whole, numerator and denominator at a fixed denominator. The result is not reduced.
+     *
+     * @param x the double
+     * @param denominator the denominator, 1 or more
+     * @return the parts
+     */
+    public static Parts nearestFractionOf(double x, long denominator) {
+        long den = u64(denominator, "denominator");
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment whole = arena.allocate(I128);
+            MemorySegment num = arena.allocate(I128);
+            MemorySegment d = arena.allocate(I128);
+            MemorySegment detail = arena.allocate(DETAIL);
+            int status = (Integer) invoke("nearest_fraction_of", x, den, whole, num, d, detail);
+            if (status != 0) {
+                throw failure(status, detail);
+            }
+            return new Parts(readI128(whole), readI128(num), readFraction(num, d).denominator());
+        }
+    }
+
+    /**
+     * Gives the signed error of the nearest fraction with the given denominator.
+     *
+     * @param x the double
+     * @param denominator the denominator, 1 or more
+     * @return the error, in the unit of x
+     */
+    public static double nearestFractionError(double x, long denominator) {
+        long den = u64(denominator, "denominator");
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(ValueLayout.JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(DETAIL);
+            int status = (Integer) invoke("nearest_fraction_error", x, den, out, detail);
+            if (status != 0) {
+                throw failure(status, detail);
+            }
+            return out.get(ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    private static String writeFractionText(String name, BigInteger numerator, BigInteger denominator) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment n = i128(arena, numerator);
+            MemorySegment d = u128(arena, denominator);
+            MemorySegment needed = arena.allocate(LONG);
+            MemorySegment detail = arena.allocate(DETAIL);
+            return writeText(arena, name, detail,
+                (out, size) -> new Object[] {n, d, out, size, needed, detail}, needed);
+        }
+    }
+
+    /**
+     * Writes a mixed number such as {@code 133 15/26}.
+     *
+     * @param numerator a signed 128-bit integer
+     * @param denominator an unsigned 128-bit integer, 1 or more
+     * @return the text
+     */
+    public static String writeMixed(BigInteger numerator, BigInteger denominator) {
+        return writeFractionText("write_mixed", numerator, denominator);
+    }
+
+    /**
+     * Writes a fraction such as {@code 37/16}.
+     *
+     * @param numerator a signed 128-bit integer
+     * @param denominator an unsigned 128-bit integer, 1 or more
+     * @return the text
+     */
+    public static String writeFraction(BigInteger numerator, BigInteger denominator) {
+        return writeFractionText("write_fraction", numerator, denominator);
+    }
+
+    /**
+     * Reads {@code 37/16} or {@code 2 5/16} as a fraction.
+     *
+     * @param text the text
+     * @return the fraction in lowest terms
+     */
+    public static Fraction parseFraction(String text) {
+        return fraction("parse_fraction", arena -> {
+            long[] length = new long[1];
+            MemorySegment in = utf8(arena, text, length);
+            return new Object[] {in, length[0]};
+        });
+    }
+
+    /**
+     * Tells whether 1/denominator has a finite decimal form.
+     *
+     * @param denominator an unsigned 128-bit integer, 1 or more
+     * @return true when the form is finite
+     */
+    public static boolean isTerminatingDecimal(BigInteger denominator) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(1);
+            MemorySegment detail = arena.allocate(DETAIL);
+            int status = (Integer) invoke("is_terminating_decimal", u128(arena, denominator), out, detail);
+            if (status != 0) {
+                throw failure(status, detail);
+            }
+            return out.get(ValueLayout.JAVA_BYTE, 0) != 0;
+        }
+    }
+
+    /**
+     * Gives the number of decimal digits that 1/denominator needs.
+     *
+     * @param denominator an unsigned 128-bit integer with a finite decimal form
+     * @return the number of digits
+     */
+    public static long decimalDigitsNeeded(BigInteger denominator) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(INT);
+            MemorySegment detail = arena.allocate(DETAIL);
+            int status = (Integer) invoke("decimal_digits_needed", u128(arena, denominator), out, detail);
+            if (status != 0) {
+                throw failure(status, detail);
+            }
+            return Integer.toUnsignedLong(out.get(INT, 0));
+        }
+    }
+
+    /**
+     * Writes a fraction as decimal text.
+     *
+     * @param numerator a signed 128-bit integer
+     * @param denominator an unsigned 128-bit integer, 1 or more
+     * @param digits the number of digits after the point
+     * @param rounding the rounding rule
+     * @return the text, and whether no digit was lost
+     */
+    public static DecimalText fractionToDecimalText(BigInteger numerator, BigInteger denominator, int digits,
+        Rounding rounding) {
+        if (digits < 0) {
+            throw overflow("digits", "must be 0 or more");
+        }
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment n = i128(arena, numerator);
+            MemorySegment d = u128(arena, denominator);
+            MemorySegment needed = arena.allocate(LONG);
+            MemorySegment exact = arena.allocate(1);
+            MemorySegment detail = arena.allocate(DETAIL);
+            String text = writeText(arena, "fraction_to_decimal_text", detail,
+                (out, size) -> new Object[] {n, d, digits, rounding.ordinal(), out, size, needed, exact, detail},
+                needed);
+            return new DecimalText(text, exact.get(ValueLayout.JAVA_BYTE, 0) != 0);
+        }
+    }
+
+    /**
+     * Writes a length in inches as feet, inches and a fraction, such as {@code 5' 3 7/16"}.
+     *
+     * @param totalInches the length in inches
+     * @param denominator the denominator of the fraction, 1 or more
+     * @return the text
+     */
+    public static String writeFeetInches(double totalInches, long denominator) {
+        long den = u64(denominator, "denominator");
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment needed = arena.allocate(LONG);
+            MemorySegment detail = arena.allocate(DETAIL);
+            return writeText(arena, "write_feet_inches", detail,
+                (out, size) -> new Object[] {totalInches, den, out, size, needed, detail}, needed);
+        }
     }
 }
