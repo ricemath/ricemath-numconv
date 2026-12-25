@@ -815,6 +815,39 @@ is
       return (Ok => True, Value => Natural'Max (Twos, Fives));
    end Decimal_Digits_Needed;
 
+   type Place_Array is array (1 .. 100) of Natural;
+
+   function Rounds_Up
+     (Mode : Rounding; Twice : U128; Den : U128; Last_Odd : Boolean)
+      return Boolean is
+   begin
+      case Mode is
+         when Toward_Zero =>
+            return False;
+
+         when Half_Up     =>
+            return Twice >= Den;
+
+         when Half_Even   =>
+            return Twice > Den or else (Twice = Den and then Last_Odd);
+      end case;
+   end Rounds_Up;
+
+   procedure Add_One_Place
+     (Places : in out Place_Array; Decimals : Natural; Carry : out Boolean) is
+   begin
+      Carry := True;
+      for I in reverse 1 .. Decimals loop
+         if Places (I) = 9 then
+            Places (I) := 0;
+         else
+            Places (I) := Places (I) + 1;
+            Carry := False;
+            exit;
+         end if;
+      end loop;
+   end Add_One_Place;
+
    procedure Fraction_To_Decimal_Text
      (Num      : Int128;
       Den      : U128;
@@ -824,14 +857,14 @@ is
       Result   : out Decimal_Result)
    is
       Name     : constant String := "fraction_to_decimal_text";
-      Places   : array (1 .. 100) of Natural := [others => 0];
+      Places   : Place_Array := [others => 0];
       Whole    : U128;
       Rest     : U128;
       Twice    : U128;
       Exact    : Boolean;
       Last_Odd : Boolean;
       Up       : Boolean;
-      Carry    : Boolean := True;
+      Carry    : Boolean;
       Buf      : Buffer;
       Len      : Natural := 0;
       Plain    : Text_Result;
@@ -868,33 +901,17 @@ is
         (if Decimals = 0
          then Whole mod 2 = 1
          else Places (Decimals) mod 2 = 1);
-      case Mode is
-         when Toward_Zero =>
-            Up := False;
-
-         when Half_Up     =>
-            Up := Twice >= Den;
-
-         when Half_Even   =>
-            Up := Twice > Den or else (Twice = Den and then Last_Odd);
-      end case;
+      Up := Rounds_Up (Mode, Twice, Den, Last_Odd);
+      Carry := False;
       if Up then
-         for I in reverse 1 .. Decimals loop
-            if Places (I) = 9 then
-               Places (I) := 0;
-            else
-               Places (I) := Places (I) + 1;
-               Carry := False;
-               exit;
-            end if;
-         end loop;
-         if Carry then
-            if Whole = U128'Last then
-               Result := (Ok => False, Err => Overflow_Error (Name));
-               return;
-            end if;
-            Whole := Whole + 1;
+         Add_One_Place (Places, Decimals, Carry);
+      end if;
+      if Carry then
+         if Whole = U128'Last then
+            Result := (Ok => False, Err => Overflow_Error (Name));
+            return;
          end if;
+         Whole := Whole + 1;
       end if;
       Nonzero := Whole /= 0;
       for I in 1 .. Decimals loop
