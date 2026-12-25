@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import concurrent.futures
 import doctest
+import importlib
 import inspect
 import re
 import sys
@@ -21,7 +22,7 @@ if TYPE_CHECKING:
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
-import build_backend
+build_backend = importlib.import_module("build_backend")
 
 
 def rejected(call: Callable[[], object]) -> nc.NumconvError:
