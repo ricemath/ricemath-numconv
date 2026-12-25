@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Add the fraction functions to C#, Java, Perl, R, Fortran and MATLAB/Octave (the two writers); the Excel XLL and wasm follow.
+- Add the fraction functions to C#, Java, Perl, R, Fortran, the Excel XLL and MATLAB/Octave (the two writers); wasm follows.
 
 - Add the fraction functions to the C library and to Python (`fractions.Fraction`).
 

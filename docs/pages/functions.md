@@ -475,4 +475,4 @@ Fraction(22, 7)
 - **Perl** (`Math::RiceMath::Numconv::Fraction`): the same names. A fraction is a hash ref `{ num => '...', den => '...' }` of decimal strings. Text is UTF-8. The Perl tests need `FFI::Platypus`.
 - **MATLAB and Octave** (`ricemath.numconv`): `write_mixed` and `write_fraction` only. The other 12 functions return a fraction, a tuple or a double, and the generator of the MEX gateway binds only functions with text or one whole-number result. They are not offered there yet.
 
-These languages do not have the functions yet: the Excel XLL and wasm. An XLL function takes `double` cells (exact to 2^53), so its fraction functions need a separate shape in `excel-xll/src/xll.c`; a later task adds them. COBOL has no folder in this repository.
+The Excel XLL has all the functions as text results. Wasm does not have them yet. COBOL has no folder in this repository.
