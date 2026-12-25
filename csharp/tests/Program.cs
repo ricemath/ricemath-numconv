@@ -143,51 +143,51 @@ internal static class Program
             case "decimal_text_to_fraction": Check(Same(Numconv.DecimalTextToFraction(args), value), where); break;
             case "float_to_fraction_exact": Check(Same(Numconv.FloatToFractionExact(double.Parse(args, CultureInfo.InvariantCulture)), value), where); break;
             case "best_fraction":
-            {
-                (string x, string limit) = Two(args);
-                Fraction got = Numconv.BestFraction(double.Parse(x, CultureInfo.InvariantCulture), ulong.Parse(limit, CultureInfo.InvariantCulture));
-                Check(value.Split('|').Any(v => Same(got, v)), where);
-                Fraction exact = Numconv.FloatToFractionExact(double.Parse(x, CultureInfo.InvariantCulture));
-                Check(Numconv.BestFractionExact(exact.Numerator, exact.Denominator, ulong.Parse(limit, CultureInfo.InvariantCulture)) == got, "exact " + where);
-                break;
-            }
+                {
+                    (string x, string limit) = Two(args);
+                    Fraction got = Numconv.BestFraction(double.Parse(x, CultureInfo.InvariantCulture), ulong.Parse(limit, CultureInfo.InvariantCulture));
+                    Check(value.Split('|').Any(v => Same(got, v)), where);
+                    Fraction exact = Numconv.FloatToFractionExact(double.Parse(x, CultureInfo.InvariantCulture));
+                    Check(Numconv.BestFractionExact(exact.Numerator, exact.Denominator, ulong.Parse(limit, CultureInfo.InvariantCulture)) == got, "exact " + where);
+                    break;
+                }
             case "best_fraction_text":
-            {
-                (string t, string limit) = Two(args);
-                Check(Same(Numconv.BestFractionText(t, ulong.Parse(limit, CultureInfo.InvariantCulture)), value), where);
-                break;
-            }
+                {
+                    (string t, string limit) = Two(args);
+                    Check(Same(Numconv.BestFractionText(t, ulong.Parse(limit, CultureInfo.InvariantCulture)), value), where);
+                    break;
+                }
             case "nearest_fraction_of":
-            {
-                (string x, string den) = Two(args);
-                (Int128 w, Int128 n, UInt128 d) = Numconv.NearestFractionOf(double.Parse(x, CultureInfo.InvariantCulture), ulong.Parse(den, CultureInfo.InvariantCulture));
-                Check(w + "," + n + "," + d == value, where);
-                break;
-            }
+                {
+                    (string x, string den) = Two(args);
+                    (Int128 w, Int128 n, UInt128 d) = Numconv.NearestFractionOf(double.Parse(x, CultureInfo.InvariantCulture), ulong.Parse(den, CultureInfo.InvariantCulture));
+                    Check(w + "," + n + "," + d == value, where);
+                    break;
+                }
             case "nearest_fraction_error":
-            {
-                (string x, string den) = Two(args);
-                double xv = double.Parse(x, CultureInfo.InvariantCulture);
-                double got = Numconv.NearestFractionError(xv, ulong.Parse(den, CultureInfo.InvariantCulture));
-                Check(Math.Abs(got - double.Parse(value, CultureInfo.InvariantCulture)) <= (1e-15 * Math.Abs(xv)) + 1e-300, where);
-                break;
-            }
+                {
+                    (string x, string den) = Two(args);
+                    double xv = double.Parse(x, CultureInfo.InvariantCulture);
+                    double got = Numconv.NearestFractionError(xv, ulong.Parse(den, CultureInfo.InvariantCulture));
+                    Check(Math.Abs(got - double.Parse(value, CultureInfo.InvariantCulture)) <= (1e-15 * Math.Abs(xv)) + 1e-300, where);
+                    break;
+                }
             case "write_feet_inches":
-            {
-                (string x, string den) = Two(args);
-                Check(Numconv.WriteFeetInches(double.Parse(x, CultureInfo.InvariantCulture), ulong.Parse(den, CultureInfo.InvariantCulture)) == value, where);
-                break;
-            }
+                {
+                    (string x, string den) = Two(args);
+                    Check(Numconv.WriteFeetInches(double.Parse(x, CultureInfo.InvariantCulture), ulong.Parse(den, CultureInfo.InvariantCulture)) == value, where);
+                    break;
+                }
             case "write_mixed":
-            {
-                (string n, string d) = Two(args);
-                Int128 nv = Int128.Parse(n, CultureInfo.InvariantCulture);
-                UInt128 dv = UInt128.Parse(d, CultureInfo.InvariantCulture);
-                Check(Numconv.WriteMixed(nv, dv) == value, where);
-                Fraction back = Numconv.ParseFraction(Numconv.WriteFraction(nv, dv));
-                Check(back.Numerator * (Int128)dv == nv * (Int128)back.Denominator, "round trip " + where);
-                break;
-            }
+                {
+                    (string n, string d) = Two(args);
+                    Int128 nv = Int128.Parse(n, CultureInfo.InvariantCulture);
+                    UInt128 dv = UInt128.Parse(d, CultureInfo.InvariantCulture);
+                    Check(Numconv.WriteMixed(nv, dv) == value, where);
+                    Fraction back = Numconv.ParseFraction(Numconv.WriteFraction(nv, dv));
+                    Check(back.Numerator * (Int128)dv == nv * (Int128)back.Denominator, "round trip " + where);
+                    break;
+                }
             case "parse_fraction":
                 if (f[2].Length > 0)
                 {
@@ -201,13 +201,13 @@ internal static class Program
             case "is_terminating_decimal": Check(Numconv.IsTerminatingDecimal(UInt128.Parse(args, CultureInfo.InvariantCulture)) == (value == "true"), where); break;
             case "decimal_digits_needed": Check(Numconv.DecimalDigitsNeeded(UInt128.Parse(args, CultureInfo.InvariantCulture)) == uint.Parse(value, CultureInfo.InvariantCulture), where); break;
             case "fraction_to_decimal_text":
-            {
-                string[] p = args.Split(';');
-                Rounding mode = p[3] switch { "half-even" => Rounding.HalfEven, "half-up" => Rounding.HalfUp, _ => Rounding.TowardZero };
-                (string text, bool exact) = Numconv.FractionToDecimalText(Int128.Parse(p[0], CultureInfo.InvariantCulture), UInt128.Parse(p[1], CultureInfo.InvariantCulture), uint.Parse(p[2], CultureInfo.InvariantCulture), mode);
-                Check(text == value && exact == (f[4] == "exact"), where);
-                break;
-            }
+                {
+                    string[] p = args.Split(';');
+                    Rounding mode = p[3] switch { "half-even" => Rounding.HalfEven, "half-up" => Rounding.HalfUp, _ => Rounding.TowardZero };
+                    (string text, bool exact) = Numconv.FractionToDecimalText(Int128.Parse(p[0], CultureInfo.InvariantCulture), UInt128.Parse(p[1], CultureInfo.InvariantCulture), uint.Parse(p[2], CultureInfo.InvariantCulture), mode);
+                    Check(text == value && exact == (f[4] == "exact"), where);
+                    break;
+                }
             default: Check(false, "unknown fraction function " + f[0]); break;
         }
     }
