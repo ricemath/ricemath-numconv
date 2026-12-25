@@ -14,6 +14,10 @@ step() { printf '\n== %s\n' "$*"; }
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
+step "each language folder has each function of the C header"
+python3 -I tools/check_language_functions.py
+python3 -I tools/check_language_functions.py --self-test
+
 step "C header and export coverage"
 python3 -I tools/gen_capi.py --check
 

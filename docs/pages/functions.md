@@ -547,3 +547,6 @@ f, _ := numconv.BestFraction(math.Pi, 10)
 fmt.Printf("%s/%s\n", f.Num, f.Den) // 22/7
 ```
 
+## Coverage by language
+
+Each language folder has each function of the C header. The gate checks this with `tools/check_language_functions.py`. A function that a folder lacks must be in `docs/language-coverage.md` with a reason. Today the table has no entry.
