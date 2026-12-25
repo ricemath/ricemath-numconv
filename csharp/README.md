@@ -8,6 +8,20 @@ Languages: [Rust](../docs/pages/functions.md) | [C](../docs/c-api.md) | [Python]
 
 ## Install
 
+Build it from the source. Rust, Cargo and the .NET SDK are required.
+Run these commands at the root of the checkout:
+
+```sh
+cargo build --release -p ricemath-numconv-capi
+dotnet build csharp/src/RiceMath.Numconv.csproj
+dotnet add <your-project>.csproj reference csharp/src/RiceMath.Numconv.csproj
+export RICEMATH_NUMCONV_LIB="$PWD/target/release/libricemath_numconv_capi.so"
+```
+
+Use the name of the C library for your platform in `RICEMATH_NUMCONV_LIB` (see the file names below).
+
+When the package is on NuGet, this command installs it:
+
 ```text
 dotnet add package RiceMath.Numconv
 ```

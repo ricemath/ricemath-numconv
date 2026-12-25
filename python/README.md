@@ -7,19 +7,19 @@ Both MIT and Apache-2.0 licences are included.
 
 ## Install
 
-Install from PyPI:
-
-```sh
-pip install pyrmathnumconv
-```
-
-To build a wheel from a checkout instead, Rust and Cargo are required.
-The build uses no network. Run from the repository root:
+Until the package is on PyPI, build it from the source.
+Rust and Cargo are required. The build uses no network. Run from the repository root:
 
 ```sh
 cargo build --offline --locked --release -p ricemath-numconv-capi
 python3 python/build_backend.py target/python-wheel
 python3 -m pip install --no-index --find-links target/python-wheel pyrmathnumconv
+```
+
+When the package is on PyPI, this command installs it:
+
+```sh
+pip install pyrmathnumconv
 ```
 
 After the C build, a Python build frontend can also build from `python/pyproject.toml`.
