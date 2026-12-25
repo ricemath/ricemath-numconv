@@ -10,16 +10,19 @@ For best_fraction the value lists every fraction at the least distance (a tie ha
 
 import hashlib
 import math
+from collections.abc import Sequence
 from decimal import (
     ROUND_DOWN,
     ROUND_HALF_EVEN,
     ROUND_HALF_UP,
+    Context,
     Decimal,
-    localcontext,
 )
 from fractions import Fraction
 from pathlib import Path
+from typing import TypeVar
 
+T = TypeVar("T")
 ROOT = Path(__file__).resolve().parents[2]
 FIX = ROOT / "tests" / "fixtures"
 ROWS: list[str] = []
@@ -57,7 +60,7 @@ class Rng:
             value = (value << 31) | self.bits()
         return low + value % span
 
-    def choice(self, items: list) -> object:
+    def choice(self, items: Sequence[T]) -> T:
         """Give one item."""
         return items[self.randint(0, len(items) - 1)]
 
@@ -100,11 +103,12 @@ def make_best(rng: Rng) -> None:
     # Values exactly between two candidates: (2m+1)/2^j with a limit of 2^(j-1), and halves.
     for _ in range(25):
         j = rng.randint(2, 30)
-        cases.append(((2 * rng.randint(0, 5000) + 1) / 2.0**j, 2 ** (j - 1)))
-        cases.append((rng.randint(0, 99) + 0.5, 1))
+        cases.extend(
+            (((2 * rng.randint(0, 5000) + 1) / 2.0**j, 2 ** (j - 1)), (rng.randint(0, 99) + 0.5, 1))
+        )
     for x, limit in cases:
         row("best_fraction", [x, limit], best_value(x, limit))
-    for text, limit in [("0.333", 10), ("0.3333", 10), ("-0.142857", 100), ("3.14159", 1000)]:
+    for text, limit in (("0.333", 10), ("0.3333", 10), ("-0.142857", 100), ("3.14159", 1000)):
         row("best_fraction_text", [text, limit], frac(Fraction(text).limit_denominator(limit)))
 
 
@@ -137,7 +141,7 @@ def make_nearest(rng: Rng) -> None:
         whole, num, den, err = nearest(x, d)
         row("nearest_fraction_of", [x, d], f"{whole},{num},{den}")
         row("nearest_fraction_error", [x, d], repr(float(err)))
-    for x, d in [(63.44, 16), (143.99, 16), (11.999, 16), (0.2, 16), (-63.44, 16), (0.0, 16)]:
+    for x, d in ((63.44, 16), (143.99, 16), (11.999, 16), (0.2, 16), (-63.44, 16), (0.0, 16)):
         cases.append((x, d))
     for x, d in cases:
         whole, num, den, _ = nearest(abs(x), d)
@@ -157,12 +161,9 @@ def make_decimal(rng: Rng) -> None:
     cases += [(rng.randint(1, 99), 8, rng.randint(0, 5)) for _ in range(20)]
     for num, den, digits in cases:
         for mode, rounding in MODES.items():
-            with localcontext() as ctx:
-                ctx.prec = 400
-                text = format(
-                    (Decimal(num) / Decimal(den)).quantize(Decimal(1).scaleb(-digits), rounding),
-                    "f",
-                )
+            ctx = Context(prec=400)
+            quotient = ctx.divide(Decimal(num), Decimal(den))
+            text = format(quotient.quantize(Decimal(1).scaleb(-digits), rounding, ctx), "f")
             if Decimal(text) == 0:
                 text = text.lstrip("-")
             exact = (Fraction(num, den) * 10**digits).denominator == 1
@@ -184,7 +185,7 @@ def make_text(rng: Rng) -> None:
             [f"{rest}/{f.denominator}"] if rest else []
         )
         row("write_mixed", [num, den], ("-" if f < 0 else "") + " ".join(parts))
-    for text in ["37/16", "2 5/16", "-1 1/2", "3", "-0", "6/4", "0/5", "+3/4", "2 8/4"]:
+    for text in ("37/16", "2 5/16", "-1 1/2", "3", "-0", "6/4", "0/5", "+3/4", "2 8/4"):
         sign = -1 if text.startswith("-") else 1
         body = text.lstrip("+-")
         whole, _, rest = body.partition(" ") if " " in body else ("0", "", body)
@@ -195,9 +196,9 @@ def make_text(rng: Rng) -> None:
         row("parse_fraction", [char], f"{n}/{d}")
         row("parse_fraction", [f"2{char}"], frac(2 + Fraction(n, d)))
         row("parse_fraction", [f"-1 {char}"], frac(-(1 + Fraction(n, d))))
-    for text in ["", "1/0", "abc", "1/", "/2", "1 2", "1.5", "- 1/2", "1/2/3", "1 1/0", "½½"]:
+    for text in ("", "1/0", "abc", "1/", "/2", "1 2", "1.5", "- 1/2", "1/2/3", "1 1/0", "½½"):
         row("parse_fraction", [text], "", error="invalid")
-    for den in [1, 2, 5, 8, 10, 16, 125, 3, 6, 7, 12, 40, 1000, 3**5, 2**20 * 5**3]:
+    for den in (1, 2, 5, 8, 10, 16, 125, 3, 6, 7, 12, 40, 1000, 3**5, 2**20 * 5**3):
         n = den
         while n % 2 == 0:
             n //= 2
@@ -226,8 +227,12 @@ def main() -> None:
         for line in manifest.read_text().splitlines()
         if not line.endswith(("fraction.tsv", "gen_fraction.py"))
     ]
-    keep.append(f"{hashlib.sha256(data).hexdigest()} {len(ROWS)} tests/fixtures/fraction.tsv")
-    keep.append(f"{hashlib.sha256(mine).hexdigest()} 0 tools/oracle/gen_fraction.py")
+    keep.extend(
+        (
+            f"{hashlib.sha256(data).hexdigest()} {len(ROWS)} tests/fixtures/fraction.tsv",
+            f"{hashlib.sha256(mine).hexdigest()} 0 tools/oracle/gen_fraction.py",
+        )
+    )
     manifest.write_text("\n".join(keep) + "\n")
 
 
