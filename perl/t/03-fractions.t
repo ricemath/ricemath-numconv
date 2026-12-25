@@ -3,17 +3,17 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
-use Carp       qw(croak);
-use File::Spec ();
-use FindBin    ();
+use Carp                              qw(croak);
+use File::Spec                        ();
+use FindBin                           ();
 use Math::RiceMath::Numconv::Fraction qw(
     decimal_text_to_fraction best_fraction_text parse_fraction write_mixed nearest_fraction_of
     best_fraction write_fraction
 );
 
 # Replay of tests/fixtures/fraction.tsv, read in place (columns: function, args, error, value).
-my $path = File::Spec->catfile( $FindBin::Bin, ( File::Spec->updir() ) x 2, 'tests', 'fixtures',
-    'fraction.tsv' );
+my $path = File::Spec->catfile( $FindBin::Bin, ( File::Spec->updir() ) x 2,
+    'tests', 'fixtures', 'fraction.tsv' );
 open my $fh, '<:encoding(UTF-8)', $path or croak "$path: $!";
 my %rows;
 while ( my $line = <$fh> ) {
@@ -50,8 +50,8 @@ for my $r ( @{ $rows{parse_fraction} } ) {
         is( text( parse_fraction( $r->[1] ) ), $r->[3], "parse_fraction $r->[1]" );
     }
 }
-is( text( best_fraction( 3.141592653589793, 10 ) ), '22/7', 'best_fraction pi' );
-is( write_fraction( 37, 16 ), '37/16', 'write_fraction' );
+is( text( best_fraction( 3.141592653589793, 10 ) ), '22/7',  'best_fraction pi' );
+is( write_fraction( 37, 16 ),                       '37/16', 'write_fraction' );
 
 # One invalid input: a zero denominator.
 my $err = dies { write_mixed( 1, 0 ) };

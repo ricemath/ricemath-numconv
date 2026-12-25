@@ -4,9 +4,9 @@ use strict;
 use warnings;
 
 use Exporter 'import';
-use Math::BigInt                   ();
-use Math::RiceMath::Numconv::FFI   ();
-use FFI::Platypus::Buffer          ();
+use Math::BigInt                 ();
+use Math::RiceMath::Numconv::FFI ();
+use FFI::Platypus::Buffer        ();
 
 our $VERSION = '0.1.0';
 
@@ -39,7 +39,8 @@ sub _record {
     }
     my $low  = $big->copy->bmod($TWO64);
     my $high = $big->copy->bsub($low)->bdiv($TWO64);
-    $high = $high->bsub($TWO64) if $type eq 'i128' && $high->bcmp( Math::BigInt->new(2)->bpow(63) ) >= 0;
+    $high = $high->bsub($TWO64)
+        if $type eq 'i128' && $high->bcmp( Math::BigInt->new(2)->bpow(63) ) >= 0;
     return Math::RiceMath::Numconv::FFI::to_record( $type, { high => "$high", low => "$low" } );
 }
 
@@ -65,7 +66,8 @@ sub _text_args {
 
 sub _run {
     my ( $name, $types, @args ) = @_;
-    my $code   = Math::RiceMath::Numconv::FFI::ffi()->function( "rm_numconv_$name" => $types => 'sint32' );
+    my $code
+        = Math::RiceMath::Numconv::FFI::ffi()->function( "rm_numconv_$name" => $types => 'sint32' );
     my $detail = Math::RiceMath::Numconv::FFI::new_detail();
     my $status = $code->( @args, $detail );
     Math::RiceMath::Numconv::FFI::throw_detail( $status, $detail ) if $status != 0;
@@ -85,7 +87,8 @@ sub _text_out {
     my $buf    = "\0" x $size;
     my ($ptr)  = FFI::Platypus::Buffer::scalar_to_buffer($buf);
     my $needed = 0;
-    _run( $name, [ @{$types}, 'opaque', 'size_t', 'size_t*', 'detail*' ], @args, $ptr, $size, \$needed );
+    _run( $name, [ @{$types}, 'opaque', 'size_t', 'size_t*', 'detail*' ],
+        @args, $ptr, $size, \$needed );
     my $text = substr $buf, 0, $needed;
     utf8::decode($text);
     return $text;
@@ -109,14 +112,19 @@ sub best_fraction {
 
 sub best_fraction_exact {
     my ( $num, $den, $max ) = @_;
-    return _fraction_out( 'best_fraction_exact', [ 'i128', 'u128', 'uint64' ],
-        _record( 'i128', $num ), _record( 'u128', $den ), $max );
+    return _fraction_out(
+        'best_fraction_exact',
+        [ 'i128', 'u128', 'uint64' ],
+        _record( 'i128', $num ),
+        _record( 'u128', $den ), $max
+    );
 }
 
 sub best_fraction_text {
     my ( $text, $max ) = @_;
     my ( $keep, $ptr, $len ) = _text_args($text);
-    return _fraction_out( 'best_fraction_text', [ 'opaque', 'size_t', 'uint64' ], $ptr, $len, $max );
+    return _fraction_out( 'best_fraction_text', [ 'opaque', 'size_t', 'uint64' ], $ptr, $len,
+        $max );
 }
 
 sub nearest_fraction_of {
@@ -126,8 +134,11 @@ sub nearest_fraction_of {
     my $out   = Math::RiceMath::Numconv::FFI::new_record('u128');
     _run( 'nearest_fraction_of', [ 'double', 'uint64', 'i128*', 'i128*', 'u128*', 'detail*' ],
         $x, $den, $whole, $num, $out );
-    return { whole => _big( 'i128', $whole )->bstr, num => _big( 'i128', $num )->bstr,
-        den => _big( 'u128', $out )->bstr };
+    return {
+        whole => _big( 'i128', $whole )->bstr,
+        num   => _big( 'i128', $num )->bstr,
+        den   => _big( 'u128', $out )->bstr
+    };
 }
 
 sub nearest_fraction_error {
@@ -139,14 +150,24 @@ sub nearest_fraction_error {
 
 sub write_mixed {
     my ( $num, $den, $size ) = @_;
-    return _text_out( 'write_mixed', [ 'i128', 'u128' ], $size // $DEFAULT_SIZE,
-        _record( 'i128', $num ), _record( 'u128', $den ) );
+    return _text_out(
+        'write_mixed',
+        [ 'i128', 'u128' ],
+        $size // $DEFAULT_SIZE,
+        _record( 'i128', $num ),
+        _record( 'u128', $den )
+    );
 }
 
 sub write_fraction {
     my ( $num, $den, $size ) = @_;
-    return _text_out( 'write_fraction', [ 'i128', 'u128' ], $size // $DEFAULT_SIZE,
-        _record( 'i128', $num ), _record( 'u128', $den ) );
+    return _text_out(
+        'write_fraction',
+        [ 'i128', 'u128' ],
+        $size // $DEFAULT_SIZE,
+        _record( 'i128', $num ),
+        _record( 'u128', $den )
+    );
 }
 
 sub parse_fraction {
@@ -158,14 +179,22 @@ sub parse_fraction {
 sub is_terminating_decimal {
     my ($den) = @_;
     my $out = 0;
-    _run( 'is_terminating_decimal', [ 'u128', 'uint8*', 'detail*' ], _record( 'u128', $den ), \$out );
+    _run(
+        'is_terminating_decimal',
+        [ 'u128', 'uint8*', 'detail*' ],
+        _record( 'u128', $den ), \$out
+    );
     return $out ? 1 : 0;
 }
 
 sub decimal_digits_needed {
     my ($den) = @_;
     my $out = 0;
-    _run( 'decimal_digits_needed', [ 'u128', 'uint32*', 'detail*' ], _record( 'u128', $den ), \$out );
+    _run(
+        'decimal_digits_needed',
+        [ 'u128', 'uint32*', 'detail*' ],
+        _record( 'u128', $den ), \$out
+    );
     return $out;
 }
 
@@ -192,14 +221,26 @@ sub fraction_to_decimal_text {
     _run(
         'fraction_to_decimal_text',
         [ 'i128', 'u128', 'uint32', 'uint32', 'opaque', 'size_t', 'size_t*', 'uint8*', 'detail*' ],
-        _record( 'i128', $num ), _record( 'u128', $den ), $digits, $code, $ptr, $size, \$needed, \$exact
+        _record( 'i128', $num ),
+        _record( 'u128', $den ),
+        $digits,
+        $code,
+        $ptr,
+        $size,
+        \$needed,
+        \$exact
     );
     return ( substr( $buf, 0, $needed ), $exact ? 1 : 0 );
 }
 
 sub write_feet_inches {
     my ( $inches, $den, $size ) = @_;
-    return _text_out( 'write_feet_inches', [ 'double', 'uint64' ], $size // $DEFAULT_SIZE, $inches, $den );
+    return _text_out(
+        'write_feet_inches',
+        [ 'double', 'uint64' ],
+        $size // $DEFAULT_SIZE,
+        $inches, $den
+    );
 }
 
 1;
