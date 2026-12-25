@@ -4,9 +4,13 @@ from __future__ import annotations
 
 import concurrent.futures
 import doctest
+import importlib
 import inspect
 import re
+import sys
+import tempfile
 import unittest
+import zipfile
 from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, get_type_hints
@@ -17,6 +21,8 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "python"))
+build_backend = importlib.import_module("build_backend")
 
 
 def rejected(call: Callable[[], object]) -> nc.NumconvError:
@@ -84,6 +90,20 @@ class PackageTests(unittest.TestCase):
                 assert reader(value, *converted[1:]) == converted[0], line
         assert count > 4000
         return count
+
+    def test_license_files_resolve(self) -> None:
+        """Given the built wheel, when METADATA is read, then each License-File is in the wheel."""
+        with tempfile.TemporaryDirectory() as directory:
+            filename = build_backend.build_wheel(directory)
+            with zipfile.ZipFile(Path(directory) / filename) as wheel:
+                names = set(wheel.namelist())
+                info = next(name for name in names if name.endswith(".dist-info/METADATA"))
+                metadata = wheel.read(info).decode()
+        dist_info = info.rsplit("/", 1)[0]
+        values = re.findall(r"^License-File: (.+)$", metadata, re.MULTILINE)
+        assert sorted(values) == ["LICENSE-APACHE", "LICENSE-MIT"]
+        for value in values:
+            assert f"{dist_info}/licenses/{value}" in names
 
     def test_fixtures(self) -> None:
         """Given oracle fixtures, when replayed, then writers and parsers agree."""

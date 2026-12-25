@@ -212,7 +212,12 @@ fi
 if have_go "Go lint"; then
   step "Go: staticcheck and golangci-lint"
   if have staticcheck; then (cd go && staticcheck ./...); fi
-  if have golangci-lint; then (cd go && golangci-lint run ./...); fi
+  if have golangci-lint; then
+    # The cache lives in the build output, so a host whose home cache is not writable still lints.
+    export GOLANGCI_LINT_CACHE="${GOLANGCI_LINT_CACHE:-$PWD/target/golangci-lint-cache}"
+    mkdir -p "$GOLANGCI_LINT_CACHE"
+    (cd go && golangci-lint run ./...)
+  fi
 fi
 
 if have_go "Go tests"; then
