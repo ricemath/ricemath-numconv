@@ -362,7 +362,7 @@ def page_text(reg: Register) -> str:
         for name, entry in reg.funcs.items():
             for ref in entry.get("refs", []):
                 if ref.get("work") == key:
-                    words = READ_WORDS.get(ref.get("read"), "?")
+                    words = READ_WORDS.get(str(ref.get("read")), "?")
                     out.append(
                         f"- Used by `{name}`: role {ref.get('role')}, "
                         f"locator {ref.get('locator')}, {words}."
