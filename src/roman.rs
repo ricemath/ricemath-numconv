@@ -40,6 +40,12 @@ const PARTS: [(u16, &str); 13] = [
 /// assert_eq!(out, "MCMXCIV");
 /// # Ok::<(), ricemath_numconv::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/roman.md#write_roman`
+/// - Status: complete
+/// - Source: Greedy algorithm (locator: missing; not read), role see-also.
 pub fn write_roman<W: Write>(value: u16, out: &mut W) -> Result<(), Error> {
     if !(1..=3999).contains(&value) {
         return Err(Error::InvalidInput {
@@ -83,6 +89,11 @@ impl Write for Matcher<'_> {
 /// assert_eq!(parse_roman("MCMXCIV"), Ok(1994));
 /// assert!(parse_roman("IIII").is_err());
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/roman.md#parse_roman`
+/// - Status: complete
 pub fn parse_roman(text: &str) -> Result<u16, Error> {
     let invalid = Error::InvalidInput {
         name: "text",

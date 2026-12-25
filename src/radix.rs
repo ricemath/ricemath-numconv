@@ -115,6 +115,11 @@ fn push(digits: &mut [u8], length: &mut usize, byte: u8) -> Result<(), Error> {
 /// assert_eq!(write_radix(-255, 16, &mut out)?, "-ff");
 /// # Ok::<(), ricemath_numconv::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/radix.md#write_radix`
+/// - Status: complete
 pub fn write_radix(value: i128, base: u32, out: &mut [u8]) -> Result<&str, Error> {
     check_base(base)?;
     let mut digits = [0; 129];
@@ -155,6 +160,11 @@ pub fn write_radix(value: i128, base: u32, out: &mut [u8]) -> Result<&str, Error
 /// assert_eq!(parse_radix("-FF", 16)?, -255);
 /// # Ok::<(), ricemath_numconv::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/radix.md#parse_radix`
+/// - Status: complete
 pub fn parse_radix(text: &str, base: u32) -> Result<i128, Error> {
     check_base(base)?;
     let negative = text.starts_with('-');
@@ -194,6 +204,12 @@ pub fn parse_radix(text: &str, base: u32) -> Result<i128, Error> {
 /// assert_eq!(write_negative_radix(-9, 2, &mut out)?, "1011");
 /// # Ok::<(), ricemath_numconv::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/radix.md#write_negative_radix`
+/// - Status: complete
+/// - Source: Negative base (locator: missing; not read), role see-also.
 pub fn write_negative_radix(mut value: i128, base: u32, out: &mut [u8]) -> Result<&str, Error> {
     check_base(base)?;
     let base = i128::from(base);
@@ -228,6 +244,12 @@ pub fn write_negative_radix(mut value: i128, base: u32, out: &mut [u8]) -> Resul
 /// assert_eq!(parse_negative_radix("1011", 2)?, -9);
 /// # Ok::<(), ricemath_numconv::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/radix.md#parse_negative_radix`
+/// - Status: complete
+/// - Source: Negative base (locator: missing; not read), role see-also.
 pub fn parse_negative_radix(text: &str, base: u32) -> Result<i128, Error> {
     check_base(base)?;
     if text.is_empty() {
@@ -260,6 +282,12 @@ pub fn parse_negative_radix(text: &str, base: u32) -> Result<i128, Error> {
 /// assert_eq!(write_balanced_ternary(2, &mut out)?, "+-");
 /// # Ok::<(), ricemath_numconv::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/radix.md#write_balanced_ternary`
+/// - Status: complete
+/// - Source: Balanced ternary (locator: missing; not read), role see-also.
 pub fn write_balanced_ternary(mut value: i128, out: &mut [u8]) -> Result<&str, Error> {
     let mut digits = [0; 129];
     let mut length = 0;
@@ -300,6 +328,12 @@ pub fn write_balanced_ternary(mut value: i128, out: &mut [u8]) -> Result<&str, E
 /// assert_eq!(parse_balanced_ternary("+-")?, 2);
 /// # Ok::<(), ricemath_numconv::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/radix.md#parse_balanced_ternary`
+/// - Status: complete
+/// - Source: Balanced ternary (locator: missing; not read), role see-also.
 pub fn parse_balanced_ternary(text: &str) -> Result<i128, Error> {
     if text.is_empty() {
         return Err(TEXT);

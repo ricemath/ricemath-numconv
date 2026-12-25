@@ -3,6 +3,9 @@
 ## Unreleased
 
 - Add `tools/check_language_functions.py` (with `--self-test`, run by the gate) and `docs/language-coverage.md`: the gate fails when a language folder lacks a function of the C header.
+
+- Add the bibliography register (`docs/bibliography/`, `docs/methods/`, `tools/bibliography.py`) with entries for the 26 functions of fraction, parse, radix, roman and words; 11 are listed as gaps. The gate runs its check. No result changes.
+
 - The gate prints the file, line, column and rule of each gnatcheck finding when the Ada gnatcheck step fails, and deletes an old `gnatcheck.out` before it runs.
 
 - Add the 14 fraction functions to COBOL (direct calls, copybook `RMFRAC.cpy`, replay test and coverage test).

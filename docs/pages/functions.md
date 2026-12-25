@@ -96,6 +96,8 @@ Standard Roman numerals for 1 to 3999.
 
 **How it fits:** [parse_roman](#parse_roman) reads the text back. For English words use [write_cardinal](#write_cardinal).
 
+**Sources:** method in `docs/methods/roman.md#write_roman`; status: complete. Works: Greedy algorithm (not read).
+
 ### parse_roman
 
 **In plain words:** Reads a Roman numeral in upper case and gives its value. It accepts only the standard form, so `IIII` and `IC` are errors.
@@ -111,6 +113,8 @@ Standard Roman numerals for 1 to 3999.
 **More detail:** A simple reader would accept odd text such as `IIII` or `VX`. This function does not. After it adds up the parts, it writes the sum back with [write_roman](#write_roman). The text must match this output exactly. So each valid number has exactly one accepted spelling. This is a round trip check on the standard form of [Roman numerals](https://en.wikipedia.org/wiki/Roman_numerals).
 
 **How it fits:** It is the inverse of [write_roman](#write_roman). Use [parse_cardinal](#parse_cardinal) for English words instead.
+
+**Sources:** method in `docs/methods/roman.md#parse_roman`; status: complete.
 
 ## English words
 
@@ -132,6 +136,8 @@ English names of whole numbers in the short scale. The names go up to "undecilli
 
 **How it fits:** [parse_cardinal](#parse_cardinal) reads this text back. For "first", "second" use [write_ordinal](#write_ordinal). For "21st" use [write_ordinal_number](#write_ordinal_number).
 
+**Sources:** method in `docs/methods/words.md#write_cardinal`; status: gap: the number names have no read source. Works: Long and short scales (not read).
+
 ### write_ordinal
 
 **In plain words:** Writes a position in English words, for example "one thousand twenty-first". Use it for "first", "second", "third" in running text.
@@ -147,6 +153,8 @@ English names of whole numbers in the short scale. The names go up to "undecilli
 **More detail:** The last word changes by a rule. Seven words are special: one becomes first, two second, three third, five fifth, eight eighth, nine ninth and twelve twelfth. A word that ends in "y" becomes "ieth", so twenty becomes twentieth. Other words get "th", so four becomes fourth. Only the last word changes, so 1021 is "one thousand twenty-first". See [ordinal numerals](https://en.wikipedia.org/wiki/Ordinal_numeral). The scale words use the short scale up to "undecillion".
 
 **How it fits:** It uses the same words as [write_cardinal](#write_cardinal). For digits with a suffix, such as "21st", use [write_ordinal_number](#write_ordinal_number). There is no parser for ordinals.
+
+**Sources:** method in `docs/methods/words.md#write_ordinal`; status: gap: the ordinal spellings have no read source. Works: Ordinal numeral (not read).
 
 ### write_ordinal_number
 
@@ -164,6 +172,8 @@ English names of whole numbers in the short scale. The names go up to "undecilli
 
 **How it fits:** For the same position in words use [write_ordinal](#write_ordinal). For plain digits in base 10 use [write_radix](#write_radix).
 
+**Sources:** method in `docs/methods/words.md#write_ordinal_number`; status: complete. Works: Ordinal indicator (not read).
+
 ### parse_cardinal
 
 **In plain words:** Reads English number words and gives the number, for example "one million one" gives 1000001. Use it to read text that `write_cardinal` wrote.
@@ -179,6 +189,8 @@ English names of whole numbers in the short scale. The names go up to "undecilli
 **More detail:** This is a strict [parser](https://en.wikipedia.org/wiki/Parsing). It accepts only one spelling for each number, the one that [write_cardinal](#write_cardinal) writes. So "one hundred and one" is an error. Scale names must appear once each and go from large to small. The function adds the groups as negative numbers and flips the sign at the end. This way the smallest `i128` value can be read without a failure.
 
 **How it fits:** It is the inverse of [write_cardinal](#write_cardinal). For digits instead of words use [parse_radix](#parse_radix).
+
+**Sources:** method in `docs/methods/parse.md#parse_cardinal`; status: gap: the number names have no read source. Works: Long and short scales (not read).
 
 ## Digits in a base
 
@@ -202,6 +214,8 @@ Whole numbers as digits in a base from 2 to 36. The digits are `0` to `9` and th
 
 **How it fits:** [parse_radix](#parse_radix) reads the text back. For a negative base use [write_negative_radix](#write_negative_radix). For base 3 with signed digits use [write_balanced_ternary](#write_balanced_ternary).
 
+**Sources:** method in `docs/methods/radix.md#write_radix`; status: complete.
+
 ### parse_radix
 
 **In plain words:** Reads digits in a base from 2 to 36 and gives the number, for example `-FF` in base 16 gives −255.
@@ -217,6 +231,8 @@ Whole numbers as digits in a base from 2 to 36. The digits are `0` to `9` and th
 **More detail:** This is the method of [Horner](https://en.wikipedia.org/wiki/Horner%27s_method): for the digits 1, 0, 1 in base 2 the steps are 1, then 1 × 2 + 0 = 2, then 2 × 2 + 1 = 5. The function does the work on the size of the number without its sign, so it can return the smallest `i128` value. Letters can be upper or lower case.
 
 **How it fits:** It is the inverse of [write_radix](#write_radix). For a negative base use [parse_negative_radix](#parse_negative_radix).
+
+**Sources:** method in `docs/methods/radix.md#parse_radix`; status: complete.
 
 ### write_negative_radix
 
@@ -234,6 +250,8 @@ Whole numbers as digits in a base from 2 to 36. The digits are `0` to `9` and th
 
 **How it fits:** [parse_negative_radix](#parse_negative_radix) reads the text back. For a normal base use [write_radix](#write_radix).
 
+**Sources:** method in `docs/methods/radix.md#write_negative_radix`; status: complete. Works: Negative base (not read).
+
 ### parse_negative_radix
 
 **In plain words:** Reads signless digits in a negative base such as −2 and gives the number. For example `1011` in base −2 gives −9.
@@ -250,6 +268,8 @@ Whole numbers as digits in a base from 2 to 36. The digits are `0` to `9` and th
 
 **How it fits:** It is the inverse of [write_negative_radix](#write_negative_radix). The sign is in the digits, so do not put a `-` in `text`.
 
+**Sources:** method in `docs/methods/radix.md#parse_negative_radix`; status: complete. Works: Negative base (not read).
+
 ### write_balanced_ternary
 
 **In plain words:** Writes a whole number in balanced ternary, base 3 with the digits −1, 0 and +1. For example 2 is `+-`. Use it to study this system, which some early computers used.
@@ -265,6 +285,8 @@ Whole numbers as digits in a base from 2 to 36. The digits are `0` to `9` and th
 **More detail:** [Balanced ternary](https://en.wikipedia.org/wiki/Balanced_ternary) has place values 1, 3, 9, 27 and so on. A digit takes away or adds that value. So `+-` is 3 − 1 = 2. A negative number is the same text with `+` and `-` swapped, so no sign is needed. Every integer has exactly one text.
 
 **How it fits:** [parse_balanced_ternary](#parse_balanced_ternary) reads the text back. For ordinary digits use [write_radix](#write_radix) with base 3.
+
+**Sources:** method in `docs/methods/radix.md#write_balanced_ternary`; status: complete. Works: Balanced ternary (not read).
 
 ### parse_balanced_ternary
 
@@ -284,6 +306,8 @@ Whole numbers as digits in a base from 2 to 36. The digits are `0` to `9` and th
 
 <!-- user-page -->
 
+**Sources:** method in `docs/methods/radix.md#parse_balanced_ternary`; status: complete. Works: Balanced ternary (not read).
+
 ## Fractions and mixed numbers
 
 Exact fractions as an `i128` numerator and a `u128` denominator in lowest terms. They are in `ricemath_numconv::fraction`. All work is done with integers; a value that does not fit gives an overflow error.
@@ -300,6 +324,8 @@ Exact fractions as an `i128` numerator and a `u128` denominator in lowest terms.
 
 **Example:** `decimal_text_to_fraction("0.125")` gives `(1, 8)`.
 
+**Sources:** method in `docs/methods/exact.md#decimal_text_to_fraction`; status: complete.
+
 ### float_to_fraction_exact
 
 **In plain words:** Gives the exact value of a double as a fraction: `0.1` is really 3602879701896397/36028797018963968.
@@ -311,6 +337,8 @@ Exact fractions as an `i128` numerator and a `u128` denominator in lowest terms.
 **It fails when:** `x` is NaN or infinite (invalid input, name `x`), or the value does not fit (overflow).
 
 **Example:** `float_to_fraction_exact(0.5)` gives `(1, 2)`.
+
+**Sources:** method in `docs/methods/exact.md#float_to_fraction_exact`; status: gap: no free source for the f64 bit layout was read.
 
 ### best_fraction
 
@@ -324,6 +352,8 @@ Exact fractions as an `i128` numerator and a `u128` denominator in lowest terms.
 
 **Example:** `best_fraction(core::f64::consts::PI, 1000)` gives `(355, 113)`.
 
+**Sources:** method in `docs/methods/exact.md#best_fraction`; status: gap: uses float_to_fraction_exact and best_fraction_exact, which are gaps.
+
 ### best_fraction_exact
 
 **In plain words:** Like best_fraction, for an exact fraction `num/den`.
@@ -335,6 +365,8 @@ Exact fractions as an `i128` numerator and a `u128` denominator in lowest terms.
 **It fails when:** `den` is 0 or `max_denominator` is 0 (invalid input), or a result does not fit (overflow).
 
 **Example:** `best_fraction_exact(333, 1000, 10)` gives `(1, 3)`.
+
+**Sources:** method in `docs/methods/exact.md#best_fraction_exact`; status: gap: no source for convergents and semiconvergents was read; derivation not written in full.
 
 ### best_fraction_text
 
@@ -348,6 +380,8 @@ Exact fractions as an `i128` numerator and a `u128` denominator in lowest terms.
 
 **Example:** `best_fraction_text("0.3333", 10)` gives `(1, 3)`.
 
+**Sources:** method in `docs/methods/exact.md#best_fraction_text`; status: gap: uses best_fraction_exact, which is a gap.
+
 ### nearest_fraction_of
 
 **In plain words:** Rounds a number to the nearest multiple of 1/`denominator` and gives a mixed number: 2.3 with 16 is 2 5/16.
@@ -359,6 +393,8 @@ Exact fractions as an `i128` numerator and a `u128` denominator in lowest terms.
 **It fails when:** `x` is not finite or `denominator` is 0 (invalid input), or the result does not fit (overflow).
 
 **Example:** `nearest_fraction_of(2.3, 16)` gives `(2, 5, 16)`.
+
+**Sources:** method in `docs/methods/exact.md#nearest_fraction_of`; status: gap: no free source for the f64 bit layout was read.
 
 ### nearest_fraction_error
 
@@ -372,6 +408,8 @@ Exact fractions as an `i128` numerator and a `u128` denominator in lowest terms.
 
 **Example:** `nearest_fraction_error(2.3, 16)` is about -0.0125.
 
+**Sources:** method in `docs/methods/exact.md#nearest_fraction_error`; status: gap: uses nearest_fraction_of, which is a gap.
+
 ### write_mixed
 
 **In plain words:** Writes an improper fraction as a mixed number: `2 5/16`, `-2 5/16`, `5/16`, `3`, `0`.
@@ -383,6 +421,8 @@ Exact fractions as an `i128` numerator and a `u128` denominator in lowest terms.
 **It fails when:** `den` is 0 (invalid input), or `out` is too short (length; `out` stays unchanged).
 
 **Example:** `write_mixed(-37, 16, &mut out)` gives `-2 5/16`.
+
+**Sources:** method in `docs/methods/exact.md#write_mixed`; status: complete.
 
 ### write_fraction
 
@@ -396,6 +436,8 @@ Exact fractions as an `i128` numerator and a `u128` denominator in lowest terms.
 
 **Example:** `write_fraction(74, 32, &mut out)` gives `37/16`.
 
+**Sources:** method in `docs/methods/exact.md#write_fraction`; status: complete.
+
 ### parse_fraction
 
 **In plain words:** Reads `37/16`, `2 5/16`, `-1 1/2`, `3` or a single Unicode fraction character, alone or after a whole number.
@@ -407,6 +449,8 @@ Exact fractions as an `i128` numerator and a `u128` denominator in lowest terms.
 **It fails when:** The denominator is 0 or the text is something else (invalid input, name `den` or `text`), or the value does not fit (overflow).
 
 **Example:** `parse_fraction("2\u{BD}")` gives `(5, 2)`.
+
+**Sources:** method in `docs/methods/exact.md#parse_fraction`; status: gap: the table of vulgar fraction code points has no read source.
 
 ### is_terminating_decimal
 
@@ -420,6 +464,8 @@ Exact fractions as an `i128` numerator and a `u128` denominator in lowest terms.
 
 **Example:** `is_terminating_decimal(8)` is `true`; `is_terminating_decimal(3)` is `false`.
 
+**Sources:** method in `docs/methods/exact.md#is_terminating_decimal`; status: complete.
+
 ### decimal_digits_needed
 
 **In plain words:** Gives the number of decimal places that a terminating decimal needs: the larger exponent of 2 and 5 in the denominator.
@@ -431,6 +477,8 @@ Exact fractions as an `i128` numerator and a `u128` denominator in lowest terms.
 **It fails when:** `den` is 0 or has another prime factor (invalid input, name `den`).
 
 **Example:** `decimal_digits_needed(8)` gives 3.
+
+**Sources:** method in `docs/methods/exact.md#decimal_digits_needed`; status: complete.
 
 ### fraction_to_decimal_text
 
@@ -444,6 +492,8 @@ Exact fractions as an `i128` numerator and a `u128` denominator in lowest terms.
 
 **Example:** `fraction_to_decimal_text(2, 3, 2, Rounding::HalfEven, &mut out)` gives `("0.67", false)`.
 
+**Sources:** method in `docs/methods/exact.md#fraction_to_decimal_text`; status: complete.
+
 ### write_feet_inches
 
 **In plain words:** Writes a length in inches as feet and inches with the nearest fraction of an inch: 63.44 with 16 is `5' 3 7/16"`.
@@ -455,6 +505,8 @@ Exact fractions as an `i128` numerator and a `u128` denominator in lowest terms.
 **It fails when:** The errors of nearest_fraction_of, or `out` is too short.
 
 **Example:** `write_feet_inches(63.44, 16, &mut out)` gives `5' 3 7/16"`.
+
+**Sources:** method in `docs/methods/exact.md#write_feet_inches`; status: gap: uses nearest_fraction_of, which is a gap.
 
 ## Fractions in other languages
 

@@ -16,6 +16,7 @@ citations:
     locator: "missing"
     read: none
   - source: "Balanced ternary https://en.wikipedia.org/wiki/Balanced_ternary"
+    work: wikipedia-balanced-ternary
     locator: "missing"
     read: none
 validation:
