@@ -312,9 +312,11 @@ pub extern "C" fn numconv_nearest_fraction_of(x: f64, denominator: u64) -> i32 {
     run(|out| {
         let (whole, num, den) = ricemath_numconv::fraction::nearest_fraction_of(x, denominator)?;
         let target = out.get_mut(..48).ok_or(Error::Write)?;
-        target[..16].copy_from_slice(&whole.to_le_bytes());
-        target[16..32].copy_from_slice(&num.to_le_bytes());
-        target[32..].copy_from_slice(&den.to_le_bytes());
+        let (first, rest) = target.split_at_mut(16);
+        let (second, third) = rest.split_at_mut(16);
+        first.copy_from_slice(&whole.to_le_bytes());
+        second.copy_from_slice(&num.to_le_bytes());
+        third.copy_from_slice(&den.to_le_bytes());
         Ok(48)
     })
 }
