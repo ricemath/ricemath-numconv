@@ -111,7 +111,7 @@ def make_nearest(rng: random.Random) -> None:
         cases.append((x, d))
     for x, d in cases:
         whole, num, den, _ = nearest(abs(x), d)
-        feet, inches = divmod(whole if x >= 0 else -whole, 12)
+        feet, inches = divmod(whole, 12)
         text = ("-" if x < 0 and (whole or num) else "") + (f"{feet}' " if feet else "")
         text += str(inches) + (f" {num}/{den}" if num else "") + '"'
         row("write_feet_inches", [x, d], text)
