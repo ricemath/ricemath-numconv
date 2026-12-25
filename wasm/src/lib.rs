@@ -236,7 +236,7 @@ fn put_fraction(out: &mut [u8], value: (i128, u128)) -> Result<usize, Error> {
     Ok(32)
 }
 
-/// A limit or a denominator is a `u64` that the host sends as a BigInt.
+/// Reads the rounding code: 0 half even, 1 half up, 2 toward zero.
 const fn rounding_of(code: u32) -> Result<ricemath_numconv::fraction::Rounding, Error> {
     use ricemath_numconv::fraction::Rounding;
     match code {
