@@ -100,6 +100,18 @@ static int32_t mex_call_parse_balanced_ternary(const uint8_t *input, size_t leng
     return status;
 }
 
+static int32_t mex_call_write_mixed(const MexArg *args, uint8_t *out, size_t size,
+                                    size_t *needed, RmDetail *detail)
+{
+    return rm_numconv_write_mixed(mex_i128(&args[0]), mex_u128(&args[1]), out, size, needed, detail);
+}
+
+static int32_t mex_call_write_fraction(const MexArg *args, uint8_t *out, size_t size,
+                                    size_t *needed, RmDetail *detail)
+{
+    return rm_numconv_write_fraction(mex_i128(&args[0]), mex_u128(&args[1]), out, size, needed, detail);
+}
+
 static const MexEntry mex_table[] = {
     {"write_roman", 1U, mex_call_write_roman, NULL, MEX_WRITER, MEX_NONE, {MEX_U16, MEX_NONE}},
     {"write_cardinal", 1U, mex_call_write_cardinal, NULL, MEX_WRITER, MEX_NONE, {MEX_I128, MEX_NONE}},
@@ -113,4 +125,6 @@ static const MexEntry mex_table[] = {
     {"parse_radix", 1U, NULL, mex_call_parse_radix, MEX_PARSER, MEX_I128, {MEX_U32, MEX_NONE}},
     {"parse_negative_radix", 1U, NULL, mex_call_parse_negative_radix, MEX_PARSER, MEX_I128, {MEX_U32, MEX_NONE}},
     {"parse_balanced_ternary", 0U, NULL, mex_call_parse_balanced_ternary, MEX_PARSER, MEX_I128, {MEX_NONE, MEX_NONE}},
+    {"write_mixed", 2U, mex_call_write_mixed, NULL, MEX_WRITER, MEX_NONE, {MEX_I128, MEX_U128}},
+    {"write_fraction", 2U, mex_call_write_fraction, NULL, MEX_WRITER, MEX_NONE, {MEX_I128, MEX_U128}},
 };

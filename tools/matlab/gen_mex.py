@@ -44,6 +44,8 @@ SUMMARY = {
     "write_radix": "Write a whole number in a base from 2 to 36.",
     "write_negative_radix": "Write a whole number in a negative base.",
     "write_balanced_ternary": "Write a whole number in balanced ternary.",
+    "write_mixed": "Write a fraction as a mixed number such as 133 15/26.",
+    "write_fraction": "Write a fraction such as 37/16.",
     "parse_roman": "Read a Roman numeral.",
     "parse_cardinal": "Read English cardinal words.",
     "parse_radix": "Read a whole number written in a base from 2 to 36.",
