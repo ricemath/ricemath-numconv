@@ -102,7 +102,7 @@ end
 %! assert(sort(strsplit(strtrim(out), "\n")), sort(names));
 
 %!test
-%! % write_mixed and write_fraction replay tests/fixtures/fraction.tsv; a zero denominator is rejected
+%! % write_mixed replays tests/fixtures/fraction.tsv; a zero denominator is rejected
 %! rows = strsplit(fileread(fullfile(pwd(), 'tests', 'fixtures', 'fraction.tsv')), "\n");
 %! count = 0;
 %! for k = 1:numel(rows)
