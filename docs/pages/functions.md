@@ -283,3 +283,175 @@ Whole numbers as digits in a base from 2 to 36. The digits are `0` to `9` and th
 **How it fits:** It is the inverse of [write_balanced_ternary](#write_balanced_ternary). It differs from [parse_radix](#parse_radix) because `-` here is a digit and not a sign.
 
 <!-- user-page -->
+
+## Fractions and mixed numbers
+
+Exact fractions as an `i128` numerator and a `u128` denominator in lowest terms. They are in `ricemath_numconv::fraction`. All work is done with integers; a value that does not fit gives an overflow error.
+
+### decimal_text_to_fraction
+
+**In plain words:** Reads a decimal text such as `0.125`, `-0.75` or `2.5E2` as an exact fraction.
+
+**Inputs:** `text` (optional sign, digits with an optional point, optional exponent).
+
+**Result:** `(i128, u128)`: numerator and denominator in lowest terms.
+
+**It fails when:** `text` is not a decimal number (invalid input, name `text`), or the reduced value does not fit (overflow).
+
+**Example:** `decimal_text_to_fraction("0.125")` gives `(1, 8)`.
+
+### float_to_fraction_exact
+
+**In plain words:** Gives the exact value of a double as a fraction: `0.1` is really 3602879701896397/36028797018963968.
+
+**Inputs:** `x` (`f64`, finite).
+
+**Result:** `(i128, u128)` in lowest terms; the denominator is a power of two.
+
+**It fails when:** `x` is NaN or infinite (invalid input, name `x`), or the value does not fit (overflow).
+
+**Example:** `float_to_fraction_exact(0.5)` gives `(1, 2)`.
+
+### best_fraction
+
+**In plain words:** Finds the fraction nearest to a double with a denominator up to a limit, for example 355/113 for pi with a limit of 1000.
+
+**Inputs:** `x` (`f64`, finite) and `max_denominator` (`u64`, at least 1).
+
+**Result:** `(i128, u128)` in lowest terms. On an exact tie the smaller denominator wins.
+
+**It fails when:** `x` is not finite, `max_denominator` is 0, or the exact value of `x` does not fit (overflow).
+
+**Example:** `best_fraction(core::f64::consts::PI, 1000)` gives `(355, 113)`.
+
+### best_fraction_exact
+
+**In plain words:** Like best_fraction, for an exact fraction `num/den`.
+
+**Inputs:** `num` (`i128`), `den` (`u128`, at least 1) and `max_denominator` (`u64`, at least 1).
+
+**Result:** `(i128, u128)` in lowest terms.
+
+**It fails when:** `den` is 0 or `max_denominator` is 0 (invalid input), or a result does not fit (overflow).
+
+**Example:** `best_fraction_exact(333, 1000, 10)` gives `(1, 3)`.
+
+### best_fraction_text
+
+**In plain words:** Like best_fraction, for a decimal text: `0.333` is read as 333/1000, not as a double.
+
+**Inputs:** `text` (a decimal text) and `max_denominator` (`u64`, at least 1).
+
+**Result:** `(i128, u128)` in lowest terms.
+
+**It fails when:** The errors of decimal_text_to_fraction and best_fraction_exact.
+
+**Example:** `best_fraction_text("0.3333", 10)` gives `(1, 3)`.
+
+### nearest_fraction_of
+
+**In plain words:** Rounds a number to the nearest multiple of 1/`denominator` and gives a mixed number: 2.3 with 16 is 2 5/16.
+
+**Inputs:** `x` (`f64`, finite) and `denominator` (`u64`, at least 1).
+
+**Result:** `(whole, num, den)` as `(i128, i128, u128)`, in lowest terms. `whole` is the integer part toward zero, `num` has the sign of the value, and a tie goes to the even numerator before the reduction.
+
+**It fails when:** `x` is not finite or `denominator` is 0 (invalid input), or the result does not fit (overflow).
+
+**Example:** `nearest_fraction_of(2.3, 16)` gives `(2, 5, 16)`.
+
+### nearest_fraction_error
+
+**In plain words:** Gives the error `x - result` of nearest_fraction_of.
+
+**Inputs:** The same as nearest_fraction_of.
+
+**Result:** An `f64`. It is exact only to about one unit in the last place of `x`.
+
+**It fails when:** The same as nearest_fraction_of.
+
+**Example:** `nearest_fraction_error(2.3, 16)` is about -0.0125.
+
+### write_mixed
+
+**In plain words:** Writes an improper fraction as a mixed number: `2 5/16`, `-2 5/16`, `5/16`, `3`, `0`.
+
+**Inputs:** `num` (`i128`), `den` (`u128`, at least 1) and `out` (a byte buffer).
+
+**Result:** The text, borrowed from `out`. The fraction is reduced first.
+
+**It fails when:** `den` is 0 (invalid input), or `out` is too short (length; `out` stays unchanged).
+
+**Example:** `write_mixed(-37, 16, &mut out)` gives `-2 5/16`.
+
+### write_fraction
+
+**In plain words:** Writes a fraction in lowest terms as `37/16`.
+
+**Inputs:** `num` (`i128`), `den` (`u128`, at least 1) and `out`.
+
+**Result:** The text, borrowed from `out`. A whole number is written as `3/1`.
+
+**It fails when:** `den` is 0 (invalid input), or `out` is too short (length).
+
+**Example:** `write_fraction(74, 32, &mut out)` gives `37/16`.
+
+### parse_fraction
+
+**In plain words:** Reads `37/16`, `2 5/16`, `-1 1/2`, `3` or a single Unicode fraction character, alone or after a whole number.
+
+**Inputs:** `text`. The sign is the first character and applies to the whole value.
+
+**Result:** `(i128, u128)` in lowest terms.
+
+**It fails when:** The denominator is 0 or the text is something else (invalid input, name `den` or `text`), or the value does not fit (overflow).
+
+**Example:** `parse_fraction("2\u{BD}")` gives `(5, 2)`.
+
+### is_terminating_decimal
+
+**In plain words:** Tells whether a denominator gives a decimal that ends (only the prime factors 2 and 5).
+
+**Inputs:** `den` (`u128`; pass the reduced denominator).
+
+**Result:** A `bool`. Zero gives `false`.
+
+**It fails when:** It never fails.
+
+**Example:** `is_terminating_decimal(8)` is `true`; `is_terminating_decimal(3)` is `false`.
+
+### decimal_digits_needed
+
+**In plain words:** Gives the number of decimal places that a terminating decimal needs: the larger exponent of 2 and 5 in the denominator.
+
+**Inputs:** `den` (`u128`, reduced).
+
+**Result:** A `u32`.
+
+**It fails when:** `den` is 0 or has another prime factor (invalid input, name `den`).
+
+**Example:** `decimal_digits_needed(8)` gives 3.
+
+### fraction_to_decimal_text
+
+**In plain words:** Writes a fraction with a fixed number of decimal places, using integers only, and tells whether a digit was lost.
+
+**Inputs:** `num`, `den`, `digits` (`u32`, at most 100), `rounding` (`HalfEven`, `HalfUp` away from zero, or `TowardZero`) and `out`.
+
+**Result:** The text and `exact` (true when no digit was lost). A result that rounds to zero has no sign.
+
+**It fails when:** `den` is 0 or `digits` is above 100 (invalid input), `den` is above `u128::MAX / 10` in a step (overflow), or `out` is too short.
+
+**Example:** `fraction_to_decimal_text(2, 3, 2, Rounding::HalfEven, &mut out)` gives `("0.67", false)`.
+
+### write_feet_inches
+
+**In plain words:** Writes a length in inches as feet and inches with the nearest fraction of an inch: 63.44 with 16 is `5' 3 7/16"`.
+
+**Inputs:** `total_inches` (`f64`, finite), `denominator` (`u64`, at least 1) and `out`.
+
+**Result:** The text. Rounding is done on the total, so 11 16/16 inches carries into the next foot. A length under one foot has no feet part.
+
+**It fails when:** The errors of nearest_fraction_of, or `out` is too short.
+
+**Example:** `write_feet_inches(63.44, 16, &mut out)` gives `5' 3 7/16"`.
