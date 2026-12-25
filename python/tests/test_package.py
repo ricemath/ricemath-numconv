@@ -36,7 +36,7 @@ class PackageTests(unittest.TestCase):
         """Given Rust functions, when inspected, then Python documents and types each."""
         names = set()
         parameters = {}
-        for source in (ROOT / "src").glob("*.rs"):
+        for source in [*(ROOT / "src").glob("*.rs"), ROOT / "src/fraction/exact.rs"]:
             for name, arguments in re.findall(
                 r"pub fn (\w+)(?:<[^>]+>)?\(([^)]*)\)",
                 source.read_text(),
@@ -47,7 +47,7 @@ class PackageTests(unittest.TestCase):
                     for arg in arguments.split(",")
                     if arg.strip() and arg.split(":")[0].strip() not in {"out", "work", "scratch"}
                 ]
-        assert len(names) == 12
+        assert len(names) == 26
         assert set(nc.__all__) - {"NumconvError", "NumconvOverflowError"} == names
         for name in names:
             function = getattr(nc, name)
@@ -60,7 +60,7 @@ class PackageTests(unittest.TestCase):
             assert list(signature.parameters) == parameters[name]
         failures, attempted = doctest.testmod(nc)
         assert failures == 0
-        assert attempted >= 12
+        assert attempted >= 26
 
     def replay(self) -> int:
         """Replay each fixture and the inverse conversion where one exists."""

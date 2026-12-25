@@ -464,40 +464,40 @@ def best_fraction_text(text: str, max_denominator: int) -> _Fraction:
     )
 
 
-def nearest_fraction_of(x: float, den: int) -> tuple[int, int, int]:
-    """Give (whole, num, den) of the nearest fraction with this den.
+def nearest_fraction_of(x: float, denominator: int) -> tuple[int, int, int]:
+    """Give (whole, num, den) of the nearest fraction with this denominator.
 
     The num has the sign of x, and the result is not reduced.
-    >>> nearest_fraction_of(x=2.3, den=16)
+    >>> nearest_fraction_of(x=2.3, denominator=16)
     (2, 5, 16)
     """
-    whole, num, den, detail = _I128(), _I128(), _U128(), _Detail()
+    whole, num, den_out, detail = _I128(), _I128(), _U128(), _Detail()
     status = _functions["nearest_fraction_of"](
         _number(x, "x"),
-        _limit(den, "den"),
+        _limit(denominator, "denominator"),
         _ct.byref(whole),
         _ct.byref(num),
-        _ct.byref(den),
+        _ct.byref(den_out),
         _ct.byref(detail),
     )
     _check(status, detail)
     return (
         (whole.high << 64) | whole.low,
         (num.high << 64) | num.low,
-        (den.high << 64) | den.low,
+        (den_out.high << 64) | den_out.low,
     )
 
 
-def nearest_fraction_error(x: float, den: int) -> float:
-    """Give the nearest fraction minus x, in the unit of x, for this den.
+def nearest_fraction_error(x: float, denominator: int) -> float:
+    """Give the nearest fraction minus x, in the unit of x, for this denominator.
 
     Raise NumconvError for invalid input.
-    >>> round(nearest_fraction_error(x=2.3, den=16), 4)
+    >>> round(nearest_fraction_error(x=2.3, denominator=16), 4)
     -0.0125
     """
     out, detail = _ct.c_double(), _Detail()
     status = _functions["nearest_fraction_error"](
-        _number(x, "x"), _limit(den, "den"), _ct.byref(out), _ct.byref(detail)
+        _number(x, "x"), _limit(denominator, "denominator"), _ct.byref(out), _ct.byref(detail)
     )
     _check(status, detail)
     return out.value
@@ -541,9 +541,7 @@ def is_terminating_decimal(den: int) -> bool:
     True
     """
     out, detail = _ct.c_uint8(), _Detail()
-    status = _functions["is_terminating_decimal"](
-        _unsigned(den), _ct.byref(out), _ct.byref(detail)
-    )
+    status = _functions["is_terminating_decimal"](_unsigned(den), _ct.byref(out), _ct.byref(detail))
     _check(status, detail)
     return out.value == 1
 
@@ -556,9 +554,7 @@ def decimal_digits_needed(den: int) -> int:
     3
     """
     out, detail = _ct.c_uint32(), _Detail()
-    status = _functions["decimal_digits_needed"](
-        _unsigned(den), _ct.byref(out), _ct.byref(detail)
-    )
+    status = _functions["decimal_digits_needed"](_unsigned(den), _ct.byref(out), _ct.byref(detail))
     _check(status, detail)
     return out.value
 
@@ -580,9 +576,7 @@ def fraction_to_decimal_text(
     args = (_signed(num), _unsigned(den), digits, _ROUNDING[rounding])
     function = _functions["fraction_to_decimal_text"]
     needed, exact, detail = _ct.c_size_t(), _ct.c_uint8(), _Detail()
-    status = function(
-        *args, None, 0, _ct.byref(needed), _ct.byref(exact), _ct.byref(detail)
-    )
+    status = function(*args, None, 0, _ct.byref(needed), _ct.byref(exact), _ct.byref(detail))
     _check(status, detail)
     buffer = _ct.create_string_buffer(needed.value)
     status = function(
@@ -592,14 +586,16 @@ def fraction_to_decimal_text(
     return buffer.raw[: needed.value].decode("utf-8"), exact.value == 1
 
 
-def write_feet_inches(total_inches: float, den: int) -> str:
+def write_feet_inches(total_inches: float, denominator: int) -> str:
     """Write inches as feet, inches and a fraction, for example 5' 3 7/16".
 
     The input is in inches and the fraction rounds to 1/den of an inch.
     Raise NumconvError for invalid input.
-    >>> write_feet_inches(total_inches=63.44, den=16)
+    >>> write_feet_inches(total_inches=63.44, denominator=16)
     '5\\' 3 7/16"'
     """
     return _write(
-        "write_feet_inches", _number(total_inches, "total_inches"), _limit(den, "den")
+        "write_feet_inches",
+        _number(total_inches, "total_inches"),
+        _limit(denominator, "denominator"),
     )

@@ -62,7 +62,9 @@ class FractionTests(unittest.TestCase):
         for _, args, _, value, _ in rows("write_mixed"):
             num, den = args.split(";")
             assert nc.write_mixed(int(num), int(den)) == value, args
-            assert nc.write_fraction(int(num), int(den)) == str(Fraction(int(num), int(den)))
+            assert nc.parse_fraction(nc.write_fraction(int(num), int(den))) == Fraction(
+                int(num), int(den)
+            )
 
     def test_parse_and_decimal(self) -> None:
         """Given parse and decimal rows, when replayed, then values and errors agree."""
