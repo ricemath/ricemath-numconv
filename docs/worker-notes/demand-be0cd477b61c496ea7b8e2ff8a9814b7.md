@@ -1,1 +1,2 @@
 Resolved CHANGELOG conflict (kept both lines); added ruff baseline entry for check_language_functions.py. Running gate.
+- 2026-12-25T22:03:03Z launcher: no commit for 63 s; 125 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-be0cd477b61c496ea7b8e2ff8a9814b7.md, tools/gate.sh, tools/lint/ruff-baseline.toml.
