@@ -260,7 +260,21 @@ gprbuild -q -P ada/ricemath_numconv.gpr "-XRICEMATH_ADA_OBJ=$ADA_OBJ"
 step "Ada: gnatformat --check"
 (cd ada && gnatformat --check -P ricemath_numconv.gpr "-XRICEMATH_ADA_OBJ=$ADA_OBJ")
 step "Ada: gnatcheck with ada/gnatcheck.rules"
-(cd ada && gnatcheck -q -P ricemath_numconv.gpr "-XRICEMATH_ADA_OBJ=$ADA_OBJ" -rules -from=gnatcheck.rules)
+# gnatcheck -q prints nothing on a finding; its findings go to gnatcheck.out in the object folder.
+ADA_CHECK_OUT="$ADA_OBJ/lib/gnatcheck.out"
+rm -f "$ADA_CHECK_OUT"
+if ! (cd ada && gnatcheck -q -P ricemath_numconv.gpr "-XRICEMATH_ADA_OBJ=$ADA_OBJ" -rules -from=gnatcheck.rules); then
+  FINDINGS=$(grep -E '^[^[:space:]]+:[0-9]+:[0-9]+:' "$ADA_CHECK_OUT" 2>/dev/null || true)
+  if [ -n "$FINDINGS" ]; then
+    printf '%s\n' "$FINDINGS"
+  else
+    echo "gnatcheck failed and printed no finding with a file, a line and a column"
+    echo "looked for: $ADA_CHECK_OUT"
+    if [ -f "$ADA_CHECK_OUT" ]; then cat "$ADA_CHECK_OUT"; else echo "no such file"; fi
+  fi
+  echo "gnatcheck failed"
+  exit 1
+fi
 step "Ada: gnatprove level 2, silver"
 (cd ada && gnatprove -q -P ricemath_numconv.gpr "-XRICEMATH_ADA_OBJ=$ADA_OBJ" --level=2 --mode=silver --warnings=error -j 2)
 step "Ada: AUnit tests"
