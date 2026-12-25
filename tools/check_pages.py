@@ -71,6 +71,20 @@ def parse_reference(text: str) -> list[tuple[str, str]]:
     return functions
 
 
+def _non_code_lines(text: str) -> list[str]:
+    """Return stripped lines outside fenced code blocks."""
+    out: list[str] = []
+    in_code = False
+    for raw in text.splitlines():
+        line = raw.strip()
+        if line.startswith("```"):
+            in_code = not in_code
+            continue
+        if not in_code:
+            out.append(line)
+    return out
+
+
 def parse_page(text: str) -> tuple[list[tuple[str, str, str | None]], set[str]]:
     """Return (sections, omitted) from a language documentation page.
 
@@ -79,46 +93,31 @@ def parse_page(text: str) -> tuple[list[tuple[str, str, str | None]], set[str]]:
     """
     sections: list[tuple[str, str, str | None]] = []
     omitted: set[str] = set()
-    current_norm: str | None = None
-    current_name: str | None = None
+    current: tuple[str, str] | None = None
     current_plain: str | None = None
-    in_code = False
 
     def flush() -> None:
-        if current_norm is not None and current_name is not None:
-            sections.append((current_norm, current_name, current_plain))
+        if current is not None:
+            sections.append((current[0], current[1], current_plain))
 
-    for raw in text.splitlines():
-        line = raw.strip()
-        if line.startswith("```"):
-            in_code = not in_code
-            continue
-        if in_code:
-            continue
+    for line in _non_code_lines(text):
         not_match = _NOT_IN_LANG_RE.match(line)
         if not_match:
             items = not_match.group(1).rstrip(".")
-            for token in re.findall(r"[A-Za-z][A-Za-z0-9_]*", items):
-                omitted.add(normalize(token))
+            omitted.update(normalize(tok) for tok in re.findall(r"[A-Za-z][A-Za-z0-9_]*", items))
             continue
         if line.startswith("## "):
             flush()
-            current_norm = None
-            current_name = None
+            current = None
             current_plain = None
             continue
         if line.startswith("### "):
             flush()
             heading = _FN_HEADING_RE.match(line)
-            if heading:
-                current_name = heading.group(1)
-                current_norm = normalize(current_name)
-            else:
-                current_name = None
-                current_norm = None
+            current = (normalize(heading.group(1)), heading.group(1)) if heading else None
             current_plain = None
             continue
-        if current_norm is not None and current_plain is None:
+        if current is not None and current_plain is None:
             match = _PLAIN_RE.match(line)
             if match:
                 current_plain = match.group(1).strip()
@@ -156,7 +155,8 @@ def check_page_text(
                 )
         elif norm not in omitted:
             faults.append(
-                f"{page_label}: missing {fn_name} (no ### section and not on 'Not in this language')"
+                f"{page_label}: missing {fn_name} "
+                "(no ### section and not on 'Not in this language')"
             )
 
     seen_ref_order = [norm for norm in order if norm in set(ref_norms)]

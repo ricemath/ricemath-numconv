@@ -48,8 +48,9 @@ is( $code, slurp($script), 'the perl block of the document equals the script' );
 
 # Every exported name is in the document.
 require Math::RiceMath::Numconv;
-my @names = @Math::RiceMath::Numconv::EXPORT_OK;
-cmp_ok( scalar @names, '>', 0, 'the module exports names' );
+require Math::RiceMath::Numconv::Fraction;
+my @names = ( @Math::RiceMath::Numconv::EXPORT_OK, @Math::RiceMath::Numconv::Fraction::EXPORT_OK );
+cmp_ok( scalar @names, '>', 0, 'the modules export names' );
 for my $name (@names) {
     like( $md, qr{\b\Q$name\E\b}xms, "the document names $name" );
 }

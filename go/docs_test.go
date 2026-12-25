@@ -91,9 +91,14 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 func TestDocsGoNamesEveryFunction(t *testing.T) {
 	doc := readText(t, "../docs/go.md")
 	names := []string{
-		"ParseCardinal", "WriteRadix", "ParseRadix", "WriteNegativeRadix",
-		"ParseNegativeRadix", "WriteBalancedTernary", "ParseBalancedTernary",
-		"WriteRoman", "ParseRoman", "WriteCardinal", "WriteOrdinal", "WriteOrdinalNumber",
+		"WriteRoman", "ParseRoman", "WriteCardinal", "WriteOrdinal",
+		"WriteOrdinalNumber", "ParseCardinal", "WriteRadix", "ParseRadix",
+		"WriteNegativeRadix", "ParseNegativeRadix", "WriteBalancedTernary",
+		"ParseBalancedTernary", "DecimalTextToFraction", "FloatToFractionExact",
+		"BestFraction", "BestFractionExact", "BestFractionText",
+		"NearestFractionOf", "NearestFractionError", "WriteMixed",
+		"WriteFraction", "ParseFraction", "IsTerminatingDecimal",
+		"DecimalDigitsNeeded", "FractionToDecimalText", "WriteFeetInches",
 	}
 	for _, name := range names {
 		if !strings.Contains(doc, "### `"+name+"`") {
