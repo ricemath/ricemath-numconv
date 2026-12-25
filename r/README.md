@@ -158,7 +158,9 @@ Result: One signed 128-bit value as decimal text. Inputs and results have no uni
 
 Version 0.1.0 adds all 12 functions from the C header.
 It keeps the full 128-bit integer range and reports errors to R.
-English only. No currency or fractions.
+English only. No currency.
+
+Fractions are not offered yet. The C library has 14 fraction functions (`decimal_text_to_fraction`, `float_to_fraction_exact`, `best_fraction`, `best_fraction_exact`, `best_fraction_text`, `nearest_fraction_of`, `nearest_fraction_error`, `write_mixed`, `write_fraction`, `parse_fraction`, `is_terminating_decimal`, `decimal_digits_needed`, `fraction_to_decimal_text`, `write_feet_inches`). The R functions need C glue that is not written yet; a later task adds them.
 
 [Source folder](https://github.com/ricemath/ricemath-numconv/tree/main/r)
 

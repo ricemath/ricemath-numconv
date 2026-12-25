@@ -6,7 +6,13 @@ test_that("Given header functions, when fixtures replay, then results agree", {
   header <- readLines(file.path(root, "capi/include/ricemath_numconv.h"))
   declarations <- grep("^int32_t rm_numconv_", header, value = TRUE)
   header_names <- sub("^int32_t rm_numconv_([a-z_]+)\\(.*", "\\1", declarations)
-  expect_setequal(header_names, getNamespaceExports("rmathnumconv"))
+  not_offered <- c("decimal_text_to_fraction", "float_to_fraction_exact", "best_fraction",
+                   "best_fraction_exact", "best_fraction_text", "nearest_fraction_of",
+                   "nearest_fraction_error", "write_mixed", "write_fraction", "parse_fraction",
+                   "is_terminating_decimal", "decimal_digits_needed",
+                   "fraction_to_decimal_text", "write_feet_inches")
+  expect_setequal(setdiff(header_names, not_offered), getNamespaceExports("rmathnumconv"))
+  expect_true(all(vapply(not_offered, grepl, logical(1), paste(readLines(file.path(root, "r/README.md")), collapse = " "), fixed = TRUE)))
   seen <- character()
   rendered <- character()
   expected <- character()
