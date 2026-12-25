@@ -101,4 +101,5 @@ for (let i = 0; i < 20000; i += 1) {
 }
 assert.equal(numconv.writeRoman(4), "IV");
 assert.ok(process.memoryUsage().arrayBuffers - pages < 1 << 20);
+await import("./fractions.mjs");
 console.log(`replayed ${count} fixture rows`);
