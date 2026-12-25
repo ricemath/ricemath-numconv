@@ -9,6 +9,7 @@ from __future__ import annotations
 import ctypes as _ct
 from fractions import Fraction as _Fraction
 from pathlib import Path as _Path
+from typing import NoReturn as _NoReturn
 from typing import Protocol as _Protocol
 from typing import cast as _cast
 
@@ -364,34 +365,36 @@ for _name, _arguments in (
 _ROUNDING = {"half-even": 0, "half-up": 1, "toward-zero": 2}
 
 
-def _invalid(name: str, reason: str) -> NumconvError:
-    return NumconvError("invalid", name, reason)
+def _bad(name: str, reason: str) -> _NoReturn:
+    raise NumconvError("invalid", name, reason)
 
 
 def _number(value: float, name: str) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise _invalid(name, "must be a number")
+        _bad(name, "must be a number")
     try:
         return float(value)
-    except OverflowError as error:
-        raise _invalid(name, "must be a finite number") from error
+    except OverflowError:
+        _bad(name, "must be a finite number")
 
 
 def _limit(value: int, name: str) -> int:
     if isinstance(value, bool) or not isinstance(value, int):
-        raise _invalid(name, "must be an integer")
+        _bad(name, "must be an integer")
     if not 1 <= value < (1 << 64):
-        raise _invalid(name, "must be from 1 to 2**64 - 1")
+        _bad(name, "must be from 1 to 2**64 - 1")
     return value
 
 
 def _utf8(text: str) -> bytes:
     if not isinstance(text, str):
-        raise _invalid("text", "must be a string")
+        reason = "must be a string"
+        _bad("text", reason)
     try:
         return text.encode("utf-8")
     except UnicodeEncodeError as error:
-        raise _invalid("text", "must contain UTF-8 text") from error
+        reason = "must contain UTF-8 text"
+        _bad("text", reason)
 
 
 def _fraction(function: _NativeFunction, *args: object) -> _Fraction:
@@ -570,9 +573,11 @@ def fraction_to_decimal_text(
     ('0.67', False)
     """
     if rounding not in _ROUNDING:
-        raise _invalid("rounding", "must be half-even, half-up or toward-zero")
+        reason = "must be half-even, half-up or toward-zero"
+        _bad("rounding", reason)
     if isinstance(digits, bool) or not isinstance(digits, int) or not 0 <= digits < (1 << 32):
-        raise _invalid("digits", "must be an integer from 0 to 100")
+        reason = "must be an integer from 0 to 100"
+        _bad("digits", reason)
     args = (_signed(num), _unsigned(den), digits, _ROUNDING[rounding])
     function = _functions["fraction_to_decimal_text"]
     needed, exact, detail = _ct.c_size_t(), _ct.c_uint8(), _Detail()
@@ -591,8 +596,8 @@ def write_feet_inches(total_inches: float, denominator: int) -> str:
 
     The input is in inches and the fraction rounds to 1/den of an inch.
     Raise NumconvError for invalid input.
-    >>> write_feet_inches(total_inches=63.44, denominator=16)
-    '5\\' 3 7/16"'
+    >>> print(write_feet_inches(total_inches=63.44, denominator=16))
+    5' 3 7/16"
     """
     return _write(
         "write_feet_inches",

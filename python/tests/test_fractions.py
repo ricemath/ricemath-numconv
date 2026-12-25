@@ -4,10 +4,14 @@ from __future__ import annotations
 
 import doctest
 import unittest
+from typing import TYPE_CHECKING
 from fractions import Fraction
 from pathlib import Path
 
 import pyrmathnumconv as nc
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 ROOT = Path(__file__).resolve().parents[2]
 ROWS = [
@@ -20,6 +24,16 @@ def rows(function: str) -> list[list[str]]:
     found = [row for row in ROWS if row[0] == function]
     assert found, function
     return found
+
+
+def rejected(call: Callable[[], object]) -> nc.NumconvError:
+    """Return the structured error, or fail if the call succeeds."""
+    try:
+        call()
+    except nc.NumconvError as error:
+        return error
+    message = "expected NumconvError"
+    raise AssertionError(message)
 
 
 def pair(text: str) -> Fraction:
@@ -70,8 +84,7 @@ class FractionTests(unittest.TestCase):
         """Given parse and decimal rows, when replayed, then values and errors agree."""
         for _, args, error, value, _ in rows("parse_fraction"):
             if error:
-                with self.assertRaises(nc.NumconvError):
-                    nc.parse_fraction(args)
+                rejected(lambda: nc.parse_fraction(args))
             else:
                 assert nc.parse_fraction(args) == pair(value), args
         for _, args, _, value, _ in rows("is_terminating_decimal"):
@@ -85,21 +98,15 @@ class FractionTests(unittest.TestCase):
 
     def test_invalid_input(self) -> None:
         """Given invalid input, when called, then NumconvError carries kind and name."""
-        with self.assertRaises(nc.NumconvError) as caught:
-            nc.parse_fraction("1/0")
-        assert caught.exception.kind == "invalid"
-        with self.assertRaises(nc.NumconvError):
-            nc.best_fraction(float("nan"), 10)
-        with self.assertRaises(nc.NumconvError):
-            nc.best_fraction(1.5, 0)
-        with self.assertRaises(nc.NumconvError):
-            nc.fraction_to_decimal_text(1, 3, 2, "up")
-        with self.assertRaises(nc.NumconvError):
-            nc.decimal_digits_needed(3)
-        with self.assertRaises(nc.NumconvOverflowError):
-            nc.write_mixed(1 << 127, 1)
-        with self.assertRaises(nc.NumconvOverflowError):
-            nc.best_fraction(1e-300, 10)
+        error = rejected(lambda: nc.parse_fraction("1/0"))
+        assert error.kind == "invalid"
+        assert error.name
+        rejected(lambda: nc.best_fraction(float("nan"), 10))
+        rejected(lambda: nc.best_fraction(1.5, 0))
+        rejected(lambda: nc.fraction_to_decimal_text(1, 3, 2, "up"))
+        rejected(lambda: nc.decimal_digits_needed(3))
+        assert rejected(lambda: nc.write_mixed(1 << 127, 1)).kind == "overflow"
+        assert rejected(lambda: nc.best_fraction(1e-300, 10)).kind == "overflow"
 
     def test_examples(self) -> None:
         """Given the docstring examples, when run, then each prints its result."""
