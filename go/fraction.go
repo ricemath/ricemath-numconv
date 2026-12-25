@@ -32,8 +32,8 @@ const (
 )
 
 var (
-	bigOne  = big.NewInt(1)
-	bigTen  = big.NewInt(10)
+	bigOne = big.NewInt(1)
+	bigTen = big.NewInt(10)
 )
 
 func invalid(name, reason string) error { return &InvalidInputError{Name: name, Reason: reason} }
