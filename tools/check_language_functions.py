@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check that each language folder has each function of the C header.
 
 Standard library only. Run: python3 -I tools/check_language_functions.py [--self-test]
@@ -116,7 +115,7 @@ def read_exceptions(root):
 
 
 def find_exception(rows, lang, name):
-    for i, (_, row_lang, fn, _r) in enumerate(rows):
+    for i, (_, row_lang, fn, *_rest) in enumerate(rows):
         if row_lang != lang:
             continue
         if fn in (name, name[len("rm_numconv_"):]) or (fn.startswith("*_") and name.endswith(fn[1:])):
