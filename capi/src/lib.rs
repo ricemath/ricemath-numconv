@@ -720,18 +720,13 @@ fn write_one<T>(out: *mut T, value: T, name: &'static str) -> Result<(), Failure
     Ok(())
 }
 
-fn write_pair(
-    num: *mut RmI128,
-    den: *mut RmU128,
-    value: (i128, u128),
-) -> Result<(), Failure> {
+fn write_pair(num: *mut RmI128, den: *mut RmU128, value: (i128, u128)) -> Result<(), Failure> {
     required(num, "num")?;
     required(den, "den")?;
-    // SAFETY: num and den are writable, aligned and disjoint by the C contract.
-    unsafe {
-        num.write(value.0.into());
-        den.write(value.1.into());
-    }
+    // SAFETY: num is writable, aligned and disjoint by the C contract.
+    unsafe { num.write(value.0.into()) };
+    // SAFETY: den is writable, aligned and disjoint by the C contract.
+    unsafe { den.write(value.1.into()) };
     Ok(())
 }
 
@@ -1174,7 +1169,9 @@ pub unsafe extern "C" fn rm_numconv_is_terminating_decimal(
     finish(
         write_one(
             out,
-            u8::from(ricemath_numconv::fraction::is_terminating_decimal(den.value())),
+            u8::from(ricemath_numconv::fraction::is_terminating_decimal(
+                den.value(),
+            )),
             "out",
         ),
         detail,
