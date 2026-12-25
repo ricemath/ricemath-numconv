@@ -3,6 +3,7 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
+use Carp       qw(croak);
 use File::Spec ();
 use FindBin    ();
 use Math::RiceMath::Numconv::Fraction qw(
@@ -13,7 +14,7 @@ use Math::RiceMath::Numconv::Fraction qw(
 # Replay of tests/fixtures/fraction.tsv, read in place (columns: function, args, error, value).
 my $path = File::Spec->catfile( $FindBin::Bin, ( File::Spec->updir() ) x 2, 'tests', 'fixtures',
     'fraction.tsv' );
-open my $fh, '<:encoding(UTF-8)', $path or die "$path: $!";
+open my $fh, '<:encoding(UTF-8)', $path or croak "$path: $!";
 my %rows;
 while ( my $line = <$fh> ) {
     chomp $line;
@@ -21,7 +22,7 @@ while ( my $line = <$fh> ) {
     my @col = split /\t/xms, $line, -1;
     push @{ $rows{ $col[0] } }, \@col;
 }
-close $fh or die "$path: $!";
+close $fh or croak "$path: $!";
 
 sub text { my ($f) = @_; return "$f->{num}/$f->{den}"; }
 
@@ -57,3 +58,5 @@ my $err = dies { write_mixed( 1, 0 ) };
 isa_ok( $err, ['Math::RiceMath::Numconv::Error'], 'zero denominator is a structured error' );
 
 done_testing;
+
+1;
