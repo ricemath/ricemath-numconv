@@ -138,6 +138,10 @@ cmp docs/validation-report.json target/validation-report.json
 step "spec files cover every public function"
 python3 -I tools/check_specs.py
 
+step "bibliography: every public function shows its sources and method"
+python3 -I tests/bibliography/run_tests.py
+python3 -I tools/bibliography.py --check
+
 step "language pages cover every function of docs/pages/functions.md"
 python3 -I tools/check_pages.py
 python3 -I tools/check_pages.py --self-test

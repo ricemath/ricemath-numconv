@@ -1,0 +1,55 @@
+# Register of works. One table for each work. See docs/bibliography/README.md.
+
+[wikipedia-greedy-algorithm]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Greedy algorithm"
+year = 2026
+publisher = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/Greedy_algorithm"
+checked = "no"
+
+[wikipedia-balanced-ternary]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Balanced ternary"
+year = 2026
+publisher = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/Balanced_ternary"
+checked = "no"
+
+[wikipedia-negative-base]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Negative base"
+year = 2026
+publisher = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/Negative_base"
+checked = "no"
+
+[wikipedia-long-short-scales]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Long and short scales"
+year = 2026
+publisher = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/Long_and_short_scales"
+checked = "no"
+
+[wikipedia-ordinal-numeral]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Ordinal numeral"
+year = 2026
+publisher = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/Ordinal_numeral"
+checked = "no"
+
+[wikipedia-ordinal-indicator]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Ordinal indicator"
+year = 2026
+publisher = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/Ordinal_indicator"
+checked = "no"

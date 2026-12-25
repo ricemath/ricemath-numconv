@@ -16,6 +16,7 @@ citations:
     locator: "missing"
     read: none
   - source: "Negative base https://en.wikipedia.org/wiki/Negative_base"
+    work: wikipedia-negative-base
     locator: "missing"
     read: none
 validation:

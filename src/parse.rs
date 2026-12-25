@@ -141,6 +141,12 @@ fn scale(text: &str) -> Option<i128> {
 /// assert_eq!(parse_cardinal("one million one"), Ok(1_000_001));
 /// assert!(parse_cardinal("one hundred and one").is_err());
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/parse.md#parse_cardinal`
+/// - Status: gap: the number names have no read source
+/// - Source: Long and short scales (locator: missing; not read), role see-also.
 pub fn parse_cardinal(text: &str) -> Result<i128, Error> {
     if text == "zero" {
         return Ok(0);

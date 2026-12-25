@@ -1,0 +1,11 @@
+float_to_fraction_exact	no free source for the f64 bit layout was read
+best_fraction_exact	no source for convergents and semiconvergents was read; derivation not written in full
+best_fraction	uses float_to_fraction_exact and best_fraction_exact, which are gaps
+best_fraction_text	uses best_fraction_exact, which is a gap
+nearest_fraction_of	no free source for the f64 bit layout was read
+nearest_fraction_error	uses nearest_fraction_of, which is a gap
+parse_fraction	the table of vulgar fraction code points has no read source
+write_feet_inches	uses nearest_fraction_of, which is a gap
+parse_cardinal	the number names have no read source
+write_cardinal	the number names have no read source
+write_ordinal	the ordinal spellings have no read source
