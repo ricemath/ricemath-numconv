@@ -160,7 +160,17 @@ Version 0.1.0 adds all 12 functions from the C header.
 It keeps the full 128-bit integer range and reports errors to R.
 English only. No currency.
 
-Fractions are not offered yet. The C library has 14 fraction functions (`decimal_text_to_fraction`, `float_to_fraction_exact`, `best_fraction`, `best_fraction_exact`, `best_fraction_text`, `nearest_fraction_of`, `nearest_fraction_error`, `write_mixed`, `write_fraction`, `parse_fraction`, `is_terminating_decimal`, `decimal_digits_needed`, `fraction_to_decimal_text`, `write_feet_inches`). The R functions need C glue that is not written yet; a later task adds them.
+## Fractions
+
+R has no 128-bit integer. A fraction result is a named character vector `c(numerator = , denominator = )` of decimal text. The largest numerator is 2^127 - 1 and the largest denominator is 2^128 - 1. A larger value gives an R error that starts with `overflow`. A 128-bit or 64-bit input is decimal text or an exact small number. There is no `float` form, because Rust has none. The plain call comes first:
+
+```r
+best_fraction(3.141592653589793, 10)
+#> numerator denominator
+#>      "22"         "7"
+```
+
+Functions: `decimal_text_to_fraction`, `float_to_fraction_exact`, `best_fraction`, `best_fraction_exact`, `best_fraction_text`, `nearest_fraction_of` (gives `whole`, `numerator`, `denominator`, not reduced), `nearest_fraction_error`, `write_mixed`, `write_fraction`, `parse_fraction`, `is_terminating_decimal`, `decimal_digits_needed`, `fraction_to_decimal_text` (gives a list with `text` and `exact`; `rounding` is `"half-even"`, `"half-up"` or `"toward-zero"`) and `write_feet_inches`. Each has a help page with an example that the gate runs.
 
 [Source folder](https://github.com/ricemath/ricemath-numconv/tree/main/r)
 
