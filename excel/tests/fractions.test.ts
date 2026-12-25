@@ -19,7 +19,7 @@ const rows = readFileSync(new URL("../../tests/fixtures/fraction.tsv", import.me
 await test("fraction functions replay the reference rows", (): void => {
   let count = 0;
   for (const [fn, argText, error, value] of rows) {
-    const a = argText.split(";");
+    const a = (argText ?? "").split(";");
     count++;
     if (fn === "decimal_text_to_fraction") {
       assert.equal(fns.decimalTextToFraction(a[0] ?? ""), value);

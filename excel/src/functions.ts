@@ -147,10 +147,9 @@ export function writeOrdinalNumber(value: number): string {
   return call((): string => engine().f64.writeOrdinalNumber(v));
 }
 
-
 /** Text of a fraction: "22/7". */
 function fractionText(f: { num: bigint; den: bigint }): string {
-  return `${f.num}/${f.den}`;
+  return `${f.num.toString()}/${f.den.toString()}`;
 }
 
 /** A fraction as a number. The division of two integers is correct to double precision. */
@@ -384,4 +383,3 @@ export function writeFeetInches(totalInches: number, denominator: number): strin
   const d = wholeNumber(denominator, "denominator");
   return call((): string => engine().f64.writeFeetInches(totalInches, d));
 }
-
