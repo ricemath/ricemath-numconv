@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The gate prints the file, line, column and rule of each gnatcheck finding when the Ada gnatcheck step fails, and deletes an old `gnatcheck.out` before it runs.
+
 - Add the 14 fraction functions to COBOL (direct calls, copybook `RMFRAC.cpy`, replay test and coverage test).
 
 - Add the 12 missing fraction functions to MATLAB/Octave (hand-written gateway entries, generated wrappers, fixture replay and a coverage test of the C header).
