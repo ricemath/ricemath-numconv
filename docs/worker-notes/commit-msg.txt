@@ -1,0 +1,6 @@
+Ada: fix gate failures (complexity, docs tests, alire fields)
+
+Split Fraction_To_Decimal_Text so gnatcheck complexity is under 20.
+Fix the Ada docs tests marker and the alire.toml fields.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
