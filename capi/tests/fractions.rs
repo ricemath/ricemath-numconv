@@ -1,0 +1,250 @@
+//! The C exports of the fraction functions against `tests/fixtures/fraction.tsv`.
+use core::ptr::null_mut;
+use ricemath_numconv_capi::*;
+
+const TABLE: &str = include_str!("../../tests/fixtures/fraction.tsv");
+
+fn rows(function: &str) -> Vec<(Vec<&'static str>, &'static str, &'static str, &'static str)> {
+    let found: Vec<_> = TABLE
+        .lines()
+        .skip(2)
+        .filter_map(|line| {
+            let c: Vec<&str> = line.split('\t').collect();
+            (c[0] == function).then(|| (c[1].split(';').collect(), c[2], c[3], c[4]))
+        })
+        .collect();
+    assert!(!found.is_empty(), "no rows for {function}");
+    found
+}
+
+fn shown(num: RmI128, den: RmU128) -> String {
+    let n = (i128::from(num.high) << 64) | i128::from(num.low);
+    let d = (u128::from(den.high) << 64) | u128::from(den.low);
+    format!("{n}/{d}")
+}
+
+fn big(text: &str) -> (RmI128, RmU128) {
+    let (n, d) = text.split_once('/').unwrap_or((text, "1"));
+    (
+        RmI128::from(n.parse::<i128>().unwrap()),
+        RmU128::from(d.parse::<u128>().unwrap()),
+    )
+}
+
+/// Runs a call that gives a fraction and returns its text or the status.
+fn pair(call: impl FnOnce(*mut RmI128, *mut RmU128, *mut RmDetail) -> i32) -> Result<String, i32> {
+    let (mut num, mut den) = (RmI128::from(0), RmU128::from(0));
+    let mut detail = RmDetail {
+        kind: 0,
+        argument: core::ptr::null(),
+        argument_len: 0,
+        reason: core::ptr::null(),
+        reason_len: 0,
+        expected: 0,
+        found: 0,
+    };
+    match call(&raw mut num, &raw mut den, &raw mut detail) {
+        0 => Ok(shown(num, den)),
+        status => {
+            assert_eq!(detail.kind, status);
+            Err(status)
+        }
+    }
+}
+
+/// Runs a call that writes text and returns the text.
+fn words(mut call: impl FnMut(*mut u8, usize, *mut usize) -> i32) -> Result<String, i32> {
+    let mut needed = 0;
+    let status = call(null_mut(), 0, &raw mut needed);
+    if status != 0 {
+        return Err(status);
+    }
+    let mut out = vec![0; needed];
+    let status = call(out.as_mut_ptr(), out.len(), &raw mut needed);
+    assert_eq!(status, 0);
+    Ok(String::from_utf8(out).unwrap())
+}
+
+#[test]
+fn text_functions_match_fixtures() {
+    for (args, _, value, _) in rows("decimal_text_to_fraction") {
+        let t = args[0].as_bytes();
+        // SAFETY: all pointers are live and distinct.
+        let got = pair(|n, d, e| unsafe {
+            rm_numconv_decimal_text_to_fraction(t.as_ptr(), t.len(), n, d, e)
+        });
+        assert_eq!(got.as_deref(), Ok(value), "{}", args[0]);
+    }
+    for (args, error, value, _) in rows("parse_fraction") {
+        let t = args[0].as_bytes();
+        // SAFETY: all pointers are live and distinct. An empty slice has a dangling non-null pointer.
+        let got = pair(|n, d, e| unsafe { rm_numconv_parse_fraction(t.as_ptr(), t.len(), n, d, e) });
+        if error.is_empty() {
+            assert_eq!(got.as_deref(), Ok(value), "{}", args[0]);
+        } else {
+            assert_eq!(got, Err(1), "{}", args[0]);
+        }
+    }
+    for (args, _, value, _) in rows("best_fraction_text") {
+        let t = args[0].as_bytes();
+        let m: u64 = args[1].parse().unwrap();
+        // SAFETY: all pointers are live and distinct.
+        let got = pair(|n, d, e| unsafe {
+            rm_numconv_best_fraction_text(t.as_ptr(), t.len(), m, n, d, e)
+        });
+        assert_eq!(got.as_deref(), Ok(value), "{}", args[0]);
+    }
+}
+
+#[test]
+fn double_functions_match_fixtures() {
+    for (args, _, value, _) in rows("float_to_fraction_exact") {
+        let x: f64 = args[0].parse().unwrap();
+        // SAFETY: all pointers are live and distinct.
+        let got = pair(|n, d, e| unsafe { rm_numconv_float_to_fraction_exact(x, n, d, e) });
+        assert_eq!(got.as_deref(), Ok(value), "{}", args[0]);
+    }
+    for (args, _, value, _) in rows("best_fraction") {
+        let x: f64 = args[0].parse().unwrap();
+        let m: u64 = args[1].parse().unwrap();
+        // SAFETY: all pointers are live and distinct.
+        let got = pair(|n, d, e| unsafe { rm_numconv_best_fraction(x, m, n, d, e) });
+        assert_eq!(got.as_deref(), Ok(value), "{}", args[0]);
+    }
+    for (args, _, value, _) in rows("nearest_fraction_of") {
+        let x: f64 = args[0].parse().unwrap();
+        let m: u64 = args[1].parse().unwrap();
+        let (mut whole, mut num, mut den) = (RmI128::from(0), RmI128::from(0), RmU128::from(0));
+        // SAFETY: all pointers are live and distinct.
+        let status = unsafe {
+            rm_numconv_nearest_fraction_of(x, m, &raw mut whole, &raw mut num, &raw mut den, null_mut())
+        };
+        assert_eq!(status, 0);
+        let text = format!("{},{}", shown(whole, RmU128::from(1)).trim_end_matches("/1"), shown(num, den).replace('/', ","));
+        assert_eq!(text, value, "{}", args[0]);
+    }
+    for (args, _, value, _) in rows("nearest_fraction_error") {
+        let x: f64 = args[0].parse().unwrap();
+        let m: u64 = args[1].parse().unwrap();
+        let want: f64 = value.parse().unwrap();
+        let mut got = 0.0;
+        // SAFETY: all pointers are live and distinct.
+        let status = unsafe { rm_numconv_nearest_fraction_error(x, m, &raw mut got, null_mut()) };
+        assert_eq!(status, 0);
+        assert!((got - want).abs() <= 1e-15 * x.abs() + 1e-300, "{}", args[0]);
+    }
+    for (args, _, value, _) in rows("write_feet_inches") {
+        let x: f64 = args[0].parse().unwrap();
+        let m: u64 = args[1].parse().unwrap();
+        // SAFETY: all pointers are live and distinct.
+        let got = words(|o, s, n| unsafe { rm_numconv_write_feet_inches(x, m, o, s, n, null_mut()) });
+        assert_eq!(got.as_deref(), Ok(value), "{}", args[0]);
+    }
+}
+
+#[test]
+fn integer_functions_match_fixtures() {
+    for (args, _, value, _) in rows("write_mixed") {
+        let (n, d) = big(&format!("{}/{}", args[0], args[1]));
+        // SAFETY: all pointers are live and distinct.
+        let got = words(|o, s, k| unsafe { rm_numconv_write_mixed(n, d, o, s, k, null_mut()) });
+        assert_eq!(got.as_deref(), Ok(value), "{}", args[0]);
+        // SAFETY: all pointers are live and distinct.
+        let plain = words(|o, s, k| unsafe { rm_numconv_write_fraction(n, d, o, s, k, null_mut()) });
+        assert_eq!(plain.unwrap(), shown(n, d));
+    }
+    for (args, _, value, _) in rows("is_terminating_decimal") {
+        let (_, d) = big(args[0]);
+        let mut out = 9;
+        // SAFETY: all pointers are live and distinct.
+        let status = unsafe { rm_numconv_is_terminating_decimal(d, &raw mut out, null_mut()) };
+        assert_eq!((status, out == 1), (0, value == "true"), "{}", args[0]);
+    }
+    for (args, _, value, _) in rows("decimal_digits_needed") {
+        let (_, d) = big(args[0]);
+        let mut out = 0;
+        // SAFETY: all pointers are live and distinct.
+        let status = unsafe { rm_numconv_decimal_digits_needed(d, &raw mut out, null_mut()) };
+        assert_eq!((status, out.to_string().as_str()), (0, value), "{}", args[0]);
+    }
+    for (args, _, value, scale) in rows("fraction_to_decimal_text") {
+        let (n, d) = big(&format!("{}/{}", args[0], args[1]));
+        let digits: u32 = args[2].parse().unwrap();
+        let mode = match args[3] {
+            "half-even" => 0,
+            "half-up" => 1,
+            _ => 2,
+        };
+        let mut exact = 9;
+        // SAFETY: all pointers are live and distinct.
+        let got = words(|o, s, k| unsafe {
+            rm_numconv_fraction_to_decimal_text(n, d, digits, mode, o, s, k, &raw mut exact, null_mut())
+        });
+        assert_eq!(got.as_deref(), Ok(value), "{args:?}");
+        assert_eq!(exact == 1, scale == "exact", "{args:?}");
+    }
+    for (args, _, _, _) in rows("best_fraction").into_iter().take(20) {
+        let x: f64 = args[0].parse().unwrap();
+        let m: u64 = args[1].parse().unwrap();
+        // SAFETY: all pointers are live and distinct.
+        let exact = pair(|n, d, e| unsafe { rm_numconv_float_to_fraction_exact(x, n, d, e) });
+        let (n, d) = big(&exact.unwrap());
+        // SAFETY: all pointers are live and distinct.
+        let best = pair(|a, b, e| unsafe { rm_numconv_best_fraction_exact(n, d, m, a, b, e) });
+        // SAFETY: all pointers are live and distinct.
+        let direct = pair(|a, b, e| unsafe { rm_numconv_best_fraction(x, m, a, b, e) });
+        assert_eq!(best, direct, "{}", args[0]);
+    }
+}
+
+#[test]
+fn invalid_input_gives_status_and_detail() {
+    let t = b"1/0";
+    // SAFETY: all pointers are live and distinct.
+    let got = pair(|n, d, e| unsafe { rm_numconv_parse_fraction(t.as_ptr(), t.len(), n, d, e) });
+    assert_eq!(got, Err(1));
+    // SAFETY: all pointers are live and distinct.
+    let got = pair(|n, d, e| unsafe { rm_numconv_best_fraction(f64::NAN, 10, n, d, e) });
+    assert_eq!(got, Err(1));
+    let bad = [0xff_u8, 0xfe];
+    // SAFETY: all pointers are live and distinct.
+    let got = pair(|n, d, e| unsafe {
+        rm_numconv_decimal_text_to_fraction(bad.as_ptr(), bad.len(), n, d, e)
+    });
+    assert_eq!(got, Err(1));
+    // SAFETY: a null output pointer is reported, not written.
+    let status = unsafe {
+        rm_numconv_float_to_fraction_exact(0.5, null_mut(), null_mut(), null_mut())
+    };
+    assert_eq!(status, 4);
+    let mut needed = 0;
+    let mut exact = 0;
+    // SAFETY: all pointers are live and distinct.
+    let status = unsafe {
+        rm_numconv_fraction_to_decimal_text(
+            RmI128::from(1),
+            RmU128::from(3),
+            2,
+            7,
+            null_mut(),
+            0,
+            &raw mut needed,
+            &raw mut exact,
+            null_mut(),
+        )
+    };
+    assert_eq!(status, 1);
+    let mut small = [0_u8; 2];
+    // SAFETY: all pointers are live and distinct.
+    let status = unsafe {
+        rm_numconv_write_mixed(
+            RmI128::from(3473),
+            RmU128::from(26),
+            small.as_mut_ptr(),
+            small.len(),
+            &raw mut needed,
+            null_mut(),
+        )
+    };
+    assert_eq!(status, 2);
+}
