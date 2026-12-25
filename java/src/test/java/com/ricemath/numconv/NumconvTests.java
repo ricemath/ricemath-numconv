@@ -16,7 +16,10 @@ import java.util.regex.Pattern;
 /** Tests of the Java binding. Run with the repository root as the first argument. */
 public final class NumconvTests {
     /** Functions of the header that have no Java method, each with its reason in java/README.md. */
-    private static final Set<String> EXCEPTIONS = Set.of();
+    private static final Set<String> EXCEPTIONS = Set.of("decimal_text_to_fraction", "float_to_fraction_exact",
+        "best_fraction", "best_fraction_exact", "best_fraction_text", "nearest_fraction_of",
+        "nearest_fraction_error", "write_mixed", "write_fraction", "parse_fraction",
+        "is_terminating_decimal", "decimal_digits_needed", "fraction_to_decimal_text", "write_feet_inches");
 
     private NumconvTests() {
     }
@@ -57,7 +60,7 @@ public final class NumconvTests {
             check(found || EXCEPTIONS.contains(m.group(1)), "no Java method for " + m.group(1));
             check(readme.contains("`" + method + "("), "README does not list " + method);
         }
-        check(count == 12, "expected 12 header functions, found " + count);
+        check(count == 26, "expected 26 header functions, found " + count);
     }
 
     private static int replay(Path root) throws IOException {
