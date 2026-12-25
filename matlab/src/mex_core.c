@@ -522,7 +522,7 @@ static mxArray *text_128(uint64_t high, uint64_t low, int is_signed)
 
 static mxArray *fraction_result(RmI128 num, RmU128 den)
 {
-    static const char *const fields[] = {"num", "den"};
+    static const char *fields[] = {"num", "den"};
     mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
     mxSetField(result, 0, "num", text_128((uint64_t)num.high, num.low, 1));
     mxSetField(result, 0, "den", text_128(den.high, den.low, 0));
@@ -604,7 +604,7 @@ static mxArray *sp_best_exact(const char *name, const mxArray *const *args)
 
 static mxArray *sp_nearest_of(const char *name, const mxArray *const *args)
 {
-    static const char *const fields[] = {"whole", "num", "den"};
+    static const char *fields[] = {"whole", "num", "den"};
     RmI128 whole = {0, 0};
     RmI128 num = {0, 0};
     RmU128 den = {0, 0};
@@ -654,7 +654,7 @@ static mxArray *sp_digits_needed(const char *name, const mxArray *const *args)
 
 static mxArray *sp_decimal_of_fraction(const char *name, const mxArray *const *args)
 {
-    static const char *const fields[] = {"text", "exact"};
+    static const char *fields[] = {"text", "exact"};
     RmDetail detail;
     size_t needed = 0;
     uint8_t exact = 0;
