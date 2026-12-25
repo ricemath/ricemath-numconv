@@ -1,2 +1,0 @@
-- Lint finding RUF100: removed unused noqa E402 on build_backend import in python/tests/test_package.py. Licence/README/test changes were already committed. Next: ruff + pytest.
-- Module import needs the bundled C library (not built here): licence test could not run. Committed lint fix. Stopping.
