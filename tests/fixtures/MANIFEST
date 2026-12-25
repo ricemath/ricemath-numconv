@@ -1,3 +1,5 @@
 # sha256, data rows, file
 a2966ae0add7bc48aa552d9a1a2046150bd6349e227fd5e687402a36cb1c1a76 4641 tests/fixtures/values.tsv
 477cb65f40f967ae0088cd142e36ad465588af323587ae739c8887adaf23e730 0 tools/oracle/gen_fixtures.py
+6943bb37391ed4359765bc691cae2aa5bb3ea0f3dec09370171e30bd22ff0940 1137 tests/fixtures/fraction.tsv
+340ec70d6828f934f29abf7b52082baf20cdca012434e44aa854ba6742e3bae7 0 tools/oracle/gen_fraction.py
