@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add `tools/check_language_functions.py` (with `--self-test`, run by the gate) and `docs/language-coverage.md`: the gate fails when a language folder lacks a function of the C header.
+
 - Add the 14 fraction functions to COBOL (direct calls, copybook `RMFRAC.cpy`, replay test and coverage test).
 
 - Add the 12 missing fraction functions to MATLAB/Octave (hand-written gateway entries, generated wrappers, fixture replay and a coverage test of the C header).
