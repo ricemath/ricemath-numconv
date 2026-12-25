@@ -399,7 +399,12 @@ public final class Numconv {
         return parse("parse_balanced_ternary", text, null);
     }
 
-    /** A fraction in lowest terms. The numerator fits 127 bits and the denominator fits 128 bits. */
+    /**
+     * A fraction in lowest terms. The numerator fits 127 bits and the denominator fits 128 bits.
+     *
+     * @param numerator the signed numerator
+     * @param denominator the denominator, 1 or more
+     */
     public record Fraction(BigInteger numerator, BigInteger denominator) {
     }
 
@@ -413,11 +418,22 @@ public final class Numconv {
         TOWARD_ZERO
     }
 
-    /** The parts of {@link #nearestFractionOf}: not reduced, with the sign of the value on the numerator. */
+    /**
+     * The parts of {@link #nearestFractionOf}: not reduced, with the sign of the value on the numerator.
+     *
+     * @param whole the whole part
+     * @param numerator the numerator
+     * @param denominator the denominator
+     */
     public record Parts(BigInteger whole, BigInteger numerator, BigInteger denominator) {
     }
 
-    /** Result of {@link #fractionToDecimalText}: the text, and whether no digit was lost. */
+    /**
+     * Result of {@link #fractionToDecimalText}: the text, and whether no digit was lost.
+     *
+     * @param text the decimal text
+     * @param exact true when no digit was lost
+     */
     public record DecimalText(String text, boolean exact) {
     }
 
