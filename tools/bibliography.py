@@ -90,7 +90,7 @@ def ref_words(works: dict, ref: dict) -> str:
     """Do the step named ref words."""
     title = work_title(works, ref.get("work", ""))
     locator = ref.get("locator", "missing")
-    return f"{title} (locator: {locator}; {READ_WORDS.get(ref.get('read'), '?')})"
+    return f"{title} (locator: {locator}; {READ_WORDS.get(str(ref.get('read')), '?')})"
 
 
 class Register:

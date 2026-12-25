@@ -43,15 +43,17 @@ SPEC_TEXT = (
 
 def build(root: Path, over: dict[str, str]) -> None:
     """Write the sample files; `over` replaces some of them."""
-    files = {
-        "src/m.rs": SRC,
-        "docs/bibliography/works.toml": WORKS,
-        FUNC_FILE: FUNCS,
-        "docs/methods/m.md": METHODS,
-        GAP_FILE: "",
-        FIRST_FILE: "",
-        **over,
-    }
+    files = (
+        {
+            "src/m.rs": SRC,
+            "docs/bibliography/works.toml": WORKS,
+            FUNC_FILE: FUNCS,
+            "docs/methods/m.md": METHODS,
+            GAP_FILE: "",
+            FIRST_FILE: "",
+        }
+        | over
+    )
     for rel, text in files.items():
         path = root / rel
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -147,7 +149,7 @@ class SampleTests(unittest.TestCase):
     def test_spec_citation_may_not_claim_more_than_register(self) -> None:
         """Given a spec citation that says direct while the register says none, then it fails."""
         over = {FUNC_FILE: UNREAD, GAP_FILE: "beta\twhy\n", FIRST_FILE: "beta\n"}
-        self.made({**over, "spec/s.yaml": SPEC_TEXT})
+        self.made(over | {"spec/s.yaml": SPEC_TEXT})
         self.fails("the register says less")
 
 
