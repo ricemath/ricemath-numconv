@@ -123,9 +123,14 @@ end
 %! end
 
 %!test
-%! % the bound functions with no fixture row: the test fails when this list changes
+%! % the bound functions with no row in the results file (the fraction ones are replayed
+%! % from tests/fixtures/fraction.tsv by test_fractions): the test fails when this list changes
 %! listed = sort({'parse_radix', 'parse_negative_radix', 'parse_balanced_ternary', ...
-%!                'write_mixed', 'write_fraction'});
+%!                'write_mixed', 'write_fraction', ...
+%!                'decimal_text_to_fraction', 'float_to_fraction_exact', 'best_fraction', ...
+%!                'best_fraction_exact', 'best_fraction_text', 'nearest_fraction_of', ...
+%!                'nearest_fraction_error', 'parse_fraction', 'is_terminating_decimal', ...
+%!                'decimal_digits_needed', 'fraction_to_decimal_text', 'write_feet_inches'});
 %! files = dir(fullfile(fileparts(which('ricemath.numconv.parse_radix')), '*.m'));
 %! names = strrep({files.name}, '.m', '');
 %! names = names(~strcmp(names, 'version'));

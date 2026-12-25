@@ -12,12 +12,15 @@ case "$(cobc --version | head -n 1)" in
 esac
 # cobc calls the C compiler named by COB_CC. Use the system one: another gcc on PATH can lack gmp.h.
 if [ -z "${COB_CC:-}" ] && [ -x /usr/bin/gcc ]; then export COB_CC=/usr/bin/gcc; fi
-for prog in tests/replay examples/roman; do
+for prog in tests/replay tests/fractions examples/roman; do
   cobc -x -free -fstatic-call -Wall -I "$ROOT/cobol/copy" -L "$ROOT/target/release" -l ricemath_numconv_capi \
     -o "$OUT/$(basename "$prog")" "$ROOT/cobol/$prog.cob"
 done
 export LD_LIBRARY_PATH="$ROOT/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export NUMCONV_ROOT="$ROOT"
 "$OUT/replay"
+"$OUT/fractions"
+bash "$ROOT/cobol/tests/coverage.sh"
+bash "$ROOT/cobol/tests/coverage_selftest.sh"
 "$OUT/roman" > "$OUT/roman.out"
 cat "$OUT/roman.out"

@@ -1,0 +1,22 @@
+*> Fields for the fraction functions. A fraction is a signed 128-bit
+*> numerator (RmI128) and an unsigned 128-bit denominator (RmU128).
+*> A double is USAGE FLOAT-LONG and goes BY VALUE; the largest
+*> denominator is BINARY-DOUBLE UNSIGNED.
+       01  RM-FRACTION-ROUNDING.
+           05  RM-ROUND-HALF-EVEN    BINARY-LONG UNSIGNED VALUE 0.
+           05  RM-ROUND-HALF-UP      BINARY-LONG UNSIGNED VALUE 1.
+           05  RM-ROUND-TOWARD-ZERO  BINARY-LONG UNSIGNED VALUE 2.
+       01  RM-FRACTION.
+           05  RM-FRACTION-NUM.
+               10  RM-FRACTION-NUM-HIGH  BINARY-DOUBLE SIGNED.
+               10  RM-FRACTION-NUM-LOW   BINARY-DOUBLE UNSIGNED.
+           05  RM-FRACTION-DEN.
+               10  RM-FRACTION-DEN-HIGH  BINARY-DOUBLE UNSIGNED.
+               10  RM-FRACTION-DEN-LOW   BINARY-DOUBLE UNSIGNED.
+       01  RM-FRACTION-WHOLE.
+           05  RM-WHOLE-HIGH         BINARY-DOUBLE SIGNED.
+           05  RM-WHOLE-LOW          BINARY-DOUBLE UNSIGNED.
+       01  RM-FRACTION-DOUBLE        USAGE FLOAT-LONG.
+       01  RM-FRACTION-LIMIT         BINARY-DOUBLE UNSIGNED.
+       01  RM-FRACTION-FLAG          BINARY-CHAR UNSIGNED.
+       01  RM-FRACTION-COUNT         BINARY-LONG UNSIGNED.
