@@ -475,4 +475,21 @@ Fraction(22, 7)
 - **Perl** (`Math::RiceMath::Numconv::Fraction`): the same names. A fraction is a hash ref `{ num => '...', den => '...' }` of decimal strings. Text is UTF-8. The Perl tests need `FFI::Platypus`.
 - **MATLAB and Octave** (`ricemath.numconv`): `write_mixed` and `write_fraction` only. The other 12 functions return a fraction, a tuple or a double, and the generator of the MEX gateway binds only functions with text or one whole-number result. They are not offered there yet.
 
-The Excel XLL has all the functions as text results. Wasm does not have them yet. COBOL has no folder in this repository.
+The Excel XLL has all the functions as text results. COBOL has no folder in this repository.
+
+### Fractions in Go, Ada, JavaScript and the Excel add-in
+
+These four languages have the 14 fraction functions now. Each is a port or a wrapper of the Rust functions of `docs/expansion/fractions-and-mixed-numbers-rs.md`. Each returns the same result as Rust for the reference file `tests/fixtures/fraction.tsv`. A bad input gives that language's error, as for the other functions.
+
+- **Go** (`go/fraction.go`): `DecimalTextToFraction`, `FloatToFractionExact`, `BestFraction`, `BestFractionExact`, `BestFractionText`, `NearestFractionOf`, `NearestFractionError`, `WriteMixed`, `WriteFraction`, `ParseFraction`, `IsTerminatingDecimal`, `DecimalDigitsNeeded`, `FractionToDecimalText`, `WriteFeetInches`. A fraction is `Fraction{Num, Den *big.Int}`; `NearestFractionOf` gives `Mixed{Whole, Num, Den}`. Rounding is `HalfEven`, `HalfUp` or `TowardZero`. A 128-bit value that does not fit gives `ErrOverflow`; a bad argument gives `ErrInvalidInput`. Text is returned as a Go string, so no buffer error exists.
+- **Ada** (`Ricemath_Numconv.Fraction`): the same names with underscores, for example `Best_Fraction`. A fraction is `Fraction_Value (Num : Int128; Den : U128)`. Results are values: `Fraction_Result`, `Mixed_Result` and `Decimal_Result` hold `Ok` or an `Error`. Writers fill a caller buffer and give `Length` when it is too short. A tie or a bad value is handled as in Rust.
+- **JavaScript and WebAssembly** (`wasm/js`): `decimalTextToFraction`, `floatToFractionExact`, `bestFraction`, `bestFractionExact`, `bestFractionText`, `nearestFractionOf`, `nearestFractionError`, `writeMixed`, `writeFraction`, `parseFraction`, `isTerminatingDecimal`, `decimalDigitsNeeded`, `fractionToDecimalText`, `writeFeetInches`. A numerator and a denominator are `BigInt` (`{ num, den }`); a limit or a denominator argument is a `BigInt` or a safe integer from 1 to 2^64 - 1. `fractionToDecimalText` gives `{ text, exact }`. Errors are `NumconvError`.
+- **Excel add-in** (namespace `NUMCONV`): the functions give text such as `2 5/16`, and a second function gives the number. `BEST_FRACTION` gives `22/7`, `BEST_FRACTION_MIXED` gives `3 1/7`, `BEST_FRACTION_VALUE` gives the number. The other functions are `DECIMAL_TEXT_TO_FRACTION`, `FLOAT_TO_FRACTION_EXACT`, `BEST_FRACTION_EXACT`, `BEST_FRACTION_TEXT`, `NEAREST_FRACTION_OF`, `NEAREST_FRACTION_ERROR`, `WRITE_MIXED`, `WRITE_FRACTION`, `PARSE_FRACTION`, `PARSE_FRACTION_VALUE`, `IS_TERMINATING_DECIMAL`, `DECIMAL_DIGITS_NEEDED`, `FRACTION_TO_DECIMAL_TEXT` and `WRITE_FEET_INCHES`. An Excel number is a double, so a whole-number argument is at most 2^53. `FRACTION_TO_DECIMAL_TEXT` gives the text only; it does not give the `exact` flag, because a cell holds one value. `NEAREST_FRACTION_OF` gives one mixed number as text, not the three parts, for the same reason. A bad input gives `#NUM!`.
+
+Example (the Go gate runs it as `ExampleBestFraction`):
+
+```go
+f, _ := numconv.BestFraction(math.Pi, 10)
+fmt.Printf("%s/%s\n", f.Num, f.Den) // 22/7
+```
+

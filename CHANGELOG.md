@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add the fraction functions to Go, Ada, JavaScript (wasm) and the Excel add-in.
+
 - Add the fraction functions to C#, Java, Perl, R, Fortran, the Excel XLL and MATLAB/Octave (the two writers); wasm follows.
 
 - Add the fraction functions to the C library and to Python (`fractions.Fraction`).

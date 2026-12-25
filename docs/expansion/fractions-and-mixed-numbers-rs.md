@@ -48,4 +48,4 @@ All integer functions are exact: 1137 fixture rows agree with the reference, wit
 
 - Repeating decimals: rejected by the owner on 2026-10-19.
 - Versions with uncertainty (`_u`, `_propagate`) and `_f32`: the crate has none of them for any function, and a fraction of exact integers has no first-order uncertainty rule that is useful.
-- C API and Python: done (see "Fractions in other languages" in `docs/pages/functions.md`). C#, Java, Perl, R, Fortran: done. MATLAB and Octave: `write_mixed` and `write_fraction` only. The Excel XLL: done (text results). Wasm: a later task.
+- C API and Python: done (see "Fractions in other languages" in `docs/pages/functions.md`). C#, Java, Perl, R, Fortran: done. MATLAB and Octave: `write_mixed` and `write_fraction` only. The Excel XLL: done (text results). Go, Ada, JavaScript (wasm) and the Excel add-in: done (see "Fractions in Go, Ada, JavaScript and the Excel add-in" in `docs/pages/functions.md`). The wasm and Excel tests need the wasm32 target, which the gate skips when it is missing.
