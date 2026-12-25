@@ -131,6 +131,13 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "validation report is made again and matches docs/validation-report.json"
+cargo run --offline --locked $J --quiet --example validation_report target/validation-report.json
+cmp docs/validation-report.json target/validation-report.json
+
+step "spec files cover every public function"
+python3 -I tools/check_specs.py
+
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
 
@@ -213,7 +220,12 @@ fi
 if have_go "Go lint"; then
   step "Go: staticcheck and golangci-lint"
   if have staticcheck; then (cd go && staticcheck ./...); fi
-  if have golangci-lint; then (cd go && golangci-lint run ./...); fi
+  if have golangci-lint; then
+    # The cache lives in the build output, so a host whose home cache is not writable still lints.
+    export GOLANGCI_LINT_CACHE="${GOLANGCI_LINT_CACHE:-$PWD/target/golangci-lint-cache}"
+    mkdir -p "$GOLANGCI_LINT_CACHE"
+    (cd go && golangci-lint run ./...)
+  fi
 fi
 
 if have_go "Go tests"; then

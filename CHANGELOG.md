@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- Add the fraction functions to Go, Ada, JavaScript (wasm) and the Excel add-in.
+
+- Add the fraction functions to C#, Java, Perl, R, Fortran, the Excel XLL and MATLAB/Octave (the two writers); wasm follows.
+
+- Add the fraction functions to the C library and to Python (`fractions.Fraction`).
+
+- Add `fraction`: decimals to exact fractions and back, the best fraction with a limited denominator, mixed numbers, tape-measure feet and inches.
+
+- The wheel and release workflows call `platform-wheels.yml` and `platform-tests.yml` of this repository, not workflows of another repository.
+
+- Add `spec/*.yaml` (one file for each public function), `tools/check_specs.py`, `examples/validation_report.rs` and `docs/validation-report.json`; the gate makes the report again and compares it.
+
 - Add the COBOL binding in `cobol/`: copybooks and `CALL` of all 12 C functions for GnuCOBOL 3 or later, a fixture replay test and a user page.
 
 ## 0.1.0 - 2026-12-24

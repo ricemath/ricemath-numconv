@@ -5,12 +5,19 @@
 #![forbid(unsafe_code)]
 
 mod error;
+pub mod fraction;
 pub mod parse;
 pub mod radix;
 pub mod roman;
 pub mod words;
 
 pub use error::Error;
+pub use fraction::{
+    Rounding, best_fraction, best_fraction_exact, best_fraction_text, decimal_digits_needed,
+    decimal_text_to_fraction, float_to_fraction_exact, fraction_to_decimal_text,
+    is_terminating_decimal, nearest_fraction_error, nearest_fraction_of, parse_fraction,
+    write_feet_inches, write_fraction, write_mixed,
+};
 pub use parse::parse_cardinal;
 pub use radix::{
     parse_balanced_ternary, parse_negative_radix, parse_radix, write_balanced_ternary,

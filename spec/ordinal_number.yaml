@@ -1,0 +1,32 @@
+name: ordinal_number
+module: src/words.rs
+status: implemented
+functions:
+  - write_ordinal_number
+signatures: |
+  pub fn write_ordinal_number(value: u128, out: &mut [u8]) -> Result<&str, Error>
+summary: "Writes any u128 position as digits with a short ending, such as 21st or 112th."
+fixture: "tests/fixtures/values.tsv function=ordinal_number"
+formula: "Values ending in 11, 12 or 13 use th. Otherwise the last digit selects st, nd, rd or th."
+range_note: "Every u128 is valid. A short buffer gives Length and leaves the buffer unchanged."
+citations:
+  - source: "PROVENANCE.md: rules as commonly known, no upstream text"
+    locator: "missing"
+    read: none
+  - source: "Ordinal indicator https://en.wikipedia.org/wiki/Ordinal_indicator"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "139 fixture rows of ordinal_number (every_word_fixture_agrees)"
+    test: tests/words.rs
+  - route: P
+    what: "full width values have clean spacing (full_width_values_have_clean_spacing)"
+    test: tests/words.rs
+  - route: P
+    what: "a short buffer gives Length and stays unchanged (short_buffers_name_out_and_stay_unchanged)"
+    test: tests/words.rs
+types:
+  - "u128"
+  - "&mut [u8]"
+  - "Error"

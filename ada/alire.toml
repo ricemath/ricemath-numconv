@@ -1,7 +1,11 @@
 name = "ricemath_numconv"
 description = "Roman numerals, English words and digits in any base"
+long-description = "Convert whole numbers to Roman numerals, English words and digits in any base, and back. Also fractions, best fractions and mixed numbers. Exact integer maths, no heap, errors as values."
 version = "0.1.0"
 licenses = "MIT OR Apache-2.0"
+website = "https://ricemath.com"
+authors = ["Kevin J. Rice"]
 project-files = ["ricemath_numconv.gpr"]
-maintainers = ["ricemath"]
-maintainers-logins = ["ricemath"]
+maintainers = ["Kevin J. Rice <info@ricemath.com>"]
+maintainers-logins = ["justanyone"]
+tags = ["numbers", "roman", "words", "radix", "fractions"]

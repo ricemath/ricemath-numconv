@@ -182,6 +182,68 @@ Printed output:
 
 **Method:** The C library writes the digits and adds st, nd, rd or th.
 
+### `write_mixed`
+
+**In plain words:** Writes a fraction as a mixed number such as 133 15/26.
+
+**Call:** `text = ricemath.numconv.write_mixed(num, den)`. Use `[text, err] = ...` for the two-output form.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `num` | double or text | none | The numerator. | Whole number, up to 2^127 - 1 in magnitude. Double up to 2^53, or decimal digit text. |
+| `den` | double or text | none | The denominator. | Whole number from 1 to 2^128 - 1. Double up to 2^53, or decimal digit text. |
+
+**Result:** A char row vector. In the two-output form the result is `[]` when the call fails.
+
+**Errors:** `ricemath:numconv:invalid`. Cause: the denominator is zero. Fix: use a denominator of 1 or more. See Errors.
+
+**Example:**
+
+```matlab
+ricemath.numconv.write_mixed(133, 26)
+```
+
+Printed output:
+
+```text
+5 3/26
+```
+
+**Method:** The C library reduces the fraction and writes it.
+
+### `write_fraction`
+
+**In plain words:** Writes a fraction such as 37/16.
+
+**Call:** `text = ricemath.numconv.write_fraction(num, den)`. Use `[text, err] = ...` for the two-output form.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `num` | double or text | none | The numerator. | Whole number, up to 2^127 - 1 in magnitude. Double up to 2^53, or decimal digit text. |
+| `den` | double or text | none | The denominator. | Whole number from 1 to 2^128 - 1. Double up to 2^53, or decimal digit text. |
+
+**Result:** A char row vector. In the two-output form the result is `[]` when the call fails.
+
+**Errors:** `ricemath:numconv:invalid`. Cause: the denominator is zero. Fix: use a denominator of 1 or more. See Errors.
+
+**Example:**
+
+```matlab
+ricemath.numconv.write_fraction(37, 16)
+```
+
+Printed output:
+
+```text
+37/16
+```
+
+**Method:** The C library reduces the fraction and writes it.
+
 ### `write_radix`
 
 **In plain words:** Calls `rm_numconv_write_radix` of the C library.
@@ -515,3 +577,7 @@ error: status 1, kind invalid, argument text
 [https://justanyone.com](https://justanyone.com)
 
 <!-- user-page -->
+
+## Functions that MATLAB and Octave do not have
+
+The other 12 fraction functions (`decimal_text_to_fraction`, `float_to_fraction_exact`, `best_fraction`, `best_fraction_exact`, `best_fraction_text`, `nearest_fraction_of`, `nearest_fraction_error`, `parse_fraction`, `is_terminating_decimal`, `decimal_digits_needed`, `fraction_to_decimal_text`, `write_feet_inches`) are not offered. Reason: the MEX gateway generator binds only a writer with whole-number or double inputs and a parser with one scalar result. These functions return a fraction (two values), a flag, a double or two results. A later task adds those shapes.

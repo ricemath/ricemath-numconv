@@ -6,7 +6,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -15,9 +14,6 @@ import java.util.regex.Pattern;
 
 /** Tests of the Java binding. Run with the repository root as the first argument. */
 public final class NumconvTests {
-    /** Functions of the header that have no Java method, each with its reason in java/README.md. */
-    private static final Set<String> EXCEPTIONS = Set.of();
-
     private NumconvTests() {
     }
 
@@ -54,10 +50,10 @@ public final class NumconvTests {
             for (var candidate : Numconv.class.getDeclaredMethods()) {
                 found |= candidate.getName().equals(method) && java.lang.reflect.Modifier.isPublic(candidate.getModifiers());
             }
-            check(found || EXCEPTIONS.contains(m.group(1)), "no Java method for " + m.group(1));
+            check(found, "no Java method for " + m.group(1));
             check(readme.contains("`" + method + "("), "README does not list " + method);
         }
-        check(count == 12, "expected 12 header functions, found " + count);
+        check(count == 26, "expected 26 header functions, found " + count);
     }
 
     private static int replay(Path root) throws IOException {
@@ -122,6 +118,98 @@ public final class NumconvTests {
         return count;
     }
 
+    private static boolean same(Numconv.Fraction got, String text) {
+        String[] p = text.split("/");
+        return got.numerator().equals(new BigInteger(p[0])) && got.denominator().equals(new BigInteger(p[1]));
+    }
+
+    private static long u64(String text) {
+        return Long.parseUnsignedLong(text);
+    }
+
+    /** Given the fraction rows, when each function runs, then it agrees with the oracle. */
+    static int fractionReplay(Path root) throws IOException {
+        List<String> lines = Files.readAllLines(root.resolve("tests/fixtures/fraction.tsv"));
+        int count = 0;
+        for (String line : lines.subList(2, lines.size())) {
+            String[] f = line.split("\t", -1);
+            String[] a = f[1].split(";", -1);
+            String value = f[3];
+            count++;
+            switch (f[0]) {
+                case "decimal_text_to_fraction" -> check(same(Numconv.decimalTextToFraction(f[1]), value), line);
+                case "float_to_fraction_exact" ->
+                    check(same(Numconv.floatToFractionExact(Double.parseDouble(f[1])), value), line);
+                case "best_fraction" -> {
+                    double x = Double.parseDouble(a[0]);
+                    Numconv.Fraction got = Numconv.bestFraction(x, u64(a[1]));
+                    boolean any = false;
+                    for (String v : value.split("\\|")) {
+                        any |= same(got, v);
+                    }
+                    check(any, line);
+                    Numconv.Fraction exact = Numconv.floatToFractionExact(x);
+                    check(Numconv.bestFractionExact(exact.numerator(), exact.denominator(), u64(a[1])).equals(got),
+                        "exact " + line);
+                }
+                case "best_fraction_text" -> check(same(Numconv.bestFractionText(a[0], u64(a[1])), value), line);
+                case "nearest_fraction_of" -> {
+                    Numconv.Parts p = Numconv.nearestFractionOf(Double.parseDouble(a[0]), u64(a[1]));
+                    check((p.whole() + "," + p.numerator() + "," + p.denominator()).equals(value), line);
+                }
+                case "nearest_fraction_error" -> {
+                    double x = Double.parseDouble(a[0]);
+                    double got = Numconv.nearestFractionError(x, u64(a[1]));
+                    check(Math.abs(got - Double.parseDouble(value)) <= 1e-15 * Math.abs(x) + 1e-300, line);
+                }
+                case "write_feet_inches" ->
+                    check(Numconv.writeFeetInches(Double.parseDouble(a[0]), u64(a[1])).equals(value), line);
+                case "write_mixed" -> {
+                    BigInteger n = new BigInteger(a[0]);
+                    BigInteger d = new BigInteger(a[1]);
+                    check(Numconv.writeMixed(n, d).equals(value), line);
+                    Numconv.Fraction back = Numconv.parseFraction(Numconv.writeFraction(n, d));
+                    check(back.numerator().multiply(d).equals(n.multiply(back.denominator())), "round trip " + line);
+                }
+                case "parse_fraction" -> {
+                    if (f[2].isEmpty()) {
+                        check(same(Numconv.parseFraction(f[1]), value), line);
+                    } else {
+                        check(rejected(() -> Numconv.parseFraction(f[1])).kind() == ErrorKind.INVALID, line);
+                    }
+                }
+                case "is_terminating_decimal" ->
+                    check(Numconv.isTerminatingDecimal(new BigInteger(f[1])) == value.equals("true"), line);
+                case "decimal_digits_needed" ->
+                    check(Numconv.decimalDigitsNeeded(new BigInteger(f[1])) == Long.parseLong(value), line);
+                case "fraction_to_decimal_text" -> {
+                    Numconv.Rounding mode = switch (a[3]) {
+                        case "half-even" -> Numconv.Rounding.HALF_EVEN;
+                        case "half-up" -> Numconv.Rounding.HALF_UP;
+                        default -> Numconv.Rounding.TOWARD_ZERO;
+                    };
+                    Numconv.DecimalText got = Numconv.fractionToDecimalText(new BigInteger(a[0]),
+                        new BigInteger(a[1]), Integer.parseInt(a[2]), mode);
+                    check(got.text().equals(value) && got.exact() == f[4].equals("exact"), line);
+                }
+                default -> throw new AssertionError("unknown fraction function " + f[0]);
+            }
+        }
+        check(count > 1000, "too few fraction fixtures: " + count);
+        return count;
+    }
+
+    /** Given invalid fraction input, when called, then the exception names kind and fields. */
+    static void fractionErrors() {
+        NumconvException e = rejected(() -> Numconv.parseFraction("1/0"));
+        check(e.kind() == ErrorKind.INVALID && !e.argument().isEmpty() && !e.reason().isEmpty(), "1/0: " + e);
+        rejected(() -> Numconv.bestFraction(Double.NaN, 10));
+        rejected(() -> Numconv.bestFraction(1.5, 0));
+        rejected(() -> Numconv.decimalDigitsNeeded(BigInteger.valueOf(3)));
+        e = rejected(() -> Numconv.writeMixed(BigInteger.ONE.shiftLeft(127), BigInteger.ONE));
+        check(e.kind() == ErrorKind.OVERFLOW, "mixed overflow: " + e);
+    }
+
     private static NumconvException rejected(Runnable call) {
         try {
             call.run();
@@ -178,7 +266,9 @@ public final class NumconvTests {
         coverage(root);
         System.out.println("coverage ok");
         System.out.println("replay ok: " + replay(root));
+        System.out.println("fraction replay ok: " + fractionReplay(root));
         errors();
+        fractionErrors();
         System.out.println("errors ok");
         threads(root);
         System.out.println("threads ok");

@@ -43,6 +43,20 @@ export class NumconvError extends Error {
  * @property {(...args: (number | bigint)[]) => number} numconv_parse_radix
  * @property {(...args: (number | bigint)[]) => number} numconv_parse_negative_radix
  * @property {(...args: (number | bigint)[]) => number} numconv_parse_balanced_ternary
+ * @property {(...args: (number | bigint)[]) => number} numconv_decimal_text_to_fraction
+ * @property {(...args: (number | bigint)[]) => number} numconv_float_to_fraction_exact
+ * @property {(...args: (number | bigint)[]) => number} numconv_best_fraction
+ * @property {(...args: (number | bigint)[]) => number} numconv_best_fraction_exact
+ * @property {(...args: (number | bigint)[]) => number} numconv_best_fraction_text
+ * @property {(...args: (number | bigint)[]) => number} numconv_nearest_fraction_of
+ * @property {(...args: (number | bigint)[]) => number} numconv_nearest_fraction_error
+ * @property {(...args: (number | bigint)[]) => number} numconv_write_mixed
+ * @property {(...args: (number | bigint)[]) => number} numconv_write_fraction
+ * @property {(...args: (number | bigint)[]) => number} numconv_parse_fraction
+ * @property {(...args: (number | bigint)[]) => number} numconv_is_terminating_decimal
+ * @property {(...args: (number | bigint)[]) => number} numconv_decimal_digits_needed
+ * @property {(...args: (number | bigint)[]) => number} numconv_fraction_to_decimal_text
+ * @property {(...args: (number | bigint)[]) => number} numconv_write_feet_inches
  */
 
 /** @type {Exports | null} */
@@ -326,4 +340,231 @@ export function parseNegativeRadix(value, base) {
 export function parseBalancedTernary(value) {
   const w = ready();
   return i128(w, w.numconv_parse_balanced_ternary(putText(w, value)));
+}
+
+/**
+ * @param {unknown} value
+ * @param {string} name
+ * @returns {bigint}
+ */
+function u64(value, name) {
+  if (typeof value === "number" && Number.isSafeInteger(value)) value = BigInt(value);
+  if (typeof value !== "bigint") {
+    throw new NumconvError("invalid", name, "must be a bigint or a safe integer number");
+  }
+  if (value < 1n || value > MASK64) {
+    throw new NumconvError("invalid", name, "must be from 1 to 2^64 - 1");
+  }
+  return value;
+}
+
+/**
+ * @param {unknown} x
+ * @returns {number}
+ */
+function double(x) {
+  if (typeof x !== "number") {
+    throw new NumconvError("invalid", "x", "must be a number");
+  }
+  return x;
+}
+
+/**
+ * Arguments of a fraction: the numerator is an i128, the denominator a u128.
+ * @param {bigint | number} num
+ * @param {bigint | number} den
+ * @returns {[bigint, bigint, bigint, bigint]}
+ */
+function fractionArgs(num, den) {
+  const [nh, nl] = halves(integer(num, I128_MIN, I128_MAX, "i128"));
+  const [dh, dl] = uhalves(integer(den, 0n, U128_MAX, "u128"));
+  return [nh, nl, dh, dl];
+}
+
+/**
+ * @param {Uint8Array} bytes
+ * @param {number} offset
+ * @returns {bigint}
+ */
+function readInt(bytes, offset) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  return (view.getBigInt64(offset + 8, true) << 64n) | view.getBigUint64(offset, true);
+}
+
+/**
+ * @param {Uint8Array} bytes
+ * @param {number} offset
+ * @returns {bigint}
+ */
+function readUint(bytes, offset) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  return (view.getBigUint64(offset + 8, true) << 64n) | view.getBigUint64(offset, true);
+}
+
+/**
+ * @param {Exports} w
+ * @param {number} code
+ * @returns {{ num: bigint, den: bigint }}
+ */
+function fractionOf(w, code) {
+  const bytes = check(w, code).slice();
+  return { num: readInt(bytes, 0), den: readUint(bytes, 16) };
+}
+
+/**
+ * @param {string} value
+ * @returns {{ num: bigint, den: bigint }}
+ */
+export function decimalTextToFraction(value) {
+  const w = ready();
+  return fractionOf(w, w.numconv_decimal_text_to_fraction(putText(w, value)));
+}
+
+/**
+ * @param {number} x
+ * @returns {{ num: bigint, den: bigint }}
+ */
+export function floatToFractionExact(x) {
+  const w = ready();
+  return fractionOf(w, w.numconv_float_to_fraction_exact(double(x)));
+}
+
+/**
+ * @param {number} x
+ * @param {bigint | number} maxDenominator
+ * @returns {{ num: bigint, den: bigint }}
+ */
+export function bestFraction(x, maxDenominator) {
+  const w = ready();
+  return fractionOf(w, w.numconv_best_fraction(double(x), u64(maxDenominator, "max_denominator")));
+}
+
+/**
+ * @param {bigint | number} num
+ * @param {bigint | number} den
+ * @param {bigint | number} maxDenominator
+ * @returns {{ num: bigint, den: bigint }}
+ */
+export function bestFractionExact(num, den, maxDenominator) {
+  const w = ready();
+  const [nh, nl, dh, dl] = fractionArgs(num, den);
+  return fractionOf(
+    w,
+    w.numconv_best_fraction_exact(nh, nl, dh, dl, u64(maxDenominator, "max_denominator")),
+  );
+}
+
+/**
+ * @param {string} value
+ * @param {bigint | number} maxDenominator
+ * @returns {{ num: bigint, den: bigint }}
+ */
+export function bestFractionText(value, maxDenominator) {
+  const w = ready();
+  const length = putText(w, value);
+  return fractionOf(w, w.numconv_best_fraction_text(length, u64(maxDenominator, "max_denominator")));
+}
+
+/**
+ * @param {number} x
+ * @param {bigint | number} denominator
+ * @returns {{ whole: bigint, num: bigint, den: bigint }}
+ */
+export function nearestFractionOf(x, denominator) {
+  const w = ready();
+  const bytes = check(w, w.numconv_nearest_fraction_of(double(x), u64(denominator, "denominator"))).slice();
+  return { whole: readInt(bytes, 0), num: readInt(bytes, 16), den: readUint(bytes, 32) };
+}
+
+/**
+ * @param {number} x
+ * @param {bigint | number} denominator
+ * @returns {number}
+ */
+export function nearestFractionError(x, denominator) {
+  const w = ready();
+  const bytes = check(w, w.numconv_nearest_fraction_error(double(x), u64(denominator, "denominator"))).slice();
+  return new DataView(bytes.buffer).getFloat64(0, true);
+}
+
+/**
+ * @param {bigint | number} num
+ * @param {bigint | number} den
+ * @returns {string}
+ */
+export function writeMixed(num, den) {
+  const w = ready();
+  return text(w, w.numconv_write_mixed(...fractionArgs(num, den)));
+}
+
+/**
+ * @param {bigint | number} num
+ * @param {bigint | number} den
+ * @returns {string}
+ */
+export function writeFraction(num, den) {
+  const w = ready();
+  return text(w, w.numconv_write_fraction(...fractionArgs(num, den)));
+}
+
+/**
+ * @param {string} value
+ * @returns {{ num: bigint, den: bigint }}
+ */
+export function parseFraction(value) {
+  const w = ready();
+  return fractionOf(w, w.numconv_parse_fraction(putText(w, value)));
+}
+
+/**
+ * @param {bigint | number} den
+ * @returns {boolean}
+ */
+export function isTerminatingDecimal(den) {
+  const w = ready();
+  const [high, low] = uhalves(integer(den, 0n, U128_MAX, "u128"));
+  return check(w, w.numconv_is_terminating_decimal(high, low))[0] === 1;
+}
+
+/**
+ * @param {bigint | number} den
+ * @returns {number}
+ */
+export function decimalDigitsNeeded(den) {
+  const w = ready();
+  const [high, low] = uhalves(integer(den, 0n, U128_MAX, "u128"));
+  const bytes = check(w, w.numconv_decimal_digits_needed(high, low)).slice();
+  return new DataView(bytes.buffer).getUint32(0, true);
+}
+
+const ROUNDING = { "half-even": 0, "half-up": 1, "toward-zero": 2 };
+
+/**
+ * @param {bigint | number} num
+ * @param {bigint | number} den
+ * @param {number} digits
+ * @param {"half-even" | "half-up" | "toward-zero"} [rounding]
+ * @returns {{ text: string, exact: boolean }}
+ */
+export function fractionToDecimalText(num, den, digits, rounding = "half-even") {
+  const w = ready();
+  const code = ROUNDING[rounding];
+  if (code === undefined) {
+    throw new NumconvError("invalid", "rounding", "must be half-even, half-up or toward-zero");
+  }
+  if (!Number.isInteger(digits) || digits < 0 || digits > 100) {
+    throw new NumconvError("invalid", "digits", "must be an integer from 0 to 100");
+  }
+  const bytes = check(w, w.numconv_fraction_to_decimal_text(...fractionArgs(num, den), digits, code)).slice();
+  return { text: decoder.decode(bytes.subarray(1)), exact: bytes[0] === 1 };
+}
+
+/**
+ * @param {number} totalInches
+ * @param {bigint | number} denominator
+ * @returns {string}
+ */
+export function writeFeetInches(totalInches, denominator) {
+  const w = ready();
+  return text(w, w.numconv_write_feet_inches(double(totalInches), u64(denominator, "denominator")));
 }

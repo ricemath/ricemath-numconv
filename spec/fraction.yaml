@@ -1,0 +1,56 @@
+name: fraction
+module: src/fraction/exact.rs
+status: implemented
+functions:
+  - decimal_text_to_fraction
+  - float_to_fraction_exact
+  - best_fraction
+  - best_fraction_exact
+  - best_fraction_text
+  - nearest_fraction_of
+  - nearest_fraction_error
+  - write_mixed
+  - write_fraction
+  - parse_fraction
+  - is_terminating_decimal
+  - decimal_digits_needed
+  - fraction_to_decimal_text
+  - write_feet_inches
+signatures: |
+  pub fn decimal_text_to_fraction(text: &str) -> Result<(i128, u128), Error>
+  pub fn float_to_fraction_exact(x: f64) -> Result<(i128, u128), Error>
+  pub fn best_fraction(x: f64, max_denominator: u64) -> Result<(i128, u128), Error>
+  pub fn best_fraction_exact(num: i128, den: u128, max_denominator: u64) -> Result<(i128, u128), Error>
+  pub fn best_fraction_text(text: &str, max_denominator: u64) -> Result<(i128, u128), Error>
+  pub fn nearest_fraction_of(x: f64, denominator: u64) -> Result<(i128, i128, u128), Error>
+  pub fn nearest_fraction_error(x: f64, denominator: u64) -> Result<f64, Error>
+  pub fn write_mixed(num: i128, den: u128, out: &mut [u8]) -> Result<&str, Error>
+  pub fn write_fraction(num: i128, den: u128, out: &mut [u8]) -> Result<&str, Error>
+  pub fn parse_fraction(text: &str) -> Result<(i128, u128), Error>
+  pub fn is_terminating_decimal(den: u128) -> bool
+  pub fn decimal_digits_needed(den: u128) -> Result<u32, Error>
+  pub fn fraction_to_decimal_text(num: i128, den: u128, digits: u32, rounding: Rounding, out: &mut [u8]) -> Result<(&str, bool), Error>
+  pub fn write_feet_inches(total_inches: f64, denominator: u64, out: &mut [u8]) -> Result<&str, Error>
+summary: "Exact fractions: decimal text and doubles to fractions, the best fraction with a limited denominator, mixed numbers, decimal text of a fraction and tape-measure feet and inches."
+fixture: "tests/fixtures/fraction.tsv"
+formula: "A double is m * 2^e, so its value is an exact fraction. best_fraction expands n/d by the Euclid algorithm into convergents p_k = a_k p_{k-1} + p_{k-2} (the same for q) while q_k <= N, then compares the last convergent with the semiconvergent (p_{k-1} + t p_k)/(q_{k-1} + t q_k), t = floor((N - q_{k-1})/q_k), exactly in integers. Decimal text is digits * 10^exponent. Rounding is done on the integer remainder."
+range_note: "Numerators fit i128 and denominators u128. max_denominator and denominator are u64. digits at most 100. Every result that does not fit is Overflow."
+citations:
+  - source: "Continued fractions and best rational approximations (theory of convergents and semiconvergents), derived for this crate"
+    locator: "missing"
+    read: none
+  - source: "Python fractions and decimal modules, as the independent reference of tools/oracle/gen_fraction.py (the generator calls them; no source of them was read)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "1137 rows from fractions.Fraction and decimal.Decimal replay, with one invalid input for each limited argument"
+    test: tests/fraction.rs
+types:
+  - "i128"
+  - "u128"
+  - "u64"
+  - "f64"
+  - "&str"
+  - "Rounding"
+  - "Error"

@@ -3,11 +3,17 @@
 Convert integers to text and back with the Rust C library.
 The package uses ctypes. It has no Python dependencies.
 Python 3.10 or later is required. Each wheel contains the shared library.
-Nothing is published yet. Both MIT and Apache-2.0 licences are included.
+Both MIT and Apache-2.0 licences are included.
 
 ## Install
 
-Build a wheel from this checkout. Rust and Cargo are required for this step.
+Install from PyPI:
+
+```sh
+pip install pyrmathnumconv
+```
+
+To build a wheel from a checkout instead, Rust and Cargo are required.
 The build uses no network. Run from the repository root:
 
 ```sh

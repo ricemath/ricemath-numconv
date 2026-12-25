@@ -33,6 +33,23 @@ export const FUNCTION_MAP: Readonly<Record<string, (...args: never[]) => unknown
   WRITE_CARDINAL: fns.writeCardinal,
   WRITE_ORDINAL: fns.writeOrdinal,
   WRITE_ORDINAL_NUMBER: fns.writeOrdinalNumber,
+  DECIMAL_TEXT_TO_FRACTION: fns.decimalTextToFraction,
+  FLOAT_TO_FRACTION_EXACT: fns.floatToFractionExact,
+  BEST_FRACTION: fns.bestFraction,
+  BEST_FRACTION_MIXED: fns.bestFractionMixed,
+  BEST_FRACTION_VALUE: fns.bestFractionValue,
+  BEST_FRACTION_EXACT: fns.bestFractionExact,
+  BEST_FRACTION_TEXT: fns.bestFractionText,
+  NEAREST_FRACTION_OF: fns.nearestFractionOf,
+  NEAREST_FRACTION_ERROR: fns.nearestFractionError,
+  WRITE_MIXED: fns.writeMixed,
+  WRITE_FRACTION: fns.writeFraction,
+  PARSE_FRACTION: fns.parseFraction,
+  PARSE_FRACTION_VALUE: fns.parseFractionValue,
+  IS_TERMINATING_DECIMAL: fns.isTerminatingDecimal,
+  DECIMAL_DIGITS_NEEDED: fns.decimalDigitsNeeded,
+  FRACTION_TO_DECIMAL_TEXT: fns.fractionToDecimalText,
+  WRITE_FEET_INCHES: fns.writeFeetInches,
 };
 
 function excelError(code: ExcelErrorCode, message: string): Error {

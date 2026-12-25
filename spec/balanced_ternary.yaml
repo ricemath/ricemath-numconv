@@ -1,0 +1,41 @@
+name: balanced_ternary
+module: src/radix.rs
+status: implemented
+functions:
+  - write_balanced_ternary
+  - parse_balanced_ternary
+signatures: |
+  pub fn write_balanced_ternary(mut value: i128, out: &mut [u8]) -> Result<&str, Error>
+  pub fn parse_balanced_ternary(text: &str) -> Result<i128, Error>
+summary: "Writes a whole number in balanced ternary with digits -, 0 and +, and reads it back."
+fixture: "tests/fixtures/values.tsv function=balanced_ternary"
+formula: "Base 3 with digits worth -1, 0 and 1, for example 2 is +-. No leading zero except for zero, no sign prefix."
+range_note: "Any i128 is valid. A short buffer gives Length. parse_balanced_ternary rejects empty text and all other bytes; Overflow if the value does not fit in i128."
+citations:
+  - source: "PROVENANCE.md: rules as commonly known, no upstream text"
+    locator: "missing"
+    read: none
+  - source: "Balanced ternary https://en.wikipedia.org/wiki/Balanced_ternary"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "23 fixture rows of balanced_ternary, written and read back (every_radix_fixture_agrees)"
+    test: tests/radix.rs
+  - route: P
+    what: "write then parse gives the value for full width values (all_bases_round_trip_full_width_values)"
+    test: tests/radix.rs
+  - route: P
+    what: "invalid text names the argument (invalid_inputs_name_the_argument)"
+    test: tests/radix.rs
+  - route: P
+    what: "a short buffer gives Length and stays unchanged (short_buffers_stay_unchanged)"
+    test: tests/radix.rs
+  - route: P
+    what: "overflow with 100 digits of + or - (overflow_and_boundary_cancellation)"
+    test: tests/radix.rs
+types:
+  - "i128"
+  - "&mut [u8]"
+  - "&str"
+  - "Error"

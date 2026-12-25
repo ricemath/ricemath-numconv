@@ -283,3 +283,213 @@ Whole numbers as digits in a base from 2 to 36. The digits are `0` to `9` and th
 **How it fits:** It is the inverse of [write_balanced_ternary](#write_balanced_ternary). It differs from [parse_radix](#parse_radix) because `-` here is a digit and not a sign.
 
 <!-- user-page -->
+
+## Fractions and mixed numbers
+
+Exact fractions as an `i128` numerator and a `u128` denominator in lowest terms. They are in `ricemath_numconv::fraction`. All work is done with integers; a value that does not fit gives an overflow error.
+
+### decimal_text_to_fraction
+
+**In plain words:** Reads a decimal text such as `0.125`, `-0.75` or `2.5E2` as an exact fraction.
+
+**Inputs:** `text` (optional sign, digits with an optional point, optional exponent).
+
+**Result:** `(i128, u128)`: numerator and denominator in lowest terms.
+
+**It fails when:** `text` is not a decimal number (invalid input, name `text`), or the reduced value does not fit (overflow).
+
+**Example:** `decimal_text_to_fraction("0.125")` gives `(1, 8)`.
+
+### float_to_fraction_exact
+
+**In plain words:** Gives the exact value of a double as a fraction: `0.1` is really 3602879701896397/36028797018963968.
+
+**Inputs:** `x` (`f64`, finite).
+
+**Result:** `(i128, u128)` in lowest terms; the denominator is a power of two.
+
+**It fails when:** `x` is NaN or infinite (invalid input, name `x`), or the value does not fit (overflow).
+
+**Example:** `float_to_fraction_exact(0.5)` gives `(1, 2)`.
+
+### best_fraction
+
+**In plain words:** Finds the fraction nearest to a double with a denominator up to a limit, for example 355/113 for pi with a limit of 1000.
+
+**Inputs:** `x` (`f64`, finite) and `max_denominator` (`u64`, at least 1).
+
+**Result:** `(i128, u128)` in lowest terms. On an exact tie the smaller denominator wins.
+
+**It fails when:** `x` is not finite, `max_denominator` is 0, or the exact value of `x` does not fit (overflow).
+
+**Example:** `best_fraction(core::f64::consts::PI, 1000)` gives `(355, 113)`.
+
+### best_fraction_exact
+
+**In plain words:** Like best_fraction, for an exact fraction `num/den`.
+
+**Inputs:** `num` (`i128`), `den` (`u128`, at least 1) and `max_denominator` (`u64`, at least 1).
+
+**Result:** `(i128, u128)` in lowest terms.
+
+**It fails when:** `den` is 0 or `max_denominator` is 0 (invalid input), or a result does not fit (overflow).
+
+**Example:** `best_fraction_exact(333, 1000, 10)` gives `(1, 3)`.
+
+### best_fraction_text
+
+**In plain words:** Like best_fraction, for a decimal text: `0.333` is read as 333/1000, not as a double.
+
+**Inputs:** `text` (a decimal text) and `max_denominator` (`u64`, at least 1).
+
+**Result:** `(i128, u128)` in lowest terms.
+
+**It fails when:** The errors of decimal_text_to_fraction and best_fraction_exact.
+
+**Example:** `best_fraction_text("0.3333", 10)` gives `(1, 3)`.
+
+### nearest_fraction_of
+
+**In plain words:** Rounds a number to the nearest multiple of 1/`denominator` and gives a mixed number: 2.3 with 16 is 2 5/16.
+
+**Inputs:** `x` (`f64`, finite) and `denominator` (`u64`, at least 1).
+
+**Result:** `(whole, num, den)` as `(i128, i128, u128)`, in lowest terms. `whole` is the integer part toward zero, `num` has the sign of the value, and a tie goes to the even numerator before the reduction.
+
+**It fails when:** `x` is not finite or `denominator` is 0 (invalid input), or the result does not fit (overflow).
+
+**Example:** `nearest_fraction_of(2.3, 16)` gives `(2, 5, 16)`.
+
+### nearest_fraction_error
+
+**In plain words:** Gives the error `x - result` of nearest_fraction_of.
+
+**Inputs:** The same as nearest_fraction_of.
+
+**Result:** An `f64`. It is exact only to about one unit in the last place of `x`.
+
+**It fails when:** The same as nearest_fraction_of.
+
+**Example:** `nearest_fraction_error(2.3, 16)` is about -0.0125.
+
+### write_mixed
+
+**In plain words:** Writes an improper fraction as a mixed number: `2 5/16`, `-2 5/16`, `5/16`, `3`, `0`.
+
+**Inputs:** `num` (`i128`), `den` (`u128`, at least 1) and `out` (a byte buffer).
+
+**Result:** The text, borrowed from `out`. The fraction is reduced first.
+
+**It fails when:** `den` is 0 (invalid input), or `out` is too short (length; `out` stays unchanged).
+
+**Example:** `write_mixed(-37, 16, &mut out)` gives `-2 5/16`.
+
+### write_fraction
+
+**In plain words:** Writes a fraction in lowest terms as `37/16`.
+
+**Inputs:** `num` (`i128`), `den` (`u128`, at least 1) and `out`.
+
+**Result:** The text, borrowed from `out`. A whole number is written as `3/1`.
+
+**It fails when:** `den` is 0 (invalid input), or `out` is too short (length).
+
+**Example:** `write_fraction(74, 32, &mut out)` gives `37/16`.
+
+### parse_fraction
+
+**In plain words:** Reads `37/16`, `2 5/16`, `-1 1/2`, `3` or a single Unicode fraction character, alone or after a whole number.
+
+**Inputs:** `text`. The sign is the first character and applies to the whole value.
+
+**Result:** `(i128, u128)` in lowest terms.
+
+**It fails when:** The denominator is 0 or the text is something else (invalid input, name `den` or `text`), or the value does not fit (overflow).
+
+**Example:** `parse_fraction("2\u{BD}")` gives `(5, 2)`.
+
+### is_terminating_decimal
+
+**In plain words:** Tells whether a denominator gives a decimal that ends (only the prime factors 2 and 5).
+
+**Inputs:** `den` (`u128`; pass the reduced denominator).
+
+**Result:** A `bool`. Zero gives `false`.
+
+**It fails when:** It never fails.
+
+**Example:** `is_terminating_decimal(8)` is `true`; `is_terminating_decimal(3)` is `false`.
+
+### decimal_digits_needed
+
+**In plain words:** Gives the number of decimal places that a terminating decimal needs: the larger exponent of 2 and 5 in the denominator.
+
+**Inputs:** `den` (`u128`, reduced).
+
+**Result:** A `u32`.
+
+**It fails when:** `den` is 0 or has another prime factor (invalid input, name `den`).
+
+**Example:** `decimal_digits_needed(8)` gives 3.
+
+### fraction_to_decimal_text
+
+**In plain words:** Writes a fraction with a fixed number of decimal places, using integers only, and tells whether a digit was lost.
+
+**Inputs:** `num`, `den`, `digits` (`u32`, at most 100), `rounding` (`HalfEven`, `HalfUp` away from zero, or `TowardZero`) and `out`.
+
+**Result:** The text and `exact` (true when no digit was lost). A result that rounds to zero has no sign.
+
+**It fails when:** `den` is 0 or `digits` is above 100 (invalid input), `den` is above `u128::MAX / 10` in a step (overflow), or `out` is too short.
+
+**Example:** `fraction_to_decimal_text(2, 3, 2, Rounding::HalfEven, &mut out)` gives `("0.67", false)`.
+
+### write_feet_inches
+
+**In plain words:** Writes a length in inches as feet and inches with the nearest fraction of an inch: 63.44 with 16 is `5' 3 7/16"`.
+
+**Inputs:** `total_inches` (`f64`, finite), `denominator` (`u64`, at least 1) and `out`.
+
+**Result:** The text. Rounding is done on the total, so 11 16/16 inches carries into the next foot. A length under one foot has no feet part.
+
+**It fails when:** The errors of nearest_fraction_of, or `out` is too short.
+
+**Example:** `write_feet_inches(63.44, 16, &mut out)` gives `5' 3 7/16"`.
+
+## Fractions in other languages
+
+The plain Rust call comes first on each page above. These languages have the 14 fraction functions now:
+
+- **C** (`capi/include/ricemath_numconv.h`): `rm_numconv_<name>` for each function, with a status code, a detail record and caller buffers. The C library has `double` only, because Rust has no `f32` form. A fraction is a signed numerator `RmI128` and an unsigned denominator `RmU128`, each in two 64-bit halves, as the present big integers are. The largest numerator is 2^127 - 1 and the largest denominator is 2^128 - 1. A larger value gives status 3 (overflow). `fraction_to_decimal_text` takes `rounding` 0 (half even), 1 (half up) or 2 (toward zero), and writes `exact` as one byte (1 or 0). A bad rounding code gives status 1.
+- **Python** (`pyrmathnumconv`): the same names. A fraction result is a `fractions.Fraction`. `nearest_fraction_of` gives the tuple `(whole, num, den)` of integers, because the result is not reduced. `fraction_to_decimal_text` takes `rounding` as `'half-even'`, `'half-up'` or `'toward-zero'` and gives `(text, exact)`. Errors are `NumconvError` and `NumconvOverflowError`. Text is UTF-8.
+
+Example (the gate runs it as a doctest):
+
+```python
+>>> from pyrmathnumconv import best_fraction
+>>> best_fraction(3.141592653589793, 10)
+Fraction(22, 7)
+```
+
+- **C#, Java, R and Fortran**: the same 14 functions with the names of each language (see its README). A fraction is a pair of integers; a value that does not fit gives an overflow error.
+- **Perl** (`Math::RiceMath::Numconv::Fraction`): the same names. A fraction is a hash ref `{ num => '...', den => '...' }` of decimal strings. Text is UTF-8. The Perl tests need `FFI::Platypus`.
+- **MATLAB and Octave** (`ricemath.numconv`): `write_mixed` and `write_fraction` only. The other 12 functions return a fraction, a tuple or a double, and the generator of the MEX gateway binds only functions with text or one whole-number result. They are not offered there yet.
+
+The Excel XLL has all the functions as text results. COBOL has no folder in this repository.
+
+### Fractions in Go, Ada, JavaScript and the Excel add-in
+
+These four languages have the 14 fraction functions now. Each is a port or a wrapper of the Rust functions of `docs/expansion/fractions-and-mixed-numbers-rs.md`. Each returns the same result as Rust for the reference file `tests/fixtures/fraction.tsv`. A bad input gives that language's error, as for the other functions.
+
+- **Go** (`go/fraction.go`): `DecimalTextToFraction`, `FloatToFractionExact`, `BestFraction`, `BestFractionExact`, `BestFractionText`, `NearestFractionOf`, `NearestFractionError`, `WriteMixed`, `WriteFraction`, `ParseFraction`, `IsTerminatingDecimal`, `DecimalDigitsNeeded`, `FractionToDecimalText`, `WriteFeetInches`. A fraction is `Fraction{Num, Den *big.Int}`; `NearestFractionOf` gives `Mixed{Whole, Num, Den}`. Rounding is `HalfEven`, `HalfUp` or `TowardZero`. A 128-bit value that does not fit gives `ErrOverflow`; a bad argument gives `ErrInvalidInput`. Text is returned as a Go string, so no buffer error exists.
+- **Ada** (`Ricemath_Numconv.Fraction`): the same names with underscores, for example `Best_Fraction`. A fraction is `Fraction_Value (Num : Int128; Den : U128)`. Results are values: `Fraction_Result`, `Mixed_Result` and `Decimal_Result` hold `Ok` or an `Error`. Writers fill a caller buffer and give `Length` when it is too short. A tie or a bad value is handled as in Rust.
+- **JavaScript and WebAssembly** (`wasm/js`): `decimalTextToFraction`, `floatToFractionExact`, `bestFraction`, `bestFractionExact`, `bestFractionText`, `nearestFractionOf`, `nearestFractionError`, `writeMixed`, `writeFraction`, `parseFraction`, `isTerminatingDecimal`, `decimalDigitsNeeded`, `fractionToDecimalText`, `writeFeetInches`. A numerator and a denominator are `BigInt` (`{ num, den }`); a limit or a denominator argument is a `BigInt` or a safe integer from 1 to 2^64 - 1. `fractionToDecimalText` gives `{ text, exact }`. Errors are `NumconvError`.
+- **Excel add-in** (namespace `NUMCONV`): the functions give text such as `2 5/16`, and a second function gives the number. `BEST_FRACTION` gives `22/7`, `BEST_FRACTION_MIXED` gives `3 1/7`, `BEST_FRACTION_VALUE` gives the number. The other functions are `DECIMAL_TEXT_TO_FRACTION`, `FLOAT_TO_FRACTION_EXACT`, `BEST_FRACTION_EXACT`, `BEST_FRACTION_TEXT`, `NEAREST_FRACTION_OF`, `NEAREST_FRACTION_ERROR`, `WRITE_MIXED`, `WRITE_FRACTION`, `PARSE_FRACTION`, `PARSE_FRACTION_VALUE`, `IS_TERMINATING_DECIMAL`, `DECIMAL_DIGITS_NEEDED`, `FRACTION_TO_DECIMAL_TEXT` and `WRITE_FEET_INCHES`. An Excel number is a double, so a whole-number argument is at most 2^53. `FRACTION_TO_DECIMAL_TEXT` gives the text only; it does not give the `exact` flag, because a cell holds one value. `NEAREST_FRACTION_OF` gives one mixed number as text, not the three parts, for the same reason. A bad input gives `#NUM!`.
+
+Example (the Go gate runs it as `ExampleBestFraction`):
+
+```go
+f, _ := numconv.BestFraction(math.Pi, 10)
+fmt.Printf("%s/%s\n", f.Num, f.Den) // 22/7
+```
+

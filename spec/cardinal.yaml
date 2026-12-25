@@ -1,0 +1,47 @@
+name: cardinal
+module: src/words.rs src/parse.rs
+status: implemented
+functions:
+  - write_cardinal
+  - parse_cardinal
+signatures: |
+  pub fn write_cardinal(value: i128, out: &mut [u8]) -> Result<&str, Error>
+  pub fn parse_cardinal(text: &str) -> Result<i128, Error>
+summary: "Writes any i128 as English words in the short scale, and reads exactly that form back."
+fixture: "tests/fixtures/values.tsv function=cardinal"
+formula: "Groups of three digits from the largest scale to the units, with the short scale names through undecillion, hyphens in compound tens, no and, and a minus prefix. parse_cardinal reads the same form with checked arithmetic."
+range_note: "Every i128 is valid, including i128::MIN. A short buffer gives Length. parse_cardinal rejects and, extra zero groups, minus zero and other forms with InvalidInput; Overflow if the value does not fit in i128."
+citations:
+  - source: "PROVENANCE.md: rules as commonly known, no upstream text"
+    locator: "missing"
+    read: none
+  - source: "Long and short scales https://en.wikipedia.org/wiki/Long_and_short_scales"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "141 fixture rows of cardinal, written and read back (every_cardinal_fixture_agrees)"
+    test: tests/parse.rs
+  - route: O
+    what: "141 fixture rows of cardinal, written (every_word_fixture_agrees)"
+    test: tests/words.rs
+  - route: P
+    what: "parse of write keeps the value for samples (parse_of_write_preserves_samples)"
+    test: tests/parse.rs
+  - route: P
+    what: "full width values have clean spacing (full_width_values_have_clean_spacing)"
+    test: tests/words.rs
+  - route: P
+    what: "a short buffer gives Length and stays unchanged (short_buffers_name_out_and_stay_unchanged)"
+    test: tests/words.rs
+  - route: P
+    what: "broken rules name text (broken_rules_name_text)"
+    test: tests/parse.rs
+  - route: P
+    what: "signed overflow is checked (signed_overflow_is_checked)"
+    test: tests/parse.rs
+types:
+  - "i128"
+  - "&mut [u8]"
+  - "&str"
+  - "Error"

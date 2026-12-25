@@ -10,9 +10,6 @@ using RiceMath.Numconv;
 
 internal static class Program
 {
-    // Header functions with no C# method, each with its reason in csharp/README.md.
-    private static readonly HashSet<string> Exceptions = new();
-
     private static int failures;
 
     private static void Check(bool ok, string message)
@@ -32,6 +29,8 @@ internal static class Program
         string root = args.Length > 0 ? args[0] : Directory.GetCurrentDirectory();
         Coverage(root);
         int count = Replay(root);
+        count += FractionReplay(root);
+        FractionErrors();
         Errors();
         Threads(root);
         Loader();
@@ -50,10 +49,10 @@ internal static class Program
             count++;
             string name = CamelName(m.Groups[1].Value);
             MethodInfo? method = typeof(Numconv).GetMethod(name, BindingFlags.Public | BindingFlags.Static);
-            Check(method != null || Exceptions.Contains(m.Groups[1].Value), "no C# method for " + m.Groups[1].Value);
+            Check(method != null, "no C# method for " + m.Groups[1].Value);
             Check(readme.Contains("`" + name + "(", StringComparison.Ordinal), "README does not list " + name);
         }
-        Check(count == 12, "expected 12 header functions, found " + count);
+        Check(count == 26, "expected 26 header functions, found " + count);
     }
 
     private static int Replay(string root)
@@ -105,6 +104,124 @@ internal static class Program
         }
         Check(got == f[3], line + " gave " + got);
         Check(back == v, line + " read back " + back);
+    }
+
+    private static (string Left, string Right) Two(string args)
+    {
+        string[] p = args.Split(';');
+        return (p[0], p[1]);
+    }
+
+    private static bool Same(Fraction got, string text)
+    {
+        string[] p = text.Split('/');
+        return got.Numerator == Int128.Parse(p[0], CultureInfo.InvariantCulture)
+            && got.Denominator == UInt128.Parse(p[1], CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>Given the fraction rows, when each function runs, then it agrees with the oracle.</summary>
+    private static int FractionReplay(string root)
+    {
+        string[] lines = File.ReadAllLines(Path.Combine(root, "tests/fixtures/fraction.tsv"));
+        int count = 0;
+        foreach (string line in lines.Skip(2))
+        {
+            FractionLine(line.Split('\t'));
+            count++;
+        }
+        Check(count > 1000, "too few fraction fixtures: " + count);
+        return count;
+    }
+
+    private static void FractionLine(string[] f)
+    {
+        string args = f[1];
+        string value = f[3];
+        string where = string.Join(" ", f);
+        switch (f[0])
+        {
+            case "decimal_text_to_fraction": Check(Same(Numconv.DecimalTextToFraction(args), value), where); break;
+            case "float_to_fraction_exact": Check(Same(Numconv.FloatToFractionExact(double.Parse(args, CultureInfo.InvariantCulture)), value), where); break;
+            case "best_fraction":
+                {
+                    (string x, string limit) = Two(args);
+                    Fraction got = Numconv.BestFraction(double.Parse(x, CultureInfo.InvariantCulture), ulong.Parse(limit, CultureInfo.InvariantCulture));
+                    Check(value.Split('|').Any(v => Same(got, v)), where);
+                    Fraction exact = Numconv.FloatToFractionExact(double.Parse(x, CultureInfo.InvariantCulture));
+                    Check(Numconv.BestFractionExact(exact.Numerator, exact.Denominator, ulong.Parse(limit, CultureInfo.InvariantCulture)) == got, "exact " + where);
+                    break;
+                }
+            case "best_fraction_text":
+                {
+                    (string t, string limit) = Two(args);
+                    Check(Same(Numconv.BestFractionText(t, ulong.Parse(limit, CultureInfo.InvariantCulture)), value), where);
+                    break;
+                }
+            case "nearest_fraction_of":
+                {
+                    (string x, string den) = Two(args);
+                    (Int128 w, Int128 n, UInt128 d) = Numconv.NearestFractionOf(double.Parse(x, CultureInfo.InvariantCulture), ulong.Parse(den, CultureInfo.InvariantCulture));
+                    Check(w + "," + n + "," + d == value, where);
+                    break;
+                }
+            case "nearest_fraction_error":
+                {
+                    (string x, string den) = Two(args);
+                    double xv = double.Parse(x, CultureInfo.InvariantCulture);
+                    double got = Numconv.NearestFractionError(xv, ulong.Parse(den, CultureInfo.InvariantCulture));
+                    Check(Math.Abs(got - double.Parse(value, CultureInfo.InvariantCulture)) <= (1e-15 * Math.Abs(xv)) + 1e-300, where);
+                    break;
+                }
+            case "write_feet_inches":
+                {
+                    (string x, string den) = Two(args);
+                    Check(Numconv.WriteFeetInches(double.Parse(x, CultureInfo.InvariantCulture), ulong.Parse(den, CultureInfo.InvariantCulture)) == value, where);
+                    break;
+                }
+            case "write_mixed":
+                {
+                    (string n, string d) = Two(args);
+                    Int128 nv = Int128.Parse(n, CultureInfo.InvariantCulture);
+                    UInt128 dv = UInt128.Parse(d, CultureInfo.InvariantCulture);
+                    Check(Numconv.WriteMixed(nv, dv) == value, where);
+                    Fraction back = Numconv.ParseFraction(Numconv.WriteFraction(nv, dv));
+                    Check(back.Numerator * (Int128)dv == nv * (Int128)back.Denominator, "round trip " + where);
+                    break;
+                }
+            case "parse_fraction":
+                if (f[2].Length > 0)
+                {
+                    Check(Rejected(() => Numconv.ParseFraction(args)).Kind == NumconvErrorKind.Invalid, where);
+                }
+                else
+                {
+                    Check(Same(Numconv.ParseFraction(args), value), where);
+                }
+                break;
+            case "is_terminating_decimal": Check(Numconv.IsTerminatingDecimal(UInt128.Parse(args, CultureInfo.InvariantCulture)) == (value == "true"), where); break;
+            case "decimal_digits_needed": Check(Numconv.DecimalDigitsNeeded(UInt128.Parse(args, CultureInfo.InvariantCulture)) == uint.Parse(value, CultureInfo.InvariantCulture), where); break;
+            case "fraction_to_decimal_text":
+                {
+                    string[] p = args.Split(';');
+                    Rounding mode = p[3] switch { "half-even" => Rounding.HalfEven, "half-up" => Rounding.HalfUp, _ => Rounding.TowardZero };
+                    (string text, bool exact) = Numconv.FractionToDecimalText(Int128.Parse(p[0], CultureInfo.InvariantCulture), UInt128.Parse(p[1], CultureInfo.InvariantCulture), uint.Parse(p[2], CultureInfo.InvariantCulture), mode);
+                    Check(text == value && exact == (f[4] == "exact"), where);
+                    break;
+                }
+            default: Check(false, "unknown fraction function " + f[0]); break;
+        }
+    }
+
+    /// <summary>Given invalid fraction input, when a method runs, then an exception names kind and fields.</summary>
+    private static void FractionErrors()
+    {
+        NumconvException e = Rejected(() => Numconv.ParseFraction("1/0"));
+        Check(e.Kind == NumconvErrorKind.Invalid && e.Argument.Length > 0 && e.Reason.Length > 0, "fraction error detail");
+        Rejected(() => Numconv.BestFraction(double.NaN, 10));
+        Rejected(() => Numconv.BestFraction(1.5, 0));
+        Rejected(() => Numconv.DecimalDigitsNeeded(3));
+        Rejected(() => Numconv.FractionToDecimalText(1, 3, 2, (Rounding)9));
+        Check(Rejected(() => Numconv.WriteMixed(Int128.MinValue, 1)).Kind == NumconvErrorKind.Overflow, "mixed overflow");
     }
 
     /// <summary>Given input the C library rejects, when a method runs, then an exception names kind and fields.</summary>

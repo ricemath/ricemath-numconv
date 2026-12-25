@@ -1,7 +1,7 @@
-with AUnit.Assertions; use AUnit.Assertions;
-with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
-with Fixture_Reader; use Fixture_Reader;
-with Ricemath_Numconv; use Ricemath_Numconv;
+with AUnit.Assertions;       use AUnit.Assertions;
+with Ada.Strings.Unbounded;  use Ada.Strings.Unbounded;
+with Fixture_Reader;         use Fixture_Reader;
+with Ricemath_Numconv;       use Ricemath_Numconv;
 with Ricemath_Numconv.Parse; use Ricemath_Numconv.Parse;
 
 package body Parse_Tests is
@@ -19,8 +19,7 @@ package body Parse_Tests is
        and then Image (R.Err.Reason)'Length > 0);
 
    function Is_Overflow (R : Int_Result) return Boolean
-   is (not R.Ok
-       and then R.Err = Overflow_Error ("parse_cardinal"));
+   is (not R.Ok and then R.Err = Overflow_Error ("parse_cardinal"));
 
    procedure Replay_Rows (T : in out Fixture) is
       pragma Unreferenced (T);
@@ -47,8 +46,7 @@ package body Parse_Tests is
             Errs := Errs + 1;
             Assert
               (Field (Tab, R, Col (Tab, "error")) = "invalid"
-               and then Is_Text_Error
-                          (Parse_Cardinal (Field (Tab, R, C_Ar))),
+               and then Is_Text_Error (Parse_Cardinal (Field (Tab, R, C_Ar))),
                "error row " & Field (Tab, R, C_Ar));
          end if;
       end loop;
@@ -64,34 +62,40 @@ package body Parse_Tests is
          = (Ok => True, Value => -121),
          "minus");
       Assert
-        (Parse_Cardinal ("one million one")
-         = (Ok => True, Value => 1_000_001),
+        (Parse_Cardinal ("one million one") = (Ok => True, Value => 1_000_001),
          "million one");
       Assert
         (Parse_Cardinal ("nine hundred ninety-nine thousand nine hundred")
          = (Ok => True, Value => 999_900),
          "hundred groups");
       Assert
-        (Parse_Cardinal ("one undecillion")
-         = (Ok => True, Value => 10**36),
+        (Parse_Cardinal ("one undecillion") = (Ok => True, Value => 10**36),
          "undecillion");
    end Examples;
 
    procedure Broken_Rules (T : in out Fixture) is
       pragma Unreferenced (T);
    begin
-      for Item of Split
-        ("| |  one|one |one  hundred|one" & ASCII.HT & "hundred|one"
-         & ASCII.LF & "hundred|One|ONE|one and two|one hundred and one"
-         & "|minus zero|minus|minus minus one|negative one|+one|1"
-         & "|one-hundred|twenty one|twenty-zero|twenty-ten|twenty--one"
-         & "|-one|one-|ten-one|zero one|one zero|zero thousand"
-         & "|one thousand zero|hundred|ten hundred|one hundred hundred"
-         & "|one hundred one hundred|one one|one million one million"
-         & "|one thousand one million|one thousand million"
-         & "|one million zero thousand|one millions|one duodecillion"
-         & "|first|" & E_Acute & "|one" & ASCII.NUL & "|one thousand ",
-         '|')
+      for Item of
+        Split
+          ("| |  one|one |one  hundred|one"
+           & ASCII.HT
+           & "hundred|one"
+           & ASCII.LF
+           & "hundred|One|ONE|one and two|one hundred and one"
+           & "|minus zero|minus|minus minus one|negative one|+one|1"
+           & "|one-hundred|twenty one|twenty-zero|twenty-ten|twenty--one"
+           & "|-one|one-|ten-one|zero one|one zero|zero thousand"
+           & "|one thousand zero|hundred|ten hundred|one hundred hundred"
+           & "|one hundred one hundred|one one|one million one million"
+           & "|one thousand one million|one thousand million"
+           & "|one million zero thousand|one millions|one duodecillion"
+           & "|first|"
+           & E_Acute
+           & "|one"
+           & ASCII.NUL
+           & "|one thousand ",
+           '|')
       loop
          declare
             Text : constant String := To_String (Item);
@@ -113,19 +117,22 @@ package body Parse_Tests is
         & " eighty-seven quadrillion three hundred three trillion seven"
         & " hundred fifteen billion eight hundred eighty-four million one"
         & " hundred five thousand seven hundred twenty-";
-      Max   : constant String := "one hundred " & Max_Tail & "seven";
-      Above : constant String := "one hundred " & Max_Tail & "eight";
-      More  : constant String := "one hundred " & Max_Tail & "nine";
+      Max      : constant String := "one hundred " & Max_Tail & "seven";
+      Above    : constant String := "one hundred " & Max_Tail & "eight";
+      More     : constant String := "one hundred " & Max_Tail & "nine";
    begin
-      Assert (Parse_Cardinal (Max) = (Ok => True, Value => Int128'Last),
-              "maximum");
-      Assert (Parse_Cardinal ("minus " & Above)
-              = (Ok => True, Value => Int128'First), "minimum");
+      Assert
+        (Parse_Cardinal (Max) = (Ok => True, Value => Int128'Last), "maximum");
+      Assert
+        (Parse_Cardinal ("minus " & Above)
+         = (Ok => True, Value => Int128'First),
+         "minimum");
       Assert (Is_Overflow (Parse_Cardinal (Above)), "above maximum");
       Assert (Is_Overflow (Parse_Cardinal (More)), "plus two");
       Assert (Is_Overflow (Parse_Cardinal ("minus " & More)), "below minimum");
-      Assert (Is_Overflow (Parse_Cardinal
-        ("nine hundred ninety-nine undecillion")), "product overflow");
+      Assert
+        (Is_Overflow (Parse_Cardinal ("nine hundred ninety-nine undecillion")),
+         "product overflow");
    end Signed_Overflow;
 
 end Parse_Tests;

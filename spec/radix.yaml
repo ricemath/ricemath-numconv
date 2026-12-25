@@ -1,0 +1,39 @@
+name: radix
+module: src/radix.rs
+status: implemented
+functions:
+  - write_radix
+  - parse_radix
+signatures: |
+  pub fn write_radix(value: i128, base: u32, out: &mut [u8]) -> Result<&str, Error>
+  pub fn parse_radix(text: &str, base: u32) -> Result<i128, Error>
+summary: "Writes a whole number in a base from 2 to 36 with digits 0-9 and a-z, and reads it back."
+fixture: "tests/fixtures/values.tsv function=radix"
+formula: "Repeated division by the base gives the digits, written in reverse after the whole length is counted. parse_radix combines multiply and add with a check against the i128 bound at each step."
+range_note: "base 2 to 36, else InvalidInput naming base. Any i128 is valid, including i128::MIN. parse_radix rejects +, spaces, separators and empty digits; Overflow if the value does not fit in i128."
+citations:
+  - source: "PROVENANCE.md: rules as commonly known, no upstream text"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "138 fixture rows of radix, written and read back (every_radix_fixture_agrees)"
+    test: tests/radix.rs
+  - route: P
+    what: "write then parse gives the value for all bases 2 to 36, with full width values (all_bases_round_trip_full_width_values)"
+    test: tests/radix.rs
+  - route: P
+    what: "invalid base and text name the argument (invalid_inputs_name_the_argument)"
+    test: tests/radix.rs
+  - route: P
+    what: "a short buffer gives Length and stays unchanged (short_buffers_stay_unchanged)"
+    test: tests/radix.rs
+  - route: P
+    what: "overflow and the i128::MIN boundary (overflow_and_boundary_cancellation)"
+    test: tests/radix.rs
+types:
+  - "i128"
+  - "u32"
+  - "&mut [u8]"
+  - "&str"
+  - "Error"

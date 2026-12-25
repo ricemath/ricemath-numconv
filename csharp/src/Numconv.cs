@@ -4,7 +4,7 @@ using System.Text;
 namespace RiceMath.Numconv;
 
 /// <summary>Turn whole numbers into text and text back into whole numbers.</summary>
-public static unsafe class Numconv
+public static unsafe partial class Numconv
 {
     private delegate int Writer(byte* output, nuint size, nuint* needed, RmDetail* detail);
 

@@ -1,7 +1,7 @@
-with AUnit.Assertions; use AUnit.Assertions;
+with AUnit.Assertions;       use AUnit.Assertions;
 with Ada.Strings.Fixed;
-with Fixture_Reader; use Fixture_Reader;
-with Ricemath_Numconv; use Ricemath_Numconv;
+with Fixture_Reader;         use Fixture_Reader;
+with Ricemath_Numconv;       use Ricemath_Numconv;
 with Ricemath_Numconv.Words; use Ricemath_Numconv.Words;
 
 package body Words_Tests is
@@ -11,15 +11,20 @@ package body Words_Tests is
 
    type Kind is (Cardinal, Ordinal, Number);
 
-   function Write (K : Kind; Arg : String; Buf : in out String)
-     return Text_Result
+   function Write
+     (K : Kind; Arg : String; Buf : in out String) return Text_Result
    is
       R : Text_Result;
    begin
       case K is
-         when Cardinal => Write_Cardinal (Int128'Value (Arg), Buf, R);
-         when Ordinal => Write_Ordinal (U128'Value (Arg), Buf, R);
-         when Number => Write_Ordinal_Number (U128'Value (Arg), Buf, R);
+         when Cardinal =>
+            Write_Cardinal (Int128'Value (Arg), Buf, R);
+
+         when Ordinal  =>
+            Write_Ordinal (U128'Value (Arg), Buf, R);
+
+         when Number   =>
+            Write_Ordinal_Number (U128'Value (Arg), Buf, R);
       end case;
       return R;
    end Write;
@@ -37,8 +42,8 @@ package body Words_Tests is
             if Field (Tab, R, C_Fn)
               = (case K is
                    when Cardinal => "cardinal",
-                   when Ordinal => "ordinal",
-                   when Number => "ordinal_number")
+                   when Ordinal  => "ordinal",
+                   when Number   => "ordinal_number")
             then
                declare
                   Buf : String (1 .. 1024);
@@ -61,8 +66,8 @@ package body Words_Tests is
    procedure Check_Spacing (Text : String) is
    begin
       Assert (Text'Length > 0, "empty");
-      Assert (Text (Text'First) /= ' ' and then Text (Text'Last) /= ' ',
-              "trimmed");
+      Assert
+        (Text (Text'First) /= ' ' and then Text (Text'Last) /= ' ', "trimmed");
       Assert (Ada.Strings.Fixed.Index (Text, "  ") = 0, "double space");
       Assert (Ada.Strings.Fixed.Index (Text, " and ") = 0, "and");
       Assert (Text (Text'Last) /= '-', "ends with hyphen");
@@ -77,7 +82,8 @@ package body Words_Tests is
       for I in 1 .. 4096 loop
          declare
             Signed : constant Int128 :=
-              (if Value >= 2**127 then -Int128 (U128'Last - Value) - 1
+              (if Value >= 2**127
+               then -Int128 (U128'Last - Value) - 1
                else Int128 (Value));
          begin
             Write_Ordinal (Value, Buf, R);
@@ -110,8 +116,7 @@ package body Words_Tests is
             Got   : constant Text_Result := Write (K, Arg, Short);
          begin
             Assert
-              (not Got.Ok
-               and then Got.Err = Length_Error ("out", R.Len, L),
+              (not Got.Ok and then Got.Err = Length_Error ("out", R.Len, L),
                "length error " & Arg);
             Assert
               (Short = String'(1 .. L => Character'Val (165)), "unchanged");
@@ -124,7 +129,8 @@ package body Words_Tests is
          Assert (Got = R, "extra room");
          Assert (Extra (1 .. R.Len) = Full (1 .. R.Len), "text");
          Assert
-           (Extra (R.Len + 1 .. R.Len + 3) = String'(1 .. 3 => Character'Val (165)),
+           (Extra (R.Len + 1 .. R.Len + 3)
+            = String'(1 .. 3 => Character'Val (165)),
             "tail unchanged");
       end;
    end Check_Short;
@@ -138,18 +144,20 @@ package body Words_Tests is
    H   : aliased constant String := "100";
    K   : aliased constant String := "1000";
    K1  : aliased constant String := "1001";
-   Umx : aliased constant String :=
-     "340282366920938463463374607431768211455";
-   Imn : aliased constant String :=
-     "-170141183460469231731687303715884105728";
-   Imx : aliased constant String :=
-     "170141183460469231731687303715884105727";
+   Umx : aliased constant String := "340282366920938463463374607431768211455";
+   Imn : aliased constant String := "-170141183460469231731687303715884105728";
+   Imx : aliased constant String := "170141183460469231731687303715884105727";
 
-   Unsigned_Args : constant Arg_List := [Z'Access, One'Access, T21'Access,
-                                         H'Access, K'Access, K1'Access,
-                                         Umx'Access];
-   Signed_Args   : constant Arg_List := [Z'Access, M1'Access, T21'Access,
-                                         Imn'Access, Imx'Access];
+   Unsigned_Args : constant Arg_List :=
+     [Z'Access,
+      One'Access,
+      T21'Access,
+      H'Access,
+      K'Access,
+      K1'Access,
+      Umx'Access];
+   Signed_Args   : constant Arg_List :=
+     [Z'Access, M1'Access, T21'Access, Imn'Access, Imx'Access];
 
    procedure Short_Buffers (T : in out Fixture) is
       pragma Unreferenced (T);

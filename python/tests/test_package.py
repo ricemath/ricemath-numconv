@@ -4,9 +4,13 @@ from __future__ import annotations
 
 import concurrent.futures
 import doctest
+import importlib
 import inspect
 import re
+import sys
+import tempfile
 import unittest
+import zipfile
 from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, get_type_hints
@@ -17,6 +21,8 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "python"))
+build_backend = importlib.import_module("build_backend")
 
 
 def rejected(call: Callable[[], object]) -> nc.NumconvError:
@@ -36,7 +42,7 @@ class PackageTests(unittest.TestCase):
         """Given Rust functions, when inspected, then Python documents and types each."""
         names = set()
         parameters = {}
-        for source in (ROOT / "src").glob("*.rs"):
+        for source in [*(ROOT / "src").glob("*.rs"), ROOT / "src/fraction/exact.rs"]:
             for name, arguments in re.findall(
                 r"pub fn (\w+)(?:<[^>]+>)?\(([^)]*)\)",
                 source.read_text(),
@@ -47,7 +53,7 @@ class PackageTests(unittest.TestCase):
                     for arg in arguments.split(",")
                     if arg.strip() and arg.split(":")[0].strip() not in {"out", "work", "scratch"}
                 ]
-        assert len(names) == 12
+        assert len(names) == 26
         assert set(nc.__all__) - {"NumconvError", "NumconvOverflowError"} == names
         for name in names:
             function = getattr(nc, name)
@@ -60,7 +66,7 @@ class PackageTests(unittest.TestCase):
             assert list(signature.parameters) == parameters[name]
         failures, attempted = doctest.testmod(nc)
         assert failures == 0
-        assert attempted >= 12
+        assert attempted >= 26
 
     def replay(self) -> int:
         """Replay each fixture and the inverse conversion where one exists."""
@@ -84,6 +90,20 @@ class PackageTests(unittest.TestCase):
                 assert reader(value, *converted[1:]) == converted[0], line
         assert count > 4000
         return count
+
+    def test_license_files_resolve(self) -> None:
+        """Given the built wheel, when METADATA is read, then each License-File is in the wheel."""
+        with tempfile.TemporaryDirectory() as directory:
+            filename = build_backend.build_wheel(directory)
+            with zipfile.ZipFile(Path(directory) / filename) as wheel:
+                names = set(wheel.namelist())
+                info = next(name for name in names if name.endswith(".dist-info/METADATA"))
+                metadata = wheel.read(info).decode()
+        dist_info = info.rsplit("/", 1)[0]
+        values = re.findall(r"^License-File: (.+)$", metadata, re.MULTILINE)
+        assert sorted(values) == ["LICENSE-APACHE", "LICENSE-MIT"]
+        for value in values:
+            assert f"{dist_info}/licenses/{value}" in names
 
     def test_fixtures(self) -> None:
         """Given oracle fixtures, when replayed, then writers and parsers agree."""

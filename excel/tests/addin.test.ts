@@ -38,12 +38,12 @@ interface Metadata {
   readonly functions: readonly { readonly id: string }[];
 }
 
-await test("functions.json is current and holds 12 functions", (): void => {
+await test("functions.json is current and holds 29 functions", (): void => {
   assert.equal(run(repo, "functions-json", "--check").status, 0);
   const meta = JSON.parse(
     readFileSync(join(repo, "excel", "generated", "functions.json"), "utf8"),
   ) as Metadata;
-  assert.equal(meta.functions.length, 12);
+  assert.equal(meta.functions.length, 29);
 });
 
 await test("a changed @param makes --check fail and name the function", (): void => {
