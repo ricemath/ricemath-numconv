@@ -29,7 +29,7 @@ For example, `{ -1, UINT64_MAX }` means minus one.
 Its value is `high * 2^64 + low` without a sign.
 These halves describe the value, independent of byte order.
 The generic Roman writer uses `uint16_t` for the number and a caller byte buffer for the Rust writer.
-There are no generic float functions in this release.
+Fraction functions use `double` only (there is no `float` form).
 
 Text inputs are `const uint8_t *input` and `size_t length`.
 Length is a byte count. Text must be valid UTF-8. No NUL terminator is required or read.
@@ -60,29 +60,367 @@ No panic can pass through the C boundary. Callers must obey the pointer rules.
 ## Functions
 
 Each name below has the prefix `rm_numconv_`.
-Every writer has the out, size, needed arguments above.
-Every parser has the input, length, out arguments above.
+Every writer has the `out`, `size`, `needed` arguments above.
 Every function has a final optional `RmDetail *detail` argument.
-Radix functions have `uint32_t base` after value for writers and after length for parsers.
 
 | Name | Value input or result type | Rule and result |
 |---|---|---|
 | `write_roman` | `uint16_t` input | Write a value from 1 to 3999 as upper-case subtractive Roman text. |
 | `parse_roman` | `uint16_t` result | Read the standard upper-case Roman form from I to MMMCMXCIX. |
 | `write_cardinal` | `RmI128` input | Write the English short-scale cardinal name. Negative values start with `minus `. No `and` is used. |
-| `parse_cardinal` | `RmI128` result | Read exactly the form of the cardinal writer. Reject noncanonical text and values outside the signed 128-bit range. |
 | `write_ordinal` | `RmU128` input | Write the English ordinal name. Only the last word changes from the cardinal form. |
 | `write_ordinal_number` | `RmU128` input | Write decimal digits with st, nd, rd, or th. Values ending in 11, 12, or 13 use th. |
+| `parse_cardinal` | `RmI128` result | Read exactly the form of the cardinal writer. Reject noncanonical text and values outside the signed 128-bit range. |
 | `write_radix` | `RmI128` input | Write base 2 through 36, with digits 0-9 and a-z. Negative values have a leading minus. |
 | `parse_radix` | `RmI128` result | Read base 2 through 36. Accept either letter case and leading zeroes. Accept a leading minus, but no plus. |
 | `write_negative_radix` | `RmI128` input | Write in base minus base. Base is its positive magnitude, 2 through 36. No sign prefix is used. |
 | `parse_negative_radix` | `RmI128` result | Read signless negative-base digits. Accept either letter case and leading zeroes. |
 | `write_balanced_ternary` | `RmI128` input | Write digits minus, 0, plus, with values -1, 0, 1. No sign prefix is used. |
 | `parse_balanced_ternary` | `RmI128` result | Read only minus, 0, plus. Leading zeroes are accepted. |
+| `decimal_text_to_fraction` | `RmI128`, `RmU128` result | Read decimal text as an exact reduced fraction. |
+| `float_to_fraction_exact` | `double` input | Give the exact reduced fraction of a finite double. |
+| `best_fraction` | `double`, `uint64_t` input | Nearest fraction to a double with denominator up to `max_denominator`. |
+| `best_fraction_exact` | `RmI128`, `RmU128`, `uint64_t` input | Nearest fraction to `in_num/in_den` with denominator up to `max_denominator`. |
+| `best_fraction_text` | text, `uint64_t` input | Nearest fraction to a decimal text with denominator up to `max_denominator`. |
+| `nearest_fraction_of` | `double`, `uint64_t` input | Mixed number `(whole, num, den)` rounded to `1/denominator`. |
+| `nearest_fraction_error` | `double` result | Signed error `x - result` of `nearest_fraction_of`. |
+| `write_mixed` | `RmI128`, `RmU128` input | Write reduced mixed number text such as `2 5/16`. |
+| `write_fraction` | `RmI128`, `RmU128` input | Write reduced fraction text such as `37/16`. |
+| `parse_fraction` | `RmI128`, `RmU128` result | Read fraction, mixed number, integer, or Unicode vulgar fraction. |
+| `is_terminating_decimal` | `uint8_t` result | Set `*out` to 1 when `1/den` ends in base 10, else 0. |
+| `decimal_digits_needed` | `uint32_t` result | Decimal places required for a terminating denominator. |
+| `fraction_to_decimal_text` | text and `uint8_t` exact flag | Write fraction with 0 to 100 decimal places and rounding code 0, 1, or 2. |
+| `write_feet_inches` | `double`, `uint64_t` input | Write inches as feet and inches with nearest fraction. |
 
-The integer values have no physical unit. All text lengths and capacities are byte counts.
+The integer values have no physical unit. Lengths in `rm_numconv_write_feet_inches` are in inches. All text lengths and capacities are byte counts.
 Every writer writes zero as a nonempty result, except the Roman writer, which rejects zero.
 Every parser rejects empty text. Radix parsers reject invalid digits and signed overflow.
+
+### `rm_numconv_write_roman`
+
+**In plain words:** Writes a number from 1 to 3999 as a Roman numeral in upper case. Use it for dates, chapter numbers and similar labels.
+
+**Call:** `int32_t rm_numconv_write_roman(uint16_t value, uint8_t *out, size_t size, size_t *needed, RmDetail *detail);`
+
+**Inputs:** `value` (`uint16_t`, no unit, 1 to 3999), `out` (`uint8_t *`, byte buffer or NULL for size query), `size` (`size_t`, bytes), `needed` (`size_t *`, non-null), `detail` (`RmDetail *`, optional).
+
+**Result:** Returns `RM_NUMCONV_OK` (0); writes bytes to `out` and byte count to `*needed`.
+
+**Errors:** `RM_NUMCONV_INVALID` (`value` outside 1 to 3999), `RM_NUMCONV_LENGTH` (`out` too short), `RM_NUMCONV_NULL` (`needed` is null).
+
+### `rm_numconv_parse_roman`
+
+**In plain words:** Reads a Roman numeral in upper case and gives its value. It accepts only the standard form, so `IIII` and `IC` are errors.
+
+**Call:** `int32_t rm_numconv_parse_roman(const uint8_t *input, size_t length, uint16_t *out, RmDetail *detail);`
+
+**Inputs:** `input` (`const uint8_t *`, UTF-8 bytes, non-null), `length` (`size_t`, bytes, at most `PTRDIFF_MAX`), `out` (`uint16_t *`, non-null), `detail` (`RmDetail *`, optional).
+
+**Result:** Returns `RM_NUMCONV_OK` (0); writes 1 to 3999 to `*out`.
+
+**Errors:** `RM_NUMCONV_INVALID` (not standard Roman form), `RM_NUMCONV_LENGTH` (`length` too large), `RM_NUMCONV_NULL` (`input` or `out` is null).
+
+### `rm_numconv_write_cardinal`
+
+**In plain words:** Writes a whole number in English words, for example "minus one hundred twenty-one". Use it when a person must read the number as text.
+
+**Call:** `int32_t rm_numconv_write_cardinal(RmI128 value, uint8_t *out, size_t size, size_t *needed, RmDetail *detail);`
+
+**Inputs:** `value` (`RmI128`, no unit, any signed 128-bit value), `out`, `size`, `needed`, `detail`.
+
+**Result:** Returns `RM_NUMCONV_OK` (0); writes UTF-8 words to `out` and byte count to `*needed`.
+
+**Errors:** `RM_NUMCONV_LENGTH` (`out` too short), `RM_NUMCONV_NULL` (`needed` is null).
+
+### `rm_numconv_write_ordinal`
+
+**In plain words:** Writes a position in English words, for example "one thousand twenty-first". Use it for "first", "second", "third" in running text.
+
+**Call:** `int32_t rm_numconv_write_ordinal(RmU128 value, uint8_t *out, size_t size, size_t *needed, RmDetail *detail);`
+
+**Inputs:** `value` (`RmU128`, no unit, any unsigned 128-bit value), `out`, `size`, `needed`, `detail`.
+
+**Result:** Returns `RM_NUMCONV_OK` (0); writes UTF-8 ordinal words to `out` and byte count to `*needed`.
+
+**Errors:** `RM_NUMCONV_LENGTH` (`out` too short), `RM_NUMCONV_NULL` (`needed` is null).
+
+### `rm_numconv_write_ordinal_number`
+
+**In plain words:** Writes a position as digits with a short ending, for example "21st" or "112th". Use it for labels such as "3rd place".
+
+**Call:** `int32_t rm_numconv_write_ordinal_number(RmU128 value, uint8_t *out, size_t size, size_t *needed, RmDetail *detail);`
+
+**Inputs:** `value` (`RmU128`, no unit, any unsigned 128-bit value), `out`, `size`, `needed`, `detail`.
+
+**Result:** Returns `RM_NUMCONV_OK` (0); writes digits and suffix to `out` and byte count to `*needed`.
+
+**Errors:** `RM_NUMCONV_LENGTH` (`out` too short), `RM_NUMCONV_NULL` (`needed` is null).
+
+### `rm_numconv_parse_cardinal`
+
+**In plain words:** Reads English number words and gives the number, for example "one million one" gives 1000001. Use it to read text that `write_cardinal` wrote.
+
+**Call:** `int32_t rm_numconv_parse_cardinal(const uint8_t *input, size_t length, RmI128 *out, RmDetail *detail);`
+
+**Inputs:** `input` (`const uint8_t *`, UTF-8 bytes, non-null), `length` (`size_t`, bytes), `out` (`RmI128 *`, non-null), `detail` (`RmDetail *`, optional).
+
+**Result:** Returns `RM_NUMCONV_OK` (0); writes the signed 128-bit value to `*out`.
+
+**Errors:** `RM_NUMCONV_INVALID` (non-standard text), `RM_NUMCONV_OVERFLOW` (does not fit in `RmI128`), `RM_NUMCONV_LENGTH`, `RM_NUMCONV_NULL`.
+
+### `rm_numconv_write_radix`
+
+**In plain words:** Writes a whole number in a base from 2 to 36, for example −255 in base 16 as `-ff`. Use it to print binary, octal or hexadecimal numbers.
+
+**Call:** `int32_t rm_numconv_write_radix(RmI128 value, uint32_t base, uint8_t *out, size_t size, size_t *needed, RmDetail *detail);`
+
+**Inputs:** `value` (`RmI128`, no unit), `base` (`uint32_t`, no unit, 2 to 36), `out`, `size`, `needed`, `detail`.
+
+**Result:** Returns `RM_NUMCONV_OK` (0); writes lower-case digits to `out` and byte count to `*needed`.
+
+**Errors:** `RM_NUMCONV_INVALID` (`base` outside 2 to 36), `RM_NUMCONV_LENGTH` (`out` too short), `RM_NUMCONV_NULL`.
+
+### `rm_numconv_parse_radix`
+
+**In plain words:** Reads digits in a base from 2 to 36 and gives the number, for example `-FF` in base 16 gives −255.
+
+**Call:** `int32_t rm_numconv_parse_radix(const uint8_t *input, size_t length, uint32_t base, RmI128 *out, RmDetail *detail);`
+
+**Inputs:** `input`, `length`, `base` (`uint32_t`, no unit, 2 to 36), `out` (`RmI128 *`), `detail`.
+
+**Result:** Returns `RM_NUMCONV_OK` (0); writes the value to `*out`.
+
+**Errors:** `RM_NUMCONV_INVALID`, `RM_NUMCONV_OVERFLOW`, `RM_NUMCONV_LENGTH`, `RM_NUMCONV_NULL`.
+
+### `rm_numconv_write_negative_radix`
+
+**In plain words:** Writes a whole number in a negative base such as −2, with no minus sign. For example −9 in base −2 is `1011`. Use it to study or test this unusual number system.
+
+**Call:** `int32_t rm_numconv_write_negative_radix(RmI128 value, uint32_t base, uint8_t *out, size_t size, size_t *needed, RmDetail *detail);`
+
+**Inputs:** `value` (`RmI128`, no unit), `base` (`uint32_t`, no unit, magnitude 2 to 36 for base `-base`), `out`, `size`, `needed`, `detail`.
+
+**Result:** Returns `RM_NUMCONV_OK` (0); writes signless digits to `out` and byte count to `*needed`.
+
+**Errors:** `RM_NUMCONV_INVALID`, `RM_NUMCONV_LENGTH`, `RM_NUMCONV_NULL`.
+
+### `rm_numconv_parse_negative_radix`
+
+**In plain words:** Reads signless digits in a negative base such as −2 and gives the number. For example `1011` in base −2 gives −9.
+
+**Call:** `int32_t rm_numconv_parse_negative_radix(const uint8_t *input, size_t length, uint32_t base, RmI128 *out, RmDetail *detail);`
+
+**Inputs:** `input`, `length`, `base` (`uint32_t`, no unit, magnitude 2 to 36 for base `-base`), `out` (`RmI128 *`), `detail`.
+
+**Result:** Returns `RM_NUMCONV_OK` (0); writes the value to `*out`.
+
+**Errors:** `RM_NUMCONV_INVALID`, `RM_NUMCONV_OVERFLOW`, `RM_NUMCONV_LENGTH`, `RM_NUMCONV_NULL`.
+
+### `rm_numconv_write_balanced_ternary`
+
+**In plain words:** Writes a whole number in balanced ternary, base 3 with the digits −1, 0 and +1. For example 2 is `+-`. Use it to study this system, which some early computers used.
+
+**Call:** `int32_t rm_numconv_write_balanced_ternary(RmI128 value, uint8_t *out, size_t size, size_t *needed, RmDetail *detail);`
+
+**Inputs:** `value` (`RmI128`, no unit), `out`, `size`, `needed`, `detail`.
+
+**Result:** Returns `RM_NUMCONV_OK` (0); writes `-`, `0`, `+` digits to `out` and byte count to `*needed`.
+
+**Errors:** `RM_NUMCONV_LENGTH`, `RM_NUMCONV_NULL`.
+
+### `rm_numconv_parse_balanced_ternary`
+
+**In plain words:** Reads balanced ternary text made of `-`, `0` and `+` and gives the number. For example `+-` gives 2.
+
+**Call:** `int32_t rm_numconv_parse_balanced_ternary(const uint8_t *input, size_t length, RmI128 *out, RmDetail *detail);`
+
+**Inputs:** `input`, `length`, `out` (`RmI128 *`), `detail`.
+
+**Result:** Returns `RM_NUMCONV_OK` (0); writes the value to `*out`.
+
+**Errors:** `RM_NUMCONV_INVALID`, `RM_NUMCONV_OVERFLOW`, `RM_NUMCONV_LENGTH`, `RM_NUMCONV_NULL`.
+
+### `rm_numconv_decimal_text_to_fraction`
+
+**In plain words:** Reads a decimal text such as `0.125`, `-0.75` or `2.5E2` as an exact fraction.
+
+**Call:** `int32_t rm_numconv_decimal_text_to_fraction(const uint8_t *input, size_t length, RmI128 *num, RmU128 *den, RmDetail *detail);`
+
+**Inputs:** `input` (`const uint8_t *`, UTF-8 bytes), `length` (`size_t`, bytes), `num` (`RmI128 *`, non-null), `den` (`RmU128 *`, non-null), `detail`.
+
+**Result:** Returns `RM_NUMCONV_OK` (0); writes reduced numerator and denominator to `*num` and `*den`.
+
+**Errors:** `RM_NUMCONV_INVALID` (not a decimal number), `RM_NUMCONV_OVERFLOW`, `RM_NUMCONV_LENGTH`, `RM_NUMCONV_NULL`.
+
+### `rm_numconv_float_to_fraction_exact`
+
+**In plain words:** Gives the exact value of a double as a fraction: `0.1` is really 3602879701896397/36028797018963968.
+
+**Call:** `int32_t rm_numconv_float_to_fraction_exact(double x, RmI128 *num, RmU128 *den, RmDetail *detail);`
+
+**Inputs:** `x` (`double`, no unit, finite), `num` (`RmI128 *`), `den` (`RmU128 *`), `detail`.
+
+**Result:** Returns `RM_NUMCONV_OK` (0); writes reduced numerator and denominator to `*num` and `*den`.
+
+**Errors:** `RM_NUMCONV_INVALID` (`x` is NaN or infinite), `RM_NUMCONV_OVERFLOW`, `RM_NUMCONV_NULL`.
+
+### `rm_numconv_best_fraction`
+
+**In plain words:** Finds the fraction nearest to a double with a denominator up to a limit, for example 355/113 for pi with a limit of 1000.
+
+**Call:** `int32_t rm_numconv_best_fraction(double x, uint64_t max_denominator, RmI128 *num, RmU128 *den, RmDetail *detail);`
+
+**Inputs:** `x` (`double`, no unit, finite), `max_denominator` (`uint64_t`, no unit, at least 1), `num`, `den`, `detail`.
+
+**Result:** Returns `RM_NUMCONV_OK` (0); writes reduced numerator and denominator to `*num` and `*den`.
+
+**Errors:** `RM_NUMCONV_INVALID` (`x` not finite or `max_denominator` is 0), `RM_NUMCONV_OVERFLOW`, `RM_NUMCONV_NULL`.
+
+### `rm_numconv_best_fraction_exact`
+
+**In plain words:** Like best_fraction, for an exact fraction `num/den`.
+
+**Call:** `int32_t rm_numconv_best_fraction_exact(RmI128 in_num, RmU128 in_den, uint64_t max_denominator, RmI128 *num, RmU128 *den, RmDetail *detail);`
+
+**Inputs:** `in_num` (`RmI128`, no unit), `in_den` (`RmU128`, no unit, at least 1), `max_denominator` (`uint64_t`, no unit, at least 1), `num`, `den`, `detail`.
+
+**Result:** Returns `RM_NUMCONV_OK` (0); writes reduced numerator and denominator to `*num` and `*den`.
+
+**Errors:** `RM_NUMCONV_INVALID` (`in_den` or `max_denominator` is 0), `RM_NUMCONV_OVERFLOW`, `RM_NUMCONV_NULL`.
+
+### `rm_numconv_best_fraction_text`
+
+**In plain words:** Like best_fraction, for a decimal text: `0.333` is read as 333/1000, not as a double.
+
+**Call:** `int32_t rm_numconv_best_fraction_text(const uint8_t *input, size_t length, uint64_t max_denominator, RmI128 *num, RmU128 *den, RmDetail *detail);`
+
+**Inputs:** `input`, `length`, `max_denominator` (`uint64_t`, no unit, at least 1), `num`, `den`, `detail`.
+
+**Result:** Returns `RM_NUMCONV_OK` (0); writes reduced numerator and denominator to `*num` and `*den`.
+
+**Errors:** `RM_NUMCONV_INVALID`, `RM_NUMCONV_OVERFLOW`, `RM_NUMCONV_LENGTH`, `RM_NUMCONV_NULL`.
+
+### `rm_numconv_nearest_fraction_of`
+
+**In plain words:** Rounds a number to the nearest multiple of 1/`denominator` and gives a mixed number: 2.3 with 16 is 2 5/16.
+
+**Call:** `int32_t rm_numconv_nearest_fraction_of(double x, uint64_t denominator, RmI128 *whole, RmI128 *num, RmU128 *den, RmDetail *detail);`
+
+**Inputs:** `x` (`double`, no unit, finite), `denominator` (`uint64_t`, no unit, at least 1), `whole` (`RmI128 *`), `num` (`RmI128 *`), `den` (`RmU128 *`), `detail`.
+
+**Result:** Returns `RM_NUMCONV_OK` (0); writes whole part, signed numerator, and denominator.
+
+**Errors:** `RM_NUMCONV_INVALID`, `RM_NUMCONV_OVERFLOW`, `RM_NUMCONV_NULL`.
+
+### `rm_numconv_nearest_fraction_error`
+
+**In plain words:** Gives the error `x - result` of nearest_fraction_of.
+
+**Call:** `int32_t rm_numconv_nearest_fraction_error(double x, uint64_t denominator, double *out, RmDetail *detail);`
+
+**Inputs:** `x` (`double`, no unit, finite), `denominator` (`uint64_t`, no unit, at least 1), `out` (`double *`, non-null), `detail`.
+
+**Result:** Returns `RM_NUMCONV_OK` (0); writes the signed rounding error to `*out`.
+
+**Errors:** `RM_NUMCONV_INVALID`, `RM_NUMCONV_OVERFLOW`, `RM_NUMCONV_NULL`.
+
+### `rm_numconv_write_mixed`
+
+**In plain words:** Writes an improper fraction as a mixed number: `2 5/16`, `-2 5/16`, `5/16`, `3`, `0`.
+
+**Call:** `int32_t rm_numconv_write_mixed(RmI128 num, RmU128 den, uint8_t *out, size_t size, size_t *needed, RmDetail *detail);`
+
+**Inputs:** `num` (`RmI128`, no unit), `den` (`RmU128`, no unit, at least 1), `out`, `size`, `needed`, `detail`.
+
+**Result:** Returns `RM_NUMCONV_OK` (0); writes reduced mixed number text to `out` and byte count to `*needed`.
+
+**Errors:** `RM_NUMCONV_INVALID` (`den` is 0), `RM_NUMCONV_LENGTH`, `RM_NUMCONV_NULL`.
+
+### `rm_numconv_write_fraction`
+
+**In plain words:** Writes a fraction in lowest terms as `37/16`.
+
+**Call:** `int32_t rm_numconv_write_fraction(RmI128 num, RmU128 den, uint8_t *out, size_t size, size_t *needed, RmDetail *detail);`
+
+**Inputs:** `num` (`RmI128`, no unit), `den` (`RmU128`, no unit, at least 1), `out`, `size`, `needed`, `detail`.
+
+**Result:** Returns `RM_NUMCONV_OK` (0); writes reduced fraction text to `out` and byte count to `*needed`.
+
+**Errors:** `RM_NUMCONV_INVALID` (`den` is 0), `RM_NUMCONV_LENGTH`, `RM_NUMCONV_NULL`.
+
+### `rm_numconv_parse_fraction`
+
+**In plain words:** Reads `37/16`, `2 5/16`, `-1 1/2`, `3` or a single Unicode fraction character, alone or after a whole number.
+
+**Call:** `int32_t rm_numconv_parse_fraction(const uint8_t *input, size_t length, RmI128 *num, RmU128 *den, RmDetail *detail);`
+
+**Inputs:** `input`, `length`, `num` (`RmI128 *`), `den` (`RmU128 *`), `detail`.
+
+**Result:** Returns `RM_NUMCONV_OK` (0); writes reduced numerator and denominator to `*num` and `*den`.
+
+**Errors:** `RM_NUMCONV_INVALID`, `RM_NUMCONV_OVERFLOW`, `RM_NUMCONV_LENGTH`, `RM_NUMCONV_NULL`.
+
+### `rm_numconv_is_terminating_decimal`
+
+**In plain words:** Tells whether a denominator gives a decimal that ends (only the prime factors 2 and 5).
+
+**Call:** `int32_t rm_numconv_is_terminating_decimal(RmU128 den, uint8_t *out, RmDetail *detail);`
+
+**Inputs:** `den` (`RmU128`, no unit, reduced denominator), `out` (`uint8_t *`, non-null), `detail`.
+
+**Result:** Returns `RM_NUMCONV_OK` (0); sets `*out` to `1` if terminating or `0` otherwise.
+
+**Errors:** `RM_NUMCONV_NULL` (`out` is null).
+
+### `rm_numconv_decimal_digits_needed`
+
+**In plain words:** Gives the number of decimal places that a terminating decimal needs: the larger exponent of 2 and 5 in the denominator.
+
+**Call:** `int32_t rm_numconv_decimal_digits_needed(RmU128 den, uint32_t *out, RmDetail *detail);`
+
+**Inputs:** `den` (`RmU128`, no unit, reduced denominator), `out` (`uint32_t *`, non-null), `detail`.
+
+**Result:** Returns `RM_NUMCONV_OK` (0); writes the number of decimal places to `*out`.
+
+**Errors:** `RM_NUMCONV_INVALID` (`den` is 0 or has a prime factor other than 2 and 5), `RM_NUMCONV_NULL`.
+
+### `rm_numconv_fraction_to_decimal_text`
+
+**In plain words:** Writes a fraction with a fixed number of decimal places, using integers only, and tells whether a digit was lost.
+
+**Call:** `int32_t rm_numconv_fraction_to_decimal_text(RmI128 num, RmU128 den, uint32_t digits, uint32_t rounding, uint8_t *out, size_t size, size_t *needed, uint8_t *exact, RmDetail *detail);`
+
+**Inputs:** `num` (`RmI128`, no unit), `den` (`RmU128`, no unit, at least 1), `digits` (`uint32_t`, no unit, 0 to 100), `rounding` (`uint32_t`: `0` half-even, `1` half-up, `2` toward-zero), `out`, `size`, `needed`, `exact` (`uint8_t *`, non-null), `detail`.
+
+**Result:** Returns `RM_NUMCONV_OK` (0); writes decimal text to `out`, byte count to `*needed`, and `1` or `0` to `*exact`.
+
+**Errors:** `RM_NUMCONV_INVALID`, `RM_NUMCONV_OVERFLOW`, `RM_NUMCONV_LENGTH`, `RM_NUMCONV_NULL`.
+
+### `rm_numconv_write_feet_inches`
+
+**In plain words:** Writes a length in inches as feet and inches with the nearest fraction of an inch: 63.44 with 16 is `5' 3 7/16"`.
+
+**Call:** `int32_t rm_numconv_write_feet_inches(double total_inches, uint64_t denominator, uint8_t *out, size_t size, size_t *needed, RmDetail *detail);`
+
+**Inputs:** `total_inches` (`double`, unit: inches, finite), `denominator` (`uint64_t`, no unit, at least 1), `out`, `size`, `needed`, `detail`.
+
+**Result:** Returns `RM_NUMCONV_OK` (0); writes feet and inches text to `out` and byte count to `*needed`.
+
+**Errors:** `RM_NUMCONV_INVALID`, `RM_NUMCONV_OVERFLOW`, `RM_NUMCONV_LENGTH`, `RM_NUMCONV_NULL`.
+
+Fraction example (prints `22/7`):
+
+```c
+RmI128 num = {0, 0};
+RmU128 den = {0, 0};
+uint8_t buf[32] = {0};
+size_t needed = 0;
+if (rm_numconv_best_fraction(3.141592653589793, 10, &num, &den, NULL) == RM_NUMCONV_OK
+    && rm_numconv_write_fraction(num, den, buf, sizeof buf, &needed, NULL) == RM_NUMCONV_OK) {
+    fwrite(buf, 1, needed, stdout);
+    putchar('\n');
+}
+```
 
 ## Errors
 

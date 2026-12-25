@@ -2,16 +2,17 @@
 
 **Languages:** [C](c-api.md) | Go
 
-This library turns whole numbers into text and text back into whole numbers. It writes Roman numerals, English number names, and digits in many bases. The Go package `numconv` is a pure Go port of every function of the Rust crate.
+This library turns whole numbers and fractions into text and text back into numbers. It writes Roman numerals, English number names, digits in many bases, and mixed numbers. The Go package `numconv` is a pure Go port of every function of the Rust crate.
 
 ## Status
 
 | Part | Content | State |
 | --- | --- | --- |
 | 1 | Package, errors, bounds, fixture reader | done |
-| 2 | Replay helper and the 12 functions | done |
+| 2 | Replay helper and the 12 whole-number functions | done |
 | 3 | This document, the example and the README line | done |
 | 4 | cgo package | done |
+| 5 | 14 fraction and mixed-number functions | done |
 
 ## Install
 
@@ -49,10 +50,26 @@ if errors.As(err, &bad) {
 }
 ```
 
+This code finds the nearest fraction to pi with a denominator of at most 10 (from `go/fraction_example_test.go`, prints `22/7`):
+
+```go
+f, err := numconv.BestFraction(math.Pi, 10)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%s/%s\n", f.Num, f.Den)
+```
+
 ## Functions
 
 | Rust function | Go function | Go signature |
 | --- | --- | --- |
+| `write_roman` | `WriteRoman` | `(value uint16, out io.Writer) error` |
+| `parse_roman` | `ParseRoman` | `(text string) (uint16, error)` |
+| `write_cardinal` | `WriteCardinal` | `(value *big.Int, out []byte) (string, error)` |
+| `write_ordinal` | `WriteOrdinal` | `(value *big.Int, out []byte) (string, error)` |
+| `write_ordinal_number` | `WriteOrdinalNumber` | `(value *big.Int, out []byte) (string, error)` |
 | `parse_cardinal` | `ParseCardinal` | `(text string) (*big.Int, error)` |
 | `write_radix` | `WriteRadix` | `(value *big.Int, base uint32, out []byte) (string, error)` |
 | `parse_radix` | `ParseRadix` | `(text string, base uint32) (*big.Int, error)` |
@@ -60,19 +77,189 @@ if errors.As(err, &bad) {
 | `parse_negative_radix` | `ParseNegativeRadix` | `(text string, base uint32) (*big.Int, error)` |
 | `write_balanced_ternary` | `WriteBalancedTernary` | `(value *big.Int, out []byte) (string, error)` |
 | `parse_balanced_ternary` | `ParseBalancedTernary` | `(text string) (*big.Int, error)` |
-| `write_roman` | `WriteRoman` | `(value uint16, out io.Writer) error` |
-| `parse_roman` | `ParseRoman` | `(text string) (uint16, error)` |
-| `write_cardinal` | `WriteCardinal` | `(value *big.Int, out []byte) (string, error)` |
-| `write_ordinal` | `WriteOrdinal` | `(value *big.Int, out []byte) (string, error)` |
-| `write_ordinal_number` | `WriteOrdinalNumber` | `(value *big.Int, out []byte) (string, error)` |
+| `decimal_text_to_fraction` | `DecimalTextToFraction` | `(text string) (Fraction, error)` |
+| `float_to_fraction_exact` | `FloatToFractionExact` | `(x float64) (Fraction, error)` |
+| `best_fraction` | `BestFraction` | `(x float64, maxDenominator uint64) (Fraction, error)` |
+| `best_fraction_exact` | `BestFractionExact` | `(num, den *big.Int, maxDenominator uint64) (Fraction, error)` |
+| `best_fraction_text` | `BestFractionText` | `(text string, maxDenominator uint64) (Fraction, error)` |
+| `nearest_fraction_of` | `NearestFractionOf` | `(x float64, denominator uint64) (Mixed, error)` |
+| `nearest_fraction_error` | `NearestFractionError` | `(x float64, denominator uint64) (float64, error)` |
+| `write_mixed` | `WriteMixed` | `(num, den *big.Int) (string, error)` |
+| `write_fraction` | `WriteFraction` | `(num, den *big.Int) (string, error)` |
+| `parse_fraction` | `ParseFraction` | `(text string) (Fraction, error)` |
+| `is_terminating_decimal` | `IsTerminatingDecimal` | `(den *big.Int) bool` |
+| `decimal_digits_needed` | `DecimalDigitsNeeded` | `(den *big.Int) (uint, error)` |
+| `fraction_to_decimal_text` | `FractionToDecimalText` | `(num, den *big.Int, digits int, rounding Rounding) (string, bool, error)` |
+| `write_feet_inches` | `WriteFeetInches` | `(totalInches float64, denominator uint64) (string, error)` |
 
-Rust `i128` and `u128` become `*big.Int`. The Go code checks the range. Rust `Error` becomes the types in [Errors](#errors). No value has a unit: all values are pure numbers.
+Rust `i128` and `u128` become `*big.Int`. The Go code checks the range. Rust `Error` becomes the types in [Errors](#errors). Whole-number values have no unit; `WriteFeetInches` takes inches.
 
-Each writer that takes `out []byte` returns text that is the start of `out`. If `out` is too short, the writer gives a `*LengthError` and `out` stays unchanged.
+Each writer that takes `out []byte` returns text that is the start of `out`. If `out` is too short, the writer gives a `*LengthError` and `out` stays unchanged. Fraction writers return a `string` directly.
+
+### `WriteRoman`
+
+**In plain words:** Writes a number from 1 to 3999 as a Roman numeral in upper case. Use it for dates, chapter numbers and similar labels.
+
+**Call:** `numconv.WriteRoman(value, out)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `value` | `uint16` | none | The number | 1 to 3999 |
+| `out` | `io.Writer` | none | Where the text goes | Must not fail |
+
+**Result:** none. The text goes to `out`, in upper case.
+
+**Errors:**
+
+| Error | Cause | Fix |
+| --- | --- | --- |
+| `*InvalidInputError`, name `value` | The value is 0 or above 3999 | Use 1 to 3999 |
+| `*WriteError` | The writer reported an error | Check the writer |
+
+**Example:**
+
+```go
+_ = numconv.WriteRoman(1994, os.Stdout)
+```
+
+Printed output: `MCMXCIV`
+
+**Method:** The greedy method with a fixed table of parts.
+
+### `ParseRoman`
+
+**In plain words:** Reads a Roman numeral in upper case and gives its value. It accepts only the standard form, so `IIII` and `IC` are errors.
+
+**Call:** `numconv.ParseRoman(text)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `text` | `string` | none | A Roman numeral in upper case | Standard form, `I` to `MMMCMXCIX` |
+
+**Result:** a `uint16`.
+
+**Errors:**
+
+| Error | Cause | Fix |
+| --- | --- | --- |
+| `*InvalidInputError`, name `text` | The text is not standard, for example `IIII` or `IC` | Use the standard form |
+
+**Example:**
+
+```go
+value, _ := numconv.ParseRoman("MCMXCIV")
+fmt.Println(value)
+```
+
+Printed output: `1994`
+
+**Method:** It adds the parts, writes the sum again with `WriteRoman` and compares the two texts.
+
+### `WriteCardinal`
+
+**In plain words:** Writes a whole number in English words, for example "minus one hundred twenty-one". Use it when a person must read the number as text.
+
+**Call:** `numconv.WriteCardinal(value, out)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `value` | `*big.Int` | none | The number | 128 signed bits |
+| `out` | `[]byte` | bytes | Buffer for the text | Long enough for the text |
+
+**Result:** the words, in the short scale, without `and`.
+
+**Errors:**
+
+| Error | Cause | Fix |
+| --- | --- | --- |
+| `*LengthError`, name `out` | The buffer is too short | Give a longer buffer |
+
+**Example:**
+
+```go
+text, _ := numconv.WriteCardinal(big.NewInt(-121), make([]byte, 200))
+fmt.Println(text)
+```
+
+Printed output: `minus one hundred twenty-one`
+
+**Method:** Groups of one thousand, each with its scale name through undecillion.
+
+### `WriteOrdinal`
+
+**In plain words:** Writes a position in English words, for example "one thousand twenty-first". Use it for "first", "second", "third" in running text.
+
+**Call:** `numconv.WriteOrdinal(value, out)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `value` | `*big.Int` | none | The position | 0 to 2^128-1 |
+| `out` | `[]byte` | bytes | Buffer for the text | Long enough for the text |
+
+**Result:** the words.
+
+**Errors:**
+
+| Error | Cause | Fix |
+| --- | --- | --- |
+| `*InvalidInputError`, name `value` | The value is outside the range | Use 0 to 2^128-1 |
+| `*LengthError`, name `out` | The buffer is too short | Give a longer buffer |
+
+**Example:**
+
+```go
+text, _ := numconv.WriteOrdinal(big.NewInt(21), make([]byte, 200))
+fmt.Println(text)
+```
+
+Printed output: `twenty-first`
+
+**Method:** The cardinal words, with the last word changed to its ordinal form.
+
+### `WriteOrdinalNumber`
+
+**In plain words:** Writes a position as digits with a short ending, for example "21st" or "112th". Use it for labels such as "3rd place".
+
+**Call:** `numconv.WriteOrdinalNumber(value, out)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `value` | `*big.Int` | none | The position | 0 to 2^128-1 |
+| `out` | `[]byte` | bytes | Buffer for the text | Long enough for the text |
+
+**Result:** the digits and the suffix.
+
+**Errors:**
+
+| Error | Cause | Fix |
+| --- | --- | --- |
+| `*InvalidInputError`, name `value` | The value is outside the range | Use 0 to 2^128-1 |
+| `*LengthError`, name `out` | The buffer is too short | Give a longer buffer |
+
+**Example:**
+
+```go
+text, _ := numconv.WriteOrdinalNumber(big.NewInt(21), make([]byte, 200))
+fmt.Println(text)
+```
+
+Printed output: `21st`
+
+**Method:** The decimal digits, then `th` for 11 to 13 modulo 100, otherwise `st`, `nd` or `rd` for a last digit of 1, 2 or 3, otherwise `th`.
 
 ### `ParseCardinal`
 
-**In plain words:** Reads English number words and gives the number.
+**In plain words:** Reads English number words and gives the number, for example "one million one" gives 1000001. Use it to read text that `write_cardinal` wrote.
 
 **Call:** `numconv.ParseCardinal(text)`
 
@@ -104,7 +291,7 @@ Printed output: `-121`
 
 ### `WriteRadix`
 
-**In plain words:** Writes a number in digits of a base from 2 to 36.
+**In plain words:** Writes a whole number in a base from 2 to 36, for example −255 in base 16 as `-ff`. Use it to print binary, octal or hexadecimal numbers.
 
 **Call:** `numconv.WriteRadix(value, base, out)`
 
@@ -138,7 +325,7 @@ Printed output: `ff`
 
 ### `ParseRadix`
 
-**In plain words:** Reads digits of a base from 2 to 36 and gives the number.
+**In plain words:** Reads digits in a base from 2 to 36 and gives the number, for example `-FF` in base 16 gives −255.
 
 **Call:** `numconv.ParseRadix(text, base)`
 
@@ -171,7 +358,7 @@ Printed output: `255`
 
 ### `WriteNegativeRadix`
 
-**In plain words:** Writes a number in a negative base, for example base -2.
+**In plain words:** Writes a whole number in a negative base such as −2, with no minus sign. For example −9 in base −2 is `1011`. Use it to study or test this unusual number system.
 
 **Call:** `numconv.WriteNegativeRadix(value, base, out)`
 
@@ -205,7 +392,7 @@ Printed output: `10`
 
 ### `ParseNegativeRadix`
 
-**In plain words:** Reads digits of a negative base and gives the number.
+**In plain words:** Reads signless digits in a negative base such as −2 and gives the number. For example `1011` in base −2 gives −9.
 
 **Call:** `numconv.ParseNegativeRadix(text, base)`
 
@@ -238,7 +425,7 @@ Printed output: `2`
 
 ### `WriteBalancedTernary`
 
-**In plain words:** Writes a number in balanced ternary with the digits `-`, `0` and `+`.
+**In plain words:** Writes a whole number in balanced ternary, base 3 with the digits −1, 0 and +1. For example 2 is `+-`. Use it to study this system, which some early computers used.
 
 **Call:** `numconv.WriteBalancedTernary(value, out)`
 
@@ -270,7 +457,7 @@ Printed output: `+--`
 
 ### `ParseBalancedTernary`
 
-**In plain words:** Reads balanced ternary text and gives the number.
+**In plain words:** Reads balanced ternary text made of `-`, `0` and `+` and gives the number. For example `+-` gives 2.
 
 **Call:** `numconv.ParseBalancedTernary(text)`
 
@@ -300,166 +487,173 @@ Printed output: `5`
 
 **Method:** Horner steps with base 3 and a range check on each step.
 
-### `WriteRoman`
+### `DecimalTextToFraction`
 
-**In plain words:** Writes a year or a number as a Roman numeral.
+**In plain words:** Reads a decimal text such as `0.125`, `-0.75` or `2.5E2` as an exact fraction.
 
-**Call:** `numconv.WriteRoman(value, out)`
+**Call:** `numconv.DecimalTextToFraction(text string) (Fraction, error)`
 
-**Inputs:**
+**Inputs:** `text` (`string`, no unit, decimal text with optional sign, point, and exponent).
 
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `value` | `uint16` | none | The number | 1 to 3999 |
-| `out` | `io.Writer` | none | Where the text goes | Must not fail |
+**Result:** `Fraction` (`Num`, `Den *big.Int`) in lowest terms.
 
-**Result:** none. The text goes to `out`, in upper case.
+**Errors:** `*InvalidInputError` (`name: "text"`) for invalid text; `*OverflowError` if the reduced value does not fit.
 
-**Errors:**
+### `FloatToFractionExact`
 
-| Error | Cause | Fix |
-| --- | --- | --- |
-| `*InvalidInputError`, name `value` | The value is 0 or above 3999 | Use 1 to 3999 |
-| `*WriteError` | The writer reported an error | Check the writer |
+**In plain words:** Gives the exact value of a double as a fraction: `0.1` is really 3602879701896397/36028797018963968.
 
-**Example:**
+**Call:** `numconv.FloatToFractionExact(x float64) (Fraction, error)`
 
-```go
-_ = numconv.WriteRoman(1994, os.Stdout)
-```
+**Inputs:** `x` (`float64`, no unit, finite).
 
-Printed output: `MCMXCIV`
+**Result:** `Fraction` in lowest terms.
 
-**Method:** The greedy method with a fixed table of parts.
+**Errors:** `*InvalidInputError` (`name: "x"`) for NaN or infinity; `*OverflowError` if the value does not fit.
 
-### `ParseRoman`
+### `BestFraction`
 
-**In plain words:** Reads a Roman numeral and gives the number.
+**In plain words:** Finds the fraction nearest to a double with a denominator up to a limit, for example 355/113 for pi with a limit of 1000.
 
-**Call:** `numconv.ParseRoman(text)`
+**Call:** `numconv.BestFraction(x float64, maxDenominator uint64) (Fraction, error)`
 
-**Inputs:**
+**Inputs:** `x` (`float64`, no unit, finite), `maxDenominator` (`uint64`, no unit, at least 1).
 
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `text` | `string` | none | A Roman numeral in upper case | Standard form, `I` to `MMMCMXCIX` |
+**Result:** `Fraction` in lowest terms. Ties go to the smaller denominator.
 
-**Result:** a `uint16`.
+**Errors:** `*InvalidInputError` (`name: "x"` or `"max_denominator"`); `*OverflowError`.
 
-**Errors:**
+### `BestFractionExact`
 
-| Error | Cause | Fix |
-| --- | --- | --- |
-| `*InvalidInputError`, name `text` | The text is not standard, for example `IIII` or `IC` | Use the standard form |
+**In plain words:** Like best_fraction, for an exact fraction `num/den`.
 
-**Example:**
+**Call:** `numconv.BestFractionExact(num, den *big.Int, maxDenominator uint64) (Fraction, error)`
 
-```go
-value, _ := numconv.ParseRoman("MCMXCIV")
-fmt.Println(value)
-```
+**Inputs:** `num` (`*big.Int`, no unit, 128 signed bits), `den` (`*big.Int`, no unit, 128 unsigned bits, at least 1), `maxDenominator` (`uint64`, no unit, at least 1).
 
-Printed output: `1994`
+**Result:** `Fraction` in lowest terms.
 
-**Method:** It adds the parts, writes the sum again with `WriteRoman` and compares the two texts.
+**Errors:** `*InvalidInputError` (`den` is 0, out of range, or `maxDenominator` is 0); `*OverflowError`.
 
-### `WriteCardinal`
+### `BestFractionText`
 
-**In plain words:** Spells a number in English, for example for a cheque.
+**In plain words:** Like best_fraction, for a decimal text: `0.333` is read as 333/1000, not as a double.
 
-**Call:** `numconv.WriteCardinal(value, out)`
+**Call:** `numconv.BestFractionText(text string, maxDenominator uint64) (Fraction, error)`
 
-**Inputs:**
+**Inputs:** `text` (`string`, no unit, decimal text), `maxDenominator` (`uint64`, no unit, at least 1).
 
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `value` | `*big.Int` | none | The number | 128 signed bits |
-| `out` | `[]byte` | bytes | Buffer for the text | Long enough for the text |
+**Result:** `Fraction` in lowest terms.
 
-**Result:** the words, in the short scale, without `and`.
+**Errors:** `*InvalidInputError`; `*OverflowError`.
 
-**Errors:**
+### `NearestFractionOf`
 
-| Error | Cause | Fix |
-| --- | --- | --- |
-| `*LengthError`, name `out` | The buffer is too short | Give a longer buffer |
+**In plain words:** Rounds a number to the nearest multiple of 1/`denominator` and gives a mixed number: 2.3 with 16 is 2 5/16.
 
-**Example:**
+**Call:** `numconv.NearestFractionOf(x float64, denominator uint64) (Mixed, error)`
 
-```go
-text, _ := numconv.WriteCardinal(big.NewInt(-121), make([]byte, 200))
-fmt.Println(text)
-```
+**Inputs:** `x` (`float64`, no unit, finite), `denominator` (`uint64`, no unit, at least 1).
 
-Printed output: `minus one hundred twenty-one`
+**Result:** `Mixed` (`Whole`, `Num`, `Den *big.Int`). `Num` has the sign of `x`.
 
-**Method:** Groups of one thousand, each with its scale name through undecillion.
+**Errors:** `*InvalidInputError` (`x` not finite or `denominator` is 0); `*OverflowError`.
 
-### `WriteOrdinal`
+### `NearestFractionError`
 
-**In plain words:** Spells a position in English, for example `twenty-first`.
+**In plain words:** Gives the error `x - result` of nearest_fraction_of.
 
-**Call:** `numconv.WriteOrdinal(value, out)`
+**Call:** `numconv.NearestFractionError(x float64, denominator uint64) (float64, error)`
 
-**Inputs:**
+**Inputs:** `x` (`float64`, no unit, finite), `denominator` (`uint64`, no unit, at least 1).
 
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `value` | `*big.Int` | none | The position | 0 to 2^128-1 |
-| `out` | `[]byte` | bytes | Buffer for the text | Long enough for the text |
+**Result:** `float64`, signed rounding error.
 
-**Result:** the words.
+**Errors:** Same as `NearestFractionOf`.
 
-**Errors:**
+### `WriteMixed`
 
-| Error | Cause | Fix |
-| --- | --- | --- |
-| `*InvalidInputError`, name `value` | The value is outside the range | Use 0 to 2^128-1 |
-| `*LengthError`, name `out` | The buffer is too short | Give a longer buffer |
+**In plain words:** Writes an improper fraction as a mixed number: `2 5/16`, `-2 5/16`, `5/16`, `3`, `0`.
 
-**Example:**
+**Call:** `numconv.WriteMixed(num, den *big.Int) (string, error)`
 
-```go
-text, _ := numconv.WriteOrdinal(big.NewInt(21), make([]byte, 200))
-fmt.Println(text)
-```
+**Inputs:** `num` (`*big.Int`, no unit, 128 signed bits), `den` (`*big.Int`, no unit, 128 unsigned bits, at least 1).
 
-Printed output: `twenty-first`
+**Result:** `string`, reduced mixed number text.
 
-**Method:** The cardinal words, with the last word changed to its ordinal form.
+**Errors:** `*InvalidInputError` if `den` is 0 or an argument is outside 128-bit range.
 
-### `WriteOrdinalNumber`
+### `WriteFraction`
 
-**In plain words:** Writes a position in short form, for example `21st`.
+**In plain words:** Writes a fraction in lowest terms as `37/16`.
 
-**Call:** `numconv.WriteOrdinalNumber(value, out)`
+**Call:** `numconv.WriteFraction(num, den *big.Int) (string, error)`
 
-**Inputs:**
+**Inputs:** `num` (`*big.Int`, no unit, 128 signed bits), `den` (`*big.Int`, no unit, 128 unsigned bits, at least 1).
 
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `value` | `*big.Int` | none | The position | 0 to 2^128-1 |
-| `out` | `[]byte` | bytes | Buffer for the text | Long enough for the text |
+**Result:** `string`, reduced fraction text.
 
-**Result:** the digits and the suffix.
+**Errors:** `*InvalidInputError` if `den` is 0 or an argument is outside 128-bit range.
 
-**Errors:**
+### `ParseFraction`
 
-| Error | Cause | Fix |
-| --- | --- | --- |
-| `*InvalidInputError`, name `value` | The value is outside the range | Use 0 to 2^128-1 |
-| `*LengthError`, name `out` | The buffer is too short | Give a longer buffer |
+**In plain words:** Reads `37/16`, `2 5/16`, `-1 1/2`, `3` or a single Unicode fraction character, alone or after a whole number.
 
-**Example:**
+**Call:** `numconv.ParseFraction(text string) (Fraction, error)`
 
-```go
-text, _ := numconv.WriteOrdinalNumber(big.NewInt(21), make([]byte, 200))
-fmt.Println(text)
-```
+**Inputs:** `text` (`string`, no unit, fraction, mixed number, integer, or Unicode vulgar fraction).
 
-Printed output: `21st`
+**Result:** `Fraction` in lowest terms.
 
-**Method:** The decimal digits, then `th` for 11 to 13 modulo 100, otherwise `st`, `nd` or `rd` for a last digit of 1, 2 or 3, otherwise `th`.
+**Errors:** `*InvalidInputError` (`text` or `den`); `*OverflowError`.
+
+### `IsTerminatingDecimal`
+
+**In plain words:** Tells whether a denominator gives a decimal that ends (only the prime factors 2 and 5).
+
+**Call:** `numconv.IsTerminatingDecimal(den *big.Int) bool`
+
+**Inputs:** `den` (`*big.Int`, no unit, 128 unsigned bits, reduced denominator).
+
+**Result:** `bool` (`false` for 0 or out-of-range values).
+
+**Errors:** None.
+
+### `DecimalDigitsNeeded`
+
+**In plain words:** Gives the number of decimal places that a terminating decimal needs: the larger exponent of 2 and 5 in the denominator.
+
+**Call:** `numconv.DecimalDigitsNeeded(den *big.Int) (uint, error)`
+
+**Inputs:** `den` (`*big.Int`, no unit, 128 unsigned bits, reduced denominator).
+
+**Result:** `uint`, number of decimal places.
+
+**Errors:** `*InvalidInputError` (`name: "den"`) if `den` is 0, out of range, or has a prime factor other than 2 and 5.
+
+### `FractionToDecimalText`
+
+**In plain words:** Writes a fraction with a fixed number of decimal places, using integers only, and tells whether a digit was lost.
+
+**Call:** `numconv.FractionToDecimalText(num, den *big.Int, digits int, rounding Rounding) (string, bool, error)`
+
+**Inputs:** `num` (`*big.Int`, no unit, 128 signed bits), `den` (`*big.Int`, no unit, 128 unsigned bits, at least 1), `digits` (`int`, no unit, 0 to 100), `rounding` (`Rounding`: `HalfEven`, `HalfUp`, or `TowardZero`).
+
+**Result:** `(text string, exact bool)`.
+
+**Errors:** `*InvalidInputError` (`den`, `digits`, or `rounding`); `*OverflowError`.
+
+### `WriteFeetInches`
+
+**In plain words:** Writes a length in inches as feet and inches with the nearest fraction of an inch: 63.44 with 16 is `5' 3 7/16"`.
+
+**Call:** `numconv.WriteFeetInches(totalInches float64, denominator uint64) (string, error)`
+
+**Inputs:** `totalInches` (`float64`, unit: inches, finite), `denominator` (`uint64`, no unit, at least 1).
+
+**Result:** `string`, feet and inches text.
+
+**Errors:** Same as `NearestFractionOf`.
 
 ## Errors
 
@@ -474,15 +668,15 @@ There are 4 sentinel errors and 4 error types. Each type matches its sentinel wi
 
 ## Number types
 
-The Go functions take the steps of the Rust code with the same integer and float types. Rust `i128` and `u128` become `*big.Int` with a range check. Rust `u16` is `uint16`, `u32` is `uint32`, and a slice is a slice. The Go tests replay the same fixture rows as the Rust tests.
+The Go functions take the steps of the Rust code with the same integer and float types. Rust `i128` and `u128` become `*big.Int` with a range check. Rust `u16` is `uint16`, `u32` is `uint32`, `u64` is `uint64`, `f64` is `float64`, and a slice is a slice. The Go tests replay the same fixture rows as the Rust tests.
 
 ## Accuracy
 
-All results are exact whole numbers or exact text. There is no rounding.
+All integer results and exact fractions are exact. `NearestFractionError` is accurate to about one unit in the last place of `x`.
 
 ## Tests
 
-The Go tests replay the rows of `tests/fixtures/values.tsv`. The Go steps of `tools/gate.sh` run these commands:
+The Go tests replay the rows of `tests/fixtures/values.tsv` and `tests/fixtures/fraction.tsv`. The Go steps of `tools/gate.sh` run these commands:
 
 - `gofumpt -l` and `goimports -l`: print nothing.
 - `go vet ./...`
@@ -525,7 +719,7 @@ text = text: must be a standard Roman numeral from I to MMMCMXCIX
 
 ## cgo package
 
-The optional package `numconvcgo` calls the Rust code itself through the C library. It has the same 12 functions, with the same names and signatures as `numconv`, and the same error types.
+The optional package `numconvcgo` calls the Rust code itself through the C library. It has the 12 whole-number functions, with the same names and signatures as `numconv`, and the same error types.
 
 - Import path: `ricemath.com/numconv/cgo`.
 - It needs cgo and a C compiler. Build the static library first, from the repository root:
@@ -550,7 +744,7 @@ Each call into C costs time, and the package copies the values between `big.Int`
 
 ## Release notes
 
-Parts 1 to 4 of the Go port are done. The package version is `0.1.0`. The version is 0.1.0.
+Parts 1 to 5 of the Go port are done. The package version is `0.1.0`.
 
 ## Help
 

@@ -146,6 +146,7 @@ package body Docs_Tests is
       Specs.Append ("ada/src/ricemath_numconv-radix.ads");
       Specs.Append ("ada/src/ricemath_numconv-roman.ads");
       Specs.Append ("ada/src/ricemath_numconv-words.ads");
+      Specs.Append ("ada/src/ricemath_numconv-fraction.ads");
       Kinds.Append ("   procedure ");
       Kinds.Append ("   function ");
       for Spec of Specs loop
@@ -168,7 +169,7 @@ package body Docs_Tests is
             end loop;
          end loop;
       end loop;
-      Assert (Found = 12, "the specs hold 12 public subprograms");
+      Assert (Found = 26, "the specs hold 26 public subprograms");
    end Every_Function_Documented;
 
    function Key_Line (Lines : Vector; Key : String) return String is
