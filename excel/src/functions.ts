@@ -159,9 +159,7 @@ function fractionValue(f: { num: bigint; den: bigint }): number {
 }
 
 /** The rounding word of fraction_to_decimal_text; an empty cell means half-even. */
-function roundingOf(
-  value: string | undefined,
-): "half-even" | "half-up" | "toward-zero" {
+function roundingOf(value: string | undefined): "half-even" | "half-up" | "toward-zero" {
   const word = value === undefined || value === "" ? "half-even" : value;
   if (word === "half-even" || word === "half-up" || word === "toward-zero") {
     return word;
