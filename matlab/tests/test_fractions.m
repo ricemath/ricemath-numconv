@@ -60,13 +60,13 @@ end
 %! for k = 1:numel(rows)
 %!   a = strsplit(rows{k}{2}, ';');
 %!   r = ricemath.numconv.best_fraction(str2double(a{1}), str2double(a{2}));
-%!   assert(show(r), rows{k}{4});
+%!   assert(any(strcmp(show(r), strsplit(rows{k}{4}, "|"))), rows{k}{2});
 %! end
 %! rows = load_rows('best_fraction_text');
 %! for k = 1:numel(rows)
 %!   a = strsplit(rows{k}{2}, ';');
 %!   r = ricemath.numconv.best_fraction_text(a{1}, str2double(a{2}));
-%!   assert(show(r), rows{k}{4});
+%!   assert(any(strcmp(show(r), strsplit(rows{k}{4}, "|"))), rows{k}{2});
 %! end
 
 %!test
@@ -77,7 +77,7 @@ end
 %!   x = str2double(a{1});
 %!   e = ricemath.numconv.float_to_fraction_exact(x);
 %!   r = ricemath.numconv.best_fraction_exact(e.num, e.den, str2double(a{2}));
-%!   assert(show(r), rows{k}{4});
+%!   assert(any(strcmp(show(r), strsplit(rows{k}{4}, "|"))), rows{k}{2});
 %! end
 
 %!test
