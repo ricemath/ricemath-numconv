@@ -227,6 +227,379 @@
         "type": "string",
         "dimensionality": "scalar"
       }
+    },
+    {
+      "id": "DECIMAL_TEXT_TO_FRACTION",
+      "name": "DECIMAL_TEXT_TO_FRACTION",
+      "description": "Exact fraction of a decimal text, such as \"0.125\".",
+      "parameters": [
+        {
+          "name": "text",
+          "description": "Decimal number as text, for example \"-0.75\" or \"1.5e-3\".",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FLOAT_TO_FRACTION_EXACT",
+      "name": "FLOAT_TO_FRACTION_EXACT",
+      "description": "Exact fraction of a number.",
+      "parameters": [
+        {
+          "name": "value",
+          "description": "Finite number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BEST_FRACTION",
+      "name": "BEST_FRACTION",
+      "description": "Fraction nearest to a number with a limited denominator.",
+      "parameters": [
+        {
+          "name": "value",
+          "description": "Finite number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "maxDenominator",
+          "description": "Largest denominator, whole number from 1 to 2^53.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BEST_FRACTION_MIXED",
+      "name": "BEST_FRACTION_MIXED",
+      "description": "Mixed number nearest to a number with a limited denominator.",
+      "parameters": [
+        {
+          "name": "value",
+          "description": "Finite number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "maxDenominator",
+          "description": "Largest denominator, whole number from 1 to 2^53.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BEST_FRACTION_VALUE",
+      "name": "BEST_FRACTION_VALUE",
+      "description": "Numeric value of the fraction nearest to a number with a limited denominator.",
+      "parameters": [
+        {
+          "name": "value",
+          "description": "Finite number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "maxDenominator",
+          "description": "Largest denominator, whole number from 1 to 2^53.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BEST_FRACTION_EXACT",
+      "name": "BEST_FRACTION_EXACT",
+      "description": "Fraction nearest to a ratio of two whole numbers with a limited denominator.",
+      "parameters": [
+        {
+          "name": "num",
+          "description": "Numerator, whole number, absolute value up to 2^53.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "den",
+          "description": "Denominator, whole number from 1 to 2^53.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "maxDenominator",
+          "description": "Largest denominator, whole number from 1 to 2^53.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BEST_FRACTION_TEXT",
+      "name": "BEST_FRACTION_TEXT",
+      "description": "Fraction nearest to the exact value of a decimal text, with a limited denominator.",
+      "parameters": [
+        {
+          "name": "text",
+          "description": "Decimal number as text.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "maxDenominator",
+          "description": "Largest denominator, whole number from 1 to 2^53.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NEAREST_FRACTION_OF",
+      "name": "NEAREST_FRACTION_OF",
+      "description": "Nearest multiple of 1/denominator, as a mixed number.",
+      "parameters": [
+        {
+          "name": "value",
+          "description": "Finite number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "denominator",
+          "description": "Whole number from 1 to 2^53, for example 16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NEAREST_FRACTION_ERROR",
+      "name": "NEAREST_FRACTION_ERROR",
+      "description": "Number minus its nearest multiple of 1/denominator.",
+      "parameters": [
+        {
+          "name": "value",
+          "description": "Finite number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "denominator",
+          "description": "Whole number from 1 to 2^53.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WRITE_MIXED",
+      "name": "WRITE_MIXED",
+      "description": "Mixed number text of a ratio of two whole numbers.",
+      "parameters": [
+        {
+          "name": "num",
+          "description": "Numerator, whole number, absolute value up to 2^53.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "den",
+          "description": "Denominator, whole number from 1 to 2^53.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WRITE_FRACTION",
+      "name": "WRITE_FRACTION",
+      "description": "Fraction text of a ratio of two whole numbers, in lowest terms.",
+      "parameters": [
+        {
+          "name": "num",
+          "description": "Numerator, whole number, absolute value up to 2^53.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "den",
+          "description": "Denominator, whole number from 1 to 2^53.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PARSE_FRACTION",
+      "name": "PARSE_FRACTION",
+      "description": "Fraction of a text such as \"3/4\", \"2 5/16\" or \"2½\".",
+      "parameters": [
+        {
+          "name": "text",
+          "description": "Fraction or mixed number as text.",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PARSE_FRACTION_VALUE",
+      "name": "PARSE_FRACTION_VALUE",
+      "description": "Numeric value of a fraction text such as \"2 5/16\".",
+      "parameters": [
+        {
+          "name": "text",
+          "description": "Fraction or mixed number as text.",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IS_TERMINATING_DECIMAL",
+      "name": "IS_TERMINATING_DECIMAL",
+      "description": "Tells if 1/den has a finite decimal form.",
+      "parameters": [
+        {
+          "name": "den",
+          "description": "Denominator, whole number from 0 to 2^53.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DECIMAL_DIGITS_NEEDED",
+      "name": "DECIMAL_DIGITS_NEEDED",
+      "description": "Decimal places of 1/den.",
+      "parameters": [
+        {
+          "name": "den",
+          "description": "Denominator with only the prime factors 2 and 5, up to 2^53.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FRACTION_TO_DECIMAL_TEXT",
+      "name": "FRACTION_TO_DECIMAL_TEXT",
+      "description": "Decimal text of a ratio of two whole numbers. The text does not say if it is exact.",
+      "parameters": [
+        {
+          "name": "num",
+          "description": "Numerator, whole number, absolute value up to 2^53.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "den",
+          "description": "Denominator, whole number from 1 to 2^53.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "digits",
+          "description": "Decimal places, whole number from 0 to 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rounding",
+          "description": "\"half-even\", \"half-up\" or \"toward-zero\". An empty cell means \"half-even\".",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WRITE_FEET_INCHES",
+      "name": "WRITE_FEET_INCHES",
+      "description": "Feet and inches text of a length in inches, to a fraction of an inch.",
+      "parameters": [
+        {
+          "name": "totalInches",
+          "description": "Length in inches, finite number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "denominator",
+          "description": "Whole number from 1 to 2^53, for example 16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
     }
   ]
 }

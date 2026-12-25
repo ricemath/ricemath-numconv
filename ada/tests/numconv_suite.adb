@@ -2,6 +2,7 @@ with AUnit.Test_Caller;
 with Docs_Tests;
 with Error_Tests;
 with Fixture_Tests;
+with Fraction_Tests;
 with Parse_Tests;
 with Radix_Tests;
 with Roman_Tests;
@@ -21,6 +22,8 @@ package body Numconv_Suite is
 
    package Words_Caller is new AUnit.Test_Caller (Words_Tests.Fixture);
 
+   package Fraction_Caller is new AUnit.Test_Caller (Fraction_Tests.Fixture);
+
    package Docs_Caller is new AUnit.Test_Caller (Docs_Tests.Fixture);
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -28,11 +31,13 @@ package body Numconv_Suite is
         new AUnit.Test_Suites.Test_Suite;
    begin
       S.Add_Test
-        (Caller.Create ("Version equals Cargo.toml", Error_Tests.Version'Access));
+        (Caller.Create
+           ("Version equals Cargo.toml", Error_Tests.Version'Access));
       S.Add_Test
         (Caller.Create ("Invalid_Input text", Error_Tests.Invalid'Access));
       S.Add_Test (Caller.Create ("Length text", Error_Tests.Length'Access));
-      S.Add_Test (Caller.Create ("Overflow text", Error_Tests.Overflow'Access));
+      S.Add_Test
+        (Caller.Create ("Overflow text", Error_Tests.Overflow'Access));
       S.Add_Test (Caller.Create ("Write text", Error_Tests.Write'Access));
       S.Add_Test
         (Fix_Caller.Create
@@ -90,6 +95,15 @@ package body Numconv_Suite is
       S.Add_Test
         (Words_Caller.Create
            ("Words short buffers", Words_Tests.Short_Buffers'Access));
+      S.Add_Test
+        (Fraction_Caller.Create
+           ("Fraction fixture replay", Fraction_Tests.Replay_Rows'Access));
+      S.Add_Test
+        (Fraction_Caller.Create
+           ("Fraction invalid inputs", Fraction_Tests.Invalid_Inputs'Access));
+      S.Add_Test
+        (Fraction_Caller.Create
+           ("Fraction examples", Fraction_Tests.Examples'Access));
       S.Add_Test
         (Docs_Caller.Create
            ("Example equals document", Docs_Tests.Example_Equals_Doc'Access));

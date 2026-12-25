@@ -37,6 +37,23 @@ The first cell shows `MCMXCIV`. The second cell shows the error `#NUM!`. When yo
 | `NUMCONV.WRITE_CARDINAL` | value | text | `words::write_cardinal` |
 | `NUMCONV.WRITE_ORDINAL` | value | text | `words::write_ordinal` |
 | `NUMCONV.WRITE_ORDINAL_NUMBER` | value | text | `words::write_ordinal_number` |
+| `NUMCONV.DECIMAL_TEXT_TO_FRACTION` | text | text or number | `fraction::decimal_text_to_fraction` |
+| `NUMCONV.FLOAT_TO_FRACTION_EXACT` | value | text or number | `fraction::float_to_fraction_exact` |
+| `NUMCONV.BEST_FRACTION` | value, maxDenominator | text or number | `fraction::best_fraction` |
+| `NUMCONV.BEST_FRACTION_MIXED` | value, maxDenominator | text or number | `fraction::best_fraction_mixed` |
+| `NUMCONV.BEST_FRACTION_VALUE` | value, maxDenominator | text or number | `fraction::best_fraction_value` |
+| `NUMCONV.BEST_FRACTION_EXACT` | num, den, maxDenominator | text or number | `fraction::best_fraction_exact` |
+| `NUMCONV.BEST_FRACTION_TEXT` | text, maxDenominator | text or number | `fraction::best_fraction_text` |
+| `NUMCONV.NEAREST_FRACTION_OF` | value, denominator | text or number | `fraction::nearest_fraction_of` |
+| `NUMCONV.NEAREST_FRACTION_ERROR` | value, denominator | text or number | `fraction::nearest_fraction_error` |
+| `NUMCONV.WRITE_MIXED` | num, den | text or number | `fraction::write_mixed` |
+| `NUMCONV.WRITE_FRACTION` | num, den | text or number | `fraction::write_fraction` |
+| `NUMCONV.PARSE_FRACTION` | text | text or number | `fraction::parse_fraction` |
+| `NUMCONV.PARSE_FRACTION_VALUE` | text | text or number | `fraction::parse_fraction_value` |
+| `NUMCONV.IS_TERMINATING_DECIMAL` | den | text or number | `fraction::is_terminating_decimal` |
+| `NUMCONV.DECIMAL_DIGITS_NEEDED` | den | text or number | `fraction::decimal_digits_needed` |
+| `NUMCONV.FRACTION_TO_DECIMAL_TEXT` | num, den, digits, rounding | text or number | `fraction::fraction_to_decimal_text` |
+| `NUMCONV.WRITE_FEET_INCHES` | totalInches, denominator | text or number | `fraction::write_feet_inches` |
 
 ### `PARSE_CARDINAL`
 
@@ -281,6 +298,326 @@ The first cell shows `MCMXCIV`. The second cell shows the error `#NUM!`. When yo
 **Example:** `=NUMCONV.WRITE_ORDINAL_NUMBER(112)` shows `112th`.
 
 **Method:** Calls `write_ordinal_number` of the wasm wrapper.
+
+### `DECIMAL_TEXT_TO_FRACTION`
+
+**In plain words:** Exact fraction of a decimal text, such as "0.125".
+
+**Call:** `=NUMCONV.DECIMAL_TEXT_TO_FRACTION(text)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| text | text | none | Decimal number as text, for example "-0.75" or "1.5e-3". | see meaning |
+
+**Result:** Text, such as "2 5/16" or "22/7".
+
+**Errors:** `#NUM!` when an input is outside its limits. `#VALUE!` when an input has the wrong type. Fix: use a value in range.
+
+**Method:** Calls the wasm wrapper function of the same name.
+
+### `FLOAT_TO_FRACTION_EXACT`
+
+**In plain words:** Exact fraction of a number.
+
+**Call:** `=NUMCONV.FLOAT_TO_FRACTION_EXACT(value)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| value | number | none | Finite number. | see meaning |
+
+**Result:** Text, such as "2 5/16" or "22/7".
+
+**Errors:** `#NUM!` when an input is outside its limits. `#VALUE!` when an input has the wrong type. Fix: use a value in range.
+
+**Method:** Calls the wasm wrapper function of the same name.
+
+### `BEST_FRACTION`
+
+**In plain words:** Fraction nearest to a number with a limited denominator.
+
+**Call:** `=NUMCONV.BEST_FRACTION(value, maxDenominator)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| value | number | none | Finite number. | see meaning |
+| maxDenominator | number | none | Largest denominator, whole number from 1 to 2^53. | see meaning |
+
+**Result:** Text, such as "2 5/16" or "22/7".
+
+**Errors:** `#NUM!` when an input is outside its limits. `#VALUE!` when an input has the wrong type. Fix: use a value in range.
+
+**Method:** Calls the wasm wrapper function of the same name.
+
+### `BEST_FRACTION_MIXED`
+
+**In plain words:** Mixed number nearest to a number with a limited denominator.
+
+**Call:** `=NUMCONV.BEST_FRACTION_MIXED(value, maxDenominator)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| value | number | none | Finite number. | see meaning |
+| maxDenominator | number | none | Largest denominator, whole number from 1 to 2^53. | see meaning |
+
+**Result:** Text, such as "2 5/16" or "22/7".
+
+**Errors:** `#NUM!` when an input is outside its limits. `#VALUE!` when an input has the wrong type. Fix: use a value in range.
+
+**Method:** Calls the wasm wrapper function of the same name.
+
+### `BEST_FRACTION_VALUE`
+
+**In plain words:** Numeric value of the fraction nearest to a number with a limited denominator.
+
+**Call:** `=NUMCONV.BEST_FRACTION_VALUE(value, maxDenominator)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| value | number | none | Finite number. | see meaning |
+| maxDenominator | number | none | Largest denominator, whole number from 1 to 2^53. | see meaning |
+
+**Result:** A number.
+
+**Errors:** `#NUM!` when an input is outside its limits. `#VALUE!` when an input has the wrong type. Fix: use a value in range.
+
+**Method:** Calls the wasm wrapper function of the same name.
+
+### `BEST_FRACTION_EXACT`
+
+**In plain words:** Fraction nearest to a ratio of two whole numbers with a limited denominator.
+
+**Call:** `=NUMCONV.BEST_FRACTION_EXACT(num, den, maxDenominator)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| num | number | none | Numerator, whole number, absolute value up to 2^53. | see meaning |
+| den | number | none | Denominator, whole number from 1 to 2^53. | see meaning |
+| maxDenominator | number | none | Largest denominator, whole number from 1 to 2^53. | see meaning |
+
+**Result:** Text, such as "2 5/16" or "22/7".
+
+**Errors:** `#NUM!` when an input is outside its limits. `#VALUE!` when an input has the wrong type. Fix: use a value in range.
+
+**Method:** Calls the wasm wrapper function of the same name.
+
+### `BEST_FRACTION_TEXT`
+
+**In plain words:** Fraction nearest to the exact value of a decimal text, with a limited denominator.
+
+**Call:** `=NUMCONV.BEST_FRACTION_TEXT(text, maxDenominator)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| text | text | none | Decimal number as text. | see meaning |
+| maxDenominator | number | none | Largest denominator, whole number from 1 to 2^53. | see meaning |
+
+**Result:** Text, such as "2 5/16" or "22/7".
+
+**Errors:** `#NUM!` when an input is outside its limits. `#VALUE!` when an input has the wrong type. Fix: use a value in range.
+
+**Method:** Calls the wasm wrapper function of the same name.
+
+### `NEAREST_FRACTION_OF`
+
+**In plain words:** Nearest multiple of 1/denominator, as a mixed number.
+
+**Call:** `=NUMCONV.NEAREST_FRACTION_OF(value, denominator)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| value | number | none | Finite number. | see meaning |
+| denominator | number | none | Whole number from 1 to 2^53, for example 16. | see meaning |
+
+**Result:** Text, such as "2 5/16" or "22/7".
+
+**Errors:** `#NUM!` when an input is outside its limits. `#VALUE!` when an input has the wrong type. Fix: use a value in range.
+
+**Method:** Calls the wasm wrapper function of the same name.
+
+### `NEAREST_FRACTION_ERROR`
+
+**In plain words:** Number minus its nearest multiple of 1/denominator.
+
+**Call:** `=NUMCONV.NEAREST_FRACTION_ERROR(value, denominator)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| value | number | none | Finite number. | see meaning |
+| denominator | number | none | Whole number from 1 to 2^53. | see meaning |
+
+**Result:** A number.
+
+**Errors:** `#NUM!` when an input is outside its limits. `#VALUE!` when an input has the wrong type. Fix: use a value in range.
+
+**Method:** Calls the wasm wrapper function of the same name.
+
+### `WRITE_MIXED`
+
+**In plain words:** Mixed number text of a ratio of two whole numbers.
+
+**Call:** `=NUMCONV.WRITE_MIXED(num, den)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| num | number | none | Numerator, whole number, absolute value up to 2^53. | see meaning |
+| den | number | none | Denominator, whole number from 1 to 2^53. | see meaning |
+
+**Result:** Text, such as "2 5/16" or "22/7".
+
+**Errors:** `#NUM!` when an input is outside its limits. `#VALUE!` when an input has the wrong type. Fix: use a value in range.
+
+**Method:** Calls the wasm wrapper function of the same name.
+
+### `WRITE_FRACTION`
+
+**In plain words:** Fraction text of a ratio of two whole numbers, in lowest terms.
+
+**Call:** `=NUMCONV.WRITE_FRACTION(num, den)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| num | number | none | Numerator, whole number, absolute value up to 2^53. | see meaning |
+| den | number | none | Denominator, whole number from 1 to 2^53. | see meaning |
+
+**Result:** Text, such as "2 5/16" or "22/7".
+
+**Errors:** `#NUM!` when an input is outside its limits. `#VALUE!` when an input has the wrong type. Fix: use a value in range.
+
+**Method:** Calls the wasm wrapper function of the same name.
+
+### `PARSE_FRACTION`
+
+**In plain words:** Fraction of a text such as "3/4", "2 5/16" or "2½".
+
+**Call:** `=NUMCONV.PARSE_FRACTION(text)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| text | text | none | Fraction or mixed number as text. | see meaning |
+
+**Result:** Text, such as "2 5/16" or "22/7".
+
+**Errors:** `#NUM!` when an input is outside its limits. `#VALUE!` when an input has the wrong type. Fix: use a value in range.
+
+**Method:** Calls the wasm wrapper function of the same name.
+
+### `PARSE_FRACTION_VALUE`
+
+**In plain words:** Numeric value of a fraction text such as "2 5/16".
+
+**Call:** `=NUMCONV.PARSE_FRACTION_VALUE(text)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| text | text | none | Fraction or mixed number as text. | see meaning |
+
+**Result:** A number.
+
+**Errors:** `#NUM!` when an input is outside its limits. `#VALUE!` when an input has the wrong type. Fix: use a value in range.
+
+**Method:** Calls the wasm wrapper function of the same name.
+
+### `IS_TERMINATING_DECIMAL`
+
+**In plain words:** Tells if 1/den has a finite decimal form.
+
+**Call:** `=NUMCONV.IS_TERMINATING_DECIMAL(den)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| den | number | none | Denominator, whole number from 0 to 2^53. | see meaning |
+
+**Result:** TRUE or FALSE.
+
+**Errors:** `#NUM!` when an input is outside its limits. `#VALUE!` when an input has the wrong type. Fix: use a value in range.
+
+**Method:** Calls the wasm wrapper function of the same name.
+
+### `DECIMAL_DIGITS_NEEDED`
+
+**In plain words:** Decimal places of 1/den.
+
+**Call:** `=NUMCONV.DECIMAL_DIGITS_NEEDED(den)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| den | number | none | Denominator with only the prime factors 2 and 5, up to 2^53. | see meaning |
+
+**Result:** A number.
+
+**Errors:** `#NUM!` when an input is outside its limits. `#VALUE!` when an input has the wrong type. Fix: use a value in range.
+
+**Method:** Calls the wasm wrapper function of the same name.
+
+### `FRACTION_TO_DECIMAL_TEXT`
+
+**In plain words:** Decimal text of a ratio of two whole numbers. The text does not say if it is exact.
+
+**Call:** `=NUMCONV.FRACTION_TO_DECIMAL_TEXT(num, den, digits, rounding)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| num | number | none | Numerator, whole number, absolute value up to 2^53. | see meaning |
+| den | number | none | Denominator, whole number from 1 to 2^53. | see meaning |
+| digits | number | none | Decimal places, whole number from 0 to 100. | see meaning |
+| rounding | text | none | "half-even", "half-up" or "toward-zero". An empty cell means "half-even". | see meaning |
+
+**Result:** Text, such as "2 5/16" or "22/7".
+
+**Errors:** `#NUM!` when an input is outside its limits. `#VALUE!` when an input has the wrong type. Fix: use a value in range.
+
+**Method:** Calls the wasm wrapper function of the same name.
+
+### `WRITE_FEET_INCHES`
+
+**In plain words:** Feet and inches text of a length in inches, to a fraction of an inch.
+
+**Call:** `=NUMCONV.WRITE_FEET_INCHES(totalInches, denominator)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| totalInches | number | none | Length in inches, finite number. | see meaning |
+| denominator | number | none | Whole number from 1 to 2^53, for example 16. | see meaning |
+
+**Result:** Text, such as "2 5/16" or "22/7".
+
+**Errors:** `#NUM!` when an input is outside its limits. `#VALUE!` when an input has the wrong type. Fix: use a value in range.
+
+**Method:** Calls the wasm wrapper function of the same name.
 
 ## Errors
 
