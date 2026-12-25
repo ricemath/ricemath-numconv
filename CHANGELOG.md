@@ -14,6 +14,8 @@
 
 - Add `spec/*.yaml` (one file for each public function), `tools/check_specs.py`, `examples/validation_report.rs` and `docs/validation-report.json`; the gate makes the report again and compares it.
 
+- Add the COBOL binding in `cobol/`: copybooks and `CALL` of all 12 C functions for GnuCOBOL 3 or later, a fixture replay test and a user page.
+
 ## 0.1.0 - 2026-12-24
 
 - Add the Windows aarch64 C library archive (`aarch64-pc-windows-msvc`, built on `windows-11-arm`) to `c-release.yml`.
