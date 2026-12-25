@@ -2,6 +2,7 @@ with AUnit.Test_Caller;
 with Docs_Tests;
 with Error_Tests;
 with Fixture_Tests;
+with Fraction_Tests;
 with Parse_Tests;
 with Radix_Tests;
 with Roman_Tests;
@@ -20,6 +21,8 @@ package body Numconv_Suite is
    package Roman_Caller is new AUnit.Test_Caller (Roman_Tests.Fixture);
 
    package Words_Caller is new AUnit.Test_Caller (Words_Tests.Fixture);
+
+   package Fraction_Caller is new AUnit.Test_Caller (Fraction_Tests.Fixture);
 
    package Docs_Caller is new AUnit.Test_Caller (Docs_Tests.Fixture);
 
@@ -90,6 +93,15 @@ package body Numconv_Suite is
       S.Add_Test
         (Words_Caller.Create
            ("Words short buffers", Words_Tests.Short_Buffers'Access));
+      S.Add_Test
+        (Fraction_Caller.Create
+           ("Fraction fixture replay", Fraction_Tests.Replay_Rows'Access));
+      S.Add_Test
+        (Fraction_Caller.Create
+           ("Fraction invalid inputs", Fraction_Tests.Invalid_Inputs'Access));
+      S.Add_Test
+        (Fraction_Caller.Create
+           ("Fraction examples", Fraction_Tests.Examples'Access));
       S.Add_Test
         (Docs_Caller.Create
            ("Example equals document", Docs_Tests.Example_Equals_Doc'Access));
