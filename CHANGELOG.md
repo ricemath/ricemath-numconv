@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add the bibliography register (`docs/bibliography/`, `docs/methods/`, `tools/bibliography.py`) with entries for the 26 functions of fraction, parse, radix, roman and words; 11 are listed as gaps. The gate runs its check. No result changes.
+
 - Add the 14 fraction functions to COBOL (direct calls, copybook `RMFRAC.cpy`, replay test and coverage test).
 
 - Add the 12 missing fraction functions to MATLAB/Octave (hand-written gateway entries, generated wrappers, fixture replay and a coverage test of the C header).
