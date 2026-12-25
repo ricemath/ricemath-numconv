@@ -41,7 +41,12 @@ def build(root: Path, **over: str) -> None:
 
 
 def run(root: Path, flag: str) -> tuple[int, str]:
-    done = subprocess.run([sys.executable, "-I", str(TOOL), flag, "--root", str(root)], capture_output=True, text=True, check=False)
+    done = subprocess.run(
+        [sys.executable, "-I", str(TOOL), flag, "--root", str(root)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     return done.returncode, done.stdout + done.stderr
 
 
@@ -55,16 +60,16 @@ class Sample(unittest.TestCase):
 
     def made(self, **over: str) -> None:
         build(self.root, **over)
-        self.assertEqual(run(self.root, "--write")[0], 0)
+        assert run(self.root, "--write")[0] == 0
 
     def fails(self, text: str) -> None:
         code, out = run(self.root, "--check")
-        self.assertEqual(code, 1, out)
-        self.assertIn(text, out)
+        assert code == 1, out
+        assert text in out
 
     def test_good_sample_passes(self) -> None:
         self.made()
-        self.assertEqual(run(self.root, "--check")[0], 0)
+        assert run(self.root, "--check")[0] == 0
 
     def test_new_function_without_entry_fails_and_names_it(self) -> None:
         self.made()
@@ -72,7 +77,12 @@ class Sample(unittest.TestCase):
         self.fails("gamma: public function has no entry")
 
     def test_complete_function_in_gap_list_fails(self) -> None:
-        self.made(**{"docs/missing-citations.txt": "alpha\twhy\n", "docs/bibliography/first-gaps.txt": "alpha\n"})
+        self.made(
+            **{
+                "docs/missing-citations.txt": "alpha\twhy\n",
+                "docs/bibliography/first-gaps.txt": "alpha\n",
+            }
+        )
         self.fails("alpha: function is complete")
 
     def test_incomplete_function_outside_gap_list_fails(self) -> None:
@@ -82,11 +92,21 @@ class Sample(unittest.TestCase):
 
     def test_gap_not_in_first_gaps_fails(self) -> None:
         funcs = FUNCS.replace('read = "direct"', 'read = "none"').replace('"p. 3"', '"missing"')
-        self.made(**{"docs/bibliography/functions.toml": funcs, "docs/missing-citations.txt": "beta\twhy\n"})
+        self.made(
+            **{
+                "docs/bibliography/functions.toml": funcs,
+                "docs/missing-citations.txt": "beta\twhy\n",
+            }
+        )
         self.fails("beta: gap name is not in docs/bibliography/first-gaps.txt")
 
     def test_name_not_in_src_fails(self) -> None:
-        self.made(**{"docs/bibliography/functions.toml": FUNCS + '\n["ghost"]\nkind = "definition"\nmethod = "docs/methods/m.md#alpha"\nrefs = []\n'})
+        self.made(
+            **{
+                "docs/bibliography/functions.toml": FUNCS
+                + '\n["ghost"]\nkind = "definition"\nmethod = "docs/methods/m.md#alpha"\nrefs = []\n'
+            }
+        )
         self.fails("ghost: name does not exist in src/")
 
     def test_ref_to_unknown_work_fails(self) -> None:
@@ -94,8 +114,16 @@ class Sample(unittest.TestCase):
         self.fails("ref names no work: nobody1999")
 
     def test_via_without_work_and_missing_heading_fail(self) -> None:
-        funcs = FUNCS.replace('read = "direct"', 'read = "via"').replace("m.md#beta", "m.md#nothing")
-        self.made(**{"docs/bibliography/functions.toml": funcs, "docs/missing-citations.txt": "beta\twhy\n", "docs/bibliography/first-gaps.txt": "beta\n"})
+        funcs = FUNCS.replace('read = "direct"', 'read = "via"').replace(
+            "m.md#beta", "m.md#nothing"
+        )
+        self.made(
+            **{
+                "docs/bibliography/functions.toml": funcs,
+                "docs/missing-citations.txt": "beta\twhy\n",
+                "docs/bibliography/first-gaps.txt": "beta\n",
+            }
+        )
         self.fails("read via needs `via`")
         self.fails("method heading is missing")
 
@@ -109,9 +137,21 @@ class Sample(unittest.TestCase):
         self.fails("docs/bibliography/works.bib: differs")
 
     def test_spec_citation_may_not_claim_more_than_register(self) -> None:
-        self.made(**{"spec/s.yaml": "citations:\n  - source: \"x\"\n    work: smith2001\n    locator: missing\n    read: direct\n"})
+        self.made(
+            **{
+                "spec/s.yaml": 'citations:\n  - source: "x"\n    work: smith2001\n    locator: missing\n    read: direct\n'
+            }
+        )
         funcs = FUNCS.replace('read = "direct"', 'read = "none"').replace('"p. 3"', '"missing"')
-        build(self.root, **{"docs/bibliography/functions.toml": funcs, "docs/missing-citations.txt": "beta\twhy\n", "docs/bibliography/first-gaps.txt": "beta\n", "spec/s.yaml": "citations:\n  - source: \"x\"\n    work: smith2001\n    locator: missing\n    read: direct\n"})
+        build(
+            self.root,
+            **{
+                "docs/bibliography/functions.toml": funcs,
+                "docs/missing-citations.txt": "beta\twhy\n",
+                "docs/bibliography/first-gaps.txt": "beta\n",
+                "spec/s.yaml": 'citations:\n  - source: "x"\n    work: smith2001\n    locator: missing\n    read: direct\n',
+            },
+        )
         run(self.root, "--write")
         self.fails("the register says less")
 
