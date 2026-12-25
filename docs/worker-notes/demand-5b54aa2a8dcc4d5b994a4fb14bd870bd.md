@@ -1,0 +1,1 @@
+- Plan: fix License-File values in python/build_backend.py to bare filenames, update README first install step, add wheel METADATA test in python/tests/test_package.py.

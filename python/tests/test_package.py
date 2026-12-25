@@ -6,7 +6,10 @@ import concurrent.futures
 import doctest
 import inspect
 import re
+import sys
+import tempfile
 import unittest
+import zipfile
 from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, get_type_hints
@@ -17,6 +20,8 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "python"))
+import build_backend  # noqa: E402
 
 
 def rejected(call: Callable[[], object]) -> nc.NumconvError:
