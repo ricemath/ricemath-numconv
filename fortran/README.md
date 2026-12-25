@@ -167,11 +167,37 @@ Inputs: `text` is one string in the form described above.
 
 Result: `value`, a signed 128-bit whole number. Inputs and results have no units.
 
+## Fractions
+
+The 14 fraction functions are subroutines with `status` and an optional `message`, like the others. A fraction is two `integer(nc_i128)` values, `num` and `den`, in lowest terms. Fortran has no unsigned 128-bit integer, so the largest denominator is 2**127 - 1 (the C library allows 2**128 - 1); a larger result gives `NC_OVERFLOW`. A limit or a denominator of 64 bits is `integer(c_int64_t)`, so it is at most 2**63 - 1. There is no `real(c_float)` form, because Rust has none. The plain call comes first:
+
+```fortran
+call numconv_best_fraction(3.141592653589793_c_double, 10_c_int64_t, num, den, status)
+! num = 22, den = 7
+```
+
+| Subroutine | Arguments and result |
+|---|---|
+| `numconv_decimal_text_to_fraction(text, num, den, status [, message])` | Exact fraction of a decimal text such as `1.50`. |
+| `numconv_float_to_fraction_exact(x, num, den, status [, message])` | Exact fraction of a `real(c_double)`. |
+| `numconv_best_fraction(x, max_denominator, num, den, status [, message])` | Nearest fraction with a denominator of at most `max_denominator`. |
+| `numconv_best_fraction_exact(numerator, denominator, max_denominator, num, den, status [, message])` | The same for an exact fraction. |
+| `numconv_best_fraction_text(text, max_denominator, num, den, status [, message])` | The same for a decimal text. |
+| `numconv_nearest_fraction_of(x, denominator, whole, num, den, status [, message])` | Whole part and fraction at a fixed denominator. Not reduced. |
+| `numconv_nearest_fraction_error(x, denominator, error, status [, message])` | Signed error, a `real(c_double)`, of that fraction. |
+| `numconv_write_mixed(numerator, denominator, text, status [, message])` | Mixed number such as `133 15/26`. |
+| `numconv_write_fraction(numerator, denominator, text, status [, message])` | Fraction such as `37/16`. |
+| `numconv_parse_fraction(text, num, den, status [, message])` | Reads `37/16` or `2 5/16`. |
+| `numconv_is_terminating_decimal(denominator, terminating, status [, message])` | `terminating` is a `logical`. |
+| `numconv_decimal_digits_needed(denominator, digits, status [, message])` | Digits of a finite decimal form, an `integer`. |
+| `numconv_fraction_to_decimal_text(numerator, denominator, digits, rounding, text, exact, status [, message])` | `rounding` is `NC_HALF_EVEN`, `NC_HALF_UP` or `NC_TOWARD_ZERO`. `exact` is a `logical`. |
+| `numconv_write_feet_inches(total_inches, denominator, text, status [, message])` | Text such as `5' 3 7/16"`. |
+
 ## Release notes
 
-Version 0.1.0 adds all 12 functions from the C header.
+Version 0.1.0 adds all 26 functions from the C header.
 It keeps the 128-bit signed range and reports errors with a status.
-English only. No currency or fractions.
+English only. No currency.
 
 [Source folder](https://github.com/ricemath/ricemath-numconv/tree/main/fortran)
 
