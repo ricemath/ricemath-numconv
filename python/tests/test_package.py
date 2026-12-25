@@ -90,6 +90,20 @@ class PackageTests(unittest.TestCase):
         assert count > 4000
         return count
 
+    def test_license_files_resolve(self) -> None:
+        """Given the built wheel, when METADATA is read, then each License-File is in the wheel."""
+        with tempfile.TemporaryDirectory() as directory:
+            filename = build_backend.build_wheel(directory)
+            with zipfile.ZipFile(Path(directory) / filename) as wheel:
+                names = set(wheel.namelist())
+                info = next(name for name in names if name.endswith(".dist-info/METADATA"))
+                metadata = wheel.read(info).decode()
+        dist_info = info.rsplit("/", 1)[0]
+        values = re.findall(r"^License-File: (.+)$", metadata, re.MULTILINE)
+        assert sorted(values) == ["LICENSE-APACHE", "LICENSE-MIT"]
+        for value in values:
+            assert f"{dist_info}/licenses/{value}" in names
+
     def test_fixtures(self) -> None:
         """Given oracle fixtures, when replayed, then writers and parsers agree."""
         self.replay()
