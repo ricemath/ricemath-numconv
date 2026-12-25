@@ -25,21 +25,26 @@ class Tree:
     """The files of one repository tree."""
 
     def __init__(self, root: Path) -> None:
+        """Set up the object."""
         self.root = root
         self.errors: list[str] = []
 
     def path(self, rel: str) -> Path:
+        """Do the step named path."""
         return self.root / rel
 
     def text(self, rel: str) -> str | None:
+        """Do the step named text."""
         p = self.path(rel)
         return p.read_text(encoding="utf-8") if p.is_file() else None
 
     def toml(self, rel: str) -> dict:
+        """Do the step named toml."""
         text = self.text(rel)
         return tomllib.loads(text) if text is not None else {}
 
     def lines(self, rel: str) -> list[str]:
+        """Do the step named lines."""
         text = self.text(rel) or ""
         return [
             x.split("\t")[0].strip()
@@ -48,6 +53,7 @@ class Tree:
         ]
 
     def fail(self, name: str, what: str) -> None:
+        """Do the step named fail."""
         self.errors.append(f"{name}: {what}")
 
 
@@ -76,17 +82,22 @@ def headings(tree: Tree, rel: str) -> dict[str, str]:
 
 
 def work_title(works: dict, key: str | None) -> str:
+    """Do the step named work title."""
     return str(works.get(key or "", {}).get("title", key))
 
 
 def ref_words(works: dict, ref: dict) -> str:
-    return f"{work_title(works, ref.get('work', ''))} (locator: {ref.get('locator', 'missing')}; {READ_WORDS.get(ref.get('read'), '?')})"
+    """Do the step named ref words."""
+    title = work_title(works, ref.get("work", ""))
+    locator = ref.get("locator", "missing")
+    return f"{title} (locator: {locator}; {READ_WORDS.get(ref.get('read'), '?')})"
 
 
 class Register:
     """The register with its completeness rule."""
 
     def __init__(self, tree: Tree) -> None:
+        """Set up the object."""
         self.tree = tree
         self.works = tree.toml("docs/bibliography/works.toml")
         self.funcs = tree.toml("docs/bibliography/functions.toml")
@@ -100,11 +111,13 @@ class Register:
         self.memo: dict[str, bool] = {}
 
     def section(self, name: str) -> str | None:
+        """Do the step named section."""
         method = self.funcs[name].get("method", "")
         file, _, heading = method.partition("#")
         return headings(self.tree, file).get(heading)
 
     def complete(self, name: str, seen: tuple[str, ...] = ()) -> bool:
+        """Do the step named complete."""
         if name in self.memo:
             return self.memo[name]
         entry = self.funcs.get(name)
@@ -128,6 +141,7 @@ class Register:
         return result
 
     def register_read(self, key: str) -> int:
+        """Do the step named register read."""
         ranks = [
             READS.get(r.get("read"), 0)
             for e in self.funcs.values()
@@ -137,79 +151,81 @@ class Register:
         return max(ranks, default=0)
 
 
-def check_rules(reg: Register) -> None:
-    tree = reg.tree
+def check_works(reg: Register) -> None:
+    """Check the form of each work."""
     for key, work in reg.works.items():
         if work.get("kind") not in WORK_KINDS:
-            tree.fail(key, "work kind must be one of " + ", ".join(sorted(WORK_KINDS)))
+            reg.tree.fail(key, "work kind must be one of " + ", ".join(sorted(WORK_KINDS)))
         for need in ("authors", "title", "year", "checked"):
             if need not in work:
-                tree.fail(key, f"work needs the key {need}")
+                reg.tree.fail(key, f"work needs the key {need}")
+
+
+def check_ref(reg: Register, name: str, ref: dict) -> None:
+    """Check one ref of a function."""
+    work = ref.get("work")
+    read = ref.get("read")
+    if work not in reg.works:
+        reg.tree.fail(name, f"ref names no work: {work}; add [{work}] to works.toml")
+    if read not in READS:
+        reg.tree.fail(name, "ref read must be direct, via or none")
+    if ref.get("role") not in ROLES:
+        reg.tree.fail(name, "ref role must be one of " + ", ".join(sorted(ROLES)))
+    if read == "via" and ref.get("via") not in reg.works:
+        reg.tree.fail(name, f"read via needs `via` = the key of a work; got {ref.get('via')}")
+    if read in ("direct", "via") and ref.get("locator") in (None, "", "missing"):
+        reg.tree.fail(name, f"a {read} ref to {work} needs a locator (page, section or equation)")
+
+
+def check_entry(reg: Register, name: str, entry: dict) -> None:
+    """Check one entry of functions.toml."""
+    kind = entry.get("kind")
+    if name not in reg.public:
+        reg.tree.fail(name, "name does not exist in src/; remove the entry")
+    if kind not in FN_KINDS:
+        reg.tree.fail(name, "kind must be one of " + ", ".join(sorted(FN_KINDS)))
+    if kind == "same-as":
+        if entry.get("of") not in reg.funcs or entry.get("refs"):
+            reg.tree.fail(name, "same-as needs `of` = an entry and no refs")
+    elif reg.section(name) is None:
+        file, _, heading = str(entry.get("method", "")).partition("#")
+        where = file or "docs/methods/<module>.md"
+        reg.tree.fail(name, f"method heading is missing; write `## {heading or name}` in {where}")
+    for ref in entry.get("refs", []):
+        check_ref(reg, name, ref)
+    done = reg.complete(name)
+    if done and name in reg.gaps:
+        reg.tree.fail(name, "function is complete; remove it from docs/missing-citations.txt")
+    if not done and name not in reg.gaps:
+        reg.tree.fail(
+            name, "function is not complete; add `name<TAB>reason` to missing-citations.txt"
+        )
+
+
+def check_rules(reg: Register) -> None:
+    """Check every rule of the register."""
+    check_works(reg)
     for name in reg.public:
         if name not in reg.funcs and name not in reg.gaps:
-            tree.fail(
+            reg.tree.fail(
                 name,
-                'public function has no entry; add ["'
-                + name
-                + '"] to docs/bibliography/functions.toml and a section to docs/methods, or list it in docs/missing-citations.txt',
+                f'public function has no entry; add ["{name}"] to functions.toml and a section '
+                "to docs/methods, or list it in docs/missing-citations.txt",
             )
     for name, entry in reg.funcs.items():
-        if name not in reg.public:
-            tree.fail(name, "name does not exist in src/; remove the entry")
-        kind = entry.get("kind")
-        if kind not in FN_KINDS:
-            tree.fail(name, "kind must be one of " + ", ".join(sorted(FN_KINDS)))
-        if kind == "same-as":
-            if entry.get("of") not in reg.funcs or entry.get("refs"):
-                tree.fail(name, "same-as needs `of` = an entry and no refs")
-        else:
-            file, _, heading = str(entry.get("method", "")).partition("#")
-            if reg.section(name) is None:
-                tree.fail(
-                    name,
-                    f"method heading is missing; write `## {heading or name}` in {file or 'docs/methods/<module>.md'}",
-                )
-        for ref in entry.get("refs", []):
-            work = ref.get("work")
-            if work not in reg.works:
-                tree.fail(
-                    name, f"ref names no work: {work}; add [{work}] to docs/bibliography/works.toml"
-                )
-            if ref.get("read") not in READS:
-                tree.fail(name, "ref read must be direct, via or none")
-            if ref.get("role") not in ROLES:
-                tree.fail(name, "ref role must be one of " + ", ".join(sorted(ROLES)))
-            if ref.get("read") == "via" and ref.get("via") not in reg.works:
-                tree.fail(
-                    name,
-                    f"read via needs `via` = the key of the work that was read; got {ref.get('via')}",
-                )
-            if ref.get("read") in ("direct", "via") and ref.get("locator") in (None, "", "missing"):
-                tree.fail(
-                    name,
-                    f"a {ref.get('read')} ref to {work} needs a locator (page, section or equation)",
-                )
-        done = reg.complete(name)
-        if done and name in reg.gaps:
-            tree.fail(name, "function is complete; remove it from docs/missing-citations.txt")
-        if not done and name not in reg.gaps:
-            tree.fail(
-                name,
-                "function is not complete; add `name<TAB>reason` to docs/missing-citations.txt",
-            )
+        check_entry(reg, name, entry)
     for name in reg.gaps:
         if name not in reg.public:
-            tree.fail(name, "gap name does not exist in src/; remove the line")
+            reg.tree.fail(name, "gap name does not exist in src/; remove the line")
         if name not in reg.first:
-            tree.fail(
-                name,
-                "gap name is not in docs/bibliography/first-gaps.txt; the gap list may only get shorter",
+            reg.tree.fail(
+                name, "gap name is not in docs/bibliography/first-gaps.txt; it only gets shorter"
             )
     check_specs(reg)
 
 
 def check_specs(reg: Register) -> None:
-    """A spec citation with `work:` may not say more than the register."""
+    """Fail when a spec citation with `work:` says more than the register."""
     for spec in (
         sorted(reg.tree.path("spec").glob("*.yaml")) if reg.tree.path("spec").is_dir() else []
     ):
@@ -235,12 +251,14 @@ def check_specs(reg: Register) -> None:
 
 
 def status_words(reg: Register, name: str) -> str:
+    """Do the step named status words."""
     if name in reg.funcs and reg.complete(name):
         return "complete"
     return "gap: " + reg.gaps.get(name, "not complete")
 
 
 def refs_block(reg: Register, name: str) -> list[str]:
+    """Do the step named refs block."""
     entry = reg.funcs[name]
     out = [
         "///",
@@ -251,12 +269,15 @@ def refs_block(reg: Register, name: str) -> list[str]:
     ]
     if entry.get("kind") == "same-as":
         out.append(f"/// - Same as `{entry.get('of')}`.")
-    for ref in entry.get("refs", []):
-        out.append(f"/// - Source: {ref_words(reg.works, ref)}, role {ref.get('role')}.")
+    out.extend(
+        f"/// - Source: {ref_words(reg.works, ref)}, role {ref.get('role')}."
+        for ref in entry.get("refs", [])
+    )
     return out
 
 
 def rewrite_rust(reg: Register, rel: str, text: str) -> str:
+    """Do the step named rewrite rust."""
     lines = text.split("\n")
     for name in reg.funcs:
         if name not in reg.public or reg.public[name][0] != rel:
@@ -266,7 +287,7 @@ def rewrite_rust(reg: Register, rel: str, text: str) -> str:
             for i, x in enumerate(lines)
             if x.startswith(f"pub fn {name}")
             and not x[len(f"pub fn {name}") :][:1].isalnum()
-            and x[len(f"pub fn {name}"):][:1] != "_"
+            and x[len(f"pub fn {name}") :][:1] != "_"
         )
         end = at
         while end > 0 and lines[end - 1].lstrip().startswith("#["):
@@ -284,6 +305,7 @@ def rewrite_rust(reg: Register, rel: str, text: str) -> str:
 
 
 def bib_text(reg: Register) -> str:
+    """Do the step named bib text."""
     out = []
     for key, w in sorted(reg.works.items()):
         fields = [
@@ -309,22 +331,30 @@ def bib_text(reg: Register) -> str:
 
 
 def counts(reg: Register) -> tuple[int, int]:
+    """Do the step named counts."""
     return sum(1 for n in reg.public if n in reg.funcs and reg.complete(n)), len(reg.public)
 
 
 def page_text(reg: Register) -> str:
+    """Do the step named page text."""
     done, total = counts(reg)
     out = [
         "# Bibliography",
         "",
-        f"{done} of {total} public functions are complete. The gaps are in `docs/missing-citations.txt`. A work that nobody read says so below.",
+        (
+            f"{done} of {total} public functions are complete. The gaps are in "
+            "`docs/missing-citations.txt`. A work that nobody read says so below."
+        ),
         "",
     ]
     for key, w in sorted(reg.works.items()):
         out += [
             f"## {w.get('title')} (`{key}`)",
             "",
-            f"- Kind: {w.get('kind')}. Authors: {', '.join(w.get('authors', []))}. Year: {w.get('year')}.",
+            (
+                f"- Kind: {w.get('kind')}. Authors: {', '.join(w.get('authors', []))}. "
+                f"Year: {w.get('year')}."
+            ),
         ]
         if "url" in w:
             out.append(f"- Address: {w['url']}")
@@ -332,14 +362,17 @@ def page_text(reg: Register) -> str:
         for name, entry in reg.funcs.items():
             for ref in entry.get("refs", []):
                 if ref.get("work") == key:
+                    words = READ_WORDS.get(ref.get("read"), "?")
                     out.append(
-                        f"- Used by `{name}`: role {ref.get('role')}, locator {ref.get('locator')}, {READ_WORDS.get(ref.get('read'), '?')}."
+                        f"- Used by `{name}`: role {ref.get('role')}, "
+                        f"locator {ref.get('locator')}, {words}."
                     )
         out.append("")
     return "\n".join(out)
 
 
 def rewrite_functions_page(reg: Register, text: str) -> str:
+    """Do the step named rewrite functions page."""
     lines = text.split("\n")
     for name in reg.funcs:
         try:
@@ -357,16 +390,21 @@ def rewrite_functions_page(reg: Register, text: str) -> str:
             for r in reg.funcs[name].get("refs", [])
         )
         line = (
-            f"**Sources:** method in `{reg.funcs[name].get('method')}`; status: {status_words(reg, name)}."
-            + (f" Works: {works}." if works else "")
+            f"**Sources:** method in `{reg.funcs[name].get('method')}`; "
+            f"status: {status_words(reg, name)}." + (f" Works: {works}." if works else "")
         )
         lines[at + 1 : end] = [*body, "", line, ""]
     return "\n".join(lines)
 
 
 def rewrite_readme(reg: Register, text: str) -> str:
+    """Do the step named rewrite readme."""
     done, total = counts(reg)
-    line = f"Sources and methods: {done} of {total} public functions have a complete source or method; see [the bibliography](docs/pages/bibliography.md) and [the gaps](docs/missing-citations.txt)."
+    line = (
+        f"Sources and methods: {done} of {total} public functions have a complete source or "
+        "method; see [the bibliography](docs/pages/bibliography.md) and "
+        "[the gaps](docs/missing-citations.txt)."
+    )
     lines = text.split("\n")
     while any(x.startswith("Sources and methods:") for x in lines):
         at = next(i for i, x in enumerate(lines) if x.startswith("Sources and methods:"))
@@ -380,6 +418,7 @@ def rewrite_readme(reg: Register, text: str) -> str:
 
 
 def outputs(reg: Register) -> dict[str, str]:
+    """Do the step named outputs."""
     tree = reg.tree
     result = {
         "docs/bibliography/works.bib": bib_text(reg),
@@ -398,6 +437,7 @@ def outputs(reg: Register) -> dict[str, str]:
 
 
 def main(argv: list[str]) -> int:
+    """Do the step named main."""
     root = (
         Path(argv[argv.index("--root") + 1])
         if "--root" in argv
