@@ -705,7 +705,7 @@ static XLOPER12 *shape_decimal_text(double num_value, double den_value, double d
 #define XLL_PARAMS_NUM_LIMIT_FRACTION double value, double limit
 #define XLL_PARAMS_EXACT_FRACTION double num, double den, double limit
 #define XLL_PARAMS_WRITE_FRACTION double num, double den
-#define XLL_PARAMS_WRITE_INCHES double value, double limit
+#define XLL_PARAMS_WRITE_INCHES double inches, double limit
 #define XLL_PARAMS_PARTS double value, double limit
 #define XLL_PARAMS_LIMIT_NUM double value, double limit
 #define XLL_PARAMS_DEN_FLAG double den
@@ -732,7 +732,7 @@ XLL_UDF_LIST
 #define XLL_BODY_NUM_LIMIT_FRACTION(fn) return shape_num_limit_fraction(rm_numconv_##fn, value, limit);
 #define XLL_BODY_EXACT_FRACTION(fn) return shape_exact_fraction(rm_numconv_##fn, num, den, limit);
 #define XLL_BODY_WRITE_FRACTION(fn) return shape_write_fraction(rm_numconv_##fn, num, den);
-#define XLL_BODY_WRITE_INCHES(fn) return shape_write_inches(rm_numconv_##fn, value, limit);
+#define XLL_BODY_WRITE_INCHES(fn) return shape_write_inches(rm_numconv_##fn, inches, limit);
 #define XLL_BODY_PARTS(fn) return shape_parts(value, limit);
 #define XLL_BODY_LIMIT_NUM(fn) return shape_num_limit_num(value, limit);
 #define XLL_BODY_DEN_FLAG(fn) return shape_den_flag(den);
