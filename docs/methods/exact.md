@@ -46,9 +46,13 @@ Gap: the theory of convergents and semiconvergents is stated in the spec as deri
 
 Calculates `best_fraction_exact` for an `f64`: first `float_to_fraction_exact`, then `best_fraction_exact`. Errors of both pass through.
 
+Definition: the composition of the two functions. It is complete only when both are complete.
+
 ## best_fraction_text
 
 Calculates `best_fraction_exact` for a decimal text: first `decimal_text_to_fraction`, then `best_fraction_exact`.
+
+Definition: the composition of the two functions. It is complete only when both are complete.
 
 ## nearest_fraction_of
 

@@ -1,0 +1,143 @@
+# Register of public functions. One table for each function. See docs/bibliography/README.md.
+
+["decimal_text_to_fraction"]
+kind = "derived"
+method = "docs/methods/exact.md#decimal_text_to_fraction"
+refs = []
+
+["float_to_fraction_exact"]
+kind = "algorithm"
+method = "docs/methods/exact.md#float_to_fraction_exact"
+refs = []
+note = "Incomplete: the 64 bit layout of f64 has no free source that was read."
+
+["best_fraction_exact"]
+kind = "algorithm"
+method = "docs/methods/exact.md#best_fraction_exact"
+refs = []
+note = "Incomplete: no source for convergents and semiconvergents was read; the derivation is not written in full."
+
+["best_fraction"]
+kind = "definition"
+method = "docs/methods/exact.md#best_fraction"
+uses = ["float_to_fraction_exact", "best_fraction_exact"]
+refs = []
+
+["best_fraction_text"]
+kind = "definition"
+method = "docs/methods/exact.md#best_fraction_text"
+uses = ["decimal_text_to_fraction", "best_fraction_exact"]
+refs = []
+
+["nearest_fraction_of"]
+kind = "algorithm"
+method = "docs/methods/exact.md#nearest_fraction_of"
+refs = []
+note = "Incomplete: uses the f64 layout; no source was read."
+
+["nearest_fraction_error"]
+kind = "algorithm"
+method = "docs/methods/exact.md#nearest_fraction_error"
+uses = ["nearest_fraction_of"]
+refs = []
+
+["write_mixed"]
+kind = "definition"
+method = "docs/methods/exact.md#write_mixed"
+refs = []
+
+["write_fraction"]
+kind = "definition"
+method = "docs/methods/exact.md#write_fraction"
+refs = []
+
+["parse_fraction"]
+kind = "algorithm"
+method = "docs/methods/exact.md#parse_fraction"
+refs = []
+note = "Incomplete: the table of vulgar fraction code points has no read source."
+
+["is_terminating_decimal"]
+kind = "derived"
+method = "docs/methods/exact.md#is_terminating_decimal"
+refs = []
+
+["decimal_digits_needed"]
+kind = "derived"
+method = "docs/methods/exact.md#decimal_digits_needed"
+refs = []
+
+["fraction_to_decimal_text"]
+kind = "derived"
+method = "docs/methods/exact.md#fraction_to_decimal_text"
+refs = []
+
+["write_feet_inches"]
+kind = "definition"
+method = "docs/methods/exact.md#write_feet_inches"
+uses = ["nearest_fraction_of"]
+refs = []
+
+["parse_cardinal"]
+kind = "algorithm"
+method = "docs/methods/parse.md#parse_cardinal"
+refs = [{ work = "wikipedia-long-short-scales", locator = "missing", read = "none", role = "see-also" }]
+note = "Incomplete: the number names have no read source; the Wikipedia page was not read."
+
+["write_radix"]
+kind = "derived"
+method = "docs/methods/radix.md#write_radix"
+refs = []
+
+["parse_radix"]
+kind = "derived"
+method = "docs/methods/radix.md#parse_radix"
+refs = []
+
+["write_negative_radix"]
+kind = "derived"
+method = "docs/methods/radix.md#write_negative_radix"
+refs = [{ work = "wikipedia-negative-base", locator = "missing", read = "none", role = "see-also" }]
+
+["parse_negative_radix"]
+kind = "derived"
+method = "docs/methods/radix.md#parse_negative_radix"
+refs = [{ work = "wikipedia-negative-base", locator = "missing", read = "none", role = "see-also" }]
+
+["write_balanced_ternary"]
+kind = "derived"
+method = "docs/methods/radix.md#write_balanced_ternary"
+refs = [{ work = "wikipedia-balanced-ternary", locator = "missing", read = "none", role = "see-also" }]
+
+["parse_balanced_ternary"]
+kind = "derived"
+method = "docs/methods/radix.md#parse_balanced_ternary"
+refs = [{ work = "wikipedia-balanced-ternary", locator = "missing", read = "none", role = "see-also" }]
+
+["write_roman"]
+kind = "definition"
+method = "docs/methods/roman.md#write_roman"
+refs = [{ work = "wikipedia-greedy-algorithm", locator = "missing", read = "none", role = "see-also" }]
+
+["parse_roman"]
+kind = "definition"
+method = "docs/methods/roman.md#parse_roman"
+uses = ["write_roman"]
+refs = []
+
+["write_cardinal"]
+kind = "algorithm"
+method = "docs/methods/words.md#write_cardinal"
+refs = [{ work = "wikipedia-long-short-scales", locator = "missing", read = "none", role = "see-also" }]
+note = "Incomplete: the number names have no read source; the Wikipedia page was not read."
+
+["write_ordinal"]
+kind = "algorithm"
+method = "docs/methods/words.md#write_ordinal"
+refs = [{ work = "wikipedia-ordinal-numeral", locator = "missing", read = "none", role = "see-also" }]
+note = "Incomplete: the ordinal spellings have no read source; the Wikipedia page was not read."
+
+["write_ordinal_number"]
+kind = "definition"
+method = "docs/methods/words.md#write_ordinal_number"
+refs = [{ work = "wikipedia-ordinal-indicator", locator = "missing", read = "none", role = "see-also" }]
