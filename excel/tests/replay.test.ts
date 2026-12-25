@@ -129,7 +129,7 @@ await test("every wrapper function has one custom function", (): void => {
     [...UNBOUND],
     `wrapper members without a custom function: ${missing.join(", ")}`,
   );
-  assert.equal(members.length, 12);
+  assert.equal(members.length, 26);
 });
 
 await test("every fixture row of a bound function replays", (): void => {
