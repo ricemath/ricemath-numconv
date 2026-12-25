@@ -226,3 +226,211 @@ pub extern "C" fn numconv_parse_negative_radix(length: usize, base: u32) -> i32 
 pub extern "C" fn numconv_parse_balanced_ternary(length: usize) -> i32 {
     run(|out| put_value(out, with_text(length, parse_balanced_ternary)?))
 }
+
+/// Writes a fraction as a little-endian i128 numerator and u128 denominator (32 bytes).
+fn put_fraction(out: &mut [u8], value: (i128, u128)) -> Result<usize, Error> {
+    let target = out.get_mut(..32).ok_or(Error::Write)?;
+    let (num, den) = target.split_at_mut(16);
+    num.copy_from_slice(&value.0.to_le_bytes());
+    den.copy_from_slice(&value.1.to_le_bytes());
+    Ok(32)
+}
+
+/// A limit or a denominator is a `u64` that the host sends as a BigInt.
+const fn rounding_of(code: u32) -> Result<ricemath_numconv::fraction::Rounding, Error> {
+    use ricemath_numconv::fraction::Rounding;
+    match code {
+        0 => Ok(Rounding::HalfEven),
+        1 => Ok(Rounding::HalfUp),
+        2 => Ok(Rounding::TowardZero),
+        _ => Err(Error::InvalidInput {
+            name: "rounding",
+            reason: "must be 0, 1 or 2",
+        }),
+    }
+}
+
+/// Exact fraction of the decimal text in `length` input bytes; output is 32 bytes (num, den).
+#[unsafe(no_mangle)]
+pub extern "C" fn numconv_decimal_text_to_fraction(length: usize) -> i32 {
+    run(|out| {
+        let value = with_text(length, ricemath_numconv::fraction::decimal_text_to_fraction)?;
+        put_fraction(out, value)
+    })
+}
+
+/// Exact fraction of a double; output is 32 bytes (num, den).
+#[unsafe(no_mangle)]
+pub extern "C" fn numconv_float_to_fraction_exact(x: f64) -> i32 {
+    run(|out| {
+        put_fraction(
+            out,
+            ricemath_numconv::fraction::float_to_fraction_exact(x)?,
+        )
+    })
+}
+
+/// Best fraction of a double with a denominator of at most `max_denominator`; output is 32 bytes.
+#[unsafe(no_mangle)]
+pub extern "C" fn numconv_best_fraction(x: f64, max_denominator: u64) -> i32 {
+    run(|out| {
+        put_fraction(
+            out,
+            ricemath_numconv::fraction::best_fraction(x, max_denominator)?,
+        )
+    })
+}
+
+/// Best fraction of `num / den` with a denominator of at most `max_denominator`; output is 32 bytes.
+#[unsafe(no_mangle)]
+pub extern "C" fn numconv_best_fraction_exact(
+    num_high: i64,
+    num_low: u64,
+    den_high: u64,
+    den_low: u64,
+    max_denominator: u64,
+) -> i32 {
+    run(|out| {
+        let value = ricemath_numconv::fraction::best_fraction_exact(
+            signed(num_high, num_low),
+            unsigned(den_high, den_low),
+            max_denominator,
+        )?;
+        put_fraction(out, value)
+    })
+}
+
+/// Best fraction of the decimal text in `length` input bytes; output is 32 bytes.
+#[unsafe(no_mangle)]
+pub extern "C" fn numconv_best_fraction_text(length: usize, max_denominator: u64) -> i32 {
+    run(|out| {
+        let value = with_text(length, |text| {
+            ricemath_numconv::fraction::best_fraction_text(text, max_denominator)
+        })?;
+        put_fraction(out, value)
+    })
+}
+
+/// Nearest multiple of `1 / denominator`; output is whole (i128), num (i128), den (u128), 48 bytes.
+#[unsafe(no_mangle)]
+pub extern "C" fn numconv_nearest_fraction_of(x: f64, denominator: u64) -> i32 {
+    run(|out| {
+        let (whole, num, den) = ricemath_numconv::fraction::nearest_fraction_of(x, denominator)?;
+        let target = out.get_mut(..48).ok_or(Error::Write)?;
+        target[..16].copy_from_slice(&whole.to_le_bytes());
+        target[16..32].copy_from_slice(&num.to_le_bytes());
+        target[32..].copy_from_slice(&den.to_le_bytes());
+        Ok(48)
+    })
+}
+
+/// Error of the nearest multiple of `1 / denominator`; output is a little-endian f64.
+#[unsafe(no_mangle)]
+pub extern "C" fn numconv_nearest_fraction_error(x: f64, denominator: u64) -> i32 {
+    run(|out| {
+        let value = ricemath_numconv::fraction::nearest_fraction_error(x, denominator)?;
+        out.get_mut(..8)
+            .ok_or(Error::Write)?
+            .copy_from_slice(&value.to_le_bytes());
+        Ok(8)
+    })
+}
+
+/// Mixed number text such as "2 5/16"; output is text.
+#[unsafe(no_mangle)]
+pub extern "C" fn numconv_write_mixed(
+    num_high: i64,
+    num_low: u64,
+    den_high: u64,
+    den_low: u64,
+) -> i32 {
+    run(|out| {
+        let num = signed(num_high, num_low);
+        let den = unsigned(den_high, den_low);
+        text_length(ricemath_numconv::fraction::write_mixed(num, den, out))
+    })
+}
+
+/// Fraction text such as "37/16"; output is text.
+#[unsafe(no_mangle)]
+pub extern "C" fn numconv_write_fraction(
+    num_high: i64,
+    num_low: u64,
+    den_high: u64,
+    den_low: u64,
+) -> i32 {
+    run(|out| {
+        let num = signed(num_high, num_low);
+        let den = unsigned(den_high, den_low);
+        text_length(ricemath_numconv::fraction::write_fraction(num, den, out))
+    })
+}
+
+/// Reads `length` input bytes as a fraction or a mixed number; output is 32 bytes (num, den).
+#[unsafe(no_mangle)]
+pub extern "C" fn numconv_parse_fraction(length: usize) -> i32 {
+    run(|out| {
+        let value = with_text(length, ricemath_numconv::fraction::parse_fraction)?;
+        put_fraction(out, value)
+    })
+}
+
+/// One byte: 1 when the decimal form of `1 / den` ends, else 0.
+#[unsafe(no_mangle)]
+pub extern "C" fn numconv_is_terminating_decimal(den_high: u64, den_low: u64) -> i32 {
+    run(|out| {
+        let yes = ricemath_numconv::fraction::is_terminating_decimal(unsigned(den_high, den_low));
+        *out.first_mut().ok_or(Error::Write)? = u8::from(yes);
+        Ok(1)
+    })
+}
+
+/// Decimal places of `1 / den`; output is a little-endian u32.
+#[unsafe(no_mangle)]
+pub extern "C" fn numconv_decimal_digits_needed(den_high: u64, den_low: u64) -> i32 {
+    run(|out| {
+        let value =
+            ricemath_numconv::fraction::decimal_digits_needed(unsigned(den_high, den_low))?;
+        out.get_mut(..4)
+            .ok_or(Error::Write)?
+            .copy_from_slice(&value.to_le_bytes());
+        Ok(4)
+    })
+}
+
+/// Decimal text of `num / den`; output is one byte (1 when exact) and then the text.
+#[unsafe(no_mangle)]
+pub extern "C" fn numconv_fraction_to_decimal_text(
+    num_high: i64,
+    num_low: u64,
+    den_high: u64,
+    den_low: u64,
+    digits: u32,
+    rounding: u32,
+) -> i32 {
+    run(|out| {
+        let rounding = rounding_of(rounding)?;
+        let (first, rest) = out.split_first_mut().ok_or(Error::Write)?;
+        let (text, exact) = ricemath_numconv::fraction::fraction_to_decimal_text(
+            signed(num_high, num_low),
+            unsigned(den_high, den_low),
+            digits,
+            rounding,
+            rest,
+        )?;
+        *first = u8::from(exact);
+        Ok(text.len() + 1)
+    })
+}
+
+/// Feet and inches text such as `2' 0"`; output is text.
+#[unsafe(no_mangle)]
+pub extern "C" fn numconv_write_feet_inches(total_inches: f64, denominator: u64) -> i32 {
+    run(|out| {
+        text_length(ricemath_numconv::fraction::write_feet_inches(
+            total_inches,
+            denominator,
+            out,
+        ))
+    })
+}

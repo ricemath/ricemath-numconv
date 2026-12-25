@@ -43,6 +43,20 @@ export class NumconvError extends Error {
  * @property {(...args: (number | bigint)[]) => number} numconv_parse_radix
  * @property {(...args: (number | bigint)[]) => number} numconv_parse_negative_radix
  * @property {(...args: (number | bigint)[]) => number} numconv_parse_balanced_ternary
+ * @property {(...args: (number | bigint)[]) => number} numconv_decimal_text_to_fraction
+* @property {(...args: (number | bigint)[]) => number} numconv_float_to_fraction_exact
+* @property {(...args: (number | bigint)[]) => number} numconv_best_fraction
+* @property {(...args: (number | bigint)[]) => number} numconv_best_fraction_exact
+* @property {(...args: (number | bigint)[]) => number} numconv_best_fraction_text
+* @property {(...args: (number | bigint)[]) => number} numconv_nearest_fraction_of
+* @property {(...args: (number | bigint)[]) => number} numconv_nearest_fraction_error
+* @property {(...args: (number | bigint)[]) => number} numconv_write_mixed
+* @property {(...args: (number | bigint)[]) => number} numconv_write_fraction
+* @property {(...args: (number | bigint)[]) => number} numconv_parse_fraction
+* @property {(...args: (number | bigint)[]) => number} numconv_is_terminating_decimal
+* @property {(...args: (number | bigint)[]) => number} numconv_decimal_digits_needed
+* @property {(...args: (number | bigint)[]) => number} numconv_fraction_to_decimal_text
+* @property {(...args: (number | bigint)[]) => number} numconv_write_feet_inches
  */
 
 /** @type {Exports | null} */
