@@ -47,7 +47,7 @@ end
 %! [status, listing] = system('python3 -I tools/matlab/gen_mex.py --list');
 %! assert(status, 0);
 %! names = strsplit(strtrim(listing), "\n");
-%! assert(numel(names), 12);
+%! assert(numel(names), 14);
 %! for k = 1:numel(names)
 %!   assert(! isempty(strfind(doc, ['### `' names{k} '`'])), ['the document lacks ' names{k}]);
 %! end

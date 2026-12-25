@@ -50,6 +50,20 @@ The first cell shows `MCMXCIV`. The second cell shows the error `#NUM!`.
 | `NUMCONV.WRITE_CARDINAL` | value | text | `rm_numconv_write_cardinal` |
 | `NUMCONV.WRITE_ORDINAL` | value | text | `rm_numconv_write_ordinal` |
 | `NUMCONV.WRITE_ORDINAL_NUMBER` | value | text | `rm_numconv_write_ordinal_number` |
+| `NUMCONV.DECIMAL_TEXT_TO_FRACTION` | text | text | `rm_numconv_decimal_text_to_fraction` |
+| `NUMCONV.FLOAT_TO_FRACTION_EXACT` | value | text | `rm_numconv_float_to_fraction_exact` |
+| `NUMCONV.BEST_FRACTION` | value, limit | text | `rm_numconv_best_fraction` |
+| `NUMCONV.BEST_FRACTION_EXACT` | num, den, limit | text | `rm_numconv_best_fraction_exact` |
+| `NUMCONV.BEST_FRACTION_TEXT` | text, limit | text | `rm_numconv_best_fraction_text` |
+| `NUMCONV.NEAREST_FRACTION_OF` | value, limit | text | `rm_numconv_nearest_fraction_of` |
+| `NUMCONV.NEAREST_FRACTION_ERROR` | value, limit | number | `rm_numconv_nearest_fraction_error` |
+| `NUMCONV.WRITE_MIXED` | num, den | text | `rm_numconv_write_mixed` |
+| `NUMCONV.WRITE_FRACTION` | num, den | text | `rm_numconv_write_fraction` |
+| `NUMCONV.PARSE_FRACTION` | text | text | `rm_numconv_parse_fraction` |
+| `NUMCONV.IS_TERMINATING_DECIMAL` | den | number | `rm_numconv_is_terminating_decimal` |
+| `NUMCONV.DECIMAL_DIGITS_NEEDED` | den | number | `rm_numconv_decimal_digits_needed` |
+| `NUMCONV.FRACTION_TO_DECIMAL_TEXT` | num, den, digits, rounding | text | `rm_numconv_fraction_to_decimal_text` |
+| `NUMCONV.WRITE_FEET_INCHES` | inches, limit | text | `rm_numconv_write_feet_inches` |
 
 Enum numbers: a base is a whole number from 2 to 36. The C function reads it as a digit count.
 
@@ -297,6 +311,292 @@ Enum numbers: a base is a whole number from 2 to 36. The C function reads it as 
 
 **Method:** Calls `rm_numconv_write_ordinal_number` of the C library.
 
+### `DECIMAL_TEXT_TO_FRACTION`
+
+**In plain words:** Writes a decimal text as an exact fraction in lowest terms.
+
+**Call:** `=NUMCONV.DECIMAL_TEXT_TO_FRACTION(text)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| text | text | none | decimal such as 0.125 | valid decimal text |
+
+**Result:** text n/d.
+
+**Errors:** `#NUM!` when the input is not valid. Fix: use a value inside the limits. `#VALUE!` when the argument has the wrong type. Fix: use a number or a text as the table says.
+
+**Example:** `=NUMCONV.DECIMAL_TEXT_TO_FRACTION("0.125")` shows `1/8`.
+
+**Method:** Calls `rm_numconv_decimal_text_to_fraction` of the C library.
+
+### `FLOAT_TO_FRACTION_EXACT`
+
+**In plain words:** Writes the exact value of a number as a fraction in lowest terms.
+
+**Call:** `=NUMCONV.FLOAT_TO_FRACTION_EXACT(value)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| value | number | none | finite number | the exact fraction must fit in 128 bits |
+
+**Result:** text n/d.
+
+**Errors:** `#NUM!` when the input is not valid. Fix: use a value inside the limits. `#VALUE!` when the argument has the wrong type. Fix: use a number or a text as the table says.
+
+**Example:** `=NUMCONV.FLOAT_TO_FRACTION_EXACT(0.5)` shows `1/2`.
+
+**Method:** Calls `rm_numconv_float_to_fraction_exact` of the C library.
+
+### `BEST_FRACTION`
+
+**In plain words:** Finds the fraction nearest to a number with a denominator of at most limit.
+
+**Call:** `=NUMCONV.BEST_FRACTION(value, limit)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| value | number | none | finite number | none |
+| limit | number | count | largest denominator | 1 to 2^53 |
+
+**Result:** text n/d.
+
+**Errors:** `#NUM!` when the input is not valid. Fix: use a value inside the limits. `#VALUE!` when the argument has the wrong type. Fix: use a number or a text as the table says.
+
+**Example:** `=NUMCONV.BEST_FRACTION(0.75, 10)` shows `3/4`.
+
+**Method:** Calls `rm_numconv_best_fraction` of the C library.
+
+### `BEST_FRACTION_EXACT`
+
+**In plain words:** Finds the fraction nearest to num/den with a denominator of at most limit.
+
+**Call:** `=NUMCONV.BEST_FRACTION_EXACT(num, den, limit)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| num | number | count | numerator | whole number, at most 2^53 in size |
+| den | number | count | denominator | 1 to 2^53 |
+| limit | number | count | largest denominator | 1 to 2^53 |
+
+**Result:** text n/d.
+
+**Errors:** `#NUM!` when the input is not valid. Fix: use a value inside the limits. `#VALUE!` when the argument has the wrong type. Fix: use a number or a text as the table says.
+
+**Method:** Calls `rm_numconv_best_fraction_exact` of the C library.
+
+### `BEST_FRACTION_TEXT`
+
+**In plain words:** Finds the fraction nearest to a decimal text with a denominator of at most limit.
+
+**Call:** `=NUMCONV.BEST_FRACTION_TEXT(text, limit)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| text | text | none | decimal text | none |
+| limit | number | count | largest denominator | 1 to 2^53 |
+
+**Result:** text n/d.
+
+**Errors:** `#NUM!` when the input is not valid. Fix: use a value inside the limits. `#VALUE!` when the argument has the wrong type. Fix: use a number or a text as the table says.
+
+**Example:** `=NUMCONV.BEST_FRACTION_TEXT("0.125", 100)` shows `1/8`.
+
+**Method:** Calls `rm_numconv_best_fraction_text` of the C library.
+
+### `NEAREST_FRACTION_OF`
+
+**In plain words:** Splits a number into a whole part and the nearest fraction for a fixed denominator.
+
+**Call:** `=NUMCONV.NEAREST_FRACTION_OF(value, limit)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| value | number | none | finite number | none |
+| limit | number | count | denominator | 1 to 2^53 |
+
+**Result:** text: whole num/den.
+
+**Errors:** `#NUM!` when the input is not valid. Fix: use a value inside the limits. `#VALUE!` when the argument has the wrong type. Fix: use a number or a text as the table says.
+
+**Method:** Calls `rm_numconv_nearest_fraction_of` of the C library.
+
+### `NEAREST_FRACTION_ERROR`
+
+**In plain words:** Gives the distance of a number to the nearest fraction with a fixed denominator.
+
+**Call:** `=NUMCONV.NEAREST_FRACTION_ERROR(value, limit)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| value | number | same as result | finite number | none |
+| limit | number | count | denominator | 1 to 2^53 |
+
+**Result:** number.
+
+**Errors:** `#NUM!` when the input is not valid. Fix: use a value inside the limits. `#VALUE!` when the argument has the wrong type. Fix: use a number or a text as the table says.
+
+**Example:** `=NUMCONV.NEAREST_FRACTION_ERROR(0.5, 4)` shows `0`.
+
+**Method:** Calls `rm_numconv_nearest_fraction_error` of the C library.
+
+### `WRITE_MIXED`
+
+**In plain words:** Writes num/den as a mixed number.
+
+**Call:** `=NUMCONV.WRITE_MIXED(num, den)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| num | number | count | numerator | whole number, at most 2^53 in size |
+| den | number | count | denominator | 1 to 2^53 |
+
+**Result:** text.
+
+**Errors:** `#NUM!` when the input is not valid. Fix: use a value inside the limits. `#VALUE!` when the argument has the wrong type. Fix: use a number or a text as the table says.
+
+**Example:** `=NUMCONV.WRITE_MIXED(7, 2)` shows `3 1/2`.
+
+**Method:** Calls `rm_numconv_write_mixed` of the C library.
+
+### `WRITE_FRACTION`
+
+**In plain words:** Writes num/den as a fraction in lowest terms.
+
+**Call:** `=NUMCONV.WRITE_FRACTION(num, den)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| num | number | count | numerator | whole number, at most 2^53 in size |
+| den | number | count | denominator | 1 to 2^53 |
+
+**Result:** text.
+
+**Errors:** `#NUM!` when the input is not valid. Fix: use a value inside the limits. `#VALUE!` when the argument has the wrong type. Fix: use a number or a text as the table says.
+
+**Example:** `=NUMCONV.WRITE_FRACTION(3, 4)` shows `3/4`.
+
+**Method:** Calls `rm_numconv_write_fraction` of the C library.
+
+### `PARSE_FRACTION`
+
+**In plain words:** Reads a fraction, a mixed number or a vulgar fraction from a text.
+
+**Call:** `=NUMCONV.PARSE_FRACTION(text)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| text | text | none | text such as 1 1/2 | valid fraction text |
+
+**Result:** text n/d.
+
+**Errors:** `#NUM!` when the input is not valid. Fix: use a value inside the limits. `#VALUE!` when the argument has the wrong type. Fix: use a number or a text as the table says.
+
+**Example:** `=NUMCONV.PARSE_FRACTION("1 1/2")` shows `3/2`.
+
+**Method:** Calls `rm_numconv_parse_fraction` of the C library.
+
+### `IS_TERMINATING_DECIMAL`
+
+**In plain words:** Gives 1 when 1/den has a finite decimal, else 0.
+
+**Call:** `=NUMCONV.IS_TERMINATING_DECIMAL(den)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| den | number | count | denominator | 1 to 2^53 |
+
+**Result:** number.
+
+**Errors:** `#NUM!` when the input is not valid. Fix: use a value inside the limits. `#VALUE!` when the argument has the wrong type. Fix: use a number or a text as the table says.
+
+**Example:** `=NUMCONV.IS_TERMINATING_DECIMAL(8)` shows `1`.
+
+**Method:** Calls `rm_numconv_is_terminating_decimal` of the C library.
+
+### `DECIMAL_DIGITS_NEEDED`
+
+**In plain words:** Gives the digits after the point that 1/den needs.
+
+**Call:** `=NUMCONV.DECIMAL_DIGITS_NEEDED(den)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| den | number | count | denominator | 1 to 2^53 |
+
+**Result:** number.
+
+**Errors:** `#NUM!` when the input is not valid. Fix: use a value inside the limits. `#VALUE!` when the argument has the wrong type. Fix: use a number or a text as the table says.
+
+**Example:** `=NUMCONV.DECIMAL_DIGITS_NEEDED(8)` shows `3`.
+
+**Method:** Calls `rm_numconv_decimal_digits_needed` of the C library.
+
+### `FRACTION_TO_DECIMAL_TEXT`
+
+**In plain words:** Writes num/den as a decimal text with a fixed number of digits.
+
+**Call:** `=NUMCONV.FRACTION_TO_DECIMAL_TEXT(num, den, digits, rounding)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| num | number | count | numerator | whole number |
+| den | number | count | denominator | 1 to 2^53 |
+| digits | number | count | digits after the point | none |
+| rounding | number | none | 0 half even, 1 half up, 2 toward zero | 0 to 2 |
+
+**Result:** text.
+
+**Errors:** `#NUM!` when the input is not valid. Fix: use a value inside the limits. `#VALUE!` when the argument has the wrong type. Fix: use a number or a text as the table says.
+
+**Example:** `=NUMCONV.FRACTION_TO_DECIMAL_TEXT(1, 8, 3, 0)` shows `0.125`.
+
+**Method:** Calls `rm_numconv_fraction_to_decimal_text` of the C library.
+
+### `WRITE_FEET_INCHES`
+
+**In plain words:** Writes a length in inches as feet, inches and a fraction.
+
+**Call:** `=NUMCONV.WRITE_FEET_INCHES(inches, limit)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| inches | number | inch | length | none |
+| limit | number | count | denominator | 1 to 2^53 |
+
+**Result:** text.
+
+**Errors:** `#NUM!` when the input is not valid. Fix: use a value inside the limits. `#VALUE!` when the argument has the wrong type. Fix: use a number or a text as the table says.
+
+**Method:** Calls `rm_numconv_write_feet_inches` of the C library.
+
 ## Errors
 
 - `#NUM!`: the input is not valid for the function, or a whole number is above 2^53.
@@ -313,6 +613,7 @@ The XLL gives the same bits as the C library for each valid input. The harness c
 ## Release notes
 
 - First version: twelve functions. Not signed and not published.
+- Fractions: fourteen functions for fractions and mixed numbers. A fraction cell is text. A number above 2^53 is not valid input.
 
 ## Help
 

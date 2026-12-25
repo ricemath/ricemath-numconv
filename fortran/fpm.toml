@@ -15,6 +15,11 @@ name = "replay"
 source-dir = "test"
 main = "replay.f90"
 
+[[test]]
+name = "fractions"
+source-dir = "test"
+main = "fractions.f90"
+
 [[example]]
 name = "roman"
 source-dir = "examples"

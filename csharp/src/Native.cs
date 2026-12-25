@@ -113,4 +113,46 @@ internal static unsafe partial class Native
 
     [LibraryImport(Library, EntryPoint = "rm_numconv_parse_balanced_ternary")]
     internal static partial int ParseBalancedTernary(byte* input, nuint length, RmI128* output, RmDetail* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_numconv_decimal_text_to_fraction")]
+    internal static partial int DecimalTextToFraction(byte* input, nuint length, RmI128* num, RmU128* den, RmDetail* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_numconv_float_to_fraction_exact")]
+    internal static partial int FloatToFractionExact(double x, RmI128* num, RmU128* den, RmDetail* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_numconv_best_fraction")]
+    internal static partial int BestFraction(double x, ulong maxDenominator, RmI128* num, RmU128* den, RmDetail* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_numconv_best_fraction_exact")]
+    internal static partial int BestFractionExact(RmI128 inNum, RmU128 inDen, ulong maxDenominator, RmI128* num, RmU128* den, RmDetail* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_numconv_best_fraction_text")]
+    internal static partial int BestFractionText(byte* input, nuint length, ulong maxDenominator, RmI128* num, RmU128* den, RmDetail* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_numconv_nearest_fraction_of")]
+    internal static partial int NearestFractionOf(double x, ulong denominator, RmI128* whole, RmI128* num, RmU128* den, RmDetail* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_numconv_nearest_fraction_error")]
+    internal static partial int NearestFractionError(double x, ulong denominator, double* output, RmDetail* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_numconv_write_mixed")]
+    internal static partial int WriteMixed(RmI128 num, RmU128 den, byte* output, nuint size, nuint* needed, RmDetail* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_numconv_write_fraction")]
+    internal static partial int WriteFraction(RmI128 num, RmU128 den, byte* output, nuint size, nuint* needed, RmDetail* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_numconv_parse_fraction")]
+    internal static partial int ParseFraction(byte* input, nuint length, RmI128* num, RmU128* den, RmDetail* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_numconv_is_terminating_decimal")]
+    internal static partial int IsTerminatingDecimal(RmU128 den, byte* output, RmDetail* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_numconv_decimal_digits_needed")]
+    internal static partial int DecimalDigitsNeeded(RmU128 den, uint* output, RmDetail* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_numconv_fraction_to_decimal_text")]
+    internal static partial int FractionToDecimalText(RmI128 num, RmU128 den, uint digits, uint rounding, byte* output, nuint size, nuint* needed, byte* exact, RmDetail* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_numconv_write_feet_inches")]
+    internal static partial int WriteFeetInches(double totalInches, ulong denominator, byte* output, nuint size, nuint* needed, RmDetail* detail);
 }

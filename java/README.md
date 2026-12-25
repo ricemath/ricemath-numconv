@@ -108,7 +108,15 @@ INVALID text must contain digits permitted by the base and sign rule
 Values of 128 bits use `BigInteger`. A writer also has a `long` form.
 Each method uses its own memory and keeps none after the call.
 Calls can run from many threads.
-The C library has no callback and no `f32` form, so no function is left out.
+The C library has no callback and no `f32` form.
+
+## Fractions
+
+A fraction is the record `Numconv.Fraction(BigInteger numerator, BigInteger denominator)` in lowest terms. The largest numerator is 2^127 - 1 and the largest denominator is 2^128 - 1. A larger value throws `NumconvException` with kind `OVERFLOW`. A `long` that is a denominator limit must be 0 or more. There is no `float` form, because Rust has none. The plain call comes first:
+
+```java
+Numconv.Fraction f = Numconv.bestFraction(3.141592653589793, 10); // 22/7
+```
 
 | Method | Result and rule |
 |---|---|
@@ -124,6 +132,20 @@ The C library has no callback and no `f32` form, so no function is left out.
 | `parseNegativeRadix(String text, int base)` | `BigInteger`. Reads digits in base -base. |
 | `writeBalancedTernary(BigInteger value)` | `String`. Digits `-`, `0` and `+`. |
 | `parseBalancedTernary(String text)` | `BigInteger`. Reads balanced ternary. |
+| `decimalTextToFraction(String text)` | `Fraction`. Exact value of a decimal text such as `1.50`. |
+| `floatToFractionExact(double x)` | `Fraction`. Exact value of a double. |
+| `bestFraction(double x, long maxDenominator)` | `Fraction`. Nearest fraction with a denominator of at most `maxDenominator`. |
+| `bestFractionExact(BigInteger numerator, BigInteger denominator, long maxDenominator)` | `Fraction`. The same for an exact fraction. |
+| `bestFractionText(String text, long maxDenominator)` | `Fraction`. The same for a decimal text. |
+| `nearestFractionOf(double x, long denominator)` | `Parts(whole, numerator, denominator)`. Not reduced. |
+| `nearestFractionError(double x, long denominator)` | `double`. Signed error of that fraction. |
+| `writeMixed(BigInteger numerator, BigInteger denominator)` | `String`. Mixed number such as `133 15/26`. |
+| `writeFraction(BigInteger numerator, BigInteger denominator)` | `String`. Fraction such as `37/16`. |
+| `parseFraction(String text)` | `Fraction`. Reads `37/16` or `2 5/16`. |
+| `isTerminatingDecimal(BigInteger denominator)` | `boolean`. True when the decimal form is finite. |
+| `decimalDigitsNeeded(BigInteger denominator)` | `long`. Digits of a finite decimal form. |
+| `fractionToDecimalText(BigInteger numerator, BigInteger denominator, int digits, Rounding rounding)` | `DecimalText(text, exact)`. `Rounding` is `HALF_EVEN`, `HALF_UP` or `TOWARD_ZERO`. |
+| `writeFeetInches(double totalInches, long denominator)` | `String`. Text such as `5' 3 7/16"`. |
 
 English only. No currency or fractions.
 

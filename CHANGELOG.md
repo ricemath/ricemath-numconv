@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Add the fraction functions to C#, Java, Perl, R, Fortran, the Excel XLL and MATLAB/Octave (the two writers); wasm follows.
+
+- Add the fraction functions to the C library and to Python (`fractions.Fraction`).
+
 - Add `fraction`: decimals to exact fractions and back, the best fraction with a limited denominator, mixed numbers, tape-measure feet and inches.
 
 - The wheel and release workflows call `platform-wheels.yml` and `platform-tests.yml` of this repository, not workflows of another repository.

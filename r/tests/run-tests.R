@@ -9,4 +9,4 @@ stopifnot(elapsed < 60)
 for (name in getNamespaceExports("rmathnumconv")) {
   example(name, package = "rmathnumconv", character.only = TRUE, echo = FALSE)
 }
-cat(sprintf("R: all 12 functions, fixture replay, errors and examples passed (%.2f s)\n", elapsed))
+cat(sprintf("R: all 26 functions, fixture replay, errors and examples passed (%.2f s)\n", elapsed))
