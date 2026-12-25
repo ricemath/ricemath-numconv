@@ -61,6 +61,8 @@ See [the Python page](python/README.md) for installation, functions and errors.
 
 English only. No currency, no fractions, no other language. Repeating decimals are out (rejected in the 2026-10-19 survey).
 
+Sources and methods: 15 of 26 public functions have a complete source or method; see [the bibliography](docs/pages/bibliography.md) and [the gaps](docs/missing-citations.txt).
+
 ## Licence
 
 MIT OR Apache-2.0. See `PROVENANCE.md` for the sources.

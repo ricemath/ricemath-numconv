@@ -179,6 +179,11 @@ fn exponent_of(text: &str) -> Result<i64, Error> {
 /// assert_eq!(decimal_text_to_fraction("2.5E2")?, (250, 1));
 /// # Ok::<(), ricemath_numconv::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/exact.md#decimal_text_to_fraction`
+/// - Status: complete
 pub fn decimal_text_to_fraction(text: &str) -> Result<(i128, u128), Error> {
     const NAME: &str = "decimal_text_to_fraction";
     let (negative, body) = match text.as_bytes().first() {
@@ -235,6 +240,11 @@ pub fn decimal_text_to_fraction(text: &str) -> Result<(i128, u128), Error> {
 /// assert_eq!(float_to_fraction_exact(0.1)?, (3_602_879_701_896_397, 1_u128 << 55));
 /// # Ok::<(), ricemath_numconv::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/exact.md#float_to_fraction_exact`
+/// - Status: gap: no free source for the f64 bit layout was read
 pub fn float_to_fraction_exact(x: f64) -> Result<(i128, u128), Error> {
     const NAME: &str = "float_to_fraction_exact";
     let (negative, mut m, mut e) = decompose(x)?;
@@ -326,6 +336,11 @@ fn best_magnitude(n: u128, d: u128, max: u64) -> Result<(u128, u128), Error> {
 /// assert_eq!(best_fraction_exact(333, 1000, 10)?, (1, 3));
 /// # Ok::<(), ricemath_numconv::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/exact.md#best_fraction_exact`
+/// - Status: gap: no source for convergents and semiconvergents was read; derivation not written in full
 pub fn best_fraction_exact(
     num: i128,
     den: u128,
@@ -358,6 +373,11 @@ pub fn best_fraction_exact(
 /// assert_eq!(best_fraction(core::f64::consts::PI, 1000)?, (355, 113));
 /// # Ok::<(), ricemath_numconv::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/exact.md#best_fraction`
+/// - Status: gap: uses float_to_fraction_exact and best_fraction_exact, which are gaps
 pub fn best_fraction(x: f64, max_denominator: u64) -> Result<(i128, u128), Error> {
     let (num, den) = float_to_fraction_exact(x)?;
     best_fraction_exact(num, den, max_denominator)
@@ -374,6 +394,11 @@ pub fn best_fraction(x: f64, max_denominator: u64) -> Result<(i128, u128), Error
 /// assert_eq!(best_fraction_text("0.3333", 10)?, (1, 3));
 /// # Ok::<(), ricemath_numconv::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/exact.md#best_fraction_text`
+/// - Status: gap: uses best_fraction_exact, which is a gap
 pub fn best_fraction_text(text: &str, max_denominator: u64) -> Result<(i128, u128), Error> {
     let (num, den) = decimal_text_to_fraction(text)?;
     best_fraction_exact(num, den, max_denominator)
@@ -422,6 +447,11 @@ fn nearest_scaled(x: f64, denominator: u64) -> Result<(bool, u128), Error> {
 /// assert_eq!(nearest_fraction_of(2.3, 16)?, (2, 5, 16));
 /// # Ok::<(), ricemath_numconv::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/exact.md#nearest_fraction_of`
+/// - Status: gap: no free source for the f64 bit layout was read
 pub fn nearest_fraction_of(x: f64, denominator: u64) -> Result<(i128, i128, u128), Error> {
     const NAME: &str = "nearest_fraction_of";
     let (negative, units) = nearest_scaled(x, denominator)?;
@@ -448,6 +478,11 @@ pub fn nearest_fraction_of(x: f64, denominator: u64) -> Result<(i128, i128, u128
 /// assert!((nearest_fraction_error(2.3, 16)? + 0.0125).abs() < 1e-12);
 /// # Ok::<(), ricemath_numconv::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/exact.md#nearest_fraction_error`
+/// - Status: gap: uses nearest_fraction_of, which is a gap
 pub fn nearest_fraction_error(x: f64, denominator: u64) -> Result<f64, Error> {
     let (negative, units) = nearest_scaled(x, denominator)?;
     let value = to_f64(units) / to_f64(u128::from(denominator));
@@ -474,6 +509,11 @@ fn put_fraction(text: &mut Text, n: u128, d: u128) {
 /// assert_eq!(write_mixed(-37, 16, &mut out)?, "-2 5/16");
 /// # Ok::<(), ricemath_numconv::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/exact.md#write_mixed`
+/// - Status: complete
 pub fn write_mixed(num: i128, den: u128, out: &mut [u8]) -> Result<&str, Error> {
     let (n, d) = reduce(false, num.unsigned_abs(), den, "write_mixed")?;
     let (n, d) = (n.unsigned_abs(), d);
@@ -505,6 +545,11 @@ pub fn write_mixed(num: i128, den: u128, out: &mut [u8]) -> Result<&str, Error> 
 /// assert_eq!(write_fraction(74, 32, &mut out)?, "37/16");
 /// # Ok::<(), ricemath_numconv::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/exact.md#write_fraction`
+/// - Status: complete
 pub fn write_fraction(num: i128, den: u128, out: &mut [u8]) -> Result<&str, Error> {
     let (n, d) = reduce(false, num.unsigned_abs(), den, "write_fraction")?;
     let mut text = Text::new();
@@ -583,6 +628,11 @@ fn fraction_part(text: &str) -> Result<(u128, u128), Error> {
 /// assert_eq!(parse_fraction("2\u{BD}")?, (5, 2));
 /// # Ok::<(), ricemath_numconv::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/exact.md#parse_fraction`
+/// - Status: gap: the table of vulgar fraction code points has no read source
 pub fn parse_fraction(text: &str) -> Result<(i128, u128), Error> {
     const NAME: &str = "parse_fraction";
     let (negative, body) = match text.as_bytes().first() {
@@ -622,6 +672,11 @@ pub fn parse_fraction(text: &str) -> Result<(i128, u128), Error> {
 /// assert!(is_terminating_decimal(8));
 /// assert!(!is_terminating_decimal(3));
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/exact.md#is_terminating_decimal`
+/// - Status: complete
 #[must_use]
 pub fn is_terminating_decimal(den: u128) -> bool {
     den != 0 && factors(den).is_some()
@@ -651,6 +706,11 @@ fn factors(mut den: u128) -> Option<(u32, u32)> {
 /// assert_eq!(decimal_digits_needed(8)?, 3);
 /// # Ok::<(), ricemath_numconv::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/exact.md#decimal_digits_needed`
+/// - Status: complete
 pub fn decimal_digits_needed(den: u128) -> Result<u32, Error> {
     if den == 0 {
         return Err(DEN_ZERO);
@@ -691,6 +751,11 @@ fn round_up(digits: &mut [u8]) -> bool {
 /// assert_eq!(fraction_to_decimal_text(2, 3, 2, Rounding::HalfEven, &mut out)?, ("0.67", false));
 /// # Ok::<(), ricemath_numconv::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/exact.md#fraction_to_decimal_text`
+/// - Status: complete
 pub fn fraction_to_decimal_text(
     num: i128,
     den: u128,
@@ -760,6 +825,11 @@ pub fn fraction_to_decimal_text(
 /// assert_eq!(write_feet_inches(63.44, 16, &mut out)?, "5' 3 7/16\"");
 /// # Ok::<(), ricemath_numconv::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/exact.md#write_feet_inches`
+/// - Status: gap: uses nearest_fraction_of, which is a gap
 pub fn write_feet_inches(
     total_inches: f64,
     denominator: u64,

@@ -175,6 +175,12 @@ fn buffered(
 /// assert_eq!(write_cardinal(-121, &mut out)?, "minus one hundred twenty-one");
 /// # Ok::<(), ricemath_numconv::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/words.md#write_cardinal`
+/// - Status: gap: the number names have no read source
+/// - Source: Long and short scales (locator: missing; not read), role see-also.
 pub fn write_cardinal(value: i128, out: &mut [u8]) -> Result<&str, Error> {
     buffered(out, |emit| {
         if value < 0 {
@@ -205,6 +211,12 @@ pub fn write_cardinal(value: i128, out: &mut [u8]) -> Result<&str, Error> {
 /// assert_eq!(write_ordinal(1021, &mut out)?, "one thousand twenty-first");
 /// # Ok::<(), ricemath_numconv::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/words.md#write_ordinal`
+/// - Status: gap: the ordinal spellings have no read source
+/// - Source: Ordinal numeral (locator: missing; not read), role see-also.
 pub fn write_ordinal(value: u128, out: &mut [u8]) -> Result<&str, Error> {
     buffered(out, |emit| number(value, true, emit))
 }
@@ -232,6 +244,12 @@ pub fn write_ordinal(value: u128, out: &mut [u8]) -> Result<&str, Error> {
 /// assert_eq!(write_ordinal_number(112, &mut out)?, "112th");
 /// # Ok::<(), ricemath_numconv::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/words.md#write_ordinal_number`
+/// - Status: complete
+/// - Source: Ordinal indicator (locator: missing; not read), role see-also.
 pub fn write_ordinal_number(value: u128, out: &mut [u8]) -> Result<&str, Error> {
     buffered(out, |emit| {
         let mut place = 1_u128;

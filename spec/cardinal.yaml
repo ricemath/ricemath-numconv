@@ -16,6 +16,7 @@ citations:
     locator: "missing"
     read: none
   - source: "Long and short scales https://en.wikipedia.org/wiki/Long_and_short_scales"
+    work: wikipedia-long-short-scales
     locator: "missing"
     read: none
 validation:
