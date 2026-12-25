@@ -429,6 +429,269 @@ static XLOPER12 *shape_text_short(ParseShortFn function, const XLOPER12 *text)
     return &t_result;
 }
 
+
+/* Fractions: an Excel cell has a double (exact to 2^53) or text, so a fraction result is the text "n/d". */
+static int unsigned_argument(double value, RmU128 *out)
+{
+    RmI128 number = {0, 0U};
+    if (integer_argument(value, &number) != 0 || number.high != 0) {
+        return xlerrNum;
+    }
+    out->high = 0U;
+    out->low = number.low;
+    return 0;
+}
+
+static int limit_argument(double value, uint64_t *out)
+{
+    RmI128 number = {0, 0U};
+    if (integer_argument(value, &number) != 0 || number.high != 0 || number.low == 0U) {
+        return xlerrNum;
+    }
+    *out = number.low;
+    return 0;
+}
+
+static XLOPER12 *fraction_result(int32_t status, RmI128 num, RmU128 den)
+{
+    uint8_t output[XLL_MAX_OUT];
+    size_t needed = 0;
+    RmDetail detail;
+    memset(&detail, 0, sizeof detail);
+    if (status != RM_NUMCONV_OK) {
+        return status_error(status);
+    }
+    status = rm_numconv_write_fraction(num, den, output, sizeof output, &needed, &detail);
+    return status == RM_NUMCONV_OK ? text_result(output, needed) : status_error(status);
+}
+
+typedef int32_t (*FractionTextFn)(const uint8_t *, size_t, RmI128 *, RmU128 *, RmDetail *);
+typedef int32_t (*FractionTextLimitFn)(const uint8_t *, size_t, uint64_t, RmI128 *, RmU128 *, RmDetail *);
+typedef int32_t (*FractionDoubleFn)(double, RmI128 *, RmU128 *, RmDetail *);
+typedef int32_t (*FractionDoubleLimitFn)(double, uint64_t, RmI128 *, RmU128 *, RmDetail *);
+typedef int32_t (*FractionExactFn)(RmI128, RmU128, uint64_t, RmI128 *, RmU128 *, RmDetail *);
+typedef int32_t (*WriteFractionFn)(RmI128, RmU128, uint8_t *, size_t, size_t *, RmDetail *);
+typedef int32_t (*WriteInchesFn)(double, uint64_t, uint8_t *, size_t, size_t *, RmDetail *);
+
+static XLOPER12 *shape_text_fraction(FractionTextFn function, const XLOPER12 *text)
+{
+    uint8_t input[XLL_MAX_TEXT];
+    size_t length = 0;
+    RmI128 num = {0, 0U};
+    RmU128 den = {0U, 1U};
+    RmDetail detail;
+    memset(&detail, 0, sizeof detail);
+    const int failure = text_argument(text, input, &length);
+    if (failure != 0) {
+        return error_result(failure);
+    }
+    return fraction_result(function(input, length, &num, &den, &detail), num, den);
+}
+
+static XLOPER12 *shape_text_limit_fraction(FractionTextLimitFn function, const XLOPER12 *text, double limit_value)
+{
+    uint8_t input[XLL_MAX_TEXT];
+    size_t length = 0;
+    uint64_t limit = 0U;
+    RmI128 num = {0, 0U};
+    RmU128 den = {0U, 1U};
+    RmDetail detail;
+    memset(&detail, 0, sizeof detail);
+    int failure = text_argument(text, input, &length);
+    if (failure == 0) {
+        failure = limit_argument(limit_value, &limit);
+    }
+    if (failure != 0) {
+        return error_result(failure);
+    }
+    return fraction_result(function(input, length, limit, &num, &den, &detail), num, den);
+}
+
+static XLOPER12 *shape_num_fraction(FractionDoubleFn function, double value)
+{
+    RmI128 num = {0, 0U};
+    RmU128 den = {0U, 1U};
+    RmDetail detail;
+    memset(&detail, 0, sizeof detail);
+    return fraction_result(function(value, &num, &den, &detail), num, den);
+}
+
+static XLOPER12 *shape_num_limit_fraction(FractionDoubleLimitFn function, double value, double limit_value)
+{
+    uint64_t limit = 0U;
+    RmI128 num = {0, 0U};
+    RmU128 den = {0U, 1U};
+    RmDetail detail;
+    memset(&detail, 0, sizeof detail);
+    if (limit_argument(limit_value, &limit) != 0) {
+        return error_result(xlerrNum);
+    }
+    return fraction_result(function(value, limit, &num, &den, &detail), num, den);
+}
+
+static XLOPER12 *shape_exact_fraction(FractionExactFn function, double num_value, double den_value, double limit_value)
+{
+    uint64_t limit = 0U;
+    RmI128 in_num = {0, 0U};
+    RmU128 in_den = {0U, 1U};
+    RmI128 num = {0, 0U};
+    RmU128 den = {0U, 1U};
+    RmDetail detail;
+    memset(&detail, 0, sizeof detail);
+    if (integer_argument(num_value, &in_num) != 0 || unsigned_argument(den_value, &in_den) != 0 ||
+        limit_argument(limit_value, &limit) != 0) {
+        return error_result(xlerrNum);
+    }
+    return fraction_result(function(in_num, in_den, limit, &num, &den, &detail), num, den);
+}
+
+static XLOPER12 *shape_write_fraction(WriteFractionFn function, double num_value, double den_value)
+{
+    uint8_t output[XLL_MAX_OUT];
+    size_t needed = 0;
+    RmI128 num = {0, 0U};
+    RmU128 den = {0U, 1U};
+    RmDetail detail;
+    memset(&detail, 0, sizeof detail);
+    if (integer_argument(num_value, &num) != 0 || unsigned_argument(den_value, &den) != 0) {
+        return error_result(xlerrNum);
+    }
+    const int32_t status = function(num, den, output, sizeof output, &needed, &detail);
+    return status == RM_NUMCONV_OK ? text_result(output, needed) : status_error(status);
+}
+
+static XLOPER12 *shape_write_inches(WriteInchesFn function, double inches, double limit_value)
+{
+    uint8_t output[XLL_MAX_OUT];
+    size_t needed = 0;
+    uint64_t limit = 0U;
+    RmDetail detail;
+    memset(&detail, 0, sizeof detail);
+    if (limit_argument(limit_value, &limit) != 0) {
+        return error_result(xlerrNum);
+    }
+    const int32_t status = function(inches, limit, output, sizeof output, &needed, &detail);
+    return status == RM_NUMCONV_OK ? text_result(output, needed) : status_error(status);
+}
+
+/* The parts of the nearest fraction as the text "whole num/den". */
+static XLOPER12 *shape_parts(double value, double limit_value)
+{
+    uint8_t whole_text[XLL_MAX_OUT];
+    uint8_t part_text[XLL_MAX_OUT];
+    uint8_t joined[XLL_MAX_OUT];
+    size_t whole_size = 0;
+    size_t part_size = 0;
+    uint64_t limit = 0U;
+    RmI128 whole = {0, 0U};
+    RmI128 num = {0, 0U};
+    RmU128 den = {0U, 1U};
+    const RmU128 one = {0U, 1U};
+    RmDetail detail;
+    memset(&detail, 0, sizeof detail);
+    if (limit_argument(limit_value, &limit) != 0) {
+        return error_result(xlerrNum);
+    }
+    int32_t status = rm_numconv_nearest_fraction_of(value, limit, &whole, &num, &den, &detail);
+    if (status == RM_NUMCONV_OK) {
+        status = rm_numconv_write_fraction(whole, one, whole_text, sizeof whole_text, &whole_size, &detail);
+    }
+    if (status == RM_NUMCONV_OK) {
+        status = rm_numconv_write_fraction(num, den, part_text, sizeof part_text, &part_size, &detail);
+    }
+    if (status != RM_NUMCONV_OK) {
+        return status_error(status);
+    }
+    if (whole_size >= 2U && whole_text[whole_size - 2U] == (uint8_t)'/' && whole_text[whole_size - 1U] == (uint8_t)'1') {
+        whole_size -= 2U;
+    }
+    if (whole_size + part_size + 1U > sizeof joined) {
+        return error_result(xlerrValue);
+    }
+    memcpy(joined, whole_text, whole_size);
+    joined[whole_size] = (uint8_t)' ';
+    memcpy(&joined[whole_size + 1U], part_text, part_size);
+    return text_result(joined, whole_size + 1U + part_size);
+}
+
+static XLOPER12 *shape_num_limit_num(double value, double limit_value)
+{
+    uint64_t limit = 0U;
+    double out = 0.0;
+    RmDetail detail;
+    memset(&detail, 0, sizeof detail);
+    if (limit_argument(limit_value, &limit) != 0) {
+        return error_result(xlerrNum);
+    }
+    const int32_t status = rm_numconv_nearest_fraction_error(value, limit, &out, &detail);
+    if (status != RM_NUMCONV_OK) {
+        return status_error(status);
+    }
+    memset(&t_result, 0, sizeof t_result);
+    t_result.val.num = out;
+    t_result.xltype = xltypeNum;
+    return &t_result;
+}
+
+static XLOPER12 *shape_den_flag(double den_value)
+{
+    RmU128 den = {0U, 1U};
+    uint8_t out = 0U;
+    RmDetail detail;
+    memset(&detail, 0, sizeof detail);
+    if (unsigned_argument(den_value, &den) != 0) {
+        return error_result(xlerrNum);
+    }
+    const int32_t status = rm_numconv_is_terminating_decimal(den, &out, &detail);
+    if (status != RM_NUMCONV_OK) {
+        return status_error(status);
+    }
+    memset(&t_result, 0, sizeof t_result);
+    t_result.val.num = out != 0U ? 1.0 : 0.0;
+    t_result.xltype = xltypeNum;
+    return &t_result;
+}
+
+static XLOPER12 *shape_den_digits(double den_value)
+{
+    RmU128 den = {0U, 1U};
+    uint32_t out = 0U;
+    RmDetail detail;
+    memset(&detail, 0, sizeof detail);
+    if (unsigned_argument(den_value, &den) != 0) {
+        return error_result(xlerrNum);
+    }
+    const int32_t status = rm_numconv_decimal_digits_needed(den, &out, &detail);
+    if (status != RM_NUMCONV_OK) {
+        return status_error(status);
+    }
+    memset(&t_result, 0, sizeof t_result);
+    t_result.val.num = (double)out;
+    t_result.xltype = xltypeNum;
+    return &t_result;
+}
+
+static XLOPER12 *shape_decimal_text(double num_value, double den_value, double digits_value, double rounding_value)
+{
+    uint8_t output[XLL_MAX_OUT];
+    size_t needed = 0;
+    uint8_t exact = 0U;
+    RmI128 num = {0, 0U};
+    RmU128 den = {0U, 1U};
+    RmI128 digits = {0, 0U};
+    RmI128 rounding = {0, 0U};
+    RmDetail detail;
+    memset(&detail, 0, sizeof detail);
+    if (integer_argument(num_value, &num) != 0 || unsigned_argument(den_value, &den) != 0 ||
+        integer_argument(digits_value, &digits) != 0 || digits.high != 0 || digits.low > 200U ||
+        integer_argument(rounding_value, &rounding) != 0 || rounding.high != 0 || rounding.low > 2U) {
+        return error_result(xlerrNum);
+    }
+    const int32_t status = rm_numconv_fraction_to_decimal_text(num, den, (uint32_t)digits.low, (uint32_t)rounding.low,
+                                                              output, sizeof output, &needed, &exact, &detail);
+    return status == RM_NUMCONV_OK ? text_result(output, needed) : status_error(status);
+}
+
 #define XLL_PARAMS_TEXT_NUM const XLOPER12 *text
 #define XLL_PARAMS_TEXT_BASE_NUM const XLOPER12 *text, double base
 #define XLL_PARAMS_NUM_BASE_TEXT double value, double base
@@ -436,6 +699,18 @@ static XLOPER12 *shape_text_short(ParseShortFn function, const XLOPER12 *text)
 #define XLL_PARAMS_NUM_TEXT_UNSIGNED double value
 #define XLL_PARAMS_NUM_TEXT_SHORT double value
 #define XLL_PARAMS_TEXT_SHORT const XLOPER12 *text
+#define XLL_PARAMS_TEXT_FRACTION const XLOPER12 *text
+#define XLL_PARAMS_TEXT_LIMIT_FRACTION const XLOPER12 *text, double limit
+#define XLL_PARAMS_NUM_FRACTION double value
+#define XLL_PARAMS_NUM_LIMIT_FRACTION double value, double limit
+#define XLL_PARAMS_EXACT_FRACTION double num, double den, double limit
+#define XLL_PARAMS_WRITE_FRACTION double num, double den
+#define XLL_PARAMS_WRITE_INCHES double value, double limit
+#define XLL_PARAMS_PARTS double value, double limit
+#define XLL_PARAMS_LIMIT_NUM double value, double limit
+#define XLL_PARAMS_DEN_FLAG double den
+#define XLL_PARAMS_DEN_DIGITS double den
+#define XLL_PARAMS_DECIMAL_TEXT double num, double den, double digits, double rounding
 #define XLL_NAME(fn) xll_##fn
 #define XLL_PROTO(fn, shape) XLL_EXPORT XLOPER12 *XLL_NAME(fn)(XLL_PARAMS_##shape)
 
@@ -450,6 +725,19 @@ XLL_UDF_LIST
 #define XLL_BODY_NUM_TEXT_UNSIGNED(fn) return shape_num_text_unsigned(rm_numconv_##fn, value);
 #define XLL_BODY_NUM_TEXT_SHORT(fn) return shape_num_text_short(rm_numconv_##fn, value);
 #define XLL_BODY_TEXT_SHORT(fn) return shape_text_short(rm_numconv_##fn, text);
+
+#define XLL_BODY_TEXT_FRACTION(fn) return shape_text_fraction(rm_numconv_##fn, text);
+#define XLL_BODY_TEXT_LIMIT_FRACTION(fn) return shape_text_limit_fraction(rm_numconv_##fn, text, limit);
+#define XLL_BODY_NUM_FRACTION(fn) return shape_num_fraction(rm_numconv_##fn, value);
+#define XLL_BODY_NUM_LIMIT_FRACTION(fn) return shape_num_limit_fraction(rm_numconv_##fn, value, limit);
+#define XLL_BODY_EXACT_FRACTION(fn) return shape_exact_fraction(rm_numconv_##fn, num, den, limit);
+#define XLL_BODY_WRITE_FRACTION(fn) return shape_write_fraction(rm_numconv_##fn, num, den);
+#define XLL_BODY_WRITE_INCHES(fn) return shape_write_inches(rm_numconv_##fn, value, limit);
+#define XLL_BODY_PARTS(fn) return shape_parts(value, limit);
+#define XLL_BODY_LIMIT_NUM(fn) return shape_num_limit_num(value, limit);
+#define XLL_BODY_DEN_FLAG(fn) return shape_den_flag(den);
+#define XLL_BODY_DEN_DIGITS(fn) return shape_den_digits(den);
+#define XLL_BODY_DECIMAL_TEXT(fn) return shape_decimal_text(num, den, digits, rounding);
 
 #define XLL_UDF(fn, name, shape, help) \
     XLL_PROTO(fn, shape) \
