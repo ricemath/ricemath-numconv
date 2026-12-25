@@ -377,7 +377,7 @@ pub fn best_fraction_exact(
 /// # References
 ///
 /// - Method: `docs/methods/exact.md#best_fraction`
-/// - Status: gap: uses float_to_fraction_exact and best_fraction_exact, which are gaps
+/// - Status: gap: uses `float_to_fraction_exact` and `best_fraction_exact`, which are gaps
 pub fn best_fraction(x: f64, max_denominator: u64) -> Result<(i128, u128), Error> {
     let (num, den) = float_to_fraction_exact(x)?;
     best_fraction_exact(num, den, max_denominator)
@@ -398,7 +398,7 @@ pub fn best_fraction(x: f64, max_denominator: u64) -> Result<(i128, u128), Error
 /// # References
 ///
 /// - Method: `docs/methods/exact.md#best_fraction_text`
-/// - Status: gap: uses best_fraction_exact, which is a gap
+/// - Status: gap: uses `best_fraction_exact`, which is a gap
 pub fn best_fraction_text(text: &str, max_denominator: u64) -> Result<(i128, u128), Error> {
     let (num, den) = decimal_text_to_fraction(text)?;
     best_fraction_exact(num, den, max_denominator)
@@ -482,7 +482,7 @@ pub fn nearest_fraction_of(x: f64, denominator: u64) -> Result<(i128, i128, u128
 /// # References
 ///
 /// - Method: `docs/methods/exact.md#nearest_fraction_error`
-/// - Status: gap: uses nearest_fraction_of, which is a gap
+/// - Status: gap: uses `nearest_fraction_of`, which is a gap
 pub fn nearest_fraction_error(x: f64, denominator: u64) -> Result<f64, Error> {
     let (negative, units) = nearest_scaled(x, denominator)?;
     let value = to_f64(units) / to_f64(u128::from(denominator));
@@ -829,7 +829,7 @@ pub fn fraction_to_decimal_text(
 /// # References
 ///
 /// - Method: `docs/methods/exact.md#write_feet_inches`
-/// - Status: gap: uses nearest_fraction_of, which is a gap
+/// - Status: gap: uses `nearest_fraction_of`, which is a gap
 pub fn write_feet_inches(
     total_inches: f64,
     denominator: u64,

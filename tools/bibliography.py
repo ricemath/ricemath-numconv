@@ -265,7 +265,7 @@ def refs_block(reg: Register, name: str) -> list[str]:
         "/// # References",
         "///",
         f"/// - Method: `{entry.get('method', '')}`",
-        f"/// - Status: {status_words(reg, name)}",
+        "/// - Status: " + re.sub(r"\b([a-z]+(?:_[a-z]+)+)\b", r"`\1`", status_words(reg, name)),
     ]
     if entry.get("kind") == "same-as":
         out.append(f"/// - Same as `{entry.get('of')}`.")
