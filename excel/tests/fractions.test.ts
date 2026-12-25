@@ -25,7 +25,7 @@ await test("fraction functions replay the reference rows", (): void => {
       assert.equal(fns.decimalTextToFraction(a[0] ?? ""), value);
     } else if (fn === "best_fraction") {
       const got = fns.bestFraction(Number(a[0]), Number(a[1]));
-      assert.ok(value?.split("|").includes(got), `${argText}: ${got}`);
+      assert.ok(value?.split("|").includes(got), `${argText ?? ""}: ${got}`);
     } else if (fn === "write_mixed" && Math.abs(Number(a[0])) <= Number.MAX_SAFE_INTEGER) {
       if (Number(a[1]) <= Number.MAX_SAFE_INTEGER) {
         assert.equal(fns.writeMixed(Number(a[0]), Number(a[1])), value);
