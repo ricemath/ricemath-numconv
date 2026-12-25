@@ -34,9 +34,6 @@ const (
 var (
 	bigOne  = big.NewInt(1)
 	bigTen  = big.NewInt(10)
-	maxU128 = new(big.Int).Sub(new(big.Int).Lsh(bigOne, 128), bigOne)
-	maxI128 = new(big.Int).Sub(new(big.Int).Lsh(bigOne, 127), bigOne)
-	minI128 = new(big.Int).Neg(new(big.Int).Lsh(bigOne, 127))
 )
 
 func invalid(name, reason string) error { return &InvalidInputError{Name: name, Reason: reason} }
