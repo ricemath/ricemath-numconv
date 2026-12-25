@@ -229,6 +229,11 @@ fn invalid_inputs_give_errors() {
         assert!(decimal_text_to_fraction(bad).is_err(), "{bad}");
     }
     assert!(write_mixed(1, 0, &mut out).is_err());
+    more_invalid_inputs();
+}
+
+fn more_invalid_inputs() {
+    let mut out = [0; 200];
     assert!(write_fraction(1, 0, &mut out).is_err());
     assert!(fraction_to_decimal_text(1, 0, 2, Rounding::HalfUp, &mut out).is_err());
     assert!(fraction_to_decimal_text(1, 3, 101, Rounding::HalfUp, &mut out).is_err());
