@@ -366,7 +366,8 @@ _ROUNDING = {"half-even": 0, "half-up": 1, "toward-zero": 2}
 
 
 def _bad(name: str, reason: str) -> _NoReturn:
-    raise NumconvError("invalid", name, reason)
+    kind = "invalid"
+    raise NumconvError(kind, name, reason)
 
 
 def _number(value: float, name: str) -> float:
@@ -392,7 +393,7 @@ def _utf8(text: str) -> bytes:
         _bad("text", reason)
     try:
         return text.encode("utf-8")
-    except UnicodeEncodeError as error:
+    except UnicodeEncodeError:
         reason = "must contain UTF-8 text"
         _bad("text", reason)
 

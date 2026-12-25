@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import doctest
 import unittest
-from typing import TYPE_CHECKING
 from fractions import Fraction
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pyrmathnumconv as nc
 
@@ -84,7 +84,7 @@ class FractionTests(unittest.TestCase):
         """Given parse and decimal rows, when replayed, then values and errors agree."""
         for _, args, error, value, _ in rows("parse_fraction"):
             if error:
-                rejected(lambda: nc.parse_fraction(args))
+                rejected(lambda text=args: nc.parse_fraction(text))
             else:
                 assert nc.parse_fraction(args) == pair(value), args
         for _, args, _, value, _ in rows("is_terminating_decimal"):
