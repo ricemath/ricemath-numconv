@@ -332,9 +332,9 @@ def parse_balanced_ternary(text: str) -> int:
     return _parse("parse_balanced_ternary", text)
 
 
-# Fractions. A fraction crosses the C boundary as a signed 128-bit numerator and an unsigned
-# 128-bit denominator (two 64-bit halves each). The largest numerator is 2**127 - 1 and the
-# largest denominator is 2**128 - 1; a larger value raises NumconvOverflowError.
+# Fractions. A fraction crosses the C boundary as a signed 128-bit num and an unsigned
+# 128-bit den (two 64-bit halves each). The largest num is 2**127 - 1 and the
+# largest den is 2**128 - 1; a larger value raises NumconvOverflowError.
 _I_PTR = _ct.POINTER(_I128)
 _U_PTR = _ct.POINTER(_U128)
 _text_head = [_ct.c_void_p, _ct.c_size_t]
@@ -422,7 +422,7 @@ def float_to_fraction_exact(x: float) -> _Fraction:
 
 
 def best_fraction(x: float, max_denominator: int) -> _Fraction:
-    """Give the fraction nearest to a double with a denominator up to max_denominator.
+    """Give the fraction nearest to a double with a den up to max_denominator.
 
     Raise NumconvError for invalid input, NumconvOverflowError if x is too small or large.
     >>> best_fraction(x=3.141592653589793, max_denominator=10)
@@ -433,23 +433,23 @@ def best_fraction(x: float, max_denominator: int) -> _Fraction:
     )
 
 
-def best_fraction_exact(numerator: int, denominator: int, max_denominator: int) -> _Fraction:
-    """Give the fraction nearest to numerator/denominator with a denominator up to the limit.
+def best_fraction_exact(num: int, den: int, max_denominator: int) -> _Fraction:
+    """Give the fraction nearest to num/den with a den up to the limit.
 
     Raise NumconvError for invalid input, NumconvOverflowError if a value does not fit.
-    >>> best_fraction_exact(numerator=333, denominator=1000, max_denominator=10)
+    >>> best_fraction_exact(num=333, den=1000, max_denominator=10)
     Fraction(1, 3)
     """
     return _fraction(
         _functions["best_fraction_exact"],
-        _signed(numerator),
-        _unsigned(denominator),
+        _signed(num),
+        _unsigned(den),
         _limit(max_denominator, "max_denominator"),
     )
 
 
 def best_fraction_text(text: str, max_denominator: int) -> _Fraction:
-    """Give the fraction nearest to a decimal text with a denominator up to max_denominator.
+    """Give the fraction nearest to a decimal text with a den up to max_denominator.
 
     Raise NumconvError for invalid input, NumconvOverflowError if a value does not fit.
     >>> best_fraction_text(text='0.333', max_denominator=10)
@@ -464,17 +464,17 @@ def best_fraction_text(text: str, max_denominator: int) -> _Fraction:
     )
 
 
-def nearest_fraction_of(x: float, denominator: int) -> tuple[int, int, int]:
-    """Give (whole, numerator, denominator) of the nearest fraction with this denominator.
+def nearest_fraction_of(x: float, den: int) -> tuple[int, int, int]:
+    """Give (whole, num, den) of the nearest fraction with this den.
 
-    The numerator has the sign of x, and the result is not reduced.
-    >>> nearest_fraction_of(x=2.3, denominator=16)
+    The num has the sign of x, and the result is not reduced.
+    >>> nearest_fraction_of(x=2.3, den=16)
     (2, 5, 16)
     """
     whole, num, den, detail = _I128(), _I128(), _U128(), _Detail()
     status = _functions["nearest_fraction_of"](
         _number(x, "x"),
-        _limit(denominator, "denominator"),
+        _limit(den, "den"),
         _ct.byref(whole),
         _ct.byref(num),
         _ct.byref(den),
@@ -488,39 +488,39 @@ def nearest_fraction_of(x: float, denominator: int) -> tuple[int, int, int]:
     )
 
 
-def nearest_fraction_error(x: float, denominator: int) -> float:
-    """Give the nearest fraction minus x, in the unit of x, for this denominator.
+def nearest_fraction_error(x: float, den: int) -> float:
+    """Give the nearest fraction minus x, in the unit of x, for this den.
 
     Raise NumconvError for invalid input.
-    >>> round(nearest_fraction_error(x=2.3, denominator=16), 4)
+    >>> round(nearest_fraction_error(x=2.3, den=16), 4)
     -0.0125
     """
     out, detail = _ct.c_double(), _Detail()
     status = _functions["nearest_fraction_error"](
-        _number(x, "x"), _limit(denominator, "denominator"), _ct.byref(out), _ct.byref(detail)
+        _number(x, "x"), _limit(den, "den"), _ct.byref(out), _ct.byref(detail)
     )
     _check(status, detail)
     return out.value
 
 
-def write_mixed(numerator: int, denominator: int) -> str:
-    """Write numerator/denominator as a mixed number in lowest terms.
+def write_mixed(num: int, den: int) -> str:
+    """Write num/den as a mixed number in lowest terms.
 
-    Raise NumconvError for a zero denominator, NumconvOverflowError if a value does not fit.
-    >>> write_mixed(numerator=3473, denominator=26)
+    Raise NumconvError for a zero den, NumconvOverflowError if a value does not fit.
+    >>> write_mixed(num=3473, den=26)
     '133 15/26'
     """
-    return _write("write_mixed", _signed(numerator), _unsigned(denominator))
+    return _write("write_mixed", _signed(num), _unsigned(den))
 
 
-def write_fraction(numerator: int, denominator: int) -> str:
-    """Write numerator/denominator as a fraction in lowest terms.
+def write_fraction(num: int, den: int) -> str:
+    """Write num/den as a fraction in lowest terms.
 
-    Raise NumconvError for a zero denominator, NumconvOverflowError if a value does not fit.
-    >>> write_fraction(numerator=74, denominator=32)
+    Raise NumconvError for a zero den, NumconvOverflowError if a value does not fit.
+    >>> write_fraction(num=74, den=32)
     '37/16'
     """
-    return _write("write_fraction", _signed(numerator), _unsigned(denominator))
+    return _write("write_fraction", _signed(num), _unsigned(den))
 
 
 def parse_fraction(text: str) -> _Fraction:
@@ -534,50 +534,50 @@ def parse_fraction(text: str) -> _Fraction:
     return _fraction(_functions["parse_fraction"], data, len(data))
 
 
-def is_terminating_decimal(denominator: int) -> bool:
-    """Tell whether 1/denominator has a decimal expansion that ends.
+def is_terminating_decimal(den: int) -> bool:
+    """Tell whether 1/den has a decimal expansion that ends.
 
-    >>> is_terminating_decimal(denominator=8)
+    >>> is_terminating_decimal(den=8)
     True
     """
     out, detail = _ct.c_uint8(), _Detail()
     status = _functions["is_terminating_decimal"](
-        _unsigned(denominator), _ct.byref(out), _ct.byref(detail)
+        _unsigned(den), _ct.byref(out), _ct.byref(detail)
     )
     _check(status, detail)
     return out.value == 1
 
 
-def decimal_digits_needed(denominator: int) -> int:
-    """Give the decimal places that 1/denominator needs.
+def decimal_digits_needed(den: int) -> int:
+    """Give the decimal places that 1/den needs.
 
     Raise NumconvError if the expansion does not end.
-    >>> decimal_digits_needed(denominator=8)
+    >>> decimal_digits_needed(den=8)
     3
     """
     out, detail = _ct.c_uint32(), _Detail()
     status = _functions["decimal_digits_needed"](
-        _unsigned(denominator), _ct.byref(out), _ct.byref(detail)
+        _unsigned(den), _ct.byref(out), _ct.byref(detail)
     )
     _check(status, detail)
     return out.value
 
 
 def fraction_to_decimal_text(
-    numerator: int, denominator: int, digits: int, rounding: str = "half-even"
+    num: int, den: int, digits: int, rounding: str = "half-even"
 ) -> tuple[str, bool]:
-    """Write numerator/denominator with `digits` places; also tell if no digit was lost.
+    """Write num/den with `digits` places; also tell if no digit was lost.
 
     The rounding is 'half-even', 'half-up' or 'toward-zero'. Raise NumconvError for invalid
     input, NumconvOverflowError if a value does not fit.
-    >>> fraction_to_decimal_text(numerator=2, denominator=3, digits=2)
+    >>> fraction_to_decimal_text(num=2, den=3, digits=2)
     ('0.67', False)
     """
     if rounding not in _ROUNDING:
         raise _invalid("rounding", "must be half-even, half-up or toward-zero")
     if isinstance(digits, bool) or not isinstance(digits, int) or not 0 <= digits < (1 << 32):
         raise _invalid("digits", "must be an integer from 0 to 100")
-    args = (_signed(numerator), _unsigned(denominator), digits, _ROUNDING[rounding])
+    args = (_signed(num), _unsigned(den), digits, _ROUNDING[rounding])
     function = _functions["fraction_to_decimal_text"]
     needed, exact, detail = _ct.c_size_t(), _ct.c_uint8(), _Detail()
     status = function(
@@ -592,14 +592,14 @@ def fraction_to_decimal_text(
     return buffer.raw[: needed.value].decode("utf-8"), exact.value == 1
 
 
-def write_feet_inches(total_inches: float, denominator: int) -> str:
+def write_feet_inches(total_inches: float, den: int) -> str:
     """Write inches as feet, inches and a fraction, for example 5' 3 7/16".
 
-    The input is in inches and the fraction rounds to 1/denominator of an inch.
+    The input is in inches and the fraction rounds to 1/den of an inch.
     Raise NumconvError for invalid input.
-    >>> write_feet_inches(total_inches=63.44, denominator=16)
+    >>> write_feet_inches(total_inches=63.44, den=16)
     '5\\' 3 7/16"'
     """
     return _write(
-        "write_feet_inches", _number(total_inches, "total_inches"), _limit(denominator, "denominator")
+        "write_feet_inches", _number(total_inches, "total_inches"), _limit(den, "den")
     )
