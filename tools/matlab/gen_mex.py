@@ -59,6 +59,57 @@ STORE = {
     "U128": "result->high = out.high;\n    result->low = out.low;",
 }
 
+FRAC_OUT = "struct with the fields num and den (decimal digit text)"
+# Functions with several inputs or outputs: C code is in matlab/src/mex_core.c (mex_special).
+# Each entry is (arguments, result name, summary, input lines, output line).
+SPECIAL = {
+    "decimal_text_to_fraction": (
+        ["text"], "frac", "Read a decimal text such as 1.50 as an exact fraction.",
+        ["text   char row vector"], FRAC_OUT),
+    "float_to_fraction_exact": (
+        ["x"], "frac", "Write a double as the exact fraction of its bits.",
+        ["x      real double scalar"], FRAC_OUT),
+    "best_fraction": (
+        ["x", "max_den"], "frac", "Find the nearest fraction with a denominator up to a limit.",
+        ["x      real double scalar", "max_den whole number from 1 (double or digit text)"], FRAC_OUT),
+    "best_fraction_exact": (
+        ["num", "den", "max_den"], "frac", "Reduce an exact fraction to a denominator up to a limit.",
+        ["num    whole number (double up to 2^53, or digit text)",
+         "den    whole number, not negative (double or digit text)",
+         "max_den whole number from 1 (double or digit text)"], FRAC_OUT),
+    "best_fraction_text": (
+        ["text", "max_den"], "frac", "Find the nearest fraction of a decimal text.",
+        ["text   char row vector", "max_den whole number from 1 (double or digit text)"], FRAC_OUT),
+    "nearest_fraction_of": (
+        ["x", "den"], "parts", "Split a number into a whole part and a fraction of a given denominator.",
+        ["x      real double scalar", "den    whole number from 1 (double or digit text)"],
+        "struct with the fields whole, num and den (decimal digit text)"),
+    "nearest_fraction_error": (
+        ["x", "den"], "value", "Give the error of the nearest fraction of a given denominator.",
+        ["x      real double scalar", "den    whole number from 1 (double or digit text)"],
+        "double"),
+    "parse_fraction": (
+        ["text"], "frac", "Read a fraction such as 37/16 or a mixed number such as 2 5/16.",
+        ["text   char row vector"], FRAC_OUT),
+    "is_terminating_decimal": (
+        ["den"], "value", "Tell if 1/den has a finite decimal form.",
+        ["den    whole number, not negative (double or digit text)"], "logical"),
+    "decimal_digits_needed": (
+        ["den"], "value", "Count the decimal places that the fraction needs.",
+        ["den    whole number, not negative (double or digit text)"], "double"),
+    "fraction_to_decimal_text": (
+        ["num", "den", "digits", "rounding"], "dec", "Write a fraction as decimal text.",
+        ["num    whole number (double up to 2^53, or digit text)",
+         "den    whole number, not negative (double or digit text)",
+         "digits whole number, the decimal places",
+         "rounding 0, 1, 2 or the text half-even, half-up, toward-zero"],
+        "struct with the fields text (char) and exact (logical)"),
+    "write_feet_inches": (
+        ["inches", "den"], "text", "Write inches as feet, inches and a fraction such as 5' 3 7/16\".",
+        ["inches real double scalar", "den    whole number from 1 (double or digit text)"],
+        "char row vector"),
+}
+
 
 class Func:
     """One bound C function."""
@@ -240,6 +291,43 @@ def wrapper_text(func: Func) -> str:
     return "\n".join(lines)
 
 
+def special_text(name: str) -> str:
+    """Return the text of the MATLAB wrapper of one hand-written function."""
+    names, result, summary, inputs, output = SPECIAL[name]
+    arglist = ", ".join(names)
+    lines = [
+        f"function [{result}, err] = {name}({arglist})",
+        f"%{name.upper()} {summary}",
+        f"%   {result} = ricemath.numconv.{name}({arglist})",
+        "%",
+        "%   Inputs (scalars only):",
+    ]
+    lines += [f"%     {line}" for line in inputs]
+    lines += [
+        "%",
+        "%   Outputs:",
+        f"%     {result:<6} {output}",
+        "%     err    [] on success, or a struct (two-output form only)",
+        "%",
+        "%   Errors:",
+        "%     One output: ricemath:numconv:<kind> with the detail text of the C library;",
+        "%     kind is invalid, length, overflow, null or internal.",
+        "%     Two outputs: no error is thrown for a C status; result is [] and err holds",
+        "%     status, kind_name, message and the detail field (argument).",
+        "%",
+        f"%   {COPYRIGHT}",
+        "",
+        "    if nargout < 2",
+        f"        {result} = ricemath_numconv_call('{name}', {arglist});",
+        "    else",
+        f"        [{result}, err] = ricemath_numconv_call('{name}', {arglist});",
+        "    end",
+        "end",
+        "",
+    ]
+    return "\n".join(lines)
+
+
 def version_text() -> str:
     """Return the text of version.m."""
     return "\n".join(
@@ -262,12 +350,17 @@ def version_text() -> str:
 
 def generate() -> dict[str, str]:
     """Return every generated file as a path and its text."""
-    funcs, _ = parse_header()
+    funcs, skipped = parse_header()
+    left = [n for n in skipped if n not in SPECIAL]
+    if left:
+        die(f"gen_mex: no binding for {', '.join(left)}")
     files = {"ricemath_numconv_mex_table.h": table_text(funcs)}
     files["miss_hit.cfg"] = "enable: false\n"
     files[str(PACKAGE / "version.m")] = version_text()
     for func in funcs:
         files[str(PACKAGE / f"{func.name}.m")] = wrapper_text(func)
+    for name in skipped:
+        files[str(PACKAGE / f"{name}.m")] = special_text(name)
     return files
 
 
@@ -320,7 +413,7 @@ def main(argv: list[str]) -> int:
         print("\n".join(f.name for f in parse_header()[0]))
         return 0
     if argv == ["--list-skipped"]:
-        print("\n".join(parse_header()[1]))
+        print("\n".join(n for n in parse_header()[1] if n not in SPECIAL))
         return 0
     if argv:
         print(__doc__)
