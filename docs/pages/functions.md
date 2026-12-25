@@ -455,3 +455,20 @@ Exact fractions as an `i128` numerator and a `u128` denominator in lowest terms.
 **It fails when:** The errors of nearest_fraction_of, or `out` is too short.
 
 **Example:** `write_feet_inches(63.44, 16, &mut out)` gives `5' 3 7/16"`.
+
+## Fractions in other languages
+
+The plain Rust call comes first on each page above. These languages have the 14 fraction functions now:
+
+- **C** (`capi/include/ricemath_numconv.h`): `rm_numconv_<name>` for each function, with a status code, a detail record and caller buffers. The C library has `double` only, because Rust has no `f32` form. A fraction is a signed numerator `RmI128` and an unsigned denominator `RmU128`, each in two 64-bit halves, as the present big integers are. The largest numerator is 2^127 - 1 and the largest denominator is 2^128 - 1. A larger value gives status 3 (overflow). `fraction_to_decimal_text` takes `rounding` 0 (half even), 1 (half up) or 2 (toward zero), and writes `exact` as one byte (1 or 0). A bad rounding code gives status 1.
+- **Python** (`pyrmathnumconv`): the same names. A fraction result is a `fractions.Fraction`. `nearest_fraction_of` gives the tuple `(whole, num, den)` of integers, because the result is not reduced. `fraction_to_decimal_text` takes `rounding` as `'half-even'`, `'half-up'` or `'toward-zero'` and gives `(text, exact)`. Errors are `NumconvError` and `NumconvOverflowError`. Text is UTF-8.
+
+Example (the gate runs it as a doctest):
+
+```python
+>>> from pyrmathnumconv import best_fraction
+>>> best_fraction(3.141592653589793, 10)
+Fraction(22, 7)
+```
+
+These languages do not have the functions yet: C#, Java, Perl, MATLAB and Octave, R, Fortran, the Excel XLL and wasm. COBOL has no folder in this repository. A later task adds each language, in that order.

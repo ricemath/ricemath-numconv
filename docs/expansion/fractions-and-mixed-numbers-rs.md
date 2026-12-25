@@ -48,4 +48,4 @@ All integer functions are exact: 1137 fixture rows agree with the reference, wit
 
 - Repeating decimals: rejected by the owner on 2026-10-19.
 - Versions with uncertainty (`_u`, `_propagate`) and `_f32`: the crate has none of them for any function, and a fraction of exact integers has no first-order uncertainty rule that is useful.
-- C API, wasm and other languages: the next tasks.
+- C API and Python: done (see "Fractions in other languages" in `docs/pages/functions.md`). Wasm and the other languages: later tasks.
