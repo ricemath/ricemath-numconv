@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add the fraction functions to C#, Java, Perl, R, Fortran and MATLAB/Octave (the two writers); the Excel XLL and wasm follow.
+
 - Add the fraction functions to the C library and to Python (`fractions.Fraction`).
 
 - Add `fraction`: decimals to exact fractions and back, the best fraction with a limited denominator, mixed numbers, tape-measure feet and inches.

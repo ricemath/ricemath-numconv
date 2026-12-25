@@ -471,4 +471,8 @@ Example (the gate runs it as a doctest):
 Fraction(22, 7)
 ```
 
-These languages do not have the functions yet: C#, Java, Perl, MATLAB and Octave, R, Fortran, the Excel XLL and wasm. COBOL has no folder in this repository. A later task adds each language, in that order.
+- **C#, Java, R and Fortran**: the same 14 functions with the names of each language (see its README). A fraction is a pair of integers; a value that does not fit gives an overflow error.
+- **Perl** (`Math::RiceMath::Numconv::Fraction`): the same names. A fraction is a hash ref `{ num => '...', den => '...' }` of decimal strings. Text is UTF-8. The Perl tests need `FFI::Platypus`.
+- **MATLAB and Octave** (`ricemath.numconv`): `write_mixed` and `write_fraction` only. The other 12 functions return a fraction, a tuple or a double, and the generator of the MEX gateway binds only functions with text or one whole-number result. They are not offered there yet.
+
+These languages do not have the functions yet: the Excel XLL and wasm. An XLL function takes `double` cells (exact to 2^53), so its fraction functions need a separate shape in `excel-xll/src/xll.c`; a later task adds them. COBOL has no folder in this repository.
