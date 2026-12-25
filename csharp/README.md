@@ -112,7 +112,11 @@ Invalid text must contain digits permitted by the base and sign rule
 
 Values of 128 bits use `Int128` and `UInt128`. Each method uses its own memory and keeps none after the call.
 Calls can run from many threads.
-The C library has no callback and no `f32` form, so no function is left out of the binding.
+The C library has no callback and no `f32` form.
+
+## Fractions: not offered yet
+
+The C library has 14 fraction functions. The C# methods are not written yet: a later task adds them, with `BigInteger` for the numerator and the denominator. Until then these names have no C# method: `DecimalTextToFraction(`, `FloatToFractionExact(`, `BestFraction(`, `BestFractionExact(`, `BestFractionText(`, `NearestFractionOf(`, `NearestFractionError(`, `WriteMixed(`, `WriteFraction(`, `ParseFraction(`, `IsTerminatingDecimal(`, `DecimalDigitsNeeded(`, `FractionToDecimalText(`, `WriteFeetInches(`.
 
 | Method | Result and rule |
 |---|---|

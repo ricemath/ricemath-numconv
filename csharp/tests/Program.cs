@@ -11,7 +11,13 @@ using RiceMath.Numconv;
 internal static class Program
 {
     // Header functions with no C# method, each with its reason in csharp/README.md.
-    private static readonly HashSet<string> Exceptions = new();
+    private static readonly HashSet<string> Exceptions = new()
+    {
+        "decimal_text_to_fraction", "float_to_fraction_exact", "best_fraction", "best_fraction_exact",
+        "best_fraction_text", "nearest_fraction_of", "nearest_fraction_error", "write_mixed", "write_fraction",
+        "parse_fraction", "is_terminating_decimal", "decimal_digits_needed", "fraction_to_decimal_text",
+        "write_feet_inches",
+    };
 
     private static int failures;
 
@@ -53,7 +59,7 @@ internal static class Program
             Check(method != null || Exceptions.Contains(m.Groups[1].Value), "no C# method for " + m.Groups[1].Value);
             Check(readme.Contains("`" + name + "(", StringComparison.Ordinal), "README does not list " + name);
         }
-        Check(count == 12, "expected 12 header functions, found " + count);
+        Check(count == 26, "expected 26 header functions, found " + count);
     }
 
     private static int Replay(string root)
