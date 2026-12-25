@@ -10,6 +10,7 @@ import re
 import shutil
 import sys
 import tempfile
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HEADER_DIR = "capi/include"
@@ -37,7 +38,7 @@ RULES = {
     "readme_counts": {"cobol"},
 }
 BAD_REASONS = re.compile(r"^\s*(not\s+(written|done|added|implemented)\s*(yet)?|todo|tbd|"
-                         r"later|missing|n/?a|none|-*)\s*\.?\s*$", re.I)
+                         r"later|missing|n/?a|none|-*)\s*\.?\s*$", re.IGNORECASE)
 
 
 def squash(text):
@@ -81,7 +82,7 @@ def idents(text):
         for p in RULES["prefixes"]:
             if s.startswith(p):
                 forms.add(s[len(p):])
-        for f in list(forms):
+        for f in tuple(forms):
             for e in RULES["endings"]:
                 if f.endswith(e):
                     forms.add(f[: -len(e)])
@@ -114,6 +115,27 @@ def read_exceptions(root):
     return rows, errors
 
 
+def find_exception(rows, lang, name):
+    for i, (_, row_lang, fn, _r) in enumerate(rows):
+        if row_lang != lang:
+            continue
+        if fn in (name, name[len("rm_numconv_"):]) or (fn.startswith("*_") and name.endswith(fn[1:])):
+            return i
+    return None
+
+
+def check_table_rows(rows, languages, used):
+    errors = []
+    for i, (n, lang, fn, reason) in enumerate(rows):
+        if lang not in languages:
+            continue
+        if BAD_REASONS.match(reason):
+            errors.append(f"{TABLE}:{n}: {lang} {fn}: reason '{reason}' is not a reason")
+        if i not in used:
+            errors.append(f"{TABLE}:{n}: {lang} {fn}: exception is not necessary")
+    return errors
+
+
 def check(root, languages, check_table=True):
     names = header_functions(root)
     rows, errors = read_exceptions(root)
@@ -125,27 +147,15 @@ def check(root, languages, check_table=True):
         for n in names:
             if n in found:
                 continue
-            hit = None
-            for i, (_, l, fn, _r) in enumerate(rows):
-                if l == lang and fn in (n, n[len("rm_numconv_"):]):
-                    hit = i
-                elif l == lang and fn.startswith("*_") and n.endswith(fn[1:]):
-                    hit = i
+            hit = find_exception(rows, lang, n)
             if hit is None:
                 missing.append(n)
             else:
                 used.add(hit)
-        lines.append("%s: %d of %d functions" % (lang, len(names) - len(missing), len(names)))
-        for n in missing:
-            errors.append("%s: function %s is absent" % (lang, n))
+        lines.append(f"{lang}: {len(names) - len(missing)} of {len(names)} functions")
+        errors += [f"{lang}: function {n} is absent" for n in missing]
     if check_table:
-        for i, (n, lang, fn, reason) in enumerate(rows):
-            if lang not in languages:
-                continue
-            if BAD_REASONS.match(reason):
-                errors.append("%s:%d: %s %s: reason '%s' is not a reason" % (TABLE, n, lang, fn, reason))
-            if i not in used:
-                errors.append("%s:%d: %s %s: exception is not necessary" % (TABLE, n, lang, fn))
+        errors += check_table_rows(rows, languages, used)
     return lines, errors
 
 
@@ -159,20 +169,18 @@ def self_test():
         try:
             for sub in (HEADER_DIR, lang):
                 shutil.copytree(os.path.join(ROOT, sub), os.path.join(tmp, sub))
-            os.makedirs(os.path.join(tmp, "docs"))
-            open(os.path.join(tmp, TABLE), "w").write("| language | function | reason |\n|---|---|---|\n")
-            for path in list(source_files(tmp, lang)):
-                with open(path, encoding="utf-8", errors="replace") as f:
-                    text = f.read()
+            Path(tmp, "docs").mkdir(parents=True)
+            Path(tmp, TABLE).write_text("| language | function | reason |\n|---|---|---|\n", encoding="utf-8")
+            for path in source_files(tmp, lang):
+                text = Path(path).read_text(encoding="utf-8", errors="replace")
                 new = re.sub(r"[A-Za-z_][A-Za-z0-9_]*",
                              lambda m: "removed_x" if short(target) in idents(m.group(0)) else m.group(0), text)
                 if new != text:
-                    with open(path, "w", encoding="utf-8") as f:
-                        f.write(new)
+                    Path(path).write_text(new, encoding="utf-8")
             _, errs = check(tmp, [lang], check_table=False)
-            want = "%s: function %s is absent" % (lang, target)
+            want = f"{lang}: function {target} is absent"
             if errs != [want]:
-                print("self-test FAILED for %s: expected %r, got %r" % (lang, want, errs))
+                print(f"self-test FAILED for {lang}: expected {want!r}, got {errs!r}")
                 return 1
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
