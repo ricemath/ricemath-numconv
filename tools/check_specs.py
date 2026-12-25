@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-MODULES = ["src/parse.rs", "src/radix.rs", "src/roman.rs", "src/words.rs"]
+MODULES = ["src/fraction/exact.rs", "src/parse.rs", "src/radix.rs", "src/roman.rs", "src/words.rs"]
 KEYS = ["name", "module", "status", "functions", "signatures", "summary", "fixture",
         "formula", "range_note", "citations", "validation", "types"]
 

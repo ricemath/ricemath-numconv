@@ -31,6 +31,7 @@ assert_eq!(parse_roman("MCMXCIV"), Ok(1994));
 - `roman::{write_roman, parse_roman}`
 - `parse::parse_cardinal`
 - `radix::{write_radix, parse_radix, write_negative_radix, parse_negative_radix, write_balanced_ternary, parse_balanced_ternary}`
+- `fraction::{decimal_text_to_fraction, float_to_fraction_exact, best_fraction, best_fraction_exact, best_fraction_text, nearest_fraction_of, nearest_fraction_error, write_mixed, write_fraction, parse_fraction, is_terminating_decimal, decimal_digits_needed, fraction_to_decimal_text, write_feet_inches}`
 - `words::{write_cardinal, write_ordinal, write_ordinal_number}`
 
 ## C library

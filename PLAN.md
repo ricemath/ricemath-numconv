@@ -10,6 +10,7 @@ Numbers as text and back: Roman numerals, English words for cardinal and ordinal
 - `roman`: write_roman, parse_roman (seed)
 - `words`: write_cardinal(value: i128, out), write_ordinal(value: u128, out), write_ordinal_number(value: u128, out) ("21st")
 - `parse`: parse_cardinal(text) -> i128 (the exact form that write_cardinal gives; "and" is not accepted)
+- `fraction`: decimal and double to exact fraction, best_fraction, mixed numbers, decimal text of a fraction, feet and inches (see docs/expansion/fractions-and-mixed-numbers-rs.md)
 - `radix`: write_radix(value: i128, base: u32, out), parse_radix(text, base) -> i128, write_negative_radix(value: i128, base: u32, out) (base -2 to -36, given as its size), parse_negative_radix(text, base) -> i128, write_balanced_ternary(value: i128, out) (signs - 0 +), parse_balanced_ternary(text) -> i128
 
 Signatures are the short form: a function that can fail gives `Result<_, Error>`, `out` and `work` or
@@ -17,7 +18,7 @@ Signatures are the short form: a function that can fail gives `Result<_, Error>`
 
 ## Limits of the scope
 
-English only. No currency, no fractions, no other language. Repeating decimals are out (rejected in the 2026-10-19 survey).
+English only. No currency, no other language. Fractions are in `fraction`. Repeating decimals are out (rejected in the 2026-10-19 survey).
 
 ## Design
 

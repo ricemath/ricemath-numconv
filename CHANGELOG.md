@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add `fraction`: decimals to exact fractions and back, the best fraction with a limited denominator, mixed numbers, tape-measure feet and inches.
+
 - The wheel and release workflows call `platform-wheels.yml` and `platform-tests.yml` of this repository, not workflows of another repository.
 
 - Add `spec/*.yaml` (one file for each public function), `tools/check_specs.py`, `examples/validation_report.rs` and `docs/validation-report.json`; the gate makes the report again and compares it.
