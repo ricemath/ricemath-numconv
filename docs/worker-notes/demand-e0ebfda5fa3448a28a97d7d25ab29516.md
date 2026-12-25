@@ -1,2 +1,3 @@
 Plan: port fractions to Go first (translate src/fraction/exact.rs), commit, then Ada/wasm/excel as time allows. Offline.
 Go port + tests done (go/fraction.go, go/fraction_test.go), pass. Next: Go docs, commit, then wasm/ada/excel.
+- 2026-12-25T03:22:27Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-e0ebfda5fa3448a28a97d7d25ab29516.md, go/fraction.go, go/fraction_test.go.
