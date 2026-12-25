@@ -1,3 +1,4 @@
 - Plan: fix License-File values in python/build_backend.py to bare filenames, update README first install step, add wheel METADATA test in python/tests/test_package.py.
 - Edited build_backend.py, README.md, test_package.py (test_license_files_resolve). Next: build capi, run test.
 - Wheel tests pass (6 ok). Committing.
+- Done: build_backend and README edits were already in snapshot 3ca4722; test added in f2799a9. Stopping.
