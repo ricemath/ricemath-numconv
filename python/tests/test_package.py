@@ -21,7 +21,7 @@ if TYPE_CHECKING:
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
-import build_backend  # noqa: E402
+import build_backend
 
 
 def rejected(call: Callable[[], object]) -> nc.NumconvError:
