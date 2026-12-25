@@ -262,12 +262,7 @@ pub extern "C" fn numconv_decimal_text_to_fraction(length: usize) -> i32 {
 /// Exact fraction of a double; output is 32 bytes (num, den).
 #[unsafe(no_mangle)]
 pub extern "C" fn numconv_float_to_fraction_exact(x: f64) -> i32 {
-    run(|out| {
-        put_fraction(
-            out,
-            ricemath_numconv::fraction::float_to_fraction_exact(x)?,
-        )
-    })
+    run(|out| put_fraction(out, ricemath_numconv::fraction::float_to_fraction_exact(x)?))
 }
 
 /// Best fraction of a double with a denominator of at most `max_denominator`; output is 32 bytes.
@@ -389,8 +384,7 @@ pub extern "C" fn numconv_is_terminating_decimal(den_high: u64, den_low: u64) ->
 #[unsafe(no_mangle)]
 pub extern "C" fn numconv_decimal_digits_needed(den_high: u64, den_low: u64) -> i32 {
     run(|out| {
-        let value =
-            ricemath_numconv::fraction::decimal_digits_needed(unsigned(den_high, den_low))?;
+        let value = ricemath_numconv::fraction::decimal_digits_needed(unsigned(den_high, den_low))?;
         out.get_mut(..4)
             .ok_or(Error::Write)?
             .copy_from_slice(&value.to_le_bytes());
