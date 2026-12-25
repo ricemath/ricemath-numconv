@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add the 14 fraction functions to COBOL (direct calls, copybook `RMFRAC.cpy`, replay test and coverage test).
+
 - Add the 12 missing fraction functions to MATLAB/Octave (hand-written gateway entries, generated wrappers, fixture replay and a coverage test of the C header).
 
 - Add the fraction functions to Go, Ada, JavaScript (wasm) and the Excel add-in.

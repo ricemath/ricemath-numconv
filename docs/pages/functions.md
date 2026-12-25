@@ -475,7 +475,9 @@ Fraction(22, 7)
 - **Perl** (`Math::RiceMath::Numconv::Fraction`): the same names. A fraction is a hash ref `{ num => '...', den => '...' }` of decimal strings. Text is UTF-8. The Perl tests need `FFI::Platypus`.
 - **MATLAB and Octave** (`ricemath.numconv`): the same 14 functions with the same names. They take scalars only. A fraction is a struct `{num, den}` of decimal digit text; `nearest_fraction_of` gives `{whole, num, den}`; `fraction_to_decimal_text` gives `{text, exact}`.
 
-The Excel XLL has all the functions as text results. COBOL has no folder in this repository.
+- **COBOL** (`cobol/`): all 14 functions, called directly from the C library with no wrapper. A fraction is a signed 128-bit numerator and an unsigned 128-bit denominator. A double goes `BY VALUE` as `FLOAT-LONG`. See `cobol/README.md`.
+
+The Excel XLL has all the functions as text results.
 
 ### Fractions in Go, Ada, JavaScript and the Excel add-in
 

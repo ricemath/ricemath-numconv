@@ -124,8 +124,10 @@ COBOL has no 128-bit number type, and a 39-digit number does not fit in a COBOL 
 Write calls fill a buffer of the caller (`out` and `size`) and give the length in `needed`.
 Text is in bytes, with no end mark: give its length.
 
-Every one of the 12 functions can be called from COBOL. No function takes a callback, a float or a double.
-So no function needs `COMP-1`, `COMP-2` or a `PROCEDURE-POINTER`.
+Every function can be called from COBOL, with no wrapper. No function takes a callback.
+The fraction functions use a double (`USAGE FLOAT-LONG`, passed `BY VALUE`) and an unsigned 64-bit limit (`BINARY-DOUBLE UNSIGNED`, `BY VALUE`).
+A fraction is a signed 128-bit numerator and an unsigned 128-bit denominator. The copybook `RMFRAC.cpy` has the fields and the rounding codes.
+A double from text: call the C function `sscanf` with `"%lf"` and a zero byte at the end. `FUNCTION NUMVAL-F` can be one bit off.
 
 ## Functions
 
@@ -249,11 +251,155 @@ Inputs: `input` is the text and `length` is its length in bytes. Use the form de
 
 Result: `status`. The number is in `out`. Inputs and results have no units.
 
+## Fraction functions
+
+The test program `tests/fractions.cob` replays `tests/fixtures/fraction.tsv` through all 14 functions and checks the error cases. The test `tests/coverage.sh` reads the C header and fails when a function has no section here or no call in a test.
+
+### `rm_numconv_write_mixed`
+
+Writes a fraction as a mixed number such as `133 15/26`.
+
+`CALL "rm_numconv_write_mixed" USING num (two parts, BY VALUE), den (two parts, BY VALUE), out, size, needed, detail RETURNING status`
+
+Inputs: `num` is a signed 128-bit whole number. `den` is an unsigned 128-bit whole number and must not be 0.
+
+Result: `status`. The text is in `out` and its length is in `needed`. A bad input gives a status that is not 0.
+
+### `rm_numconv_write_fraction`
+
+Writes a fraction such as `37/16`.
+
+`CALL "rm_numconv_write_fraction" USING num (two parts, BY VALUE), den (two parts, BY VALUE), out, size, needed, detail RETURNING status`
+
+Inputs: `num` is a signed 128-bit whole number. `den` is an unsigned 128-bit whole number and must not be 0.
+
+Result: `status`. The text is in `out` and its length is in `needed`. A bad input gives a status that is not 0.
+
+### `rm_numconv_decimal_text_to_fraction`
+
+Reads a decimal text such as `1.50` as the exact fraction `3/2`.
+
+`CALL "rm_numconv_decimal_text_to_fraction" USING input, length (BY VALUE), num (RM-FRACTION-NUM), den (RM-FRACTION-DEN), detail RETURNING status`
+
+Inputs: `input` is the text and `length` is its length in bytes.
+
+Result: `status`. The fraction is in `num` and `den`, reduced. A bad input gives a status that is not 0.
+
+### `rm_numconv_float_to_fraction_exact`
+
+Gives the exact fraction of the bits of a double.
+
+`CALL "rm_numconv_float_to_fraction_exact" USING x (FLOAT-LONG, BY VALUE), num, den, detail RETURNING status`
+
+Inputs: `x` is a finite double.
+
+Result: `status`. The fraction is in `num` and `den`. A bad input gives a status that is not 0.
+
+### `rm_numconv_best_fraction`
+
+Finds the nearest fraction of a double with a denominator up to a limit.
+
+`CALL "rm_numconv_best_fraction" USING x (FLOAT-LONG, BY VALUE), max_denominator (BINARY-DOUBLE UNSIGNED, BY VALUE), num, den, detail RETURNING status`
+
+Inputs: `x` is a finite double. The limit is 1 or more.
+
+Result: `status`. The fraction is in `num` and `den`. A bad input gives a status that is not 0.
+
+### `rm_numconv_best_fraction_exact`
+
+Finds the nearest fraction of an exact fraction with a denominator up to a limit.
+
+`CALL "rm_numconv_best_fraction_exact" USING in_num (two parts, BY VALUE), in_den (two parts, BY VALUE), max_denominator (BY VALUE), num, den, detail RETURNING status`
+
+Inputs: `in_den` must not be 0. The limit is 1 or more.
+
+Result: `status`. The fraction is in `num` and `den`. A bad input gives a status that is not 0.
+
+### `rm_numconv_best_fraction_text`
+
+Finds the nearest fraction of a decimal text with a denominator up to a limit.
+
+`CALL "rm_numconv_best_fraction_text" USING input, length (BY VALUE), max_denominator (BY VALUE), num, den, detail RETURNING status`
+
+Inputs: `input` is a decimal text. The limit is 1 or more.
+
+Result: `status`. The fraction is in `num` and `den`. A bad input gives a status that is not 0.
+
+### `rm_numconv_nearest_fraction_of`
+
+Splits a double into a whole part and a fraction with a given denominator.
+
+`CALL "rm_numconv_nearest_fraction_of" USING x (FLOAT-LONG, BY VALUE), denominator (BY VALUE), whole (RM-I128), num (RM-I128), den (RM-U128), detail RETURNING status`
+
+Inputs: `x` is a finite double. The denominator is 1 or more.
+
+Result: `status`. `whole`, `num` and `den`. A bad input gives a status that is not 0.
+
+### `rm_numconv_nearest_fraction_error`
+
+Gives the error of the nearest fraction with a given denominator, as a double.
+
+`CALL "rm_numconv_nearest_fraction_error" USING x (FLOAT-LONG, BY VALUE), denominator (BY VALUE), out (FLOAT-LONG), detail RETURNING status`
+
+Inputs: `x` is a finite double. The denominator is 1 or more.
+
+Result: `status`. The error is in `out`. A bad input gives a status that is not 0.
+
+### `rm_numconv_parse_fraction`
+
+Reads a fraction such as `37/16` or a mixed number such as `2 5/16`.
+
+`CALL "rm_numconv_parse_fraction" USING input, length (BY VALUE), num, den, detail RETURNING status`
+
+Inputs: `input` is the text. The denominator must not be 0.
+
+Result: `status`. The fraction is in `num` and `den`. A bad input gives a status that is not 0.
+
+### `rm_numconv_is_terminating_decimal`
+
+Tells if a fraction with this denominator has a finite decimal form.
+
+`CALL "rm_numconv_is_terminating_decimal" USING den (two parts, BY VALUE), out (BINARY-CHAR UNSIGNED), detail RETURNING status`
+
+Inputs: `den` is an unsigned 128-bit whole number.
+
+Result: `status`. `out` is 1 for yes and 0 for no. A bad input gives a status that is not 0.
+
+### `rm_numconv_decimal_digits_needed`
+
+Counts the decimal places that a fraction with this denominator needs.
+
+`CALL "rm_numconv_decimal_digits_needed" USING den (two parts, BY VALUE), out (BINARY-LONG UNSIGNED), detail RETURNING status`
+
+Inputs: `den` is an unsigned 128-bit whole number.
+
+Result: `status`. The count is in `out`. A bad input gives a status that is not 0.
+
+### `rm_numconv_fraction_to_decimal_text`
+
+Writes a fraction as decimal text with a number of places.
+
+`CALL "rm_numconv_fraction_to_decimal_text" USING num (two parts, BY VALUE), den (two parts, BY VALUE), digits (BY VALUE), rounding (BY VALUE), out, size, needed, exact (BINARY-CHAR UNSIGNED), detail RETURNING status`
+
+Inputs: `rounding` is `RM-ROUND-HALF-EVEN` (0), `RM-ROUND-HALF-UP` (1) or `RM-ROUND-TOWARD-ZERO` (2).
+
+Result: `status`. The text is in `out` and its length is in `needed`. `exact` is 1 when no digit was cut. A bad input gives a status that is not 0.
+
+### `rm_numconv_write_feet_inches`
+
+Writes inches as feet, inches and a fraction such as `5' 3 7/16"`.
+
+`CALL "rm_numconv_write_feet_inches" USING total_inches (FLOAT-LONG, BY VALUE), denominator (BY VALUE), out, size, needed, detail RETURNING status`
+
+Inputs: `total_inches` is a finite double. The denominator is 1 or more.
+
+Result: `status`. The text is in `out` and its length is in `needed`. A bad input gives a status that is not 0.
+
 ## Release notes
 
-Version 0.1.0 adds all 12 functions from the C header.
+Version 0.1.0 adds the 12 whole-number functions and the 14 fraction functions of the C header.
 It keeps the 128-bit signed range and reports errors with a status.
-English only. No currency or fractions.
+English only. No currency.
 
 [Source folder](https://github.com/ricemath/ricemath-numconv/tree/main/cobol)
 
