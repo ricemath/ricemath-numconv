@@ -836,3 +836,14 @@ fn balanced_ternary_overflow_preserves_output() {
     check_detail(&error, 3, "parse_balanced_ternary");
     assert_eq!(out, RmI128 { high: 12, low: 34 });
 }
+
+#[test]
+fn write_error_maps_to_internal_status() {
+    // The Write error of the crate has no path through the C exports (each buffer is fixed), so
+    // the test reads the header and the one mapping of the library: `_` (Write) gives status 5.
+    let header = include_str!("../include/ricemath_numconv.h");
+    assert!(header.contains("RM_NUMCONV_INTERNAL = 5"));
+    let source = include_str!("../src/lib.rs");
+    assert!(source.contains("_ => Self::new(5, \"internal\", \"conversion failed\")"));
+    assert!(!source.contains("Error::Write"));
+}
