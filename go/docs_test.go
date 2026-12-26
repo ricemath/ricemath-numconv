@@ -50,7 +50,7 @@ func markedParts(t *testing.T, source string) (parts, output []string) {
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc := readText(t, "../docs/go.md")
+	doc := readText(t, "README.md")
 	parts, output := markedParts(t, readText(t, "example_test.go"))
 	blocks := regexp.MustCompile("(?s)```go\n(.*?)```").FindAllStringSubmatch(doc, -1)
 	for _, part := range parts {
@@ -61,13 +61,13 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 			}
 		}
 		if !found {
-			t.Errorf("docs/go.md has no go block with the code:\n%s", part)
+			t.Errorf("go/README.md has no go block with the code:\n%s", part)
 		}
 	}
 	const marker = "<!-- expected output of go/example_test.go -->"
 	_, after, ok := strings.Cut(doc, marker)
 	if !ok {
-		t.Fatal("docs/go.md has no output marker")
+		t.Fatal("go/README.md has no output marker")
 	}
 	block := regexp.MustCompile("(?s)```text\n(.*?)```").FindStringSubmatch(after)
 	if block == nil {
@@ -83,13 +83,13 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 			want = output[i]
 		}
 		if have != want {
-			t.Errorf("output line %d: docs/go.md has %q, the example has %q", i+1, have, want)
+			t.Errorf("output line %d: go/README.md has %q, the example has %q", i+1, have, want)
 		}
 	}
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc := readText(t, "../docs/go.md")
+	doc := readText(t, "README.md")
 	names := []string{
 		"WriteRoman", "ParseRoman", "WriteCardinal", "WriteOrdinal",
 		"WriteOrdinalNumber", "ParseCardinal", "WriteRadix", "ParseRadix",
@@ -102,7 +102,7 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 	}
 	for _, name := range names {
 		if !strings.Contains(doc, "### `"+name+"`") {
-			t.Errorf("docs/go.md has no section for %s", name)
+			t.Errorf("go/README.md has no section for %s", name)
 		}
 	}
 }
