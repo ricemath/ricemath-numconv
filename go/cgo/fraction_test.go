@@ -3,6 +3,7 @@
 package numconvcgo
 
 import (
+	"errors"
 	"fmt"
 	"math"
 	"math/big"
@@ -182,4 +183,106 @@ func TestFractionFixtureReplay(t *testing.T) {
 		t.Fatalf("replayed %d functions, want %d", len(seen), len(calls))
 	}
 	t.Logf("replayed all %d fraction fixture rows", len(tab.Rows))
+}
+
+// TestFractionIntegerBoundaries checks both 128-bit limbs, input validation,
+// and the two functions that have no direct rows in fraction.tsv.
+func TestFractionIntegerBoundaries(t *testing.T) {
+	one := big.NewInt(1)
+	for _, n := range []*big.Int{minI128, maxI128, big.NewInt(0), big.NewInt(-5)} {
+		for _, d := range []*big.Int{one, maxU128, new(big.Int).Lsh(one, 100)} {
+			g, ge := fractionTextResult(numconv.BestFractionExact(n, d, 17))
+			c, ce := fractionTextResult(BestFractionExact(n, d, 17))
+			if g != c || kindOf(ge) != kindOf(ce) {
+				t.Errorf("best exact %s/%s: Go %s %v, cgo %s %v", n, d, g, ge, c, ce)
+			}
+			gs, ge := numconv.WriteFraction(n, d)
+			cs, ce := WriteFraction(n, d)
+			if gs != cs || kindOf(ge) != kindOf(ce) {
+				t.Errorf("write fraction %s/%s: Go %s %v, cgo %s %v", n, d, gs, ge, cs, ce)
+			}
+		}
+	}
+	for _, text := range []string{minI128.String(), maxI128.String()} {
+		g, ge := fractionTextResult(numconv.DecimalTextToFraction(text))
+		c, ce := fractionTextResult(DecimalTextToFraction(text))
+		if g != c || kindOf(ge) != kindOf(ce) {
+			t.Errorf("decimal %s: Go %s %v, cgo %s %v", text, g, ge, c, ce)
+		}
+	}
+	for _, d := range []*big.Int{nil, big.NewInt(-1), new(big.Int), new(big.Int).Add(maxU128, one)} {
+		if IsTerminatingDecimal(d) != numconv.IsTerminatingDecimal(d) {
+			t.Errorf("terminating %v", d)
+		}
+		checkFractionError(t, second(numconv.DecimalDigitsNeeded(d)), second(DecimalDigitsNeeded(d)))
+		checkFractionError(t, second(numconv.WriteMixed(one, d)), second(WriteMixed(one, d)))
+		checkFractionError(t, second(numconv.WriteFraction(one, d)), second(WriteFraction(one, d)))
+		checkFractionError(t, second(numconv.BestFractionExact(one, d, 2)), second(BestFractionExact(one, d, 2)))
+	}
+	for _, n := range []*big.Int{nil, new(big.Int).Sub(minI128, one), new(big.Int).Add(maxI128, one)} {
+		checkFractionError(t, second(numconv.WriteMixed(n, one)), second(WriteMixed(n, one)))
+		checkFractionError(t, second(numconv.WriteFraction(n, one)), second(WriteFraction(n, one)))
+		checkFractionError(t, second(numconv.BestFractionExact(n, one, 2)), second(BestFractionExact(n, one, 2)))
+	}
+}
+
+func checkFractionError(t *testing.T, goErr, cgoErr error) {
+	t.Helper()
+	if goErr == nil || kindOf(goErr) != kindOf(cgoErr) {
+		t.Fatalf("Go %v, cgo %v: expected equal error kinds", goErr, cgoErr)
+	}
+	var gi, ci *numconv.InvalidInputError
+	if errors.As(goErr, &gi) && (!errors.As(cgoErr, &ci) || gi.Name != ci.Name) {
+		t.Errorf("Go %v, cgo %v: argument names differ", goErr, cgoErr)
+	}
+}
+
+func TestFractionInvalidInputs(t *testing.T) {
+	for _, text := range []string{"", "1e", "abc", "1e40", "1e-40"} {
+		checkFractionError(t, second(numconv.DecimalTextToFraction(text)), second(DecimalTextToFraction(text)))
+		checkFractionError(t, second(numconv.BestFractionText(text, 2)), second(BestFractionText(text, 2)))
+	}
+	for _, x := range []float64{math.NaN(), math.Inf(1), math.Inf(-1), 1e300, 1e-300} {
+		checkFractionError(t, second(numconv.FloatToFractionExact(x)), second(FloatToFractionExact(x)))
+		checkFractionError(t, second(numconv.BestFraction(x, 2)), second(BestFraction(x, 2)))
+	}
+	for _, x := range []float64{math.NaN(), math.Inf(1), math.Inf(-1), 1e300} {
+		checkFractionError(t, second(numconv.NearestFractionOf(x, 2)), second(NearestFractionOf(x, 2)))
+		checkFractionError(t, second(numconv.NearestFractionError(x, 2)), second(NearestFractionError(x, 2)))
+		checkFractionError(t, second(numconv.WriteFeetInches(x, 2)), second(WriteFeetInches(x, 2)))
+	}
+	checkFractionError(t, second(numconv.BestFraction(0.5, 0)), second(BestFraction(0.5, 0)))
+	checkFractionError(t, second(numconv.BestFractionText("0.5", 0)), second(BestFractionText("0.5", 0)))
+	checkFractionError(t, second(numconv.BestFractionExact(nil, nil, 0)), second(BestFractionExact(nil, nil, 0)))
+	checkFractionError(t, second(numconv.NearestFractionOf(0.5, 0)), second(NearestFractionOf(0.5, 0)))
+	checkFractionError(t, second(numconv.NearestFractionError(0.5, 0)), second(NearestFractionError(0.5, 0)))
+	checkFractionError(t, second(numconv.WriteFeetInches(0.5, 0)), second(WriteFeetInches(0.5, 0)))
+}
+
+func TestFractionDecimalValidation(t *testing.T) {
+	one := big.NewInt(1)
+	cases := []struct {
+		num, den *big.Int
+		digits   int
+		mode     Rounding
+	}{
+		{nil, one, 2, HalfEven},
+		{one, nil, 2, HalfEven},
+		{one, new(big.Int), -1, Rounding(-1)},
+		{one, one, -1, HalfEven},
+		{one, one, 101, HalfEven},
+		{one, one, int(^uint(0) >> 1), HalfEven},
+		{one, one, 2, Rounding(-1)},
+		{one, one, 2, Rounding(3)},
+	}
+	for _, c := range cases {
+		_, _, ge := numconv.FractionToDecimalText(c.num, c.den, c.digits, c.mode)
+		_, _, ce := FractionToDecimalText(c.num, c.den, c.digits, c.mode)
+		checkFractionError(t, ge, ce)
+	}
+	g, gx, ge := numconv.FractionToDecimalText(maxI128, one, 100, HalfEven)
+	c, cx, ce := FractionToDecimalText(maxI128, one, 100, HalfEven)
+	if g != c || gx != cx || ge != nil || ce != nil {
+		t.Errorf("maximum decimal output: Go %q %v %v, cgo %q %v %v", g, gx, ge, c, cx, ce)
+	}
 }
