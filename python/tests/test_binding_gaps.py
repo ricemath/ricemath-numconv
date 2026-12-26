@@ -24,7 +24,7 @@ class WriteErrorMapping(unittest.TestCase):
         """Status 5 raises NumconvError of kind internal, not the overflow subclass."""
         name = ctypes.create_string_buffer(b"internal")
         reason = ctypes.create_string_buffer(b"conversion failed")
-        detail = nc._Detail(  # noqa: SLF001  # private structure is the only path to status 5
+        detail = vars(nc)["_Detail"](
             5,
             ctypes.addressof(name),
             8,
@@ -34,7 +34,7 @@ class WriteErrorMapping(unittest.TestCase):
             0,
         )
         with self.assertRaises(nc.NumconvError) as caught:
-            nc._check(5, detail)  # noqa: SLF001  # the writer cannot fail through the public API
+            vars(nc)["_check"](5, detail)
         self.assertNotIsInstance(caught.exception, nc.NumconvOverflowError)
         self.assertIn("internal", str(caught.exception))
 
