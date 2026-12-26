@@ -88,7 +88,10 @@ fn fresh_words() {
         assert_eq!(write_ordinal(a[0].parse().unwrap(), &mut out), Ok(want));
     }
     for (a, want) in fresh("ordinal_number") {
-        assert_eq!(write_ordinal_number(a[0].parse().unwrap(), &mut out), Ok(want));
+        assert_eq!(
+            write_ordinal_number(a[0].parse().unwrap(), &mut out),
+            Ok(want)
+        );
     }
 }
 
@@ -116,11 +119,17 @@ fn fresh_radix() {
 fn fresh_fractions_exact() {
     let mut out = [0u8; 1000];
     for (a, want) in fresh("decimal_text_to_fraction") {
-        assert_eq!(decimal_text_to_fraction(a[0]).map(fraction_text).as_deref(), Ok(want));
+        assert_eq!(
+            decimal_text_to_fraction(a[0]).map(fraction_text).as_deref(),
+            Ok(want)
+        );
     }
     for (a, want) in fresh("float_to_fraction_exact") {
         let x: f64 = a[0].parse().unwrap();
-        assert_eq!(float_to_fraction_exact(x).map(fraction_text).as_deref(), Ok(want));
+        assert_eq!(
+            float_to_fraction_exact(x).map(fraction_text).as_deref(),
+            Ok(want)
+        );
     }
     for (a, want) in fresh("best_fraction") {
         let x: f64 = a[0].parse().unwrap();
@@ -139,10 +148,16 @@ fn fresh_fractions_exact() {
         assert_eq!(parse_fraction(a[0]).map(fraction_text).as_deref(), Ok(want));
     }
     for (a, want) in fresh("is_terminating_decimal") {
-        assert_eq!(is_terminating_decimal(a[0].parse().unwrap()), want == "true");
+        assert_eq!(
+            is_terminating_decimal(a[0].parse().unwrap()),
+            want == "true"
+        );
     }
     for (a, want) in fresh("decimal_digits_needed") {
-        assert_eq!(decimal_digits_needed(a[0].parse().unwrap()), Ok(want.parse().unwrap()));
+        assert_eq!(
+            decimal_digits_needed(a[0].parse().unwrap()),
+            Ok(want.parse().unwrap())
+        );
     }
 }
 
@@ -163,7 +178,10 @@ fn fresh_fractions_rounded() {
     }
     for (a, want) in fresh("write_feet_inches") {
         let x: f64 = a[0].parse().unwrap();
-        assert_eq!(write_feet_inches(x, a[1].parse().unwrap(), &mut out), Ok(want));
+        assert_eq!(
+            write_feet_inches(x, a[1].parse().unwrap(), &mut out),
+            Ok(want)
+        );
     }
     for (a, want) in fresh("fraction_to_decimal_text") {
         let (text, exact) = want.split_once('|').unwrap();
@@ -182,15 +200,26 @@ fn fresh_fractions_rounded() {
 fn roman_edges_and_errors() {
     for bad in [0u16, 4000, u16::MAX] {
         let got = write_roman(bad, &mut String::new());
-        assert!(matches!(got, Err(Error::InvalidInput { name: "value", .. })), "{bad}");
+        assert!(
+            matches!(got, Err(Error::InvalidInput { name: "value", .. })),
+            "{bad}"
+        );
     }
-    for (n, s) in [(1, "I"), (3999, "MMMCMXCIX"), (3888, "MMMDCCCLXXXVIII"), (444, "CDXLIV")] {
+    for (n, s) in [
+        (1, "I"),
+        (3999, "MMMCMXCIX"),
+        (3888, "MMMDCCCLXXXVIII"),
+        (444, "CDXLIV"),
+    ] {
         let mut out = String::new();
         write_roman(n, &mut out).unwrap();
         assert_eq!(out, s);
     }
     for bad in ["IIII", "IC", "VX", "IL", "", "iv", " IV", "IV ", "MMMM"] {
-        assert!(matches!(parse_roman(bad), Err(Error::InvalidInput { .. })), "{bad:?}");
+        assert!(
+            matches!(parse_roman(bad), Err(Error::InvalidInput { .. })),
+            "{bad:?}"
+        );
     }
     for n in [3u16, 4, 8, 9, 39, 40, 399, 400] {
         let mut out = String::new();
@@ -208,9 +237,18 @@ impl core::fmt::Write for Failing {
 
 #[test]
 fn every_error_variant_is_reachable() {
-    assert!(matches!(write_radix(1, 1, &mut [0; 8]), Err(Error::InvalidInput { .. })));
-    assert!(matches!(write_radix(100, 10, &mut [0; 1]), Err(Error::Length { .. })));
-    assert!(matches!(parse_radix(&"9".repeat(100), 10), Err(Error::Overflow { .. })));
+    assert!(matches!(
+        write_radix(1, 1, &mut [0; 8]),
+        Err(Error::InvalidInput { .. })
+    ));
+    assert!(matches!(
+        write_radix(100, 10, &mut [0; 1]),
+        Err(Error::Length { .. })
+    ));
+    assert!(matches!(
+        parse_radix(&"9".repeat(100), 10),
+        Err(Error::Overflow { .. })
+    ));
     assert_eq!(write_roman(5, &mut Failing), Err(Error::Write));
     let e = write_radix(1, 37, &mut [0; 8]).unwrap_err();
     assert!(e.to_string().contains("base"));
@@ -229,7 +267,10 @@ fn cardinal_edges() {
         assert!(write_ordinal(v, &mut out).is_ok());
         assert!(write_ordinal_number(v, &mut out).is_ok());
     }
-    assert_eq!(write_ordinal_number(u128::MAX, &mut out), Ok("340282366920938463463374607431768211455th"));
+    assert_eq!(
+        write_ordinal_number(u128::MAX, &mut out),
+        Ok("340282366920938463463374607431768211455th")
+    );
     for v in [101u128, 111, 112, 113, 121, 1011] {
         let want = match v % 100 {
             11..=13 => "th",
@@ -240,17 +281,40 @@ fn cardinal_edges() {
                 _ => "th",
             },
         };
-        assert_eq!(write_ordinal_number(v, &mut out), Ok(format!("{v}{want}").as_str()));
+        assert_eq!(
+            write_ordinal_number(v, &mut out),
+            Ok(format!("{v}{want}").as_str())
+        );
     }
-    for (v, s) in [(99, "ninety-nine"), (100, "one hundred"), (999, "nine hundred ninety-nine"), (1000, "one thousand"), (1_000_000, "one million"), (13, "thirteen"), (19, "nineteen")] {
+    for (v, s) in [
+        (99, "ninety-nine"),
+        (100, "one hundred"),
+        (999, "nine hundred ninety-nine"),
+        (1000, "one thousand"),
+        (1_000_000, "one million"),
+        (13, "thirteen"),
+        (19, "nineteen"),
+    ] {
         assert_eq!(write_cardinal(v, &mut out), Ok(s));
     }
 }
 
 #[test]
 fn cardinal_parse_rules() {
-    for bad in ["one hundred and one", "and", "minus zero", "", "One", "one  two", "one ", " one"] {
-        assert!(matches!(parse_cardinal(bad), Err(Error::InvalidInput { .. })), "{bad:?}");
+    for bad in [
+        "one hundred and one",
+        "and",
+        "minus zero",
+        "",
+        "One",
+        "one  two",
+        "one ",
+        " one",
+    ] {
+        assert!(
+            matches!(parse_cardinal(bad), Err(Error::InvalidInput { .. })),
+            "{bad:?}"
+        );
     }
     let mut out = [0u8; 1000];
     let max = write_cardinal(i128::MAX, &mut out).unwrap().to_owned();
@@ -258,7 +322,10 @@ fn cardinal_parse_rules() {
     let over = max.replace("twenty-seven", "twenty-eight");
     assert!(matches!(parse_cardinal(&over), Err(Error::Overflow { .. })));
     let under = format!("minus {}", max.replace("twenty-seven", "twenty-nine"));
-    assert!(matches!(parse_cardinal(&under), Err(Error::Overflow { .. })));
+    assert!(matches!(
+        parse_cardinal(&under),
+        Err(Error::Overflow { .. })
+    ));
     let min = write_cardinal(i128::MIN, &mut out).unwrap().to_owned();
     assert_eq!(parse_cardinal(&min), Ok(i128::MIN));
 }
@@ -268,9 +335,15 @@ fn radix_edges() {
     let mut out = [0u8; 1000];
     for bad in [0u32, 1, 37, u32::MAX] {
         let a = write_radix(5, bad, &mut out);
-        assert!(matches!(a, Err(Error::InvalidInput { name: "base", .. })), "{bad}");
+        assert!(
+            matches!(a, Err(Error::InvalidInput { name: "base", .. })),
+            "{bad}"
+        );
         let b = write_negative_radix(5, bad, &mut out);
-        assert!(matches!(b, Err(Error::InvalidInput { name: "base", .. })), "{bad}");
+        assert!(
+            matches!(b, Err(Error::InvalidInput { name: "base", .. })),
+            "{bad}"
+        );
     }
     assert!(write_radix(5, 2, &mut out).is_ok() && write_radix(5, 36, &mut out).is_ok());
     assert!(write_negative_radix(5, 2, &mut out).is_ok());
@@ -283,7 +356,9 @@ fn radix_edges() {
             assert_eq!(parse_negative_radix(&t, b), Ok(v));
         }
     }
-    let t = write_balanced_ternary(i128::MIN, &mut out).unwrap().to_owned();
+    let t = write_balanced_ternary(i128::MIN, &mut out)
+        .unwrap()
+        .to_owned();
     assert_eq!(parse_balanced_ternary(&t), Ok(i128::MIN));
     assert_eq!(write_balanced_ternary(2, &mut out), Ok("+-"));
     assert_eq!(write_balanced_ternary(0, &mut out), Ok("0"));
@@ -304,33 +379,80 @@ fn radix_parse_rules() {
     let past = "170141183460469231731687303715884105728";
     assert!(matches!(parse_radix(past, 10), Err(Error::Overflow { .. })));
     let long = "1".repeat(100);
-    assert!(matches!(parse_radix(&long, 10), Err(Error::Overflow { .. })));
-    assert!(matches!(parse_negative_radix(&long, 10), Err(Error::Overflow { .. })));
-    assert!(matches!(parse_balanced_ternary(&"+".repeat(100)), Err(Error::Overflow { .. })));
+    assert!(matches!(
+        parse_radix(&long, 10),
+        Err(Error::Overflow { .. })
+    ));
+    assert!(matches!(
+        parse_negative_radix(&long, 10),
+        Err(Error::Overflow { .. })
+    ));
+    assert!(matches!(
+        parse_balanced_ternary(&"+".repeat(100)),
+        Err(Error::Overflow { .. })
+    ));
 }
 
 #[test]
 fn short_buffers_give_length_and_keep_out() {
     type Call = Box<dyn Fn(&mut [u8]) -> Result<usize, Error>>;
     let calls: Vec<(&str, Call)> = vec![
-        ("cardinal", Box::new(|o| write_cardinal(-123456, o).map(str::len))),
-        ("ordinal", Box::new(|o| write_ordinal(123456, o).map(str::len))),
-        ("ordinal_number", Box::new(|o| write_ordinal_number(123456, o).map(str::len))),
-        ("radix", Box::new(|o| write_radix(-123456, 7, o).map(str::len))),
-        ("negative_radix", Box::new(|o| write_negative_radix(-123456, 7, o).map(str::len))),
-        ("balanced_ternary", Box::new(|o| write_balanced_ternary(-123456, o).map(str::len))),
-        ("mixed", Box::new(|o| write_mixed(-1001, 7, o).map(str::len))),
-        ("fraction", Box::new(|o| write_fraction(-1001, 7, o).map(str::len))),
-        ("decimal", Box::new(|o| fraction_to_decimal_text(-22, 7, 5, Rounding::HalfUp, o).map(|r| r.0.len()))),
-        ("feet", Box::new(|o| write_feet_inches(63.44, 16, o).map(str::len))),
+        (
+            "cardinal",
+            Box::new(|o| write_cardinal(-123_456, o).map(str::len)),
+        ),
+        (
+            "ordinal",
+            Box::new(|o| write_ordinal(123_456, o).map(str::len)),
+        ),
+        (
+            "ordinal_number",
+            Box::new(|o| write_ordinal_number(123_456, o).map(str::len)),
+        ),
+        (
+            "radix",
+            Box::new(|o| write_radix(-123_456, 7, o).map(str::len)),
+        ),
+        (
+            "negative_radix",
+            Box::new(|o| write_negative_radix(-123_456, 7, o).map(str::len)),
+        ),
+        (
+            "balanced_ternary",
+            Box::new(|o| write_balanced_ternary(-123_456, o).map(str::len)),
+        ),
+        (
+            "mixed",
+            Box::new(|o| write_mixed(-1001, 7, o).map(str::len)),
+        ),
+        (
+            "fraction",
+            Box::new(|o| write_fraction(-1001, 7, o).map(str::len)),
+        ),
+        (
+            "decimal",
+            Box::new(|o| {
+                fraction_to_decimal_text(-22, 7, 5, Rounding::HalfUp, o).map(|r| r.0.len())
+            }),
+        ),
+        (
+            "feet",
+            Box::new(|o| write_feet_inches(63.44, 16, o).map(str::len)),
+        ),
     ];
     for (name, call) in calls {
         let n = call(&mut [0u8; 1000]).unwrap();
-        assert!(matches!(call(&mut []), Err(Error::Length { .. })), "{name} empty");
+        assert!(
+            matches!(call(&mut []), Err(Error::Length { .. })),
+            "{name} empty"
+        );
         let mut exact = vec![0u8; n];
         assert_eq!(call(&mut exact), Ok(n), "{name} exact");
         let mut short = vec![0xAAu8; n - 1];
-        assert!(matches!(call(&mut short), Err(Error::Length { .. })), "{name} short");
+        assert!(
+            matches!(call(&mut short), Err(Error::Length { .. })),
+            "{name} short"
+        );
         assert!(short.iter().all(|&b| b == 0xAA), "{name} changed out");
     }
 }
@@ -345,7 +467,10 @@ fn fraction_errors() {
     assert!(decimal_digits_needed(0).is_err());
     assert!(parse_fraction("1/0").is_err());
     for x in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-        assert!(matches!(float_to_fraction_exact(x), Err(Error::InvalidInput { .. })));
+        assert!(matches!(
+            float_to_fraction_exact(x),
+            Err(Error::InvalidInput { .. })
+        ));
         assert!(best_fraction(x, 10).is_err());
         assert!(nearest_fraction_of(x, 16).is_err());
         assert!(nearest_fraction_error(x, 16).is_err());
@@ -362,18 +487,27 @@ fn fraction_special_values() {
         assert!(r.is_ok() || matches!(r, Err(Error::Overflow { .. })), "{x}");
         let _ = best_fraction(x, 100);
     }
-    assert!(matches!(best_fraction(1.5, 0), Err(Error::InvalidInput { .. })));
+    assert!(matches!(
+        best_fraction(1.5, 0),
+        Err(Error::InvalidInput { .. })
+    ));
     assert_eq!(best_fraction(2.4, 1), Ok((2, 1)));
     assert_eq!(best_fraction(2.6, 1), Ok((3, 1)));
     let _ = best_fraction(0.1, u64::MAX);
     let mut out = [0u8; 1000];
     assert!(fraction_to_decimal_text(1, 3, 100, Rounding::HalfUp, &mut out).is_ok());
     assert!(fraction_to_decimal_text(1, 3, 101, Rounding::HalfUp, &mut out).is_err());
-    assert_eq!(fraction_to_decimal_text(7, 2, 0, Rounding::HalfUp, &mut out), Ok(("4", false)));
+    assert_eq!(
+        fraction_to_decimal_text(7, 2, 0, Rounding::HalfUp, &mut out),
+        Ok(("4", false))
+    );
     let _ = fraction_to_decimal_text(i128::MIN, 3, 5, Rounding::HalfEven, &mut out);
     assert_eq!(write_mixed(-7, 2, &mut out), Ok("-3 1/2"));
     assert_eq!(write_fraction(-7, 2, &mut out), Ok("-7/2"));
-    assert_eq!(fraction_to_decimal_text(-7, 3, 0, Rounding::TowardZero, &mut out), Ok(("-2", false)));
+    assert_eq!(
+        fraction_to_decimal_text(-7, 3, 0, Rounding::TowardZero, &mut out),
+        Ok(("-2", false))
+    );
 }
 
 #[test]
@@ -387,17 +521,29 @@ fn round_trips_and_properties() {
         if v > 0 {
             assert_eq!(c.len() + 6, write_cardinal(-v, &mut out).unwrap().len());
             assert_eq!(write_cardinal(-v, &mut out).unwrap(), format!("minus {c}"));
-            let o = write_ordinal(v as u128, &mut out).unwrap().to_owned();
+            let o = write_ordinal(v.unsigned_abs(), &mut out)
+                .unwrap()
+                .to_owned();
             let stem = |s: &str| s.rfind([' ', '-']).map_or(0, |i| i + 1);
             assert_eq!(o[..stem(&o)], c[..stem(&c)], "{v}");
         }
         let t = write_balanced_ternary(v, &mut out).unwrap().to_owned();
-        let flipped: String = t.chars().map(|ch| match ch { '+' => '-', '-' => '+', c => c }).collect();
+        let flipped: String = t
+            .chars()
+            .map(|ch| match ch {
+                '+' => '-',
+                '-' => '+',
+                c => c,
+            })
+            .collect();
         assert_eq!(write_balanced_ternary(-v, &mut out), Ok(flipped.as_str()));
         assert_eq!(write_radix(v, 10, &mut out), Ok(v.to_string().as_str()));
         let hex = format!("{}{:x}", if v < 0 { "-" } else { "" }, v.abs());
         assert_eq!(write_radix(v, 16, &mut out), Ok(hex.as_str()));
-        assert_eq!(parse_negative_radix(write_negative_radix(v, 10, &mut out).unwrap(), 10), Ok(v));
+        assert_eq!(
+            parse_negative_radix(write_negative_radix(v, 10, &mut out).unwrap(), 10),
+            Ok(v)
+        );
     }
     for n in 1u16..=3999 {
         let mut s = String::new();
@@ -414,7 +560,8 @@ fn decimal_helpers_agree() {
         let need = decimal_digits_needed(d);
         assert_eq!(finite, need.is_ok(), "{d}");
         if let Ok(k) = need {
-            let (_, exact) = fraction_to_decimal_text(1, d, k, Rounding::HalfEven, &mut out).unwrap();
+            let (_, exact) =
+                fraction_to_decimal_text(1, d, k, Rounding::HalfEven, &mut out).unwrap();
             assert!(exact, "{d}");
         }
     }
