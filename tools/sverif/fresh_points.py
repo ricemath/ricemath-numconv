@@ -19,6 +19,7 @@ from decimal import Context, Decimal
 from fractions import Fraction
 from pathlib import Path
 from types import ModuleType
+from typing import Any
 
 import mpmath
 
@@ -30,6 +31,8 @@ def load(name: str) -> ModuleType:
     """Import an oracle module by path (the module only defines names when imported)."""
     path = ROOT / "tools" / "oracle" / f"{name}.py"
     spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise ImportError(name)
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
     spec.loader.exec_module(module)
@@ -107,21 +110,21 @@ def balanced(value: int) -> str:
     return out
 
 
-def make_words(rng: GR.Rng) -> None:
+def make_words(rng: Any) -> None:
     """Draw the points of roman, cardinal and ordinal."""
     for n in (3998, 3997, 1994, 3888, 444, rng.randint(1, 3999)):
         add("roman", [n], roman_text(n))
     cut = [10**k + rng.randint(1, 999) for k in (3, 6, 9, 12, 18, 30)]
     near = [10**k - 1 for k in (5, 8, 14, 21, 36, 38)]
-    for n in [*cut, *near, -(10**37) - 7, 2**127 - 2, -(2**127) + 1]:
+    for n in (*cut, *near, -(10**37) - 7, 2**127 - 2, -(2**127) + 1):
         add("cardinal", [n], GF.cardinal(n))
-    for n in [*cut[:4], 100, 2**128 - 1, 2**127 + 12, 10**20 + 13, 1011, 123, 1112, 98765]:
+    for n in (*cut[:4], 100, 2**128 - 1, 2**127 + 12, 10**20 + 13, 1011, 123, 1112, 98765):
         add("ordinal", [n], GF.ordinal(n))
         suffix = "th" if n % 100 in (11, 12, 13) else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
         add("ordinal_number", [n], f"{n}{suffix}")
 
 
-def make_radix(rng: GR.Rng) -> None:
+def make_radix(rng: Any) -> None:
     """Draw the points of the digit functions."""
     for base in (2, 5, 7, 11, 13, 17, 23, 29, 31, 35, 36):
         v = rng.randint(-(2**100), 2**100)
@@ -141,7 +144,7 @@ def make_exact() -> None:
         add("float_to_fraction_exact", [x], GR.frac(Fraction(x)))
     for x, lim in zip(doubles, (3, 50, 99, 1000, 8, 10**5, 12), strict=False):
         add("best_fraction", [x, lim], GR.best_value(x, lim))
-    for x, d in ((0.0625 * 3, 16), (2.71, 64), (-5.43, 8), (11.999, 32), (143.5, 4), (0.9999, 16)):
+    for x, d in ((0.0625 * 3, 16), (2.71, 64), (-5.43, 8), (11.999, 32), (143.5, 4), (0.9999, 16)):  # noqa: FURB152 (a fixed sample, not Euler e)
         whole, num, den, err = GR.nearest(x, d)
         add("nearest_fraction_of", [x, d], f"{whole},{num},{den}")
         mp = mpmath.mpf(err.numerator) / mpmath.mpf(err.denominator)
@@ -241,7 +244,7 @@ def main() -> None:
             continue
         if (
             name in FLOAT_FIRST
-            and (name, ";".join([repr(f32(args[0])), *map(text, args[1:])])) in taken
+            and (name, ";".join([repr(f32(float(args[0]))), *map(text, args[1:])])) in taken
         ):
             continue
         lines.append(f"{name}\t{joined}\t{value}\t-")
