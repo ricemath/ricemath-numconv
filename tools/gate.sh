@@ -63,7 +63,8 @@ else
 fi
 step "Python lint v1"
 if have ruff; then ruff check --config tools/lint/ruff-baseline.toml $(find tools tests python -name '*.py' | sort); fi
-if have mypy; then mypy --strict --python-version 3.10 python/pyrmathnumconv python/build_backend.py; fi
+if ! command -v mypy >/dev/null 2>&1; then echo "FAILED: mypy is not installed; the Python type check cannot be skipped" >&2; exit 1; fi
+mypy --strict --python-version 3.10 python/pyrmathnumconv python/build_backend.py
 step "Python wheel: offline build, coverage, fixture replay and four threads"
 cargo build --offline --locked $J --release -p ricemath-numconv-capi
 python3 -I python/build_backend.py target/python-wheel
