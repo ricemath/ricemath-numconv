@@ -2,3 +2,4 @@ I will check the named documentation against the public fraction API.
 I will update only the requested text and record the checks here.
 I will run the project gate to check the documentation change.
 The initial check found 11 missing README names. All four target files now have the requested text. The doc insertion also handles the must_use attribute. Next I will check the text and run the gate.
+The text checks pass: 26 README names, 14 unit comments and 5 float rules. The spec check, 32 focused Rust tests and 26 doc tests pass; one existing SVERIF test is ignored. A base-text comparison was truncated by the command wrapper; the diff check confirms only Rust doc comments changed. The full gate is running.
