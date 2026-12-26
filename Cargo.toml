@@ -9,7 +9,7 @@ readme = "README.md"
 keywords = ["roman-numerals", "number-to-words", "radix", "ordinal", "no-std"]
 categories = ["text-processing", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-numconv"
-include = ["/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT", "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md", "/CITATION.cff", "/Cargo.toml"]
+include = ["/src/**", "/tests/common/**", "/tests/fixtures/**", "/tests/fraction.rs", "/tests/parse.rs", "/tests/radix.rs", "/tests/roman.rs", "/tests/words.rs", "/examples/**", "/README.md", "/LICENSE-MIT", "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md", "/CITATION.cff", "/Cargo.toml"]
 
 [lib]
 name = "ricemath_numconv"
