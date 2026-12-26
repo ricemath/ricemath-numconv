@@ -567,3 +567,20 @@ fn decimal_helpers_agree() {
     }
     let _ = big(|o| write_fraction(3, 4, o));
 }
+
+#[test]
+#[ignore = "SVERIF F1: go/cgo has no fraction function (D5.12)"]
+fn go_cgo_has_every_fraction_function() {
+    let cgo = include_str!("../go/cgo/numconvcgo.go");
+    let pure = include_str!("../go/fraction.go");
+    let mut missing = Vec::new();
+    for line in pure.lines().filter_map(|l| l.strip_prefix("func ")) {
+        let name = line.split('(').next().unwrap();
+        if name.starts_with(|c: char| c.is_ascii_uppercase())
+            && !cgo.contains(&format!("func {name}("))
+        {
+            missing.push(name);
+        }
+    }
+    assert!(missing.is_empty(), "go/cgo lacks: {missing:?}");
+}
