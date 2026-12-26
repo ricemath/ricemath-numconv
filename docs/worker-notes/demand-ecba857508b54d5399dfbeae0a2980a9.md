@@ -9,3 +9,4 @@ The C# package check passed with zero replay failures. The gate continues throug
 The R, Fortran and COBOL checks passed. Workspace tests, package tests, validation-report comparison, specs, bibliography and page checks passed. The gate is checking no_std and the later language steps.
 The no_std tests, Rust documentation build, microcontroller build and Perl checks passed. The gate is running Go checks. All requested text remains complete.
 The first gate stopped because staticcheck could not write its cache outside the checkout. I will rerun the unchanged gate with XDG_CACHE_HOME under target so its cache is writable.
+The gate rerun uses a cache under target. I am waiting for the full result; the focused tests and documentation checks already pass.
