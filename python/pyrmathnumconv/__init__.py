@@ -9,10 +9,13 @@ from __future__ import annotations
 import ctypes as _ct
 from fractions import Fraction as _Fraction
 from pathlib import Path as _Path
+from typing import TYPE_CHECKING
 from typing import NoReturn as _NoReturn
 from typing import Protocol as _Protocol
 from typing import cast as _cast
-from collections.abc import Sequence as _Sequence
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence as _Sequence
 
 __all__ = [
     "NumconvError",
