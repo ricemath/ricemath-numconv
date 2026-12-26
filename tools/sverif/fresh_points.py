@@ -144,7 +144,7 @@ def make_exact() -> None:
         add("float_to_fraction_exact", [x], GR.frac(Fraction(x)))
     for x, lim in zip(doubles, (3, 50, 99, 1000, 8, 10**5, 12), strict=False):
         add("best_fraction", [x, lim], GR.best_value(x, lim))
-    for x, d in ((0.0625 * 3, 16), (2.71, 64), (-5.43, 8), (11.999, 32), (143.5, 4), (0.9999, 16)):  # noqa: FURB152 (a fixed sample, not Euler e)
+    for x, d in ((0.0625 * 3, 16), (2.71, 64), (-5.43, 8), (11.999, 32), (143.5, 4), (0.9999, 16)):
         whole, num, den, err = GR.nearest(x, d)
         add("nearest_fraction_of", [x, d], f"{whole},{num},{den}")
         mp = mpmath.mpf(err.numerator) / mpmath.mpf(err.denominator)
@@ -244,7 +244,7 @@ def main() -> None:
             continue
         if (
             name in FLOAT_FIRST
-            and (name, ";".join([repr(f32(float(args[0]))), *map(text, args[1:])])) in taken
+            and (name, ";".join([repr(f32(float(str(args[0])))), *map(text, args[1:])])) in taken
         ):
             continue
         lines.append(f"{name}\t{joined}\t{value}\t-")
