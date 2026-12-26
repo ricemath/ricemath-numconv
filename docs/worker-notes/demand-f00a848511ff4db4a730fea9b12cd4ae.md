@@ -2,3 +2,4 @@ Plan: read AGENTS/PLAN/dod.md, write fresh_points.py, tests/sverif.rs, report, f
 Sat Dec 26 09:39:16 PM UTC 2026 read inputs; writing fresh_points.py (stdlib fractions/decimal + mpmath version header), then tests/sverif.rs
 Sat Dec 26 09:41:11 PM UTC 2026 committed generator+tsv (roman has no fresh point: all 3999 in fixtures). Writing tests/sverif.rs
 Sat Dec 26 09:42:06 PM UTC 2026 gate failed at fmt on tests/sverif.rs; ran cargo fmt; rerun gate
+Sat Dec 26 09:42:53 PM UTC 2026 fixed clippy+ruff in sverif files; gate rerun in bg; next: ignored cgo test, report, followups

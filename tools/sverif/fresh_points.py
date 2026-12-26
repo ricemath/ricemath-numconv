@@ -14,10 +14,11 @@ import importlib.util
 import math
 import struct
 import sys
-from datetime import date
+from datetime import UTC, datetime
 from decimal import Context, Decimal
 from fractions import Fraction
 from pathlib import Path
+from types import ModuleType
 
 import mpmath
 
@@ -25,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
 
 
-def load(name: str):
+def load(name: str) -> ModuleType:
     """Import an oracle module by path (the module only defines names when imported)."""
     path = ROOT / "tools" / "oracle" / f"{name}.py"
     spec = importlib.util.spec_from_file_location(name, path)
@@ -71,19 +72,19 @@ def fixture_keys() -> set[tuple[str, ...]]:
     return keys
 
 
-FLOAT_FIRST = {"float_to_fraction_exact", "best_fraction", "nearest_fraction_of",
-               "nearest_fraction_error", "write_feet_inches"}
+FLOAT_FIRST = {
+    "float_to_fraction_exact",
+    "best_fraction",
+    "nearest_fraction_of",
+    "nearest_fraction_error",
+    "write_feet_inches",
+}
 ROWS: list[tuple[str, list[object], str]] = []
 
 
 def add(name: str, args: list[object], value: object) -> None:
     """Keep one row."""
     ROWS.append((name, args, str(value)))
-
-
-def ints(rng, lows_highs, count: int) -> list[int]:
-    """Draw integers: the edges first, then random ones."""
-    return [rng.randint(lo, hi) for lo, hi in lows_highs for _ in range(count)]
 
 
 def digits_of(value: int, base: int) -> str:
@@ -106,10 +107,10 @@ def balanced(value: int) -> str:
     return out
 
 
-def make(rng) -> None:
-    """Draw the points of every function."""
+def make_words(rng: GR.Rng) -> None:
+    """Draw the points of roman, cardinal and ordinal."""
     for n in (3998, 3997, 1994, 3888, 444, rng.randint(1, 3999)):
-        add("roman", [n], GF_roman(n))
+        add("roman", [n], roman_text(n))
     cut = [10**k + rng.randint(1, 999) for k in (3, 6, 9, 12, 18, 30)]
     near = [10**k - 1 for k in (5, 8, 14, 21, 36, 38)]
     for n in [*cut, *near, -(10**37) - 7, 2**127 - 2, -(2**127) + 1]:
@@ -118,6 +119,10 @@ def make(rng) -> None:
         add("ordinal", [n], GF.ordinal(n))
         suffix = "th" if n % 100 in (11, 12, 13) else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
         add("ordinal_number", [n], f"{n}{suffix}")
+
+
+def make_radix(rng: GR.Rng) -> None:
+    """Draw the points of the digit functions."""
     for base in (2, 5, 7, 11, 13, 17, 23, 29, 31, 35, 36):
         v = rng.randint(-(2**100), 2**100)
         add("radix", [v, base], ("-" if v < 0 else "") + digits_of(abs(v), base))
@@ -125,18 +130,26 @@ def make(rng) -> None:
     for v in (2**127 - 1, -(2**127), 3**40 + 1, -(3**30), rng.randint(-(10**30), 10**30)):
         add("balanced_ternary", [v], balanced(v))
         add("radix", [v, 7], ("-" if v < 0 else "") + digits_of(abs(v), 7))
+
+
+def make_exact() -> None:
+    """Draw the points of the exact fraction functions."""
     for text_ in ("3.14159e2", "-12.5E-3", "007.50", "6.02e5", "-0.000125", "+9e0"):
         add("decimal_text_to_fraction", [text_], GR.frac(Fraction(text_.replace("+", ""))))
     doubles = [1e-7 * 3.3, 123456.789, -0.007, 2.0**-30 * 5, 1.1, 1e15 + 0.5, 1 / 3]
     for x in doubles[:6]:
         add("float_to_fraction_exact", [x], GR.frac(Fraction(x)))
-    for x, lim in zip(doubles, (3, 50, 99, 1000, 8, 10**5, 12)):
+    for x, lim in zip(doubles, (3, 50, 99, 1000, 8, 10**5, 12), strict=False):
         add("best_fraction", [x, lim], GR.best_value(x, lim))
     for x, d in ((0.0625 * 3, 16), (2.71, 64), (-5.43, 8), (11.999, 32), (143.5, 4), (0.9999, 16)):
         whole, num, den, err = GR.nearest(x, d)
         add("nearest_fraction_of", [x, d], f"{whole},{num},{den}")
         mp = mpmath.mpf(err.numerator) / mpmath.mpf(err.denominator)
         add("nearest_fraction_error", [x, d], mpmath.nstr(mp, 17))
+
+
+def make_text() -> None:
+    """Draw the points of the text functions."""
     for x, d in ((5.43, 16), (23.97, 8), (11.97, 16), (-0.3, 32), (1000.25, 4), (12.0, 8)):
         whole, num, den, _ = GR.nearest(abs(x), d)
         feet, inches = divmod(whole, 12)
@@ -147,10 +160,15 @@ def make(rng) -> None:
         f = Fraction(n, d)
         whole, rest = divmod(abs(f.numerator), f.denominator)
         parts = ([str(whole)] if whole or not rest else []) + (
-            [f"{rest}/{f.denominator}"] if rest else [])
+            [f"{rest}/{f.denominator}"] if rest else []
+        )
         add("write_mixed", [n, d], ("-" if f < 0 else "") + " ".join(parts))
         add("write_fraction", [n, d], GR.frac(f))
         add("parse_fraction", [GR.frac(f)], GR.frac(f))
+
+
+def make_decimal() -> None:
+    """Draw the points of the decimal text functions."""
     for n, d, k in ((22, 7, 9), (-5, 16, 3), (1, 7, 6), (999, 1000, 2), (5, 6, 0), (1, 3, 100)):
         for mode, rounding in GR.MODES.items():
             ctx = Context(prec=400)
@@ -159,7 +177,11 @@ def make(rng) -> None:
             if Decimal(t) == 0:
                 t = t.lstrip("-")
             exact = (Fraction(n, d) * 10**k).denominator == 1
-            add("fraction_to_decimal_text", [n, d, k, mode], f"{t}|{'exact' if exact else 'inexact'}")
+            add(
+                "fraction_to_decimal_text",
+                [n, d, k, mode],
+                f"{t}|{'exact' if exact else 'inexact'}",
+            )
     for d in (4, 9, 12, 20, 625, 1024, 7**3):
         m = d
         for p in (2, 5):
@@ -176,11 +198,24 @@ def make(rng) -> None:
             add("decimal_digits_needed", [d], max(twos, fives))
 
 
-def GF_roman(n: int) -> str:
+def roman_text(n: int) -> str:
     """Greedy subtraction (the method of the seed, independent of the crate)."""
     out = ""
-    for v, s in ((1000, "M"), (900, "CM"), (500, "D"), (400, "CD"), (100, "C"), (90, "XC"),
-                 (50, "L"), (40, "XL"), (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")):
+    for v, s in (
+        (1000, "M"),
+        (900, "CM"),
+        (500, "D"),
+        (400, "CD"),
+        (100, "C"),
+        (90, "XC"),
+        (50, "L"),
+        (40, "XL"),
+        (10, "X"),
+        (9, "IX"),
+        (5, "V"),
+        (4, "IV"),
+        (1, "I"),
+    ):
         while n >= v:
             out += s
             n -= v
@@ -192,19 +227,29 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--upstream-src", default=None)
     opts = ap.parse_args()
-    make(GR.Rng(SEED))
+    rng = GR.Rng(SEED)
+    make_words(rng)
+    make_radix(rng)
+    make_exact()
+    make_text()
+    make_decimal()
     taken = fixture_keys()
     lines = []
     for name, args, value in ROWS:
         joined = ";".join(text(a) for a in args)
         if (name, joined) in taken:
             continue
-        if name in FLOAT_FIRST and (name, ";".join([repr(f32(args[0])), *map(text, args[1:])])) in taken:
+        if (
+            name in FLOAT_FIRST
+            and (name, ";".join([repr(f32(args[0])), *map(text, args[1:])])) in taken
+        ):
             continue
         lines.append(f"{name}\t{joined}\t{value}\t-")
     upstream = "none" if opts.upstream_src is None else "given"
-    head = (f"# generator: tools/sverif/fresh_points.py {date.today().isoformat()} "
-            f"mpmath {mpmath.__version__} upstream {upstream}\n")
+    head = (
+        f"# generator: tools/sverif/fresh_points.py {datetime.now(tz=UTC).date().isoformat()} "
+        f"mpmath {mpmath.__version__} upstream {upstream}\n"
+    )
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(head + "function\targs\toracle\tupstream\n" + "\n".join(lines) + "\n")
 
