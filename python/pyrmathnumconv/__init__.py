@@ -9,9 +9,13 @@ from __future__ import annotations
 import ctypes as _ct
 from fractions import Fraction as _Fraction
 from pathlib import Path as _Path
+from typing import TYPE_CHECKING
 from typing import NoReturn as _NoReturn
 from typing import Protocol as _Protocol
 from typing import cast as _cast
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence as _Sequence
 
 __all__ = [
     "NumconvError",
@@ -102,12 +106,12 @@ class _NativeFunction(_Protocol):
         ...
 
 
-def _bind(name: str, args: list[type]) -> _NativeFunction:
+def _bind(name: str, args: _Sequence[type]) -> _NativeFunction:
     prototype = _ct.CFUNCTYPE(_ct.c_int32, *args, _ct.POINTER(_Detail))
     return _cast("_NativeFunction", prototype(("rm_numconv_" + name, _lib)))
 
 
-_write_tail = [_ct.c_void_p, _ct.c_size_t, _ct.POINTER(_ct.c_size_t)]
+_write_tail: list[type] = [_ct.c_void_p, _ct.c_size_t, _ct.POINTER(_ct.c_size_t)]
 _functions = {}
 for _name, _value_type, _base in (
     ("write_roman", _ct.c_uint16, False),
@@ -120,7 +124,7 @@ for _name, _value_type, _base in (
 ):
     _functions[_name] = _bind(
         _name,
-        [_value_type] + ([_ct.c_uint32] if _base else []) + _write_tail,
+        [_value_type, *([_ct.c_uint32] if _base else []), *_write_tail],
     )
 for _name, _base in (
     ("parse_roman", False),
@@ -131,9 +135,12 @@ for _name, _base in (
 ):
     _functions[_name] = _bind(
         _name,
-        [_ct.c_void_p, _ct.c_size_t]
-        + ([_ct.c_uint32] if _base else [])
-        + [_ct.POINTER(_ct.c_uint16 if _name == "parse_roman" else _I128)],
+        [
+            _ct.c_void_p,
+            _ct.c_size_t,
+            *([_ct.c_uint32] if _base else []),
+            _ct.POINTER(_ct.c_uint16 if _name == "parse_roman" else _I128),
+        ],
     )
 
 
@@ -338,10 +345,10 @@ def parse_balanced_ternary(text: str) -> int:
 # largest den is 2**128 - 1; a larger value raises NumconvOverflowError.
 _I_PTR = _ct.POINTER(_I128)
 _U_PTR = _ct.POINTER(_U128)
-_text_head = [_ct.c_void_p, _ct.c_size_t]
-_pair_tail = [_I_PTR, _U_PTR]
-_text_tail = [_ct.c_void_p, _ct.c_size_t, _ct.POINTER(_ct.c_size_t)]
-for _name, _arguments in (
+_text_head: list[type] = [_ct.c_void_p, _ct.c_size_t]
+_pair_tail: list[type] = [_I_PTR, _U_PTR]
+_text_tail: list[type] = [_ct.c_void_p, _ct.c_size_t, _ct.POINTER(_ct.c_size_t)]
+_fraction_signatures: list[tuple[str, list[type]]] = [
     ("decimal_text_to_fraction", [*_text_head, *_pair_tail]),
     ("float_to_fraction_exact", [_ct.c_double, *_pair_tail]),
     ("best_fraction", [_ct.c_double, _ct.c_uint64, *_pair_tail]),
@@ -359,7 +366,8 @@ for _name, _arguments in (
         [_I128, _U128, _ct.c_uint32, _ct.c_uint32, *_text_tail, _ct.POINTER(_ct.c_uint8)],
     ),
     ("write_feet_inches", [_ct.c_double, _ct.c_uint64, *_text_tail]),
-):
+]
+for _name, _arguments in _fraction_signatures:
     _functions[_name] = _bind(_name, _arguments)
 
 _ROUNDING = {"half-even": 0, "half-up": 1, "toward-zero": 2}
