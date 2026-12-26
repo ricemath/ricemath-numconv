@@ -1,2 +1,3 @@
 Plan: read AGENTS/PLAN/dod.md, write fresh_points.py, tests/sverif.rs, report, followups. Sat Dec 26 09:38:59 PM UTC 2026
 Sat Dec 26 09:39:16 PM UTC 2026 read inputs; writing fresh_points.py (stdlib fractions/decimal + mpmath version header), then tests/sverif.rs
+Sat Dec 26 09:41:11 PM UTC 2026 committed generator+tsv (roman has no fresh point: all 3999 in fixtures). Writing tests/sverif.rs
