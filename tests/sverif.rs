@@ -630,10 +630,10 @@ fn digits_length_order_and_uniqueness() {
 #[test]
 fn fraction_properties() {
     let mut out = [0u8; 400];
-    for i in 0..1000i128 {
-        let (n, d) = (i * 7919 - 3_000_000, (i as u128 % 997) + 1);
+    for i in 0..1000u128 {
+        let (n, d) = (i128::try_from(i).unwrap() * 7919 - 3_000_000, (i % 997) + 1);
         let g = gcd(n.unsigned_abs(), d);
-        let want = (n / g as i128, d / g);
+        let want = (n / i128::try_from(g).unwrap(), d / g);
         let text = write_fraction(n, d, &mut out).unwrap().to_owned();
         assert_eq!(parse_fraction(&text), Ok(want), "{n}/{d}");
     }
