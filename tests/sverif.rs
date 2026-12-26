@@ -569,7 +569,6 @@ fn decimal_helpers_agree() {
 }
 
 #[test]
-#[ignore = "SVERIF F1: go/cgo has no fraction function (D5.12)"]
 fn go_cgo_has_every_fraction_function() {
     let cgo = include_str!("../go/cgo/numconvcgo.go");
     let pure = include_str!("../go/fraction.go");
