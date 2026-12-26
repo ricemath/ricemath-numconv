@@ -1,0 +1,153 @@
+# generator: tools/sverif/fresh_points.py 2026-12-26 mpmath 1.3.0 upstream none
+function	args	oracle	upstream
+cardinal	1079	one thousand seventy-nine	-
+cardinal	1000601	one million six hundred one	-
+cardinal	1000000782	one billion seven hundred eighty-two	-
+cardinal	1000000000857	one trillion eight hundred fifty-seven	-
+cardinal	1000000000000000201	one quintillion two hundred one	-
+cardinal	1000000000000000000000000000372	one nonillion three hundred seventy-two	-
+cardinal	99999	ninety-nine thousand nine hundred ninety-nine	-
+cardinal	99999999	ninety-nine million nine hundred ninety-nine thousand nine hundred ninety-nine	-
+cardinal	99999999999999	ninety-nine trillion nine hundred ninety-nine billion nine hundred ninety-nine million nine hundred ninety-nine thousand nine hundred ninety-nine	-
+cardinal	999999999999999999999	nine hundred ninety-nine quintillion nine hundred ninety-nine quadrillion nine hundred ninety-nine trillion nine hundred ninety-nine billion nine hundred ninety-nine million nine hundred ninety-nine thousand nine hundred ninety-nine	-
+cardinal	999999999999999999999999999999999999	nine hundred ninety-nine decillion nine hundred ninety-nine nonillion nine hundred ninety-nine octillion nine hundred ninety-nine septillion nine hundred ninety-nine sextillion nine hundred ninety-nine quintillion nine hundred ninety-nine quadrillion nine hundred ninety-nine trillion nine hundred ninety-nine billion nine hundred ninety-nine million nine hundred ninety-nine thousand nine hundred ninety-nine	-
+cardinal	99999999999999999999999999999999999999	ninety-nine undecillion nine hundred ninety-nine decillion nine hundred ninety-nine nonillion nine hundred ninety-nine octillion nine hundred ninety-nine septillion nine hundred ninety-nine sextillion nine hundred ninety-nine quintillion nine hundred ninety-nine quadrillion nine hundred ninety-nine trillion nine hundred ninety-nine billion nine hundred ninety-nine million nine hundred ninety-nine thousand nine hundred ninety-nine	-
+cardinal	-10000000000000000000000000000000000007	minus ten undecillion seven	-
+cardinal	170141183460469231731687303715884105726	one hundred seventy undecillion one hundred forty-one decillion one hundred eighty-three nonillion four hundred sixty octillion four hundred sixty-nine septillion two hundred thirty-one sextillion seven hundred thirty-one quintillion six hundred eighty-seven quadrillion three hundred three trillion seven hundred fifteen billion eight hundred eighty-four million one hundred five thousand seven hundred twenty-six	-
+cardinal	-170141183460469231731687303715884105727	minus one hundred seventy undecillion one hundred forty-one decillion one hundred eighty-three nonillion four hundred sixty octillion four hundred sixty-nine septillion two hundred thirty-one sextillion seven hundred thirty-one quintillion six hundred eighty-seven quadrillion three hundred three trillion seven hundred fifteen billion eight hundred eighty-four million one hundred five thousand seven hundred twenty-seven	-
+ordinal	1079	one thousand seventy-ninth	-
+ordinal_number	1079	1079th	-
+ordinal	1000601	one million six hundred first	-
+ordinal_number	1000601	1000601st	-
+ordinal	1000000782	one billion seven hundred eighty-second	-
+ordinal_number	1000000782	1000000782nd	-
+ordinal	1000000000857	one trillion eight hundred fifty-seventh	-
+ordinal_number	1000000000857	1000000000857th	-
+ordinal	340282366920938463463374607431768211455	three hundred forty undecillion two hundred eighty-two decillion three hundred sixty-six nonillion nine hundred twenty octillion nine hundred thirty-eight septillion four hundred sixty-three sextillion four hundred sixty-three quintillion three hundred seventy-four quadrillion six hundred seven trillion four hundred thirty-one billion seven hundred sixty-eight million two hundred eleven thousand four hundred fifty-fifth	-
+ordinal_number	340282366920938463463374607431768211455	340282366920938463463374607431768211455th	-
+ordinal	170141183460469231731687303715884105740	one hundred seventy undecillion one hundred forty-one decillion one hundred eighty-three nonillion four hundred sixty octillion four hundred sixty-nine septillion two hundred thirty-one sextillion seven hundred thirty-one quintillion six hundred eighty-seven quadrillion three hundred three trillion seven hundred fifteen billion eight hundred eighty-four million one hundred five thousand seven hundred fortieth	-
+ordinal_number	170141183460469231731687303715884105740	170141183460469231731687303715884105740th	-
+ordinal	100000000000000000013	one hundred quintillion thirteenth	-
+ordinal_number	100000000000000000013	100000000000000000013th	-
+ordinal	1011	one thousand eleventh	-
+ordinal_number	1011	1011th	-
+ordinal	123	one hundred twenty-third	-
+ordinal_number	123	123rd	-
+ordinal	1112	one thousand one hundred twelfth	-
+ordinal_number	1112	1112th	-
+ordinal	98765	ninety-eight thousand seven hundred sixty-fifth	-
+ordinal_number	98765	98765th	-
+radix	-1264389901137620998717062327613;2	-1111111101010111011011010000000111000001101101100111001011000110011101000011000111010010110100111101	-
+negative_radix	-1264389901137620998717062327613;2	110000000111111001100101110000001001000010010111101001110101001110100111001101001001111101011111000111	-
+radix	-1258940561064794571177374590756;5	-10232023332014133040111013013132230343401011	-
+negative_radix	-1258940561064794571177374590756;5	10322032422021223040241022144443321102401024	-
+radix	-1263971100000659654327702807743;7	-322331304541423330441355040514004515	-
+negative_radix	-1263971100000659654327702807743;7	453446305256554430532462131223005222	-
+radix	-1266420017393238478699730456877;11	-8866605aa97176261028195488752	-
+negative_radix	-1266420017393238478699730456877;11	1395751501a424797a199aa6539469	-
+radix	-1266942710648775080204009843030;13	-10a711303b3c7cba3499c8c30684	-
+negative_radix	-1266942710648775080204009843030;13	10b62c30424181c349a3040a1799	-
+radix	-1266075351987260230501759415647;17	-3c6f896627gb59813edaf9012	-
+negative_radix	-1266075351987260230501759415647;17	1edbg9ab7f81cca92ef4b2902f	-
+radix	-1263022989995989052709329183953;23	-18mm23081fm5b8f3ba1di91	-
+negative_radix	-1263022989995989052709329183953;23	1m900l309mg16c984cbme5am	-
+radix	-1263829100692596758700587311154;29	-7424g8lpi7n2l0ncooae9	-
+negative_radix	-1263829100692596758700587311154;29	1m5r5d98qb863816d5pjfk	-
+radix	-1262867723656859194767187139563;31	-1r8gm3dlg3hgoe87rirpu	-
+negative_radix	-1262867723656859194767187139563;31	1usnh94imf4eh7fn84j4q1	-
+radix	-1260950758929373614669556620335;35	-5rylyvr0echlqxfml2i5	-
+negative_radix	-1260950758929373614669556620335;35	670d04r0fnier2gdmxju	-
+radix	-1265625675511349346305113134453;36	-3epcy5n4m647bhwfmy5x	-
+negative_radix	-1265625675511349346305113134453;36	4mqozvownu5tcjxln263	-
+radix	170141183460469231731687303715884105727;7	1406241064412313155000336513424310163013142501	-
+balanced_ternary	-170141183460469231731687303715884105728	-0--0-+0--0+00-0--++-000--+0-0++-+0+---+000+-0--+-+00-+00+-+0+-+0+++00--+00-0+0-+	-
+radix	-170141183460469231731687303715884105728;7	-1406241064412313155000336513424310163013142502	-
+balanced_ternary	12157665459056928802	+000000000000000000000000000000000000000+	-
+radix	12157665459056928802;7	30523646105135412104215	-
+balanced_ternary	-205891132094649	-000000000000000000000000000000	-
+radix	-205891132094649;7	-61240100122023021	-
+balanced_ternary	-994694402035552096035340639187	-0++---++0+-+00-00+00+0--0-+--0-0000---00--00++0+---00-0-00+--++	-
+radix	-994694402035552096035340639187;7	-242443322660641302031320102352463024	-
+decimal_text_to_fraction	3.14159e2	314159/1000	-
+decimal_text_to_fraction	-12.5E-3	-1/80	-
+decimal_text_to_fraction	007.50	15/2	-
+decimal_text_to_fraction	6.02e5	602000/1	-
+decimal_text_to_fraction	-0.000125	-1/8000	-
+decimal_text_to_fraction	+9e0	9/1	-
+float_to_fraction_exact	3.2999999999999996e-07	6233523757387931/18889465931478580854784	-
+float_to_fraction_exact	123456.789	8483885939586761/68719476736	-
+float_to_fraction_exact	-0.007	-8070450532247929/1152921504606846976	-
+float_to_fraction_exact	4.6566128730773926e-09	5/1073741824	-
+float_to_fraction_exact	1.1	2476979795053773/2251799813685248	-
+float_to_fraction_exact	1000000000000000.5	2000000000000001/2	-
+best_fraction	3.2999999999999996e-07;3	0/1	-
+best_fraction	123456.789;50	2345679/19	-
+best_fraction	-0.007;99	-1/99	-
+best_fraction	4.6566128730773926e-09;1000	0/1	-
+best_fraction	1.1;8	9/8	-
+best_fraction	1000000000000000.5;100000	2000000000000001/2	-
+best_fraction	0.3333333333333333;12	1/3	-
+nearest_fraction_of	0.1875;16	0,3,16	-
+nearest_fraction_error	0.1875;16	0.0	-
+nearest_fraction_of	2.71;64	2,45,64	-
+nearest_fraction_error	2.71;64	0.0068749999999999645	-
+nearest_fraction_of	-5.43;8	-5,-3,8	-
+nearest_fraction_error	-5.43;8	-0.054999999999999716	-
+nearest_fraction_of	11.999;32	12,0,1	-
+nearest_fraction_error	11.999;32	-0.00099999999999944578	-
+nearest_fraction_of	143.5;4	143,1,2	-
+nearest_fraction_error	143.5;4	0.0	-
+nearest_fraction_of	0.9999;16	1,0,1	-
+nearest_fraction_error	0.9999;16	-9.9999999999988987e-5	-
+write_feet_inches	5.43;16	5 7/16"	-
+write_feet_inches	23.97;8	2' 0"	-
+write_feet_inches	11.97;16	1' 0"	-
+write_feet_inches	-0.3;32	-0 5/16"	-
+write_feet_inches	1000.25;4	83' 4 1/4"	-
+write_feet_inches	12.0;8	1' 0"	-
+write_mixed	1001;7	143	-
+write_fraction	1001;7	143/1	-
+parse_fraction	143/1	143/1	-
+write_mixed	-999;12	-83 1/4	-
+write_fraction	-999;12	-333/4	-
+parse_fraction	-333/4	-333/4	-
+write_mixed	50;5	10	-
+write_fraction	50;5	10/1	-
+parse_fraction	10/1	10/1	-
+write_mixed	13;4	3 1/4	-
+write_fraction	13;4	13/4	-
+parse_fraction	13/4	13/4	-
+write_mixed	-1;3	-1/3	-
+write_fraction	-1;3	-1/3	-
+parse_fraction	-1/3	-1/3	-
+write_mixed	123456789;1000	123456 789/1000	-
+write_fraction	123456789;1000	123456789/1000	-
+parse_fraction	123456789/1000	123456789/1000	-
+fraction_to_decimal_text	22;7;9;half-even	3.142857143|inexact	-
+fraction_to_decimal_text	22;7;9;half-up	3.142857143|inexact	-
+fraction_to_decimal_text	22;7;9;toward-zero	3.142857142|inexact	-
+fraction_to_decimal_text	-5;16;3;half-even	-0.312|inexact	-
+fraction_to_decimal_text	-5;16;3;half-up	-0.313|inexact	-
+fraction_to_decimal_text	-5;16;3;toward-zero	-0.312|inexact	-
+fraction_to_decimal_text	1;7;6;half-even	0.142857|inexact	-
+fraction_to_decimal_text	1;7;6;half-up	0.142857|inexact	-
+fraction_to_decimal_text	1;7;6;toward-zero	0.142857|inexact	-
+fraction_to_decimal_text	999;1000;2;half-even	1.00|inexact	-
+fraction_to_decimal_text	999;1000;2;half-up	1.00|inexact	-
+fraction_to_decimal_text	999;1000;2;toward-zero	0.99|inexact	-
+fraction_to_decimal_text	5;6;0;half-even	1|inexact	-
+fraction_to_decimal_text	5;6;0;half-up	1|inexact	-
+fraction_to_decimal_text	5;6;0;toward-zero	0|inexact	-
+fraction_to_decimal_text	1;3;100;half-even	0.3333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333|inexact	-
+fraction_to_decimal_text	1;3;100;half-up	0.3333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333|inexact	-
+fraction_to_decimal_text	1;3;100;toward-zero	0.3333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333|inexact	-
+is_terminating_decimal	4	true	-
+decimal_digits_needed	4	2	-
+is_terminating_decimal	9	false	-
+is_terminating_decimal	20	true	-
+decimal_digits_needed	20	2	-
+is_terminating_decimal	625	true	-
+decimal_digits_needed	625	4	-
+is_terminating_decimal	1024	true	-
+decimal_digits_needed	1024	10	-
+is_terminating_decimal	343	false	-
