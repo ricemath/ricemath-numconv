@@ -5,3 +5,4 @@ Sat Dec 26 09:42:06 PM UTC 2026 gate failed at fmt on tests/sverif.rs; ran cargo
 Sat Dec 26 09:42:53 PM UTC 2026 fixed clippy+ruff in sverif files; gate rerun in bg; next: ignored cgo test, report, followups
 Sat Dec 26 09:43:49 PM UTC 2026 added ignored cgo test (F1, fails as expected); adding D4 property tests then report
 Sat Dec 26 09:45:41 PM UTC 2026 report+followups written (placeholders for coverage/ignored/gate remain); gate failed only because TMPDIR inside workspace breaks the package step; rerun with default TMPDIR
+- 2026-12-26T21:46:58Z launcher: no commit for 60 s; 485 s elapsed. Files changed so far: docs/sverif/followups.md, docs/sverif/report.md, docs/worker-notes/demand-f00a848511ff4db4a730fea9b12cd4ae.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
