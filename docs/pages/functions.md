@@ -1,5 +1,7 @@
 # ricemath-numconv
 
+**Languages:** [Rust](https://github.com/ricemath/ricemath-numconv/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-numconv/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-numconv/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-numconv/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-numconv/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-numconv/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-numconv/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-numconv/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-numconv/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-numconv/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-numconv/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-numconv/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-numconv/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-numconv/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-numconv/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-numconv/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-numconv/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-numconv/blob/main/docs/pages/under-construction.md#vb)
+
 ## In plain words
 
 This library turns whole numbers into text and text back into whole numbers. It writes Roman numerals, English number names, and digits in many bases.
@@ -304,8 +306,6 @@ Whole numbers as digits in a base from 2 to 36. The digits are `0` to `9` and th
 
 **How it fits:** It is the inverse of [write_balanced_ternary](#write_balanced_ternary). It differs from [parse_radix](#parse_radix) because `-` here is a digit and not a sign.
 
-<!-- user-page -->
-
 **Sources:** method in `docs/methods/radix.md#parse_balanced_ternary`; status: complete. Works: Balanced ternary (not read).
 
 ## Fractions and mixed numbers
@@ -550,3 +550,10 @@ fmt.Printf("%s/%s\n", f.Num, f.Den) // 22/7
 ## Coverage by language
 
 Each language folder has each function of the C header. The gate checks this with `tools/check_language_functions.py`. A function that a folder lacks must be in `docs/language-coverage.md` with a reason. Today the table has no entry.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-numconv/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-numconv/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
