@@ -124,15 +124,21 @@ jobs:
               # Split optional flags into arguments without evaluating shell code or globs.
               set -f
               set -- $EXTRA_ARGS
+              set +f
               cargo test --release --locked -j 2 --workspace --exclude "$CRATE_NAME" --exclude "$WASM_PACKAGE" --lib --test contract --test errors --test fractions "$@"
               cargo package --no-verify --allow-dirty --locked
               package_root="${CARGO_TARGET_DIR:-target}/package"
+              # Globs are needed to find the .crate file and the unpacked folder, so turn them back on.
+              set +f
               set -- "$package_root"/"$CRATE_NAME"-*.crate
-              if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then echo "expected exactly one .crate file"; exit 1; fi
+              if [ "$#" -ne 1 ]; then echo "expected exactly one .crate file in $package_root, found $#"; exit 1; fi
+              if [ ! -f "$1" ]; then echo "expected one .crate file in $package_root, found no match for $1"; exit 1; fi
               mkdir -p /tmp/unpacked
               tar -xzf "$1" -C /tmp/unpacked
               (cd /tmp/unpacked/"$CRATE_NAME"-* && CARGO_TARGET_DIR=/work/target/package-test cargo test --release)
+              set -f
               set -- $EXTRA_ARGS
+              set +f
               cargo build --release --locked -j 2 -p "$C_LIBRARY_PACKAGE"
               library="target/release/lib$(printf "%s" "$C_LIBRARY_PACKAGE" | tr - _).a"
               cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c "$library" -ldl -lpthread -lm -o target/capi-smoke
@@ -159,6 +165,18 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y qemu-user-static
       - run: cargo fetch --locked
+      - name: Register emulators with binfmt
+        run: docker run --privileged --rm tonistiigi/binfmt --install all
+      - name: Check emulator version for s390x and powerpc64le
+        if: matrix.target == 's390x-unknown-linux-gnu' || matrix.target == 'powerpc64le-unknown-linux-gnu'
+        shell: bash
+        run: |
+          printed="$(docker run --rm --privileged tonistiigi/binfmt --version 2>&1 || true)"
+          version="$(printf '%s\n' "$printed" | grep -Eo '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -n 1 || true)"
+          if [ -z "$version" ]; then echo "no emulator version found in: $printed"; exit 1; fi
+          major="${version%%.*}"
+          if [ "$major" -lt 8 ]; then echo "emulator version $version is older than 8"; exit 1; fi
+          echo "emulator version $version"
       - name: Test root package under cross and QEMU
         shell: bash
         env:
