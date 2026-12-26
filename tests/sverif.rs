@@ -584,3 +584,85 @@ fn go_cgo_has_every_fraction_function() {
     }
     assert!(missing.is_empty(), "go/cgo lacks: {missing:?}");
 }
+
+fn gcd(a: u128, b: u128) -> u128 {
+    if b == 0 { a } else { gcd(b, a % b) }
+}
+
+#[test]
+fn digits_length_order_and_uniqueness() {
+    let mut out = [0u8; 400];
+    for base in [2u32, 3, 10, 16, 36] {
+        let mut seen = std::collections::HashSet::new();
+        let mut last = String::from("0");
+        for v in 1i128..3000 {
+            let mut digits = 0;
+            let mut left = v;
+            while left > 0 {
+                left /= i128::from(base);
+                digits += 1;
+            }
+            let text = write_radix(v, base, &mut out).unwrap().to_owned();
+            assert_eq!(text.len(), digits, "{v} base {base}");
+            assert!(!text.starts_with('0'));
+            assert!((last.len(), &last) < (text.len(), &text), "{v} base {base}");
+            assert!(seen.insert(text.clone()));
+            assert_eq!(write_radix(v, base, &mut out), Ok(text.as_str()));
+            last = text;
+        }
+        let mut seen = std::collections::HashSet::new();
+        for v in -5000i128..=5000 {
+            assert!(seen.insert(write_negative_radix(v, base, &mut out).unwrap().to_owned()));
+        }
+    }
+    let mut seen = std::collections::HashSet::new();
+    for v in -5000i128..=5000 {
+        assert!(seen.insert(write_balanced_ternary(v, &mut out).unwrap().to_owned()));
+    }
+    let mut seen = std::collections::HashSet::new();
+    for n in 1u16..=3999 {
+        let mut s = String::new();
+        write_roman(n, &mut s).unwrap();
+        assert!(seen.insert(s));
+    }
+}
+
+#[test]
+fn fraction_properties() {
+    let mut out = [0u8; 400];
+    for i in 0..1000i128 {
+        let (n, d) = (i * 7919 - 3_000_000, (i as u128 % 997) + 1);
+        let g = gcd(n.unsigned_abs(), d);
+        let want = (n / g as i128, d / g);
+        let text = write_fraction(n, d, &mut out).unwrap().to_owned();
+        assert_eq!(parse_fraction(&text), Ok(want), "{n}/{d}");
+    }
+    for x in [
+        core::f64::consts::PI,
+        core::f64::consts::E,
+        0.1,
+        1234.5678,
+        0.3333,
+    ] {
+        let (xn, xd) = float_to_fraction_exact(x).unwrap();
+        let xn = xn.unsigned_abs();
+        let mut last: Option<(u128, u128)> = None;
+        for limit in 1u64..=300 {
+            let (p, q) = best_fraction(x, limit).unwrap();
+            assert!(q <= u128::from(limit));
+            assert_eq!(best_fraction(x, limit), best_fraction(x, limit));
+            let num = (xn * q).abs_diff(p.unsigned_abs() * xd);
+            let err = (num, xd * q);
+            if let Some(prev) = last {
+                assert!(err.0 * prev.1 <= prev.0 * err.1, "{x} {limit}");
+            }
+            last = Some(err);
+        }
+        let big = u64::try_from(xd).unwrap();
+        assert_eq!(best_fraction(x, big), float_to_fraction_exact(x), "{x}");
+    }
+    let _ = is_terminating_decimal(0);
+    for text in ["zero one", "one thousand zero"] {
+        assert!(parse_cardinal(text).is_err(), "{text}");
+    }
+}

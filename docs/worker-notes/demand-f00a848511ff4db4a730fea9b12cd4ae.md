@@ -3,3 +3,4 @@ Sat Dec 26 09:39:16 PM UTC 2026 read inputs; writing fresh_points.py (stdlib fra
 Sat Dec 26 09:41:11 PM UTC 2026 committed generator+tsv (roman has no fresh point: all 3999 in fixtures). Writing tests/sverif.rs
 Sat Dec 26 09:42:06 PM UTC 2026 gate failed at fmt on tests/sverif.rs; ran cargo fmt; rerun gate
 Sat Dec 26 09:42:53 PM UTC 2026 fixed clippy+ruff in sverif files; gate rerun in bg; next: ignored cgo test, report, followups
+Sat Dec 26 09:43:49 PM UTC 2026 added ignored cgo test (F1, fails as expected); adding D4 property tests then report
