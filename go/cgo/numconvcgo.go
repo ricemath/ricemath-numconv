@@ -341,11 +341,16 @@ func BestFractionText(text string, maxDenominator uint64) (Fraction, error) {
 // Nonfinite input or a zero denominator gives ErrInvalidInput;
 // a result outside 128 bits gives ErrOverflow.
 func NearestFractionOf(x float64, denominator uint64) (Mixed, error) {
+	return mixedWith(func(whole, num *C.RmI128, den *C.RmU128, d *C.RmDetail) C.int32_t {
+		return C.rm_numconv_nearest_fraction_of(C.double(x), C.uint64_t(denominator), whole, num, den, d)
+	})
+}
+
+func mixedWith(call func(*C.RmI128, *C.RmI128, *C.RmU128, *C.RmDetail) C.int32_t) (Mixed, error) {
 	var whole, num C.RmI128
 	var den C.RmU128
 	var d C.RmDetail
-	err := statusError(C.rm_numconv_nearest_fraction_of(C.double(x), C.uint64_t(denominator), &whole, &num, &den, &d), &d)
-	if err != nil {
+	if err := statusError(call(&whole, &num, &den, &d), &d); err != nil {
 		return Mixed{}, err
 	}
 	return Mixed{Whole: fromSigned(whole), Num: fromSigned(num), Den: fromUnsigned(den)}, nil
@@ -355,10 +360,17 @@ func NearestFractionOf(x float64, denominator uint64) (Mixed, error) {
 // For example, 0.5 with denominator 2 gives zero. Errors are the same as
 // NearestFractionOf: ErrInvalidInput or ErrOverflow.
 func NearestFractionError(x float64, denominator uint64) (float64, error) {
-	var out C.double
-	var d C.RmDetail
-	err := statusError(C.rm_numconv_nearest_fraction_error(C.double(x), C.uint64_t(denominator), &out, &d), &d)
+	out, err := scalarWith(func(out *C.double, d *C.RmDetail) C.int32_t {
+		return C.rm_numconv_nearest_fraction_error(C.double(x), C.uint64_t(denominator), out, d)
+	})
 	return float64(out), err
+}
+
+func scalarWith[T any](call func(*T, *C.RmDetail) C.int32_t) (T, error) {
+	var out T
+	var d C.RmDetail
+	err := statusError(call(&out, &d), &d)
+	return out, err
 }
 
 // fractionWriter has space for 128-bit whole parts and 100 decimal places.
@@ -406,9 +418,10 @@ func IsTerminatingDecimal(den *big.Int) bool {
 	if err != nil {
 		return false
 	}
-	var out C.uint8_t
-	var detail C.RmDetail
-	return C.rm_numconv_is_terminating_decimal(d, &out, &detail) == C.RM_NUMCONV_OK && out != 0
+	out, err := scalarWith(func(out *C.uint8_t, detail *C.RmDetail) C.int32_t {
+		return C.rm_numconv_is_terminating_decimal(d, out, detail)
+	})
+	return err == nil && out != 0
 }
 
 // DecimalDigitsNeeded gives the decimal places needed to write 1/den exactly.
@@ -419,9 +432,9 @@ func DecimalDigitsNeeded(den *big.Int) (uint, error) {
 	if err != nil {
 		return 0, err
 	}
-	var out C.uint32_t
-	var detail C.RmDetail
-	err = statusError(C.rm_numconv_decimal_digits_needed(d, &out, &detail), &detail)
+	out, err := scalarWith(func(out *C.uint32_t, detail *C.RmDetail) C.int32_t {
+		return C.rm_numconv_decimal_digits_needed(d, out, detail)
+	})
 	return uint(out), err
 }
 
