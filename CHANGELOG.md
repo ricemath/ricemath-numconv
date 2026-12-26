@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add the language line, the footer and the user-page mark to each user page, a page for languages under construction, and a new README. `tools/check_pages.py` checks the form of each user page; the Go page is now `go/README.md`.
+
 - Fix the platform test workflow: the Alpine job turns globbing on before it finds the `.crate` file (the flag split had turned it off), and the emulated job registers binfmt emulators and checks that their version is 8 or later before the tests. `tests/platform_tests_workflow.rs` checks both. The other jobs and the crate are unchanged.
 
 - Fix the Python type errors found by `mypy --strict`; the gate now fails, and names mypy, when mypy is missing.

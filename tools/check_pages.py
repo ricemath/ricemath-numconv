@@ -1,10 +1,13 @@
 """Check language pages against docs/pages/functions.md (standard library only).
 
+It also checks the form of each user page (a page with the user-page mark).
+
 Every function in docs/pages/functions.md must have a `###` section with the
 same `**In plain words:**` text, or appear on a `Not in this language:` line.
 Run:
   python3 -I tools/check_pages.py
   python3 -I tools/check_pages.py --self-test
+  python3 -I tools/check_pages.py --page FILE   (form faults of one page)
 """
 
 from __future__ import annotations
@@ -20,7 +23,7 @@ PAGES = (
     "wasm/js/README.md",
     "docs/c-api.md",
     "cobol/README.md",
-    "docs/go.md",
+    "go/README.md",
     "docs/ada.md",
     "docs/perl.md",
 )
@@ -28,6 +31,55 @@ PAGES = (
 _PLAIN_RE = re.compile(r"^\*\*In plain words:\*\*\s*(.+)$")
 _NOT_IN_LANG_RE = re.compile(r"^(?:\*\*)?Not in this language:(?:\*\*)?\s*(.+)$", re.IGNORECASE)
 _FN_HEADING_RE = re.compile(r"^###\s+`?([A-Za-z][A-Za-z0-9_]*)`?\s*$")
+
+MARK = "<!-- user-page -->"
+NEEDED = ("README.md", "docs/pages/functions.md", "docs/pages/under-construction.md")
+FOLDERS = {
+    "capi": ("docs/c-api.md",),
+    "wasm": ("wasm/js/README.md",),
+    "python": ("python/README.md",),
+    "go": ("go/README.md",),
+    "ada": ("ada/README.md", "docs/ada.md"),
+    "r": ("r/README.md",),
+    "java": ("java/README.md",),
+    "csharp": ("csharp/README.md",),
+    "fortran": ("fortran/README.md",),
+    "cobol": ("cobol/README.md",),
+    "perl": ("perl/README.md", "docs/perl.md"),
+    "matlab": ("matlab/README.md", "docs/matlab.md"),
+    "excel": ("excel/README.md", "docs/excel.md"),
+    "excel-xll": ("excel-xll/README.md", "docs/excel-xll.md"),
+}
+PARTS = ("**Languages:**", "justanyone.com", "LICENSE-MIT", "LICENSE-APACHE")
+BANNED = re.compile(r"factory-progress|\bdev-0\d\d\b|PLAN\.md|/home/")
+
+
+def faults(label: str, text: str) -> list[str]:
+    """Return the form faults of one user page."""
+    out = [f"{label}: missing: {part}" for part in (MARK, *PARTS) if part not in text]
+    out += [f"{label}: not for a user page: {m}" for m in sorted(set(BANNED.findall(text)))]
+    if not label.startswith("docs/pages/") and "\n## Release notes" not in text:
+        out.append(f"{label}: missing: ## Release notes")
+    return out
+
+
+def form_faults() -> tuple[list[str], int]:
+    """Check the needed pages and the page of each language folder."""
+    pages = list(NEEDED)
+    out: list[str] = []
+    for folder, names in FOLDERS.items():
+        if (ROOT / folder).is_dir():
+            here = [name for name in names if (ROOT / name).is_file()]
+            pages += here[:1]
+            if not here:
+                out.append(f"{names[0]}: missing: the page of {folder}/")
+    for name in pages:
+        path = ROOT / name
+        if path.is_file():
+            out += faults(name, path.read_text(encoding="utf-8"))
+        else:
+            out.append(f"{name}: missing")
+    return out, len(pages)
 
 
 def normalize(name: str) -> str:
@@ -227,17 +279,25 @@ def main(argv: list[str]) -> int:
     """Run either the self-test or the check across all language pages."""
     if "--self-test" in argv:
         return self_test()
+    if "--page" in argv:
+        label = argv[argv.index("--page") + 1]
+        found = faults(label, Path(label).read_text(encoding="utf-8"))
+        print("\n".join(found))
+        return 1 if found else 0
     reference = parse_reference(FUNCTIONS_DOC.read_text(encoding="utf-8"))
-    faults: list[str] = []
+    problems: list[str] = []
     for rel in PAGES:
         path = ROOT / rel
         if not path.is_file():
-            faults.append(f"{rel}: file does not exist")
+            problems.append(f"{rel}: file does not exist")
             continue
-        faults.extend(check_page_text(rel, path.read_text(encoding="utf-8"), reference))
-    if faults:
-        print("\n".join(faults))
+        problems.extend(check_page_text(rel, path.read_text(encoding="utf-8"), reference))
+    form, count = form_faults()
+    problems.extend(form)
+    if problems:
+        print("\n".join(problems))
         return 1
+    print(f"user pages: ok, {count} pages")
     print(f"check_pages: ok, {len(PAGES)} pages x {len(reference)} functions")
     return 0
 
