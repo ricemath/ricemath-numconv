@@ -136,6 +136,41 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "crate package: unpack it and run its tests as a user gets them (no python3, node or git)"
+pkg_root="$PWD"
+pkg_tmp=$(mktemp -d "${TMPDIR:-/tmp}/numconv-package.XXXXXX")
+trap 'python3 -I -c "import shutil,sys; shutil.rmtree(sys.argv[1], ignore_errors=True)" "$pkg_tmp"' EXIT
+cargo package --no-verify --allow-dirty --offline
+pkg_crates=("$pkg_root"/target/package/ricemath-numconv-*.crate)
+if [ "${#pkg_crates[@]}" -ne 1 ] || [ ! -f "${pkg_crates[0]}" ]; then echo "expected exactly one .crate file"; exit 1; fi
+mkdir "$pkg_tmp/unpacked" "$pkg_tmp/bin"
+tar -xzf "${pkg_crates[0]}" -C "$pkg_tmp/unpacked"
+for tool in cargo rustc cc gcc ld as ar; do
+  tool_path=$(command -v "$tool" || true)
+  if [ -n "$tool_path" ]; then ln -s "$tool_path" "$pkg_tmp/bin/$tool"; fi
+done
+for tool in python3 node git; do
+  printf '#!/bin/sh\necho "%s is not available in the package test" >&2\nexit 127\n' "$tool" > "$pkg_tmp/bin/$tool"
+  chmod +x "$pkg_tmp/bin/$tool"
+done
+pkg_cargo_home="${CARGO_HOME:-$HOME/.cargo}"
+pkg_log="$pkg_tmp/test.log"
+if ! (cd "$pkg_tmp"/unpacked/ricemath-numconv-* && env PATH="$pkg_tmp/bin" HOME="$HOME" CARGO_HOME="$pkg_cargo_home" RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" CARGO_TARGET_DIR="$pkg_root/target/package-test" cargo test --offline > "$pkg_log" 2>&1); then
+  cat "$pkg_log"
+  echo "package tests failed"
+  exit 1
+fi
+pkg_sum=0
+while IFS= read -r pkg_line; do
+  pkg_n="${pkg_line#*test result: ok. }"
+  pkg_n="${pkg_n%% passed*}"
+  pkg_sum=$((pkg_sum + pkg_n))
+done < <(grep -E '^test result: ok\. [0-9]+ passed' "$pkg_log" || true)
+echo "package tests passed: $pkg_sum"
+if [ "$pkg_sum" -eq 0 ]; then cat "$pkg_log"; echo "package test ran 0 tests"; exit 1; fi
+python3 -I -c "import shutil,sys; shutil.rmtree(sys.argv[1], ignore_errors=True)" "$pkg_tmp"
+trap - EXIT
+
 step "validation report is made again and matches docs/validation-report.json"
 cargo run --offline --locked $J --quiet --example validation_report target/validation-report.json
 cmp docs/validation-report.json target/validation-report.json

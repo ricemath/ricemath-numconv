@@ -1,0 +1,13 @@
+# Settings for `cross`. QEMU 5.1.0 in the cross images calculates wrongly on these two targets,
+# so they run with the newer QEMU that the workflow installs on the runner.
+[target.i686-unknown-linux-gnu]
+
+[target.armv7-unknown-linux-gnueabihf]
+
+[target.s390x-unknown-linux-gnu]
+runner = "native"
+
+[target.riscv64gc-unknown-linux-gnu]
+
+[target.powerpc64le-unknown-linux-gnu]
+runner = "native"
