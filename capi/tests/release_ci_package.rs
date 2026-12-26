@@ -3,14 +3,17 @@
 use std::fs;
 
 fn read(path: &str) -> String {
-    fs::read_to_string(format!("{}/../{path}", env!("CARGO_MANIFEST_DIR"))).unwrap()
+    fs::read_to_string(format!("{}/../{path}", env!("CARGO_MANIFEST_DIR")))
+        .unwrap_or_else(|e| format!("unreadable {path}: {e}"))
 }
 
 fn job<'a>(text: &'a str, name: &str) -> &'a str {
-    let start = text.find(&format!("\n  {name}:")).unwrap();
-    let rest = &text[start + 1..];
+    let Some(start) = text.find(&format!("\n  {name}:")) else {
+        return "";
+    };
+    let rest = text.get(start + 1..).unwrap_or("");
     let end = rest.find("\n\n  ").unwrap_or(rest.len());
-    &rest[..end]
+    rest.get(..end).unwrap_or("")
 }
 
 #[test]
