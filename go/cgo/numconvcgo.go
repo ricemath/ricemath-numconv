@@ -246,8 +246,8 @@ type Rounding = numconv.Rounding
 
 // Decimal rounding rules match package numconv.
 const (
-	HalfEven = numconv.HalfEven
-	HalfUp = numconv.HalfUp
+	HalfEven   = numconv.HalfEven
+	HalfUp     = numconv.HalfUp
 	TowardZero = numconv.TowardZero
 )
 
