@@ -133,7 +133,7 @@ Fresh oracle points: `python3 -I tools/sverif/fresh_points.py` makes `tests/sver
 ## Tools that were missing
 
 - `cargo public-api`: not installed. SKIPPED. The `pub use` lines of src/lib.rs were compared with the spec files instead (D1.1, D1.2, D1.5, D1.6).
-- `cargo llvm-cov`: COVERAGE_PLACEHOLDER
+- `cargo llvm-cov`: ran: `cargo llvm-cov --offline --summary-only` -> lines 97.29 % (25 of 922 missed), regions 93.02 %. Coverage is not correctness evidence; it only shows that no module is untested.
 - Network: not used. mpmath came from the local Python (version in the first line of fresh_points.tsv).
 
 ## Ignored tests
@@ -141,11 +141,15 @@ Fresh oracle points: `python3 -I tools/sverif/fresh_points.py` makes `tests/sver
 `cargo test --offline --test sverif -- --ignored`:
 
 ```
-IGNORED_PLACEHOLDER
+---- go_cgo_has_every_fraction_function stdout ----
+thread 'go_cgo_has_every_fraction_function' panicked at tests/sverif.rs:
+go/cgo lacks: ["DecimalTextToFraction", "FloatToFractionExact", "BestFractionExact", "BestFraction", "BestFractionText", "NearestFractionOf", "NearestFractionError", "WriteMixed", "WriteFraction", "ParseFraction", "IsTerminatingDecimal", "DecimalDigitsNeeded", "FractionToDecimalText", "WriteFeetInches"]
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 18 filtered out
 ```
 
 ## Gate
 
-GATE_PLACEHOLDER
+`XDG_CACHE_HOME=<run-local folder> bash tools/gate.sh` -> exit 0, last line `GATE GREEN`. With `TMPDIR` set inside the repository the gate step `package tests` fails (cargo reads the unpacked package as part of the workspace); the run used the default temporary folder. The wine step of the XLL harness prints a socket path warning for long work folders; its checks pass (247 checks, 0 failures).
 
 SVERIF: C 2026-12-26 5447632cc15ceb17acfbe94814e4fc6ff3d06e40
