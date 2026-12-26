@@ -12,6 +12,7 @@ Columns: function, args (semicolon between arguments), oracle value, upstream va
 import argparse
 import importlib.util
 import math
+import random
 import struct
 import sys
 from datetime import UTC, datetime
@@ -19,7 +20,6 @@ from decimal import Context, Decimal
 from fractions import Fraction
 from pathlib import Path
 from types import ModuleType
-from typing import Any
 
 import mpmath
 
@@ -110,7 +110,7 @@ def balanced(value: int) -> str:
     return out
 
 
-def make_words(rng: Any) -> None:
+def make_words(rng: random.Random) -> None:
     """Draw the points of roman, cardinal and ordinal."""
     for n in (3998, 3997, 1994, 3888, 444, rng.randint(1, 3999)):
         add("roman", [n], roman_text(n))
@@ -124,7 +124,7 @@ def make_words(rng: Any) -> None:
         add("ordinal_number", [n], f"{n}{suffix}")
 
 
-def make_radix(rng: Any) -> None:
+def make_radix(rng: random.Random) -> None:
     """Draw the points of the digit functions."""
     for base in (2, 5, 7, 11, 13, 17, 23, 29, 31, 35, 36):
         v = rng.randint(-(2**100), 2**100)
