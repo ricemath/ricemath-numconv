@@ -34,6 +34,7 @@ signatures: |
 summary: "Exact fractions: decimal text and doubles to fractions, the best fraction with a limited denominator, mixed numbers, decimal text of a fraction and tape-measure feet and inches."
 fixture: "tests/fixtures/fraction.tsv"
 formula: "A double is m * 2^e, so its value is an exact fraction. best_fraction expands n/d by the Euclid algorithm into convergents p_k = a_k p_{k-1} + p_{k-2} (the same for q) while q_k <= N, then compares the last convergent with the semiconvergent (p_{k-1} + t p_k)/(q_{k-1} + t q_k), t = floor((N - q_{k-1})/q_k), exactly in integers. Decimal text is digits * 10^exponent. Rounding is done on the integer remainder."
+tolerance: "Exact equality for integer and text results. nearest_fraction_error: 1 ulp of the reference value."
 range_note: "Numerators fit i128 and denominators u128. max_denominator and denominator are u64. digits at most 100. Every result that does not fit is Overflow."
 citations:
   - source: "Continued fractions and best rational approximations (theory of convergents and semiconvergents), derived for this crate"

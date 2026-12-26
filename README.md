@@ -11,7 +11,13 @@ This library turns whole numbers into text and text back into whole numbers. It 
 - Spell a position ("twenty-first") or write it short ("21st"): `write_ordinal`, `write_ordinal_number`.
 - Convert a number to binary, octal, hexadecimal or any base from 2 to 36, and back: `write_radix`, `parse_radix`.
 - Use base -2 and balanced ternary: `write_negative_radix`, `parse_negative_radix`, `write_balanced_ternary`, `parse_balanced_ternary`.
-- Turn decimals into exact fractions and back: `best_fraction`, `write_mixed`, `write_feet_inches`.
+- Read decimal text or a double as an exact fraction: `decimal_text_to_fraction`, `float_to_fraction_exact`.
+- Find the nearest fraction with a limited denominator: `best_fraction`, `best_fraction_exact`, `best_fraction_text`.
+- Round to a fraction of a unit and find the error: `nearest_fraction_of`, `nearest_fraction_error`.
+- Write and read fractions or mixed numbers: `write_fraction`, `parse_fraction`, `write_mixed`.
+- Check decimal termination and count decimal places: `is_terminating_decimal`, `decimal_digits_needed`.
+- Write a fraction as decimal text: `fraction_to_decimal_text`.
+- Write a length in feet and inches: `write_feet_inches`.
 
 ## Install
 

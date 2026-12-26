@@ -1,13 +1,13 @@
 # PLAN: ricemath-numconv
 
-Status: seeded. The seed holds the error type, `roman::{write_roman, parse_roman}`, the fixtures of every planned function and
-the gate. The other functions come row by row. The crate is public with version 0.1.0.
+Status: implemented for version 0.1.0. All 26 public functions are implemented.
+The crate has an error type, fixtures and a gate.
 
 Numbers as text and back: Roman numerals, English words for cardinal and ordinal numbers, and digits in any base from 2 to 36, in a negative base and in balanced ternary. no_std, no allocation.
 
 ## Functions
 
-- `roman`: write_roman, parse_roman (seed)
+- `roman`: write_roman, parse_roman
 - `words`: write_cardinal(value: i128, out), write_ordinal(value: u128, out), write_ordinal_number(value: u128, out) ("21st")
 - `parse`: parse_cardinal(text) -> i128 (the exact form that write_cardinal gives; "and" is not accepted)
 - `fraction`: decimal and double to exact fraction, best_fraction, mixed numbers, decimal text of a fraction, feet and inches (see docs/expansion/fractions-and-mixed-numbers-rs.md)
