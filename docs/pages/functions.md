@@ -306,8 +306,6 @@ Whole numbers as digits in a base from 2 to 36. The digits are `0` to `9` and th
 
 **How it fits:** It is the inverse of [write_balanced_ternary](#write_balanced_ternary). It differs from [parse_radix](#parse_radix) because `-` here is a digit and not a sign.
 
-
-
 **Sources:** method in `docs/methods/radix.md#parse_balanced_ternary`; status: complete. Works: Balanced ternary (not read).
 
 ## Fractions and mixed numbers

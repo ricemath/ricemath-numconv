@@ -53,8 +53,6 @@ The language line above links to each language page. A static and shared C libra
 
 English only. No currency. Repeating decimals are not read.
 
-Sources and methods: 15 of 26 public functions have a complete source or method. See [the bibliography](docs/pages/bibliography.md) and [the gaps](docs/missing-citations.txt).
-
 ## Release notes
 
 There is no release yet. These changes are in the next one:
@@ -62,6 +60,8 @@ There is no release yet. These changes are in the next one:
 - Fractions: decimals to exact fractions and back, the best fraction with a limited denominator, mixed numbers, and tape-measure feet and inches.
 - The fraction functions are in the C library, Python, Go, Ada, JavaScript, Excel, MATLAB and Octave, Perl, R, Fortran, COBOL, C#, Java and the Excel XLL.
 - The full list of changes is in the [change log](https://github.com/ricemath/ricemath-numconv/blob/main/CHANGELOG.md).
+
+Sources and methods: 15 of 26 public functions have a complete source or method; see [the bibliography](docs/pages/bibliography.md) and [the gaps](docs/missing-citations.txt).
 
 ## Licence
 
