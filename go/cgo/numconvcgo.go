@@ -234,3 +234,228 @@ func ParseBalancedTernary(text string) (*big.Int, error) {
 		return C.rm_numconv_parse_balanced_ternary(in, n, out, d)
 	})
 }
+
+// Fraction is a reduced fraction with signed and unsigned 128-bit parts.
+type Fraction = numconv.Fraction
+
+// Mixed holds a whole part and a signed, reduced fractional remainder.
+type Mixed = numconv.Mixed
+
+// Rounding selects the rule for the last decimal digit.
+type Rounding = numconv.Rounding
+
+// Decimal rounding rules match package numconv.
+const (
+	HalfEven = numconv.HalfEven
+	HalfUp = numconv.HalfUp
+	TowardZero = numconv.TowardZero
+)
+
+func fromUnsigned(v C.RmU128) *big.Int {
+	r := new(big.Int).SetUint64(uint64(v.high))
+	r.Lsh(r, 64)
+	return r.Add(r, new(big.Int).SetUint64(uint64(v.low)))
+}
+
+func fractionWith(call func(*C.RmI128, *C.RmU128, *C.RmDetail) C.int32_t) (Fraction, error) {
+	var num C.RmI128
+	var den C.RmU128
+	var d C.RmDetail
+	if err := statusError(call(&num, &den, &d), &d); err != nil {
+		return Fraction{}, err
+	}
+	return Fraction{Num: fromSigned(num), Den: fromUnsigned(den)}, nil
+}
+
+// fractionInputs checks the Go integer range before crossing the C boundary.
+func fractionInputs(num, den *big.Int) (C.RmI128, C.RmU128, error) {
+	n, err := signed(num)
+	if err != nil {
+		return C.RmI128{}, C.RmU128{}, &numconv.InvalidInputError{Name: "num", Reason: "must fit in a signed 128-bit integer"}
+	}
+	d, err := fractionDen(den)
+	return n, d, err
+}
+
+func fractionDen(den *big.Int) (C.RmU128, error) {
+	d, err := unsigned(den)
+	if err != nil {
+		return C.RmU128{}, &numconv.InvalidInputError{Name: "den", Reason: "must fit in an unsigned 128-bit integer"}
+	}
+	return d, nil
+}
+
+// DecimalTextToFraction reads an exact decimal, such as "-0.75" = -3/4.
+// Invalid text gives ErrInvalidInput; a value outside 128 bits gives ErrOverflow.
+func DecimalTextToFraction(text string) (Fraction, error) {
+	return fractionWith(func(n *C.RmI128, d *C.RmU128, detail *C.RmDetail) C.int32_t {
+		return C.rm_numconv_decimal_text_to_fraction(textOf(text), C.size_t(len(text)), n, d, detail)
+	})
+}
+
+// FloatToFractionExact gives the exact fraction of a double, such as 0.5 = 1/2.
+// Nonfinite input gives ErrInvalidInput; a value outside 128 bits gives ErrOverflow.
+func FloatToFractionExact(x float64) (Fraction, error) {
+	return fractionWith(func(n *C.RmI128, d *C.RmU128, detail *C.RmDetail) C.int32_t {
+		return C.rm_numconv_float_to_fraction_exact(C.double(x), n, d, detail)
+	})
+}
+
+// BestFractionExact finds the nearest fraction with a bounded denominator.
+// For example, 3/8 with limit 4 gives 1/3. Ties use the smaller denominator.
+// Invalid integers or a zero denominator or limit give ErrInvalidInput.
+// A result outside 128 bits gives ErrOverflow.
+func BestFractionExact(num, den *big.Int, maxDenominator uint64) (Fraction, error) {
+	if maxDenominator == 0 {
+		return Fraction{}, &numconv.InvalidInputError{Name: "max_denominator", Reason: "must be at least 1"}
+	}
+	n, d, err := fractionInputs(num, den)
+	if err != nil {
+		return Fraction{}, err
+	}
+	return fractionWith(func(outN *C.RmI128, outD *C.RmU128, detail *C.RmDetail) C.int32_t {
+		return C.rm_numconv_best_fraction_exact(n, d, C.uint64_t(maxDenominator), outN, outD, detail)
+	})
+}
+
+// BestFraction finds the nearest fraction of x with the given denominator limit.
+// For example, 0.5 with limit 2 gives 1/2. Nonfinite input or a zero limit
+// gives ErrInvalidInput; a value outside 128 bits gives ErrOverflow.
+func BestFraction(x float64, maxDenominator uint64) (Fraction, error) {
+	return fractionWith(func(n *C.RmI128, d *C.RmU128, detail *C.RmDetail) C.int32_t {
+		return C.rm_numconv_best_fraction(C.double(x), C.uint64_t(maxDenominator), n, d, detail)
+	})
+}
+
+// BestFractionText finds the nearest fraction of an exact decimal text.
+// For example, "0.5" with limit 2 gives 1/2. Invalid text or a zero limit
+// gives ErrInvalidInput; a value outside 128 bits gives ErrOverflow.
+func BestFractionText(text string, maxDenominator uint64) (Fraction, error) {
+	return fractionWith(func(n *C.RmI128, d *C.RmU128, detail *C.RmDetail) C.int32_t {
+		return C.rm_numconv_best_fraction_text(textOf(text), C.size_t(len(text)), C.uint64_t(maxDenominator), n, d, detail)
+	})
+}
+
+// NearestFractionOf rounds x to a multiple of 1/denominator, with ties to even.
+// For example, 1.5 with denominator 2 gives whole 1 and remainder 1/2.
+// Nonfinite input or a zero denominator gives ErrInvalidInput;
+// a result outside 128 bits gives ErrOverflow.
+func NearestFractionOf(x float64, denominator uint64) (Mixed, error) {
+	var whole, num C.RmI128
+	var den C.RmU128
+	var d C.RmDetail
+	err := statusError(C.rm_numconv_nearest_fraction_of(C.double(x), C.uint64_t(denominator), &whole, &num, &den, &d), &d)
+	if err != nil {
+		return Mixed{}, err
+	}
+	return Mixed{Whole: fromSigned(whole), Num: fromSigned(num), Den: fromUnsigned(den)}, nil
+}
+
+// NearestFractionError gives x minus its rounded multiple of 1/denominator.
+// For example, 0.5 with denominator 2 gives zero. Errors are the same as
+// NearestFractionOf: ErrInvalidInput or ErrOverflow.
+func NearestFractionError(x float64, denominator uint64) (float64, error) {
+	var out C.double
+	var d C.RmDetail
+	err := statusError(C.rm_numconv_nearest_fraction_error(C.double(x), C.uint64_t(denominator), &out, &d), &d)
+	return float64(out), err
+}
+
+// fractionWriter has space for 128-bit whole parts and 100 decimal places.
+func fractionWriter(call func(*C.uint8_t, C.size_t, *C.size_t, *C.RmDetail) C.int32_t) (string, error) {
+	var out [256]byte
+	return writeWith(out[:], call)
+}
+
+// WriteMixed writes a reduced mixed number, such as 5/2 as "2 1/2".
+// Invalid integers or a zero denominator give ErrInvalidInput.
+func WriteMixed(num, den *big.Int) (string, error) {
+	n, d, err := fractionInputs(num, den)
+	if err != nil {
+		return "", err
+	}
+	return fractionWriter(func(b *C.uint8_t, size C.size_t, needed *C.size_t, detail *C.RmDetail) C.int32_t {
+		return C.rm_numconv_write_mixed(n, d, b, size, needed, detail)
+	})
+}
+
+// WriteFraction writes a reduced fraction, such as 2/4 as "1/2".
+// Invalid integers or a zero denominator give ErrInvalidInput.
+func WriteFraction(num, den *big.Int) (string, error) {
+	n, d, err := fractionInputs(num, den)
+	if err != nil {
+		return "", err
+	}
+	return fractionWriter(func(b *C.uint8_t, size C.size_t, needed *C.size_t, detail *C.RmDetail) C.int32_t {
+		return C.rm_numconv_write_fraction(n, d, b, size, needed, detail)
+	})
+}
+
+// ParseFraction reads a fraction or mixed number, such as "2½" = 5/2.
+// Invalid text gives ErrInvalidInput; a value outside 128 bits gives ErrOverflow.
+func ParseFraction(text string) (Fraction, error) {
+	return fractionWith(func(n *C.RmI128, d *C.RmU128, detail *C.RmDetail) C.int32_t {
+		return C.rm_numconv_parse_fraction(textOf(text), C.size_t(len(text)), n, d, detail)
+	})
+}
+
+// IsTerminatingDecimal reports whether 1/den has a finite decimal form.
+// For example, 8 gives true. Invalid or zero denominators give false.
+func IsTerminatingDecimal(den *big.Int) bool {
+	d, err := fractionDen(den)
+	if err != nil {
+		return false
+	}
+	var out C.uint8_t
+	var detail C.RmDetail
+	return C.rm_numconv_is_terminating_decimal(d, &out, &detail) == C.RM_NUMCONV_OK && out != 0
+}
+
+// DecimalDigitsNeeded gives the decimal places needed to write 1/den exactly.
+// For example, 8 needs 3 places. Invalid, zero or nonterminating denominators
+// give ErrInvalidInput.
+func DecimalDigitsNeeded(den *big.Int) (uint, error) {
+	d, err := fractionDen(den)
+	if err != nil {
+		return 0, err
+	}
+	var out C.uint32_t
+	var detail C.RmDetail
+	err = statusError(C.rm_numconv_decimal_digits_needed(d, &out, &detail), &detail)
+	return uint(out), err
+}
+
+// FractionToDecimalText writes num/den with 0 to 100 decimal places.
+// For example, 1/8 with 2 places and HalfEven gives "0.12", exact false.
+// Invalid integers, a zero denominator, invalid digits or an unknown rounding
+// rule give ErrInvalidInput. Intermediate values can give ErrOverflow.
+func FractionToDecimalText(num, den *big.Int, digits int, rounding Rounding) (string, bool, error) {
+	n, d, err := fractionInputs(num, den)
+	if err != nil {
+		return "", false, err
+	}
+	if den.Sign() == 0 {
+		return "", false, &numconv.InvalidInputError{Name: "den", Reason: "must not be zero"}
+	}
+	if digits < 0 || digits > 100 {
+		return "", false, &numconv.InvalidInputError{Name: "digits", Reason: "must be at most 100"}
+	}
+	if rounding != HalfEven && rounding != HalfUp && rounding != TowardZero {
+		return "", false, &numconv.InvalidInputError{Name: "rounding", Reason: "must be half-even, half-up or toward-zero"}
+	}
+	var exact C.uint8_t
+	text, err := fractionWriter(func(b *C.uint8_t, size C.size_t, needed *C.size_t, detail *C.RmDetail) C.int32_t {
+		return C.rm_numconv_fraction_to_decimal_text(n, d, C.uint32_t(digits), C.uint32_t(rounding), b, size, needed, &exact, detail)
+	})
+	return text, exact != 0, err
+}
+
+// WriteFeetInches writes inches as feet, inches and a reduced fraction.
+// For example, 18.5 with denominator 2 gives `1' 6 1/2"`.
+// Nonfinite input or a zero denominator gives ErrInvalidInput;
+// a result outside 128 bits gives ErrOverflow.
+func WriteFeetInches(totalInches float64, denominator uint64) (string, error) {
+	return fractionWriter(func(b *C.uint8_t, size C.size_t, needed *C.size_t, detail *C.RmDetail) C.int32_t {
+		return C.rm_numconv_write_feet_inches(C.double(totalInches), C.uint64_t(denominator), b, size, needed, detail)
+	})
+}
