@@ -7,3 +7,5 @@ The diff has no whitespace errors. The gate passed Rust lint, C lint, wasm repla
 The C# build has no warnings or errors, and its replay has zero failures. The full gate continues. The four requested documentation files are complete.
 The C# package check passed with zero replay failures. The gate continues through the remaining language checks. No change beyond documentation is needed.
 The R, Fortran and COBOL checks passed. Workspace tests, package tests, validation-report comparison, specs, bibliography and page checks passed. The gate is checking no_std and the later language steps.
+The no_std tests, Rust documentation build, microcontroller build and Perl checks passed. The gate is running Go checks. All requested text remains complete.
+The first gate stopped because staticcheck could not write its cache outside the checkout. I will rerun the unchanged gate with XDG_CACHE_HOME under target so its cache is writable.
