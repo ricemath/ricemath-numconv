@@ -159,7 +159,7 @@ Each function has its name, its words, and its row in the table above.
 
 ### parseCardinal
 
-**In plain words:** Reads English number words and gives the number, for example "one million one" gives 1000001. Use it to read text that `writeCardinal` wrote.
+**In plain words:** Reads English number words and gives the number, for example "one million one" gives 1000001. Use it to read text that `write_cardinal` wrote.
 
 ### writeRadix
 
