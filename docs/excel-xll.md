@@ -14,9 +14,9 @@ The XLL is for 64-bit Excel for Windows only. It is not signed and it is not pub
 
 ## Install
 
-These steps are for the owner of the computer. The add-in is never signed (owner decision D55).
+Do these steps by hand on your computer. The add-in is never code-signed.
 
-1. Build the file (see Build) or get the file from the owner: `ricemath_numconv.xll`.
+1. Build the file (see Build) or get the file from the maker of this library: `ricemath_numconv.xll`.
 2. Copy the file to a trusted folder.
 3. Right-click the downloaded file. Choose Properties. Tick **Unblock** and choose OK. Windows SmartScreen or Excel can warn about an unsigned add-in. The Unblock step removes the warning for this file.
 4. In Excel choose File > Options > Add-ins. At Manage choose Excel Add-ins, then Go, then Browse. Choose the file and choose OK.
@@ -619,6 +619,18 @@ The XLL gives the same bits as the C library for each valid input. The harness c
 
 Read the other documents in this folder, or visit https://justanyone.com.
 
+## Example
+
+The harness calls three UDFs of different modules and one error case. It prints numbers with 12 significant digits. The harness compares its output with this block.
+
+<!-- expected output of the XLL harness example -->
+```text
+=NUMCONV.WRITE_ROMAN(1994) -> MCMXCIV
+=NUMCONV.WRITE_RADIX(255, 16) -> ff
+=NUMCONV.PARSE_CARDINAL("forty-two") -> 42
+=NUMCONV.WRITE_ROMAN(4000) -> #NUM!
+```
+
 ## Technical notes
 
 ### Build
@@ -636,18 +648,6 @@ The file `excel-xll/src/xll_abi.h` holds the Excel C API declarations. They are 
 - The wine harness `excel-xll/tests/harness.c` plays the part of Excel. It loads the XLL, checks the registration and calls each UDF. It replays every fixture row. `excel-xll/tests/docs.c` checks this document.
 - The wine prefix is `target/xll/wine`. The DLL overrides are `WINEDLLOVERRIDES="mscoree,mshtml="`.
 - A lint exception is written as `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
-
-## Example
-
-The harness calls three UDFs of different modules and one error case. It prints numbers with 12 significant digits. The harness compares its output with this block.
-
-<!-- expected output of the XLL harness example -->
-```text
-=NUMCONV.WRITE_ROMAN(1994) -> MCMXCIV
-=NUMCONV.WRITE_RADIX(255, 16) -> ff
-=NUMCONV.PARSE_CARDINAL("forty-two") -> 42
-=NUMCONV.WRITE_ROMAN(4000) -> #NUM!
-```
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

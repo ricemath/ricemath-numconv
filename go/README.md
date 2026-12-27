@@ -4,16 +4,6 @@
 
 This library turns whole numbers and fractions into text and text back into numbers. It writes Roman numerals, English number names, digits in many bases, and mixed numbers. The Go package `numconv` is a pure Go port of every function of the Rust crate.
 
-## Status
-
-| Part | Content | State |
-| --- | --- | --- |
-| 1 | Package, errors, bounds, fixture reader | done |
-| 2 | Replay helper and the 12 whole-number functions | done |
-| 3 | This document, the example and the README line | done |
-| 4 | cgo package | done |
-| 5 | 14 fraction and mixed-number functions | done |
-
 ## Install
 
 - Module path: `ricemath.com/numconv`. Package: `numconv`.
@@ -674,17 +664,6 @@ The Go functions take the steps of the Rust code with the same integer and float
 
 All integer results and exact fractions are exact. `NearestFractionError` is accurate to about one unit in the last place of `x`.
 
-## Tests
-
-The Go tests replay the rows of `tests/fixtures/values.tsv` and `tests/fixtures/fraction.tsv`. The Go steps of `tools/gate.sh` run these commands:
-
-- `gofumpt -l` and `goimports -l`: print nothing.
-- `go vet ./...`
-- `staticcheck ./...`
-- `golangci-lint run ./...` with `go/.golangci.yml`
-- `go test -race -count=1 ./...`
-- Cross builds for linux/arm64, darwin/arm64, windows/amd64, js/wasm and big-endian linux/s390x.
-
 ## Example
 
 The example code is in `go/example_test.go`. `go test` runs it. The test `TestDocsGoHoldsTheExample` keeps this document equal to it.
@@ -753,6 +732,17 @@ Read the doc comment of each function with `go doc`. Report a fault with the inp
 ## Technical notes
 
 The package has no `require` line and no `go.sum`. The Rust code in `src/` is the reference for each rule.
+
+### Tests
+
+The Go tests replay the rows of `tests/fixtures/values.tsv` and `tests/fixtures/fraction.tsv`. The Go steps of `tools/gate.sh` run these commands:
+
+- `gofumpt -l` and `goimports -l`: print nothing.
+- `go vet ./...`
+- `staticcheck ./...`
+- `golangci-lint run ./...` with `go/.golangci.yml`
+- `go test -race -count=1 ./...`
+- Cross builds for linux/arm64, darwin/arm64, windows/amd64, js/wasm and big-endian linux/s390x.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

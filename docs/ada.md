@@ -736,10 +736,6 @@ hex = ff
 error: text: must be a standard Roman numeral from I to MMMCMXCIX
 ```
 
-## Tests
-
-The Ada tests are AUnit tests in `ada/tests/`. They replay the rows of `tests/fixtures/values.tsv` and `tests/fixtures/fraction.tsv`. The Ada steps of `tools/gate.sh` build the crate with warnings as errors, then run `gnatformat`, `gnatcheck`, `gnatprove` at level 2 (silver) and the AUnit tests.
-
 ## Release notes
 
 Parts 1 to 5 of the Ada port are done, including the 14 fraction subprograms. The version is 0.1.0.
@@ -751,6 +747,10 @@ Read the comment above each subprogram in the package specifications. Report a f
 ## Technical notes
 
 The code uses `Ada.Numerics.Generic_Elementary_Functions` for all maths and has no heap allocation. The Rust code in `src/` is the reference for each rule. Build output goes to `target/ada`.
+
+### Tests
+
+The Ada tests are AUnit tests in `ada/tests/`. They replay the rows of `tests/fixtures/values.tsv` and `tests/fixtures/fraction.tsv`. The Ada steps of `tools/gate.sh` build the crate with warnings as errors, then run `gnatformat`, `gnatcheck`, `gnatprove` at level 2 (silver) and the AUnit tests.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

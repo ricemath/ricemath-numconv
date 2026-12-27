@@ -8,7 +8,7 @@ The package `ricemath.numconv` writes numbers as Roman numerals, English words a
 
 **Status:** the package is not in a registry.
 
-**Build with Octave.** Run these commands in the repository folder. The gate runs the same commands.
+**Build with Octave.** Run these commands in the repository folder.
 
 ```sh
 cargo build --release -p ricemath-numconv-capi
@@ -31,7 +31,7 @@ pkg install target/pkg/ricemath-numconv-0.1.0.tar.gz
 pkg load ricemath-numconv
 ```
 
-**Build with MATLAB.** Use the `mex` command with the same C files and the static library, for example `mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_numconv_capi.a`. The gate does not run this build, because it has no MATLAB licence. The owner runs `checkcode` on MATLAB.
+**Build with MATLAB.** Use the `mex` command with the same C files and the static library, for example `mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_numconv_capi.a`. Run `checkcode` on MATLAB.
 
 ## Quick start
 
@@ -548,9 +548,7 @@ Version 0.1.0. First version.
 
 Type `help ricemath.numconv.write_roman` in Octave for the text of one function. See also [the C API](c-api.md).
 
-## Technical notes
-
-**Lint and tests.** The gate runs `miss_hit` (`mh_style`, `mh_lint`, `mh_metric`), a lint of the gateway C file, a check that `matlab/generated/` matches the C header, and the Octave tests in `matlab/tests/`, including the replay of the fixtures. A lint exception is written as `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`.
+[https://justanyone.com](https://justanyone.com)
 
 ## Example
 
@@ -583,11 +581,6 @@ ternary: +0-
 empty: 1
 error: status 1, kind invalid, argument text
 ```
-
----
-
-[https://justanyone.com](https://justanyone.com)
-
 
 
 ## Fraction functions
@@ -695,6 +688,13 @@ These 12 functions take scalars only (a number, or a char row vector where the c
 ## Functions that MATLAB and Octave do not have
 
 None. Each function of the C header is in the package `ricemath.numconv`. The test `matlab/tests/test_fractions.m` reads the header and fails when a function has no wrapper.
+
+## Technical notes
+
+For the Octave build:
+The gate runs the same commands.
+
+**Lint and tests.** The gate runs `miss_hit` (`mh_style`, `mh_lint`, `mh_metric`), a lint of the gateway C file, a check that `matlab/generated/` matches the C header, and the Octave tests in `matlab/tests/`, including the replay of the fixtures. A lint exception is written as `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
