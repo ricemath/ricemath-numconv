@@ -67,9 +67,19 @@ Definition: The result is the multiple of `1/denominator` nearest to `x`, ties t
 
 ## nearest_fraction_error
 
-Calculates `x - nearest/denominator` as an `f64`, where the nearest value is the one of `nearest_fraction_of`. It computes `units` in the same way, converts `units` and `denominator` to `f64` in four 32 bit chunks, divides, and subtracts from `x`. The result is rounded in `f64` arithmetic, so it is exact only to `f64` precision.
+Calculates `x - nearest/denominator` as an `f64`.
+The nearest value is the one of `nearest_fraction_of`.
+For `x = sign * m * 2^e`, form the product `m * denominator` in integers.
+For a negative exponent, its low `-e` bits give the residual before rounding.
+If the nearest numerator rounds up, subtract those bits from `2^-e`.
+Apply the input sign and the rounding direction to the residual sign.
+Divide the residual magnitude by the denominator with integer arithmetic.
+Scale the quotient to 53 bits and use the remainder to round ties to even.
+Apply the binary exponent with an exact power of two.
+An integral input has zero error.
+If `-e` is at least 128, the nearest numerator is zero and the error is `x`.
 
-Definition: The result is `x` minus the nearest multiple of `1/denominator` of `nearest_fraction_of`, computed in `f64` arithmetic as described above.
+Definition: The result is `x` minus the nearest multiple of `1/denominator` of `nearest_fraction_of`, rounded once to binary64 with ties to even.
 
 Gap: as `nearest_fraction_of`.
 
