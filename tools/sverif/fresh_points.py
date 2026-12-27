@@ -213,6 +213,106 @@ def make_decimal() -> None:
             add("decimal_digits_needed", [d], max(twos, fives))
 
 
+class Wide(GR.Rng):
+    """The oracle generator with enough draws for 127-bit ranges."""
+
+    def randint(self, low: int, high: int) -> int:
+        """Give an integer from low through high."""
+        value = 0
+        for _ in range(6):
+            value = (value << 31) | self.bits()
+        return low + value % (high - low + 1)
+
+
+def bulk_integers(rng: Wide) -> None:
+    """Top up the integer functions."""
+    for _ in range(60):
+        n = rng.randint(1, 3999)
+        add("roman_text", [roman_text(n)], n)
+    for _ in range(60):
+        n = rng.randint(-(2 ** rng.randint(1, 126)), 2 ** rng.randint(1, 126))
+        add("cardinal", [n], GF.cardinal(n))
+        u = rng.randint(0, 2 ** rng.randint(1, 127))
+        add("ordinal", [u], GF.ordinal(u))
+        suffix = "th" if u % 100 in (11, 12, 13) else {1: "st", 2: "nd", 3: "rd"}.get(u % 10, "th")
+        add("ordinal_number", [u], f"{u}{suffix}")
+        v = rng.randint(-(2 ** rng.randint(1, 126)), 2 ** rng.randint(1, 126))
+        base = rng.randint(2, 36)
+        add("radix", [v, base], ("-" if v < 0 else "") + digits_of(abs(v), base))
+        add("negative_radix", [v, base], digits_of(v, -base))
+        add("balanced_ternary", [v], balanced(v))
+
+
+def bulk_floats(rng: Wide) -> None:
+    """Top up the float functions."""
+    for _ in range(60):
+        text_ = f"{rng.randint(-(10**8), 10**8)}.{rng.randint(0, 10**8):08d}e{rng.randint(-9, 9)}"
+        add("decimal_text_to_fraction", [text_], GR.frac(Fraction(text_)))
+    for _ in range(60):
+        x = rng.uniform(-1000.0, 1000.0) * 10 ** rng.uniform(-6, 3)
+        lim = rng.choice([2, 3, 8, 16, 64, 100, 999, 10**4, 10**6])
+        add("float_to_fraction_exact", [x], GR.frac(Fraction(x)))
+        add("best_fraction", [x, lim], GR.best_value(x, lim))
+        d = rng.choice([2, 4, 8, 16, 32, 64])
+        whole, num, den, err = GR.nearest(x, d)
+        add("nearest_fraction_of", [x, d], f"{whole},{num},{den}")
+        mp = mpmath.mpf(err.numerator) / mpmath.mpf(err.denominator)
+        add("nearest_fraction_error", [x, d], mpmath.nstr(mp, 17))
+        whole, num, den, _ = GR.nearest(abs(x), d)
+        feet, inches = divmod(whole, 12)
+        t = ("-" if x < 0 and (whole or num) else "") + (f"{feet}' " if feet else "")
+        t += str(inches) + (f" {num}/{den}" if num else "") + '"'
+        add("write_feet_inches", [x, d], t)
+
+
+def bulk_fractions(rng: Wide) -> None:
+    """Top up the fraction functions."""
+    for _ in range(60):
+        j = rng.randint(0, 10)
+        f0 = Fraction(rng.randint(-(2**20), 2**20), 2**j)
+        n, d = f0.numerator, f0.denominator
+        x = n / d
+        lim = rng.choice([1, 2, 7, 31, 100, d])
+        value = GR.best_value(x, lim)
+        add("best_fraction_exact", [n, d, lim], value)
+        add("best_fraction_text", [format(Decimal(x), "f"), lim], value)
+    for _ in range(60):
+        n, d = rng.randint(-(10**9), 10**9), rng.randint(1, 5000)
+        f = Fraction(n, d)
+        whole, rest = divmod(abs(f.numerator), f.denominator)
+        parts = ([str(whole)] if whole or not rest else []) + (
+            [f"{rest}/{f.denominator}"] if rest else []
+        )
+        add("write_mixed", [n, d], ("-" if f < 0 else "") + " ".join(parts))
+        add("write_fraction", [n, d], GR.frac(f))
+        add("parse_fraction", [GR.frac(f)], GR.frac(f))
+        k = rng.randint(0, 20)
+        mode = rng.choice(list(GR.MODES))
+        ctx = Context(prec=400)
+        q = ctx.divide(Decimal(n), Decimal(d))
+        t = format(q.quantize(Decimal(1).scaleb(-k), GR.MODES[mode], ctx), "f")
+        if Decimal(t) == 0:
+            t = t.lstrip("-")
+        exact = (f * 10**k).denominator == 1
+        add("fraction_to_decimal_text", [n, d, k, mode], f"{t}|{'exact' if exact else 'inexact'}")
+
+
+def bulk_digits(rng: Wide) -> None:
+    """Top up the terminating decimal functions."""
+    for _ in range(80):
+        d = rng.randint(2, 100000)
+        m = d
+        for p in (2, 5):
+            while m % p == 0:
+                m //= p
+        add("is_terminating_decimal", [d], "true" if m == 1 else "false")
+    for a in range(30):
+        for b in range(12):
+            d = 2**a * 5**b
+            if d > 1 and d < 10**12 and rng.randint(0, 3) == 0:
+                add("decimal_digits_needed", [d], max(a, b))
+
+
 def roman_text(n: int) -> str:
     """Greedy subtraction (the method of the seed, independent of the crate)."""
     out = ""
@@ -248,6 +348,9 @@ def main() -> None:
     make_exact()
     make_text()
     make_decimal()
+    rng = Wide(SEED)
+    for bulk in (bulk_integers, bulk_floats, bulk_fractions, bulk_digits):
+        bulk(rng)
     taken = fixture_keys()
     lines = []
     for name, args, value in ROWS:
