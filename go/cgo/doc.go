@@ -6,12 +6,9 @@
 // "cargo build --release -p ricemath-numconv-capi". With CGO_ENABLED=0 only
 // this comment is built: the package then has no function.
 //
-// It covers the 12 functions that the C header declares, with the names and
-// signatures of package numconv: WriteRoman, ParseRoman, WriteCardinal,
-// ParseCardinal, WriteOrdinal, WriteOrdinalNumber, WriteRadix, ParseRadix,
-// WriteNegativeRadix, ParseNegativeRadix, WriteBalancedTernary and
-// ParseBalancedTernary. Every Rust function has a C function, so no function
-// stays in the pure Go package only.
+// It covers all 26 functions of package numconv with the same names and
+// signatures. Fraction, Mixed, Rounding and the rounding constants are
+// aliases of the pure Go types and constants.
 //
 // An error from the C library becomes an error type of package numconv with
 // the fields of the C error record. The pure Go package numconv is the
