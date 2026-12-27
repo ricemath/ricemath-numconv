@@ -106,11 +106,11 @@ Fresh oracle points: `python3 -I tools/sverif/fresh_points.py` makes `tests/sver
 | D6.2 | no | Read the doc blocks of all 26 functions against the 8 range_note fields. src/radix.rs:100-122 and :189-212 state base bounds but omit the full i128 value range in prose. src/fraction/exact.rs:396-413 delegates text bounds and max_denominator errors to other functions. These are gaps under the explicit per-argument rule; signatures still state integer widths. |
 | D6.3 | yes | doc of the 10 buffer functions names Length (script); the doc of write_roman and the parse functions have no buffer |
 | D6.4 | yes | closed F2: `grep -c "dimensionless|unit-free" src/fraction/*.rs` -> 13 lines; write_feet_inches names inches |
-| D6.5 | no | Read all 8 spec citation lists and the 26 doc reference blocks. src/words.rs:183, :219, :252 name the scale, ordinal numeral and ordinal indicator works; src/radix.rs:212, :252, :290, :336 name the base works. Eleven public functions have a bibliography gap; `python3 -I tools/bibliography.py --check` reports 15 of 26 complete. src/fraction/exact.rs:350 explicitly lacks a read source or full derivation for best_fraction_exact. Source presence does not close those gaps. |
+| D6.5 | yes | Closed in R3 recheck. `python3 -I tools/bibliography.py --check` -> `26 of 26 public functions complete`; src/fraction/exact.rs:350 now reads `Status: complete`. |
 | D6.6 | yes | closed F2: `grep -rn f32 src` -> src/fraction/exact.rs:236, 374, 454 `computed exactly in integers, with no rounding in f32` |
 | D6.7 | yes | `python3 -I tools/bibliography.py --check` -> `bibliography: ok, 15 of 26 public functions complete` (exit 0) |
 | D6.8 | yes | closed F2: loop over the 26 names of the C header -> every name found in README.md; English-only limit README.md:54 |
-| D6.9 | no | F2 (doc): `grep -c 'locator: "missing"' spec/*.yaml` -> 2+2+2+2+2+2+1+2 = 15 entries |
+| D6.9 | yes | Closed in R3 recheck. `grep -c 'locator: "missing"' spec/*.yaml` -> 0 for all 8 files. |
 | D6.10 | yes | `grep -rnE '/home//dev-[0-9]+' src docs README.md` -> no line outside docs/sverif and worker notes |
 | D7.1 | yes | `grep -nE 'ricemath/cargo/subprocess' tools/oracle/*.py` -> no line |
 | D7.2 | yes | `ls tests/fixtures` -> MANIFEST fraction.tsv values.tsv; the gate step `fixtures match tests/fixtures/MANIFEST` |
@@ -126,9 +126,9 @@ Fresh oracle points: `python3 -I tools/sverif/fresh_points.py` makes `tests/sver
 ## Findings
 
 - F1 (closed): go/cgo has the 26 functions. Evidence: `cargo test --offline --test sverif` -> 19 passed, 0 ignored; go_cgo_has_every_fraction_function ok.
-- F2 (grade B, docs, partly closed): closed D1.14, D2.19, D6.4, D6.6, D6.8 (evidence in the table). Open: D6.9, 15 citation locators are `missing` (`grep -c 'locator: "missing"' spec/*.yaml` -> 15); `python3 -I tools/bibliography.py --check` -> `15 of 26 public functions complete`.
+- F2 (closed): D6.9 and D6.5 pass. Evidence: `grep -c 'locator: "missing"' spec/*.yaml` -> 0 in each file; `python3 -I tools/bibliography.py --check` -> `26 of 26 public functions complete`.
 - F3 (closed): wasm/js/test/fresh.mjs names writeFraction and bestFractionExact; capi/tests/errors.rs, wasm/js/test/replay.mjs and python/tests/test_binding_gaps.py name Write (found by `grep -rl`); the gate runs them green.
-- F4 (reviewed): all ten former SKIPPED statements now have a result and evidence. D2.13, D3.24, D4.15, D5.2, D7.7 and D7.10 pass. D5.18, D6.2, D6.5 and D7.6 remain open findings. No unavailable tool is needed to establish these findings.
+- F4 (reviewed): all ten former SKIPPED statements have a result. D2.13, D3.24, D4.15, D5.2, D6.5, D7.7 and D7.10 pass. D5.18, D6.2 and D7.6 remain open. No unavailable tool is needed to establish these findings.
 
 ## Tools that were missing
 
@@ -144,7 +144,6 @@ Fresh oracle points: `python3 -I tools/sverif/fresh_points.py` makes `tests/sver
 
 `XDG_CACHE_HOME=<run-local folder> bash tools/gate.sh` -> exit 0, last line `GATE GREEN`. With `TMPDIR` set inside the repository the gate step `package tests` fails (cargo reads the unpacked package as part of the workspace); the passing run used the default temporary folder.
 
-SVERIF: B 2026-12-26 60195b502a1671d948ecdbce8d9221dc78f7944d
 
 ## R2 skipped-statement audit
 
@@ -170,3 +169,10 @@ The final focused run took 0.41 seconds.
 `XDG_CACHE_HOME="$PWD/target/cache" bash tools/gate.sh` exited 0.
 Its last line was `GATE GREEN`.
 The gate ran the C status mapping test and the C, wasm and Python exact-double replays.
+
+## R3 recheck
+
+`cargo test --offline --test sverif` -> `21 passed; 0 failed; 0 ignored`. mpmath imports with the system Python, so no statement is SKIPPED for a missing tool.
+Open findings: D5.18 (50 fresh values per function in all bindings), D6.2 (range notes in doc blocks), D7.6 (float tolerance wider than 1 ulp). The lowest open grade is B. The code is not changed in this row.
+
+SVERIF: B 2026-12-27 977c748e608502502bec1ecf55b255f7649941f0
