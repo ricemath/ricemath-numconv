@@ -32,11 +32,11 @@ PKG="target/csharp/pkg/RiceMath.Numconv.$VERSION.nupkg"
 [ -f "$PKG" ] || { echo "package $PKG is missing"; exit 1; }
 SPEC=$(unzip -p "$PKG" RiceMath.Numconv.nuspec)
 for field in "<id>RiceMath.Numconv</id>" "<version>$VERSION</version>" '<license type="expression">MIT OR Apache-2.0</license>' "<readme>README.md</readme>" '<repository type="git" url="https://github.com/ricemath/ricemath-numconv"'; do
-  printf '%s' "$SPEC" | grep -qF "$field" || { echo "nuspec lacks $field"; exit 1; }
+  [[ "$SPEC" == *"$field"* ]] || { echo "nuspec lacks $field"; exit 1; }
 done
 if printf '%s' "$SPEC" | grep -q '<dependency '; then echo "package has a dependency"; exit 1; fi
 LISTING=$(unzip -l "$PKG")
-printf '%s' "$LISTING" | grep -q "runtimes/$RID/native/$LIB" || { echo "package lacks the C library"; exit 1; }
+[[ "$LISTING" == *"runtimes/$RID/native/$LIB"* ]] || { echo "package lacks the C library"; exit 1; }
 dotnet build csharp/package-test -c Release -o target/csharp/pkgtest -p:NumconvVersion="$VERSION" \
   --source "$PWD/target/csharp/pkg" --packages target/csharp/pkgcache -warnaserror
 env -u RICEMATH_NUMCONV_LIB dotnet target/csharp/pkgtest/RiceMath.Numconv.PackageTest.dll "$PWD"
