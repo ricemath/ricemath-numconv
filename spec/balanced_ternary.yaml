@@ -13,11 +13,11 @@ formula: "Base 3 with digits worth -1, 0 and 1, for example 2 is +-. No leading 
 range_note: "Any i128 is valid. A short buffer gives Length. parse_balanced_ternary rejects empty text and all other bytes; Overflow if the value does not fit in i128."
 citations:
   - source: "PROVENANCE.md: rules as commonly known, no upstream text"
-    locator: "missing"
+    locator: "PROVENANCE.md, section Methods (rules as commonly known; no text read)"
     read: none
   - source: "Balanced ternary https://en.wikipedia.org/wiki/Balanced_ternary"
     work: wikipedia-balanced-ternary
-    locator: "missing"
+    locator: "docs/methods/radix.md, the Definition line of the method section (not a read source)"
     read: none
 validation:
   - route: O

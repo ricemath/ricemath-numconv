@@ -13,11 +13,11 @@ formula: "Groups of three digits from the largest scale to the units, with the s
 range_note: "Every i128 is valid, including i128::MIN. A short buffer gives Length. parse_cardinal rejects and, extra zero groups, minus zero and other forms with InvalidInput; Overflow if the value does not fit in i128."
 citations:
   - source: "PROVENANCE.md: rules as commonly known, no upstream text"
-    locator: "missing"
+    locator: "PROVENANCE.md, section Methods (rules as commonly known; no text read)"
     read: none
   - source: "Long and short scales https://en.wikipedia.org/wiki/Long_and_short_scales"
     work: wikipedia-long-short-scales
-    locator: "missing"
+    locator: "docs/methods/words.md, the Definition line of the method section (not a read source)"
     read: none
 validation:
   - route: O

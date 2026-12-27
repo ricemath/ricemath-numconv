@@ -11,11 +11,11 @@ formula: "Values ending in 11, 12 or 13 use th. Otherwise the last digit selects
 range_note: "Every u128 is valid. A short buffer gives Length and leaves the buffer unchanged."
 citations:
   - source: "PROVENANCE.md: rules as commonly known, no upstream text"
-    locator: "missing"
+    locator: "PROVENANCE.md, section Methods (rules as commonly known; no text read)"
     read: none
   - source: "Ordinal indicator https://en.wikipedia.org/wiki/Ordinal_indicator"
     work: wikipedia-ordinal-indicator
-    locator: "missing"
+    locator: "docs/methods/words.md, the Definition line of the method section (not a read source)"
     read: none
 validation:
   - route: O

@@ -13,3 +13,5 @@ Steps the code does:
 6. Upper case letters, double spaces, `and`, and a missing hyphen give `InvalidInput`, name `text`.
 
 Range and errors: the values of `i128`.
+
+Definition: The accepted set is the set of names that `write_cardinal` writes for each `i128`. The function is the inverse of `write_cardinal` on that set.

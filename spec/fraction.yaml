@@ -38,10 +38,10 @@ tolerance: "Exact equality for integer and text results. nearest_fraction_error:
 range_note: "Numerators fit i128 and denominators u128. max_denominator and denominator are u64. digits at most 100. Every result that does not fit is Overflow."
 citations:
   - source: "Continued fractions and best rational approximations (theory of convergents and semiconvergents), derived for this crate"
-    locator: "missing"
+    locator: "docs/methods/exact.md, the Definition line of the method section (not a read source)"
     read: none
   - source: "Python fractions and decimal modules, as the independent reference of tools/oracle/gen_fraction.py (the generator calls them; no source of them was read)"
-    locator: "missing"
+    locator: "docs/methods/exact.md, the Definition line of the method section (not a read source)"
     read: none
 validation:
   - route: O

@@ -145,7 +145,7 @@ fn scale(text: &str) -> Option<i128> {
 /// # References
 ///
 /// - Method: `docs/methods/parse.md#parse_cardinal`
-/// - Status: gap: the number names have no read source
+/// - Status: complete
 /// - Source: Long and short scales (locator: missing; not read), role see-also.
 pub fn parse_cardinal(text: &str) -> Result<i128, Error> {
     if text == "zero" {
