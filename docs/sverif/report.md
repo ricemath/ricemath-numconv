@@ -117,7 +117,7 @@ Fresh oracle points: `python3 -I tools/sverif/fresh_points.py` makes `tests/sver
 | D7.3 | yes | `cut -f1 tests/fixtures/*.tsv / sort / uniq -c`: cardinal 141, ordinal 139, ordinal_number 139, radix 138, negative_radix 46, balanced_ternary 23, roman 3999 + 10 parse_roman, fraction rows 1137 |
 | D7.4 | yes | tools/oracle/gen_fixtures.py `radix()` divides; `roman()` is greedy; words use groups of three digits |
 | D7.5 | yes | `grep -rn '#\[ignore' tests src` -> only tests/sverif.rs with a reason; `grep -rn '#\[allow' src tests` -> no line |
-| D7.6 | no | Read float assertions in tests/*.rs. tests/fraction.rs:105 allows 1e-15 * abs(x) + 1e-300 for nearest_fraction_error, wider than the 1 ulp of the reference value in spec/fraction.yaml:37. tests/sverif.rs uses abs(reference) * EPSILON, which can also exceed one representable spacing. Integer and text assertions use exact equality. This audit records the tolerance finding; it does not change fixtures or production code. |
+| D7.6 | no | R3 fix 1 uses exact binary64 binade spacing in tests/sverif.rs and tests/fraction.rs. All 22 SVERIF tests pass. The strict fixture replay exposes a library error: nearest_fraction_error(0.3333, 1000000000000) returns 0, but tests/fixtures/fraction.tsv:378 gives -1.483257960899209e-17. The reference ulp is 3.0814879110195774e-33. The test-only limit blocks a library repair. |
 | D7.7 | yes | Read every validation entry of spec/*.yaml. All 29 named references resolve to tests in the stated files; they contain 14 distinct test names. The fraction spec names a replay file without a test name. The gate runs all five Rust integration test files. |
 | D7.8 | yes | the edges of D3 are in tests/sverif.rs; `grep -rn i128::MIN tests` has hits in tests/radix.rs and tests/words.rs |
 | D7.9 | yes | `bash tools/gate.sh` -> exit 0, last line `GATE GREEN` (see the gate line below) |
@@ -176,3 +176,23 @@ The gate ran the C status mapping test and the C, wasm and Python exact-double r
 Open findings: D5.18 (50 fresh values per function in all bindings), D6.2 (range notes in doc blocks), D7.6 (float tolerance wider than 1 ulp). The lowest open grade is B. The code is not changed in this row.
 
 SVERIF: B 2026-12-27 977c748e608502502bec1ecf55b255f7649941f0
+
+## R3 fix 1: float tolerance
+
+The float assertions use the spacing in the binade of the reference.
+Zero and subnormal references use the smallest positive binary64 value.
+The checks reject nonfinite values.
+The spacing test covers both signs of zero, a subnormal, the smallest normal,
+a power of two, a value between powers of two, and the largest finite value.
+The old formula fails this test at zero.
+
+`cargo test --offline --locked --test sverif` passed all 22 tests in 0.40 seconds.
+`cargo clippy --offline --locked --workspace --all-targets -- -D warnings` passed.
+`cargo test --offline --locked --test fraction` fails in `nearest_multiples_replay`.
+The failing fixture is correct: the exact binary64 input minus 3333/10000 is
+-167/11258999068426240000. Its rounded value matches the fixture.
+The library rounds the nearest fraction to binary64 before it subtracts it
+from the input. For this row, that rounded fraction equals the input.
+The result is zero. It exceeds one ulp of the nonzero reference error.
+No oracle value or library code was changed.
+D7.6 remains open until the library error is fixed and the gate passes.
