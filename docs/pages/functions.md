@@ -402,7 +402,7 @@ Exact fractions as an `i128` numerator and a `u128` denominator in lowest terms.
 
 **Inputs:** The same as nearest_fraction_of.
 
-**Result:** An `f64`. It is exact only to about one unit in the last place of `x`.
+**Result:** An `f64`. It is the nearest `f64` to the exact error, so small errors keep their digits.
 
 **It fails when:** The same as nearest_fraction_of.
 

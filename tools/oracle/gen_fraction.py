@@ -151,6 +151,25 @@ def make_nearest(rng: Rng) -> None:
         row("write_feet_inches", [x, d], text)
 
 
+def make_nearest_error_wide() -> None:
+    """Rows for nearest_fraction_error over small, large, negative, subnormal and exact cases.
+
+    The rows use their own generator, so the rows of the other functions do not change.
+    """
+    rng = Rng(SEED + 1)
+    denominators = [1, 16, 1000, 10**12, 2**63, 2**64 - 1]
+    xs: list[float] = [0.3333, 0.5, 0.25, 3.0, -1.5, 0.0625, 0.0, -0.0, 5e-324, 1e-310]
+    xs += [2.2250738585072014e-308, 1.5e308, 2.0**-60, 2.0**52 + 0.5, 1.0 - 2.0**-53]
+    xs += [10 ** rng.uniform(-30, 30) * rng.choice([1, -1]) for _ in range(30)]
+    xs += [rng.uniform(-1, 1) * 2.0 ** rng.randint(-1074, 60) for _ in range(20)]
+    for d in denominators:
+        for x in xs:
+            if abs(Fraction(x)) * d >= 2**100:
+                continue  # the whole part does not fit the result, as in nearest_fraction_of
+            err = nearest(x, d)[3]
+            row("nearest_fraction_error", [repr(x), d], repr(float(err)))
+
+
 def make_decimal(rng: Rng) -> None:
     """Rows for fraction_to_decimal_text."""
     cases = [(1, 8, 3), (1, 3, 4), (2, 3, 2), (1, 8, 2), (-1, 8, 2), (-1, 1000, 2), (7, 2, 0)]
@@ -216,6 +235,7 @@ def main() -> None:
     rng = Rng(SEED)
     for make in (make_exact, make_best, make_nearest, make_decimal, make_text):
         make(rng)
+    make_nearest_error_wide()
     head = "# Written by tools/oracle/gen_fraction.py (fractions, decimal). Do not edit.\n"
     head += "function\targs\terror\tvalue\tscale\n"
     data = (head + "\n".join(ROWS) + "\n").encode()

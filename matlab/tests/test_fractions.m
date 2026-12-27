@@ -85,14 +85,15 @@ end
 %! rows = load_rows('nearest_fraction_of');
 %! for k = 1:numel(rows)
 %!   a = strsplit(rows{k}{2}, ';');
-%!   r = ricemath.numconv.nearest_fraction_of(str2double(a{1}), str2double(a{2}));
+%!   % The denominator goes as text: a double cannot hold 2^64 - 1 exactly.
+%!   r = ricemath.numconv.nearest_fraction_of(str2double(a{1}), a{2});
 %!   assert([r.whole ',' r.num ',' r.den], rows{k}{4});
 %! end
 %! rows = load_rows('nearest_fraction_error');
 %! for k = 1:numel(rows)
 %!   a = strsplit(rows{k}{2}, ';');
 %!   x = str2double(a{1});
-%!   got = ricemath.numconv.nearest_fraction_error(x, str2double(a{2}));
+%!   got = ricemath.numconv.nearest_fraction_error(x, a{2});
 %!   assert(abs(got - str2double(rows{k}{4})) <= 1e-15 * abs(x) + 1e-300);
 %! end
 

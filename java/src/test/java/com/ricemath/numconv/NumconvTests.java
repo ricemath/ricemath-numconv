@@ -127,6 +127,27 @@ public final class NumconvTests {
         return Long.parseUnsignedLong(text);
     }
 
+    /** The functions whose second field is a u64 denominator. */
+    private static boolean denominatorFunction(String name) {
+        return switch (name) {
+            case "best_fraction", "best_fraction_text", "nearest_fraction_of", "nearest_fraction_error",
+                "write_feet_inches" -> true;
+            default -> false;
+        };
+    }
+
+    /** Calls the function with the denominator of the row, for a row that the binding must reject. */
+    private static void denominatorCall(String name, String[] a) {
+        double x = a.length > 0 && !name.endsWith("_text") ? Double.parseDouble(a[0]) : 0.0;
+        switch (name) {
+            case "best_fraction" -> Numconv.bestFraction(x, u64(a[1]));
+            case "best_fraction_text" -> Numconv.bestFractionText(a[0], u64(a[1]));
+            case "nearest_fraction_of" -> Numconv.nearestFractionOf(x, u64(a[1]));
+            case "nearest_fraction_error" -> Numconv.nearestFractionError(x, u64(a[1]));
+            default -> Numconv.writeFeetInches(x, u64(a[1]));
+        }
+    }
+
     /** Given the fraction rows, when each function runs, then it agrees with the oracle. */
     static int fractionReplay(Path root) throws IOException {
         List<String> lines = Files.readAllLines(root.resolve("tests/fixtures/fraction.tsv"));
@@ -136,6 +157,12 @@ public final class NumconvTests {
             String[] a = f[1].split(";", -1);
             String value = f[3];
             count++;
+            if (denominatorFunction(f[0]) && Long.parseUnsignedLong(a[1]) < 0) {
+                // A denominator above Long.MAX_VALUE does not fit a Java long. The documented
+                // limit is an OVERFLOW error, and the row checks that error.
+                check(rejected(() -> denominatorCall(f[0], a)).kind() == ErrorKind.OVERFLOW, line);
+                continue;
+            }
             switch (f[0]) {
                 case "decimal_text_to_fraction" -> check(same(Numconv.decimalTextToFraction(f[1]), value), line);
                 case "float_to_fraction_exact" ->

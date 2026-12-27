@@ -261,3 +261,34 @@ fn feet_carry_and_examples_of_the_task() {
     );
     assert_eq!(parse_fraction("2\u{BD}"), Ok((5, 2)));
 }
+
+/// Maps a double to an integer that increases with the value, so the difference counts ulps.
+#[cfg(test)]
+fn ordered(value: f64) -> u64 {
+    let bits = value.to_bits();
+    if value.is_sign_negative() {
+        !bits
+    } else {
+        bits | (1_u64 << 63)
+    }
+}
+
+#[test]
+fn nearest_error_is_within_one_ulp_of_the_exact_value() {
+    let example = nearest_fraction_error(0.3333, 1_000_000_000_000).unwrap();
+    let want = -1.483_257_960_899_209e-17;
+    assert!(ordered(example).abs_diff(ordered(want)) <= 1, "{example}");
+    let mut checked = 0;
+    for (args, _, value, _) in rows("nearest_fraction_error") {
+        let x: f64 = args[0].parse().unwrap();
+        let d: u64 = args[1].parse().unwrap();
+        let want: f64 = value.parse().unwrap();
+        let got = nearest_fraction_error(x, d).unwrap();
+        assert!(
+            ordered(got).abs_diff(ordered(want)) <= 1,
+            "{x} {d}: {got:e} {want:e}"
+        );
+        checked += 1;
+    }
+    assert!(checked >= 300, "only {checked} cases");
+}

@@ -67,9 +67,9 @@ Definition: The result is the multiple of `1/denominator` nearest to `x`, ties t
 
 ## nearest_fraction_error
 
-Calculates `x - nearest/denominator` as an `f64`, where the nearest value is the one of `nearest_fraction_of`. It computes `units` in the same way, converts `units` and `denominator` to `f64` in four 32 bit chunks, divides, and subtracts from `x`. The result is rounded in `f64` arithmetic, so it is exact only to `f64` precision.
+Calculates `x - nearest/denominator` as an `f64`, where the nearest value is the one of `nearest_fraction_of`. With `x = m * 2^e` and `k = -e`, the difference is `(m * denominator - units * 2^k) / (2^k * denominator)`. The numerator `m * denominator` is exact in `u128`, so the difference is exact in integers. The code rounds it once to the nearest `f64`, with a tie to the even significand; a result below 2^-1022 rounds to the subnormal grid. For `e >= 0` the error is 0. For `k >= 128` the error is `x`. The sign is the sign of `x - nearest/denominator`. The tests compare with `float(Fraction(x) - n/d)` from `tools/oracle/gen_fraction.py`, at most 1 ulp.
 
-Definition: The result is `x` minus the nearest multiple of `1/denominator` of `nearest_fraction_of`, computed in `f64` arithmetic as described above.
+Definition: The result is `x` minus the nearest multiple of `1/denominator` of `nearest_fraction_of`, rounded once to the nearest `f64` from the exact difference.
 
 Gap: as `nearest_fraction_of`.
 
