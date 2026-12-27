@@ -101,7 +101,7 @@ class PackageTests(unittest.TestCase):
                 metadata = wheel.read(info).decode()
         dist_info = info.rsplit("/", 1)[0]
         values = re.findall(r"^License-File: (.+)$", metadata, re.MULTILINE)
-        assert sorted(values) == ["LICENSE-APACHE", "LICENSE-MIT"]
+        assert sorted(values) == ["LICENSE-APACHE", "LICENSE-MIT", "NOTICE"]
         for value in values:
             assert f"{dist_info}/licenses/{value}" in names
 
