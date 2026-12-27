@@ -662,7 +662,7 @@ The Go functions take the steps of the Rust code with the same integer and float
 
 ## Accuracy
 
-All integer results and exact fractions are exact. `NearestFractionError` is accurate to about one unit in the last place of `x`.
+All integer results and exact fractions are exact. `NearestFractionError` is exact: it is the correctly rounded difference `x - fraction`.
 
 ## Example
 
