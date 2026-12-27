@@ -81,6 +81,49 @@ fn fresh_points_are_not_fixtures() {
 }
 
 #[test]
+fn fresh_rows_per_function_at_least_50() {
+    // D5.18: each function name of the fresh file has at least 50 rows (roman_text covers
+    // write_roman and parse_roman; the 3999 roman fixtures leave no other fresh roman value).
+    let names = [
+        "roman_text",
+        "cardinal",
+        "ordinal",
+        "ordinal_number",
+        "radix",
+        "negative_radix",
+        "balanced_ternary",
+        "decimal_text_to_fraction",
+        "float_to_fraction_exact",
+        "best_fraction",
+        "best_fraction_exact",
+        "best_fraction_text",
+        "nearest_fraction_of",
+        "nearest_fraction_error",
+        "write_mixed",
+        "write_fraction",
+        "parse_fraction",
+        "is_terminating_decimal",
+        "decimal_digits_needed",
+        "fraction_to_decimal_text",
+        "write_feet_inches",
+    ];
+    for name in names {
+        assert!(fresh(name).len() >= 50, "{name}: {}", fresh(name).len());
+    }
+}
+
+#[test]
+fn fresh_roman_text() {
+    for (a, want) in fresh("roman_text") {
+        let n: u16 = want.parse().unwrap();
+        let mut out = String::new();
+        write_roman(n, &mut out).unwrap();
+        assert_eq!(out, a[0]);
+        assert_eq!(parse_roman(a[0]), Ok(n));
+    }
+}
+
+#[test]
 fn fresh_words() {
     let mut out = [0u8; 1000];
     for (a, want) in fresh("cardinal") {
