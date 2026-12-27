@@ -213,8 +213,19 @@ def make_decimal() -> None:
             add("decimal_digits_needed", [d], max(twos, fives))
 
 
-def make_bulk(rng: random.Random) -> None:
-    """Top up every function to at least 50 rows that are not fixtures (D5.18)."""
+class Wide(GR.Rng):
+    """The oracle generator with enough draws for 127-bit ranges."""
+
+    def randint(self, low: int, high: int) -> int:
+        """Give an integer from low through high."""
+        value = 0
+        for _ in range(6):
+            value = (value << 31) | self.bits()
+        return low + value % (high - low + 1)
+
+
+def bulk_integers(rng: Wide) -> None:
+    """Top up the integer functions."""
     for _ in range(60):
         n = rng.randint(1, 3999)
         add("roman_text", [roman_text(n)], n)
@@ -230,6 +241,10 @@ def make_bulk(rng: random.Random) -> None:
         add("radix", [v, base], ("-" if v < 0 else "") + digits_of(abs(v), base))
         add("negative_radix", [v, base], digits_of(v, -base))
         add("balanced_ternary", [v], balanced(v))
+
+
+def bulk_floats(rng: Wide) -> None:
+    """Top up the float functions."""
     for _ in range(60):
         text_ = f"{rng.randint(-(10**8), 10**8)}.{rng.randint(0, 10**8):08d}e{rng.randint(-9, 9)}"
         add("decimal_text_to_fraction", [text_], GR.frac(Fraction(text_)))
@@ -248,6 +263,10 @@ def make_bulk(rng: random.Random) -> None:
         t = ("-" if x < 0 and (whole or num) else "") + (f"{feet}' " if feet else "")
         t += str(inches) + (f" {num}/{den}" if num else "") + '"'
         add("write_feet_inches", [x, d], t)
+
+
+def bulk_fractions(rng: Wide) -> None:
+    """Top up the fraction functions."""
     for _ in range(60):
         j = rng.randint(0, 10)
         f0 = Fraction(rng.randint(-(2**20), 2**20), 2**j)
@@ -276,6 +295,10 @@ def make_bulk(rng: random.Random) -> None:
             t = t.lstrip("-")
         exact = (f * 10**k).denominator == 1
         add("fraction_to_decimal_text", [n, d, k, mode], f"{t}|{'exact' if exact else 'inexact'}")
+
+
+def bulk_digits(rng: Wide) -> None:
+    """Top up the terminating decimal functions."""
     for _ in range(80):
         d = rng.randint(2, 100000)
         m = d
@@ -283,8 +306,8 @@ def make_bulk(rng: random.Random) -> None:
             while m % p == 0:
                 m //= p
         add("is_terminating_decimal", [d], "true" if m == 1 else "false")
-    for a in range(0, 30):
-        for b in range(0, 12):
+    for a in range(30):
+        for b in range(12):
             d = 2**a * 5**b
             if d > 1 and d < 10**12 and rng.randint(0, 3) == 0:
                 add("decimal_digits_needed", [d], max(a, b))
@@ -325,7 +348,9 @@ def main() -> None:
     make_exact()
     make_text()
     make_decimal()
-    make_bulk(random.Random(SEED))
+    rng = Wide(SEED)
+    for bulk in (bulk_integers, bulk_floats, bulk_fractions, bulk_digits):
+        bulk(rng)
     taken = fixture_keys()
     lines = []
     for name, args, value in ROWS:
