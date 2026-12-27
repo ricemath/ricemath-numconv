@@ -62,7 +62,7 @@ try {
   const src = join(work, "package-src");
   mkdirSync(src);
   for (const name of ["index.js", "index.d.ts", "package.json", "README.md"]) {
-    copyFileSync(fileURLToPath(new URL(`../${name === "README.md" ? "" : ""}${name}`, here)), join(src, name));
+    copyFileSync(fileURLToPath(new URL(`../${name}`, here)), join(src, name));
   }
   copyFileSync(wasmSource, join(src, "numconv.wasm"));
   const tgzDir = join(work, "tgz");
