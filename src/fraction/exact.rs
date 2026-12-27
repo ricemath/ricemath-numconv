@@ -504,7 +504,7 @@ pub fn nearest_fraction_of(x: f64, denominator: u64) -> Result<(i128, i128, u128
 pub fn nearest_fraction_error(x: f64, denominator: u64) -> Result<f64, Error> {
     let (negative, units) = nearest_scaled(x, denominator)?;
     let (_, mantissa, exponent) = decompose(x)?;
-    if exponent >= 0 {
+    if exponent >= 0 || mantissa == 0 {
         return Ok(0.0);
     }
     let down = exponent.unsigned_abs();
@@ -519,6 +519,9 @@ pub fn nearest_fraction_error(x: f64, denominator: u64) -> Result<f64, Error> {
     } else {
         rest
     };
+    if magnitude == 0 {
+        return Ok(0.0);
+    }
     let error = scaled_residual(magnitude, denominator, down);
     Ok(if negative ^ rounded_up { -error } else { error })
 }

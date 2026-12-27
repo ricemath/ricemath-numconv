@@ -97,6 +97,13 @@ fn a_tie_goes_to_the_smaller_denominator() {
 }
 
 #[test]
+fn exact_nearest_fraction_errors_are_positive_zero() {
+    for x in [-0.0, -0.75, -2.0, 0.0, 0.75, 2.0] {
+        assert_eq!(nearest_fraction_error(x, 16).unwrap().to_bits(), 0);
+    }
+}
+
+#[test]
 fn nearest_multiples_replay() {
     for (args, _, value, _) in rows("nearest_fraction_of") {
         let x: f64 = args[0].parse().unwrap();
