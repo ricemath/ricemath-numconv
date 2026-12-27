@@ -76,16 +76,6 @@ fn decompose(x: f64) -> Result<(bool, u64, i32), Error> {
     }
 }
 
-/// Converts with a relative error of at most a few units in the last place.
-fn to_f64(value: u128) -> f64 {
-    let mut sum = 0.0;
-    for shift in [96_u32, 64, 32, 0] {
-        let chunk = u32::try_from((value >> shift) & 0xFFFF_FFFF).unwrap_or(0);
-        sum = sum * 4_294_967_296.0 + f64::from(chunk);
-    }
-    sum
-}
-
 /// Writes the text in a scratch array first, so that a short `out` stays unchanged.
 struct Text {
     buf: [u8; 256],
@@ -519,9 +509,99 @@ pub fn nearest_fraction_of(x: f64, denominator: u64) -> Result<(i128, i128, u128
 /// - Method: `docs/methods/exact.md#nearest_fraction_error`
 /// - Status: complete
 pub fn nearest_fraction_error(x: f64, denominator: u64) -> Result<f64, Error> {
-    let (negative, units) = nearest_scaled(x, denominator)?;
-    let value = to_f64(units) / to_f64(u128::from(denominator));
-    Ok(x - if negative { -value } else { value })
+    const NAME: &str = "nearest_fraction_of";
+    // The same checks and overflow errors as `nearest_fraction_of`.
+    nearest_scaled(x, denominator)?;
+    let (negative, m, e) = decompose(x)?;
+    if m == 0 || e >= 0 {
+        // x is 0, or x is a whole number of units: the error is exactly 0.
+        return Ok(0.0);
+    }
+    let k = e.unsigned_abs();
+    if k >= 128 {
+        // Every unit is larger than x, so the nearest multiple is 0 and the error is x.
+        return Ok(x);
+    }
+    let d = u128::from(denominator);
+    // x = product / 2^k / d, exactly. product < 2^117, so it fits in u128.
+    let product = u128::from(m) * d;
+    let quotient = product >> k;
+    let rest = product & ((1_u128 << k) - 1);
+    let half = 1_u128 << (k - 1);
+    let up = rest > half || (rest == half && quotient % 2 == 1);
+    // x - n/d, in units of 1/(2^k * d): rest when rounded down, rest - 2^k when rounded up.
+    let distance = if up { (1_u128 << k) - rest } else { rest };
+    if distance == 0 {
+        return Ok(0.0);
+    }
+    // x - fraction is negative when x is positive and rounded up, or x is negative and rounded down.
+    let magnitude = quotient_to_f64(distance, d, -i32::try_from(k).map_err(|_| overflow(NAME))?);
+    Ok(if negative != up { -magnitude } else { magnitude })
+}
+
+/// The double nearest to `num / den * 2^scale`, with one rounding. Needs `num > 0` and `den >= 1`.
+///
+/// Long division makes 64 significant bits and a sticky bit for the rest. The rounding is then
+/// to 53 bits, or to the subnormal grid of 2^-1074 when the value is below 2^-1022. A tie goes to
+/// the even significand. The result is never large here, since the caller's error is at most 0.5.
+fn quotient_to_f64(num: u128, den: u128, scale: i32) -> f64 {
+    let q = num / den;
+    let mut r = num % den;
+    let mut m: u128;
+    let mut e = scale;
+    let mut sticky = false;
+    if q >= (1_u128 << 64) {
+        // Too many integer bits: drop the low ones into the sticky bit.
+        let extra = 128 - q.leading_zeros() - 64;
+        sticky = q & ((1_u128 << extra) - 1) != 0;
+        m = q >> extra;
+        e += i32::try_from(extra).unwrap_or(0);
+    } else {
+        // Make the bits after the point until the top bit of m is at 2^63.
+        m = q;
+        while m < (1_u128 << 63) {
+            r <<= 1;
+            let bit = u128::from(r >= den);
+            if bit == 1 {
+                r -= den;
+            }
+            m = (m << 1) | bit;
+            e -= 1;
+        }
+    }
+    sticky = sticky || r != 0;
+    // The top bit of m is 2^(63 + e). Keep 53 bits, or fewer in the subnormal range.
+    let top = 63 + e;
+    let keep = if top >= -1022 { 53 } else { top + 1075 };
+    let drop = 64 - keep;
+    if drop > 64 {
+        return 0.0;
+    }
+    let drop_u = u32::try_from(drop).unwrap_or(0);
+    let kept = m >> drop_u;
+    let low = m & ((1_u128 << drop_u) - 1);
+    let half = 1_u128 << (drop_u - 1);
+    let up = low > half || (low == half && (sticky || kept % 2 == 1));
+    let significand = kept + u128::from(up);
+    // significand <= 2^53, so the two halves and their sum are exact doubles.
+    let high = f64::from(u32::try_from(significand >> 32).unwrap_or(0));
+    let low = f64::from(u32::try_from(significand & 0xFFFF_FFFF).unwrap_or(0));
+    scale_pow2(high * 4_294_967_296.0 + low, e + drop)
+}
+
+/// The power of two `2^e` for `-1022 <= e <= 1023`.
+fn pow2(e: i32) -> f64 {
+    let biased = u64::try_from(e + 1023).unwrap_or(0);
+    f64::from_bits(biased << 52)
+}
+
+/// `v * 2^s` for an integer `v` from 0 to 2^53, when the exact result is a double.
+fn scale_pow2(v: f64, s: i32) -> f64 {
+    if s < -1022 {
+        (v * pow2(-1022)) * pow2(s + 1022)
+    } else {
+        v * pow2(s.min(1023))
+    }
 }
 
 fn put_fraction(text: &mut Text, n: u128, d: u128) {
