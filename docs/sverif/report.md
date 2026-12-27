@@ -117,7 +117,7 @@ Fresh oracle points: `python3 -I tools/sverif/fresh_points.py` makes `tests/sver
 | D7.3 | yes | `cut -f1 tests/fixtures/*.tsv / sort / uniq -c`: cardinal 141, ordinal 139, ordinal_number 139, radix 138, negative_radix 46, balanced_ternary 23, roman 3999 + 10 parse_roman, fraction rows 1137 |
 | D7.4 | yes | tools/oracle/gen_fixtures.py `radix()` divides; `roman()` is greedy; words use groups of three digits |
 | D7.5 | yes | `grep -rn '#\[ignore' tests src` -> only tests/sverif.rs with a reason; `grep -rn '#\[allow' src tests` -> no line |
-| D7.6 | no | R3 fix 1 uses exact binary64 binade spacing in tests/sverif.rs and tests/fraction.rs. The cancellation error is fixed. Both test suites pass. The full gate recheck is in progress. |
+| D7.6 | yes | R3 fix 1 uses exact binary64 binade spacing in tests/sverif.rs and tests/fraction.rs. Integer residuals fix cancellation. All 15 fraction tests and 22 SVERIF tests pass. The full gate exits 0 with GATE GREEN. |
 | D7.7 | yes | Read every validation entry of spec/*.yaml. All 29 named references resolve to tests in the stated files; they contain 14 distinct test names. The fraction spec names a replay file without a test name. The gate runs all five Rust integration test files. |
 | D7.8 | yes | the edges of D3 are in tests/sverif.rs; `grep -rn i128::MIN tests` has hits in tests/radix.rs and tests/words.rs |
 | D7.9 | yes | `bash tools/gate.sh` -> exit 0, last line `GATE GREEN` (see the gate line below) |
@@ -209,4 +209,5 @@ exact Python Fraction residuals. All results matched the rounded reference.
 The gate also found the same cancellation in the pure Go port.
 Go now subtracts exact big.Rat values before one float conversion.
 The Go race tests and cgo parity replay pass.
-The full gate recheck is in progress.
+`XDG_CACHE_HOME="$PWD/target/cache" bash tools/gate.sh` exited 0.
+Its last line was `GATE GREEN`. D7.6 is closed.

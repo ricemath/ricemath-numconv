@@ -22,3 +22,6 @@ Continued the final gate run after the Go parity fix. Waiting for the next check
 Continued the final gate run after the Go parity fix. Waiting for the next check result; no further implementation changes.
 Continued the final gate run after the Go parity fix. Waiting for the next check result; no further implementation changes.
 Continued the final gate run after the Go parity fix. Waiting for the next check result; no further implementation changes.
+Continued the final gate run after the Go parity fix. Waiting for the next check result; no further implementation changes.
+Continued the final gate run after the Go parity fix. Waiting for the next check result; no further implementation changes.
+Finished: the unchanged full project gate exited 0 and ended with GATE GREEN. Closed D7.6 in the report. Strict one-ULP checks, generated oracle rows, positive-zero regression and cross-language replay all pass; fixture values and lint rules are unchanged.
