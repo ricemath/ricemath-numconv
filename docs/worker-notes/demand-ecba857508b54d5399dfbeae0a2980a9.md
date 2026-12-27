@@ -15,3 +15,4 @@ The rerun passed the C# package check and continues through the later checks. Th
 The rerun passed Rust, documentation and no_std checks again. It continues through Perl and Go with the writable cache. No further edit is needed.
 Go lint passed with zero issues after the cache override. The gate is now running race tests and the remaining language checks. I will record the final exit status.
 Go race tests and benchmarks passed. Go cross builds are running. The requested documentation is complete, and the gate remains active.
+Go cross builds passed. Ada build, format, lint and proof steps passed, and its tests are running. I am waiting for the remaining gate steps.
