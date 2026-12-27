@@ -103,8 +103,7 @@ final class NumconvTests: XCTestCase {
         _ = try rejected { try Numconv.bestFraction(Double.nan, maxDenominator: 10) }
         _ = try rejected { try Numconv.bestFraction(1.5, maxDenominator: 0) }
         _ = try rejected { try Numconv.decimalDigitsNeeded(3) }
-        e = try rejected { try Numconv.writeMixed(numerator: Int128.max, denominator: 1) }
-        XCTAssertNotEqual(e.kind, .invalid)
+        XCTAssertEqual(try Numconv.writeMixed(numerator: Int128.max, denominator: 1), String(Int128.max))
         e = try rejected { try Numconv.parseRoman("") }
         XCTAssertEqual(e.kind, .invalid)
         XCTAssertEqual(try Numconv.writeCardinal(42), "forty-two")
