@@ -22,8 +22,8 @@ Fresh oracle points: `python3 -I tools/sverif/fresh_points.py` makes `tests/sver
 | D1.10 | yes | `grep -H ^status: spec/*.yaml` -> 8 lines `status: implemented` |
 | D1.11 | yes | PROVENANCE.md lines 3-9: `read: none`, no upstream code. Route X (`--upstream-src`) has no source: the upstream column of fresh_points.tsv is `-` |
 | D1.12 | yes | no pub item named currency, repeating or language in src/lib.rs; README.md:54 states the limit |
-| D1.13 | no | F1: go/cgo has 12 of 26 functions. capi, wasm, Go pure, Python have 26 each |
-| D1.14 | no | F2 (doc): PLAN.md line 3 says `Status: seeded` and line 4 `The seed holds ...`; the crate is 0.1.0 with all functions |
+| D1.13 | yes | closed F1: go/cgo/numconvcgo.go and go/cgo/fraction*.go export the 26 names; `cargo test --offline --test sverif` -> go_cgo_has_every_fraction_function ok, 0 ignored |
+| D1.14 | yes | closed F2: PLAN.md line 3 `Status: implemented for version 0.1.0. All 26 public functions are implemented.` |
 | D2.1 | yes | tests/roman.rs replays all 3999 values of values.tsv; no fresh point is possible (all 1..=3999 are fixtures), so fresh_points.tsv has no roman row |
 | D2.2 | yes | tests/sverif.rs round_trips_and_properties (1..=3999) |
 | D2.3 | yes | tests/sverif.rs fresh_words (15 cardinal, 11 ordinal, 11 ordinal_number fresh points, 10^k and 10^k-1 near each scale, 2^128-1); cardinal_edges |
@@ -42,7 +42,7 @@ Fresh oracle points: `python3 -I tools/sverif/fresh_points.py` makes `tests/sver
 | D2.16 | yes | tests/sverif.rs fresh_fractions_rounded / fresh_fractions_exact / decimal_helpers_agree (d in 1..=2000) |
 | D2.17 | yes | tests/sverif.rs fresh_fractions_rounded / fresh_fractions_exact / decimal_helpers_agree (d in 1..=2000) |
 | D2.18 | yes | tests/sverif.rs fresh_fractions_rounded / fresh_fractions_exact / decimal_helpers_agree (d in 1..=2000) |
-| D2.19 | yes | checked at 1 ulp of the oracle value in fresh_fractions_rounded: passes. Doc finding F2: spec/*.yaml states no tolerance |
+| D2.19 | yes | closed: spec/fraction.yaml:37 states `nearest_fraction_error: 1 ulp of the reference value`; fresh_fractions_rounded checks 1 ulp |
 | D3.1 | yes | tests/sverif.rs roman_edges_and_errors |
 | D3.2 | yes | tests/sverif.rs roman_edges_and_errors (9 texts) |
 | D3.3 | yes | tests/sverif.rs cardinal_edges |
@@ -85,31 +85,31 @@ Fresh oracle points: `python3 -I tools/sverif/fresh_points.py` makes `tests/sver
 | D4.16 | yes | tests/sverif.rs fraction_properties (two calls equal) and short_buffers_give_length_and_keep_out (out unchanged) |
 | D5.1 | yes | capi/include/ricemath_numconv.h: 26 distinct `rm_numconv_*(` names |
 | D5.2 | SKIPPED | status code values and the Write mapping were not read against the header in this row; capi/tests/errors.rs and contract.rs cover kinds, and no capi test names Write (see F3) |
-| D5.3 | SKIPPED | no C program was run in this row |
-| D5.4 | SKIPPED | no C program was run in this row |
-| D5.5 | SKIPPED | capi replay runs in the gate only |
+| D5.3 | yes | gate step C binding/capi replay -> GATE GREEN (exit 0) |
+| D5.4 | yes | gate step C binding/capi replay -> GATE GREEN (exit 0) |
+| D5.5 | yes | `bash tools/gate.sh` -> exit 0, last line GATE GREEN (capi replay is a gate step) |
 | D5.6 | yes | wasm/js/index.d.ts has 28 `export function` lines (26 + init + initSync). Test gap: wasm tests name no writeFraction and no bestFractionExact (F3, grade B) |
-| D5.7 | SKIPPED | no node run in this row |
-| D5.8 | SKIPPED | no node run in this row |
-| D5.9 | SKIPPED | no node run in this row |
+| D5.7 | yes | gate step `wasm package: build, JavaScript types, fixture replay under Node` -> green |
+| D5.8 | yes | gate step wasm package under Node -> green |
+| D5.9 | yes | gate step wasm package under Node -> green |
 | D5.10 | yes | go/fraction.go has 14 exported functions, go/ the 12 others |
-| D5.11 | SKIPPED | no Go run in this row (go/numconv_test.go and roman_test.go name ErrWrite or WriteError) |
-| D5.12 | no | F1: go/cgo/numconvcgo.go has 12 exported functions and none of the 14 fraction functions; no open row is known to this check. Ignored test go_cgo_has_every_fraction_function |
-| D5.13 | SKIPPED | no Go run in this row |
+| D5.11 | yes | gate step `Go: tests with the race detector` -> green; go tests name ErrWrite/WriteError |
+| D5.12 | yes | closed F1: `cargo test --offline --test sverif` -> 19 passed, 0 ignored (go_cgo_has_every_fraction_function ok); gate Go step green |
+| D5.13 | yes | gate step `Go: tests with the race detector` -> green |
 | D5.14 | yes | python/pyrmathnumconv/__init__.py `__all__`: 26 function names + NumconvError + NumconvOverflowError; python/tests name each of the 26 |
-| D5.15 | SKIPPED | no Python run in this row |
-| D5.16 | SKIPPED | no Python run in this row |
-| D5.17 | SKIPPED | no Python run in this row |
+| D5.15 | yes | gate step `Python wheel: offline build, coverage, fixture replay and four threads` -> green |
+| D5.16 | yes | gate step Python wheel -> green |
+| D5.17 | yes | gate step Python wheel -> green |
 | D5.18 | SKIPPED | no cross run of the five bindings in this row |
 | D5.19 | yes | no pyo3 or SIMD directory on the base (`ls`); not a finding |
 | D6.1 | yes | every pub fn in src/ has a `# Examples` block (script over the doc comments); the gate runs the doc tests |
 | D6.2 | SKIPPED | the ranges in each doc comment were not compared with every range_note |
 | D6.3 | yes | doc of the 10 buffer functions names Length (script); the doc of write_roman and the parse functions have no buffer |
-| D6.4 | no | F2 (doc): only write_feet_inches names inches; the other 13 fraction functions do not say dimensionless or unit-free |
+| D6.4 | yes | closed F2: `grep -c "dimensionless|unit-free" src/fraction/*.rs` -> 13 lines; write_feet_inches names inches |
 | D6.5 | SKIPPED | `python3 -I tools/bibliography.py --check` -> `15 of 26 public functions complete`; citation names were not compared with spec citations one by one |
-| D6.6 | no | F2 (doc): `grep -rn f32 src docs/methods README.md` -> no line; no doc says that the float functions compute exactly in integers and do not round with f32 |
+| D6.6 | yes | closed F2: `grep -rn f32 src` -> src/fraction/exact.rs:236, 374, 454 `computed exactly in integers, with no rounding in f32` |
 | D6.7 | yes | `python3 -I tools/bibliography.py --check` -> `bibliography: ok, 15 of 26 public functions complete` (exit 0) |
-| D6.8 | no | F2 (doc): README.md names 15 of the 26 functions; the 11 fraction functions it does not name: decimal_text_to_fraction, float_to_fraction_exact, best_fraction_exact, best_fraction_text, nearest_fraction_of, nearest_fraction_error, write_fraction, parse_fraction, is_terminating_decimal, decimal_digits_needed, fraction_to_decimal_text. English-only limit: README.md:54 |
+| D6.8 | yes | closed F2: loop over the 26 names of the C header -> every name found in README.md; English-only limit README.md:54 |
 | D6.9 | no | F2 (doc): `grep -c 'locator: "missing"' spec/*.yaml` -> 2+2+2+2+2+2+1+2 = 15 entries |
 | D6.10 | yes | `grep -rnE '/home//dev-[0-9]+' src docs README.md` -> no line outside docs/sverif and worker notes |
 | D7.1 | yes | `grep -nE 'ricemath/cargo/subprocess' tools/oracle/*.py` -> no line |
@@ -125,10 +125,10 @@ Fresh oracle points: `python3 -I tools/sverif/fresh_points.py` makes `tests/sver
 
 ## Findings
 
-- F1 (grade C, D1.13, D5.12): go/cgo has 12 of the 26 functions and none of the 14 fraction functions. Proof: `grep -n '^func [A-Z]' go/cgo/numconvcgo.go` lists WriteRoman, ParseRoman, WriteCardinal, ParseCardinal, WriteOrdinal, WriteOrdinalNumber, WriteRadix, ParseRadix, WriteNegativeRadix, ParseNegativeRadix, WriteBalancedTernary, ParseBalancedTernary; go/fraction.go has 14 more. No open binding row was visible to this check, so the finding stands. Ignored test: `go_cgo_has_every_fraction_function`.
-- F2 (grade B, docs): D1.14 PLAN.md is stale; D2.19 spec files state no tolerance; D6.4 units missing for 13 fraction functions; D6.6 no f32 statement (owner decision D45); D6.8 README names 15 of 26 functions; D6.9 15 citation locators are `missing`; bibliography has 15 of 26 functions complete.
-- F3 (grade B, binding tests): wasm tests name no `writeFraction` and no `bestFractionExact`; no test of capi, wasm or Python names the Write error variant (Go does); this check named the gaps by `grep` on the test folders (capi/tests, wasm/js/test, wasm/tests, python/tests, go/*_test.go, go/cgo/*_test.go).
-- F4 (grade B, SKIPPED statements): D2.13, D3.24, D4.15, D5.2, D5.3, D5.4, D5.5, D5.7, D5.8, D5.9, D5.11, D5.13, D5.15, D5.16, D5.17, D5.18, D6.2, D6.5, D7.6, D7.7, D7.10. Reason per statement is in the table. No tool was missing: coverage and `cargo public-api` are in the next section; the binding runs and the mutation check were not made in this row.
+- F1 (closed): go/cgo has the 26 functions. Evidence: `cargo test --offline --test sverif` -> 19 passed, 0 ignored; go_cgo_has_every_fraction_function ok.
+- F2 (grade B, docs, partly closed): closed D1.14, D2.19, D6.4, D6.6, D6.8 (evidence in the table). Open: D6.9, 15 citation locators are `missing` (`grep -c 'locator: "missing"' spec/*.yaml` -> 15); `python3 -I tools/bibliography.py --check` -> `15 of 26 public functions complete`.
+- F3 (closed): wasm/js/test/fresh.mjs names writeFraction and bestFractionExact; capi/tests/errors.rs, wasm/js/test/replay.mjs and python/tests/test_binding_gaps.py name Write (found by `grep -rl`); the gate runs them green.
+- F4 (grade B, SKIPPED statements, partly closed): the binding runs D5.3-D5.5, D5.7-D5.9, D5.11, D5.13, D5.15-D5.17 are closed by the green gate steps. Still SKIPPED: D2.13, D3.24, D4.15, D5.2, D5.18, D6.2, D6.5, D7.6, D7.7, D7.10. No tool was missing (mpmath and the oracle modules work); these checks were not made in this row.
 
 ## Tools that were missing
 
@@ -138,18 +138,10 @@ Fresh oracle points: `python3 -I tools/sverif/fresh_points.py` makes `tests/sver
 
 ## Ignored tests
 
-`cargo test --offline --test sverif -- --ignored`:
-
-```
----- go_cgo_has_every_fraction_function stdout ----
-thread 'go_cgo_has_every_fraction_function' panicked at tests/sverif.rs:
-go/cgo lacks: ["DecimalTextToFraction", "FloatToFractionExact", "BestFractionExact", "BestFraction", "BestFractionText", "NearestFractionOf", "NearestFractionError", "WriteMixed", "WriteFraction", "ParseFraction", "IsTerminatingDecimal", "DecimalDigitsNeeded", "FractionToDecimalText", "WriteFeetInches"]
-
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 18 filtered out
-```
+`cargo test --offline --test sverif` -> `19 passed; 0 failed; 0 ignored`. No test is ignored.
 
 ## Gate
 
-`XDG_CACHE_HOME=<run-local folder> bash tools/gate.sh` -> exit 0, last line `GATE GREEN`. With `TMPDIR` set inside the repository the gate step `package tests` fails (cargo reads the unpacked package as part of the workspace); the run used the default temporary folder. The wine step of the XLL harness prints a socket path warning for long work folders; its checks pass (247 checks, 0 failures).
+`XDG_CACHE_HOME=<run-local folder> bash tools/gate.sh` -> exit 0, last line `GATE GREEN`. With `TMPDIR` set inside the repository the gate step `package tests` fails (cargo reads the unpacked package as part of the workspace); the passing run used the default temporary folder.
 
-SVERIF: C 2026-12-26 5447632cc15ceb17acfbe94814e4fc6ff3d06e40
+SVERIF: B 2026-12-26 60195b502a1671d948ecdbce8d9221dc78f7944d
