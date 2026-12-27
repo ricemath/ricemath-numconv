@@ -487,8 +487,8 @@ pub fn nearest_fraction_of(x: f64, denominator: u64) -> Result<(i128, i128, u128
 
 /// The error `x - result` of `nearest_fraction_of`, as a double.
 ///
-/// The result is computed in `f64`, so the error is exact only to about one unit in the last
-/// place of `x`.
+/// The difference is computed exactly in integers and rounded once to the nearest `f64`, so the
+/// error is correct also when it is far smaller than one unit in the last place of `x`.
 ///
 /// The value is dimensionless.
 /// The fraction rounding is computed exactly in integers, with no rounding in `f32`.
@@ -536,7 +536,11 @@ pub fn nearest_fraction_error(x: f64, denominator: u64) -> Result<f64, Error> {
     }
     // x - fraction is negative when x is positive and rounded up, or x is negative and rounded down.
     let magnitude = quotient_to_f64(distance, d, -i32::try_from(k).map_err(|_| overflow(NAME))?);
-    Ok(if negative != up { -magnitude } else { magnitude })
+    Ok(if negative != up {
+        -magnitude
+    } else {
+        magnitude
+    })
 }
 
 /// The double nearest to `num / den * 2^scale`, with one rounding. Needs `num > 0` and `den >= 1`.

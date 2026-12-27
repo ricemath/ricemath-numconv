@@ -685,7 +685,7 @@ The Ada subprograms take the steps of the Rust code with the same integer types.
 
 ## Accuracy
 
-All integer results and exact fractions are exact. `Nearest_Fraction_Error` is accurate to about one unit in the last place of `X`.
+All integer results and exact fractions are exact. `Nearest_Fraction_Error` is accurate to about one unit in the last place of the error (the Ada port is not yet changed to the exact method).
 
 ## Example
 
