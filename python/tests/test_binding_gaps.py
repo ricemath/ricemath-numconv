@@ -13,6 +13,8 @@ import pyrmathnumconv as nc
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+__all__ = ["FreshFractionRows", "WriteErrorMapping"]
+
 ROOT = Path(__file__).resolve().parents[2]
 FRESH = [
     line.split("\t")
