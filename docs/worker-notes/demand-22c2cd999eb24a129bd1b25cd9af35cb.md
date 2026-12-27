@@ -5,3 +5,4 @@ The initial prose check failed on Ada. I moved test sections and fixed the six p
 The page check and its two Rust tests pass. The gate is running. The preservation check needs to account for footer text already present at the start but absent from the supplied base.
 The git display tool shortened base reads. A full read with system git confirms the footers match. The Node assertions pass for prose, headings, footer order, code blocks, value tables, and function names.
 The gate has passed Rust lint, C checks, wasm, Python, and Java. It is checking C#. I am reviewing the remaining test-harness prose before the language document tests run.
+I moved the remaining example-harness and fixture-check sentences into Technical notes. The page check and focused Rust tests still pass. The source scan found no expectations to change for these sentences.

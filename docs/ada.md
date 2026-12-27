@@ -681,7 +681,7 @@ An error is a value of the type `Error`. Its field `Kind` tells which error it i
 
 ## Number types
 
-The Ada subprograms take the steps of the Rust code with the same integer types. Rust `i128` is `Int128`, `u128` is `U128`, `u16` is `U16`, `u32` is `Base_Type`, `u64` is `U64`, and `f64` is `Long_Float`. Names and reasons in errors are `Label` values. Use `Image` to get a `String` from a `Label`. The Ada tests replay the same fixture rows as the Rust tests.
+The Ada subprograms take the steps of the Rust code with the same integer types. Rust `i128` is `Int128`, `u128` is `U128`, `u16` is `U16`, `u32` is `Base_Type`, `u64` is `U64`, and `f64` is `Long_Float`. Names and reasons in errors are `Label` values. Use `Image` to get a `String` from a `Label`.
 
 ## Accuracy
 
@@ -689,7 +689,7 @@ All integer results and exact fractions are exact. `Nearest_Fraction_Error` is a
 
 ## Example
 
-The example code is in `ada/examples/numconv_example.adb`. The AUnit test `Example equals document` runs it and keeps this document equal to it. If one line differs, the test names the line of this document.
+The example code is in `ada/examples/numconv_example.adb`.
 
 ```ada
 declare
@@ -745,6 +745,11 @@ Parts 1 to 5 of the Ada port are done, including the 14 fraction subprograms. Th
 Read the comment above each subprogram in the package specifications. Report a fault with the input text and the error text.
 
 ## Technical notes
+
+For `ada/examples/numconv_example.adb`:
+The Ada tests replay the same fixture rows as the Rust tests.
+
+The AUnit test `Example equals document` runs it and keeps this document equal to it. If one line differs, the test names the line of this document.
 
 The code uses `Ada.Numerics.Generic_Elementary_Functions` for all maths and has no heap allocation. The Rust code in `src/` is the reference for each rule. Build output goes to `target/ada`.
 

@@ -608,7 +608,7 @@ Excel numbers are double precision. A whole-number input is at most 2^53 in abso
 
 ## Accuracy
 
-The XLL gives the same bits as the C library for each valid input. The harness checks this for every test fixture.
+The XLL gives the same bits as the C library for each valid input.
 
 ## Release notes
 
@@ -621,7 +621,7 @@ Read the other documents in this folder, or visit https://justanyone.com.
 
 ## Example
 
-The harness calls three UDFs of different modules and one error case. It prints numbers with 12 significant digits. The harness compares its output with this block.
+These calls show three UDFs of different modules and one error case.
 
 <!-- expected output of the XLL harness example -->
 ```text
@@ -632,6 +632,11 @@ The harness calls three UDFs of different modules and one error case. It prints 
 ```
 
 ## Technical notes
+
+For the example and its accuracy checks:
+The harness checks this for every test fixture.
+
+The harness calls three UDFs of different modules and one error case. It prints numbers with 12 significant digits. The harness compares its output with this block.
 
 ### Build
 
