@@ -481,12 +481,11 @@ pub fn nearest_fraction_of(x: f64, denominator: u64) -> Result<(i128, i128, u128
 
 /// The error `x - result` of `nearest_fraction_of`, as a double.
 ///
-/// The result is computed in `f64`, so the error is exact only to about one unit in the last
-/// place of `x`.
+/// The residual is computed in integers, then rounded to the nearest double.
 ///
 /// The value is dimensionless.
 /// The fraction rounding is computed exactly in integers, with no rounding in `f32`.
-/// The final error is computed in `f64`.
+/// The final error is rounded once, with ties to even.
 ///
 /// # Errors
 /// The errors of `nearest_fraction_of`.
@@ -504,8 +503,54 @@ pub fn nearest_fraction_of(x: f64, denominator: u64) -> Result<(i128, i128, u128
 /// - Status: complete
 pub fn nearest_fraction_error(x: f64, denominator: u64) -> Result<f64, Error> {
     let (negative, units) = nearest_scaled(x, denominator)?;
-    let value = to_f64(units) / to_f64(u128::from(denominator));
-    Ok(x - if negative { -value } else { value })
+    let (_, mantissa, exponent) = decompose(x)?;
+    if exponent >= 0 {
+        return Ok(0.0);
+    }
+    let down = exponent.unsigned_abs();
+    if down >= 128 {
+        return Ok(x);
+    }
+    let product = u128::from(mantissa) * u128::from(denominator);
+    let rest = product & ((1_u128 << down) - 1);
+    let rounded_up = units > product >> down;
+    let magnitude = if rounded_up {
+        (1_u128 << down) - rest
+    } else {
+        rest
+    };
+    let error = scaled_residual(magnitude, denominator, down);
+    Ok(if negative ^ rounded_up { -error } else { error })
+}
+
+/// Round numerator / denominator * 2^-down once, after exact integer division.
+/// A nonzero residual here is normal: down < 128 and denominator fits u64.
+fn scaled_residual(numerator: u128, denominator: u64, down: u32) -> f64 {
+    if numerator == 0 {
+        return 0.0;
+    }
+    // Scale the quotient to 53 or 54 bits. Both scaled operands fit u128:
+    // the numerator has at most 117 bits and the denominator at most 64.
+    let numerator_bits = 128 - numerator.leading_zeros();
+    let denominator_bits = 64 - denominator.leading_zeros();
+    let shift = 53 + i64::from(denominator_bits) - i64::from(numerator_bits);
+    let (mut n, mut d) = (numerator, u128::from(denominator));
+    if shift >= 0 {
+        n <<= shift.unsigned_abs();
+    } else {
+        d <<= shift.unsigned_abs();
+    }
+    let mut scale = 1023_i64 - i64::from(down) - shift;
+    if n / d >= 1_u128 << 53 {
+        d *= 2;
+        scale += 1;
+    }
+    let quotient = n / d;
+    let remainder = n % d;
+    let rounded =
+        quotient + u128::from(remainder * 2 > d || (remainder * 2 == d && quotient % 2 == 1));
+    let factor = f64::from_bits(u64::try_from(scale).unwrap_or(0) << 52);
+    to_f64(rounded) * factor
 }
 
 fn put_fraction(text: &mut Text, n: u128, d: u128) {
