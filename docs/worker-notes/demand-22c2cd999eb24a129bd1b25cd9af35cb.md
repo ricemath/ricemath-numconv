@@ -9,3 +9,4 @@ I moved the remaining example-harness and fixture-check sentences into Technical
 The final Node checks pass for criteria 1 to 4. The page checker passes for criterion 5. R, Fortran, and COBOL checks passed; the gate continues.
 The gate is running its Rust workspace tests. The page edits are complete; no fixture, function, command, or example output changed.
 Rust workspace, package, documentation, and no_std checks passed. The gate continues through the remaining language checks.
+The first gate stopped because staticcheck used a read-only cache folder. I will rerun with XDG_CACHE_HOME under target so tool caches stay in the writable checkout.
