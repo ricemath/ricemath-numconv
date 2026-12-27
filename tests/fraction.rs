@@ -8,6 +8,13 @@ use ricemath_numconv::fraction::{
     write_feet_inches, write_fraction, write_mixed,
 };
 
+/// The spacing in the binade of a finite reference value.
+#[cfg(test)]
+fn reference_ulp(reference: f64) -> f64 {
+    let binade = f64::from_bits(reference.to_bits() & (0x7ff_u64 << 52));
+    (binade * f64::EPSILON).max(f64::from_bits(1))
+}
+
 /// One fixture row: arguments, error kind, value, scale.
 type Row = (Vec<&'static str>, &'static str, &'static str, &'static str);
 
@@ -102,7 +109,7 @@ fn nearest_multiples_replay() {
         let want: f64 = value.parse().unwrap();
         let got = nearest_fraction_error(x, args[1].parse().unwrap()).unwrap();
         assert!(
-            (got - want).abs() <= 1e-15 * x.abs() + 1e-300,
+            got.is_finite() && want.is_finite() && (got - want).abs() <= reference_ulp(want),
             "{x}: {got} {want}"
         );
     }
