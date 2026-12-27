@@ -11,3 +11,5 @@ The zero-sign regression test now passes. All 15 fraction tests and 22 SVERIF te
 The gate rerun passed Java replay and the C# build. Waiting for the remaining package and language checks. No further code changes are planned unless verification finds a defect.
 The C# package replay passed all 5778 fixtures and the R install passed. The gate is continuing through the remaining checks; no source edits since the positive-zero correction.
 COBOL now passes all fraction fixtures. The workspace tests, 56 packaged-crate tests, validation-report comparison, spec coverage, bibliography and page checks pass. The gate is running no_std and the remaining language checks.
+The gate passed no_std host tests, warning-free Rust documentation, the microcontroller build and all 444 Perl tests. It has reached Go checks; the code and generated oracle data remain unchanged.
+Go formatting and lint checks passed with zero issues. The gate continues through race tests and the remaining language checks. No additional failures have appeared.
