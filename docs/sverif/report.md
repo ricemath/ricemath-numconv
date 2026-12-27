@@ -36,7 +36,7 @@ Fresh oracle points: `python3 -I tools/sverif/fresh_points.py` makes `tests/sver
 | D2.10 | yes | tests/sverif.rs fresh_fractions_exact (6 decimal texts) |
 | D2.11 | yes | tests/sverif.rs fresh_fractions_exact (6 doubles, oracle `Fraction(x)`) |
 | D2.12 | yes | tests/sverif.rs fresh_fractions_exact (7 points, oracle limit_denominator with tie twin); fraction_properties (error does not grow with N) |
-| D2.13 | SKIPPED | best_fraction_exact and best_fraction_text were not compared with best_fraction on fresh values in this row (tests/fraction.rs replays fixtures only) |
+| D2.13 | yes | tests/sverif.rs `fresh_best_fraction_entry_points_agree`: 32 fresh exact rows and 25 fresh decimal rows. The decimal rows encode the same exact dyadic value as the double. All three entry points agree and match an oracle result. |
 | D2.14 | yes | tests/sverif.rs fresh_fractions_rounded / fresh_fractions_exact / decimal_helpers_agree (d in 1..=2000) |
 | D2.15 | yes | tests/sverif.rs fresh_fractions_rounded / fresh_fractions_exact / decimal_helpers_agree (d in 1..=2000) |
 | D2.16 | yes | tests/sverif.rs fresh_fractions_rounded / fresh_fractions_exact / decimal_helpers_agree (d in 1..=2000) |
@@ -66,7 +66,7 @@ Fresh oracle points: `python3 -I tools/sverif/fresh_points.py` makes `tests/sver
 | D3.21 | yes | tests/sverif.rs fraction_special_values (-7/2, TowardZero on -7/3); HalfUp negative rows are in fraction.tsv |
 | D3.22 | yes | tests/sverif.rs cardinal_edges (99/100, 999/1000, 10^6) and roman_edges_and_errors (3, 4, 8, 9, 39, 40, 399, 400) |
 | D3.23 | yes | tests/sverif.rs cardinal_edges (u128::MAX) |
-| D3.24 | SKIPPED | no binding run of f64-exact values was made in this row |
+| D3.24 | yes | tests/fixtures/fraction.tsv:76 gives the exact f64 ratio for 0.1, which differs from its f32 ratio. capi/tests/fractions.rs `double_functions_match_fixtures`, wasm/js/test/fractions.mjs `float_to_fraction_exact`, and python/tests/test_fractions.py `FractionTests.test_text_and_double_functions` replay this row. The gate runs these tests. |
 | D4.1 | yes | tests/sverif.rs round_trips_and_properties (-5000..=5000) and cardinal_edges (extremes) |
 | D4.2 | yes | tests/sverif.rs radix_edges (extremes, bases 2..=36), fresh_radix, round_trips_and_properties |
 | D4.3 | yes | tests/sverif.rs round_trips_and_properties; digits_length_order_and_uniqueness |
@@ -81,10 +81,10 @@ Fresh oracle points: `python3 -I tools/sverif/fresh_points.py` makes `tests/sver
 | D4.12 | yes | tests/sverif.rs fraction_properties (5 doubles, N in 1..=300, exact integer error); nearest_fraction_of with x = k/d: fresh point 0.1875;16 and 143.5;4 |
 | D4.13 | yes | tests/sverif.rs fraction_properties |
 | D4.14 | yes | tests/sverif.rs decimal_helpers_agree |
-| D4.15 | SKIPPED | TowardZero against HalfUp, and HalfEven against HalfUp on ties, were not compared as a property in this row; the fresh points check each mode against the oracle |
+| D4.15 | yes | tests/sverif.rs `rounding_modes_obey_ties_and_signs`: 20,640 cases, n in -64..=64, d in 1..=40, digits in 0..=3. Integer quotient and remainder check all modes, ties of both signs, even parity, exact flags and unsigned magnitude order. |
 | D4.16 | yes | tests/sverif.rs fraction_properties (two calls equal) and short_buffers_give_length_and_keep_out (out unchanged) |
 | D5.1 | yes | capi/include/ricemath_numconv.h: 26 distinct `rm_numconv_*(` names |
-| D5.2 | SKIPPED | status code values and the Write mapping were not read against the header in this row; capi/tests/errors.rs and contract.rs cover kinds, and no capi test names Write (see F3) |
+| D5.2 | yes | capi/include/ricemath_numconv.h:9-10: OK=0, INVALID=1, LENGTH=2, OVERFLOW=3, NULL=4, INTERNAL=5. capi/src/lib.rs:98 maps InvalidInput=1; :106 maps Length=2; :108 maps Overflow=3; :109 maps Write via the wildcard=5; :116 returns success=0; :138 maps null=4. capi/tests/errors.rs `write_error_maps_to_internal_status` checks Write. |
 | D5.3 | yes | gate step C binding/capi replay -> GATE GREEN (exit 0) |
 | D5.4 | yes | gate step C binding/capi replay -> GATE GREEN (exit 0) |
 | D5.5 | yes | `bash tools/gate.sh` -> exit 0, last line GATE GREEN (capi replay is a gate step) |
@@ -100,13 +100,13 @@ Fresh oracle points: `python3 -I tools/sverif/fresh_points.py` makes `tests/sver
 | D5.15 | yes | gate step `Python wheel: offline build, coverage, fixture replay and four threads` -> green |
 | D5.16 | yes | gate step Python wheel -> green |
 | D5.17 | yes | gate step Python wheel -> green |
-| D5.18 | SKIPPED | no cross run of the five bindings in this row |
+| D5.18 | no | The gate checks each binding against shared fixtures. Fresh rows run through Rust, wasm and Python, but no test supplies 50 fresh values per function across all five bindings. Existing replay does not meet this count or coverage. Tests-only scope leaves this as an open coverage finding. |
 | D5.19 | yes | no pyo3 or SIMD directory on the base (`ls`); not a finding |
 | D6.1 | yes | every pub fn in src/ has a `# Examples` block (script over the doc comments); the gate runs the doc tests |
-| D6.2 | SKIPPED | the ranges in each doc comment were not compared with every range_note |
+| D6.2 | no | Read the doc blocks of all 26 functions against the 8 range_note fields. src/radix.rs:100-122 and :189-212 state base bounds but omit the full i128 value range in prose. src/fraction/exact.rs:396-413 delegates text bounds and max_denominator errors to other functions. These are gaps under the explicit per-argument rule; signatures still state integer widths. |
 | D6.3 | yes | doc of the 10 buffer functions names Length (script); the doc of write_roman and the parse functions have no buffer |
 | D6.4 | yes | closed F2: `grep -c "dimensionless|unit-free" src/fraction/*.rs` -> 13 lines; write_feet_inches names inches |
-| D6.5 | SKIPPED | `python3 -I tools/bibliography.py --check` -> `15 of 26 public functions complete`; citation names were not compared with spec citations one by one |
+| D6.5 | no | Read all 8 spec citation lists and the 26 doc reference blocks. src/words.rs:183, :219, :252 name the scale, ordinal numeral and ordinal indicator works; src/radix.rs:212, :252, :290, :336 name the base works. Eleven public functions have a bibliography gap; `python3 -I tools/bibliography.py --check` reports 15 of 26 complete. src/fraction/exact.rs:350 explicitly lacks a read source or full derivation for best_fraction_exact. Source presence does not close those gaps. |
 | D6.6 | yes | closed F2: `grep -rn f32 src` -> src/fraction/exact.rs:236, 374, 454 `computed exactly in integers, with no rounding in f32` |
 | D6.7 | yes | `python3 -I tools/bibliography.py --check` -> `bibliography: ok, 15 of 26 public functions complete` (exit 0) |
 | D6.8 | yes | closed F2: loop over the 26 names of the C header -> every name found in README.md; English-only limit README.md:54 |
@@ -117,18 +117,18 @@ Fresh oracle points: `python3 -I tools/sverif/fresh_points.py` makes `tests/sver
 | D7.3 | yes | `cut -f1 tests/fixtures/*.tsv / sort / uniq -c`: cardinal 141, ordinal 139, ordinal_number 139, radix 138, negative_radix 46, balanced_ternary 23, roman 3999 + 10 parse_roman, fraction rows 1137 |
 | D7.4 | yes | tools/oracle/gen_fixtures.py `radix()` divides; `roman()` is greedy; words use groups of three digits |
 | D7.5 | yes | `grep -rn '#\[ignore' tests src` -> only tests/sverif.rs with a reason; `grep -rn '#\[allow' src tests` -> no line |
-| D7.6 | SKIPPED | the epsilon of every float assertion in tests/ was not read; tests/fraction.rs uses 1e-15 * /x/ for nearest_fraction_error (wider than 1 ulp of the error); tests/sverif.rs uses 1 ulp |
-| D7.7 | SKIPPED | the 14 test names of the specs were not looked up one by one |
+| D7.6 | no | Read float assertions in tests/*.rs. tests/fraction.rs:105 allows 1e-15 * abs(x) + 1e-300 for nearest_fraction_error, wider than the 1 ulp of the reference value in spec/fraction.yaml:37. tests/sverif.rs uses abs(reference) * EPSILON, which can also exceed one representable spacing. Integer and text assertions use exact equality. This audit records the tolerance finding; it does not change fixtures or production code. |
+| D7.7 | yes | Read every validation entry of spec/*.yaml. All 29 named references resolve to tests in the stated files; they contain 14 distinct test names. The fraction spec names a replay file without a test name. The gate runs all five Rust integration test files. |
 | D7.8 | yes | the edges of D3 are in tests/sverif.rs; `grep -rn i128::MIN tests` has hits in tests/radix.rs and tests/words.rs |
 | D7.9 | yes | `bash tools/gate.sh` -> exit 0, last line `GATE GREEN` (see the gate line below) |
-| D7.10 | SKIPPED | no scratch copy was mutated in this row |
+| D7.10 | yes | Scratch copy under target/: rustc built the unchanged library and tests/roman.rs; `every_numeral_replays_in_both_directions --exact` passed. Changed only (4, "IV") to (4, "VI") in the scratch src/roman.rs, rebuilt, and reran the same test: exit 101, left VI, right IV. The scratch copy was then removed. No tracked source was mutated. |
 
 ## Findings
 
 - F1 (closed): go/cgo has the 26 functions. Evidence: `cargo test --offline --test sverif` -> 19 passed, 0 ignored; go_cgo_has_every_fraction_function ok.
 - F2 (grade B, docs, partly closed): closed D1.14, D2.19, D6.4, D6.6, D6.8 (evidence in the table). Open: D6.9, 15 citation locators are `missing` (`grep -c 'locator: "missing"' spec/*.yaml` -> 15); `python3 -I tools/bibliography.py --check` -> `15 of 26 public functions complete`.
 - F3 (closed): wasm/js/test/fresh.mjs names writeFraction and bestFractionExact; capi/tests/errors.rs, wasm/js/test/replay.mjs and python/tests/test_binding_gaps.py name Write (found by `grep -rl`); the gate runs them green.
-- F4 (grade B, SKIPPED statements, partly closed): the binding runs D5.3-D5.5, D5.7-D5.9, D5.11, D5.13, D5.15-D5.17 are closed by the green gate steps. Still SKIPPED: D2.13, D3.24, D4.15, D5.2, D5.18, D6.2, D6.5, D7.6, D7.7, D7.10. No tool was missing (mpmath and the oracle modules work); these checks were not made in this row.
+- F4 (reviewed): all ten former SKIPPED statements now have a result and evidence. D2.13, D3.24, D4.15, D5.2, D7.7 and D7.10 pass. D5.18, D6.2, D6.5 and D7.6 remain open findings. No unavailable tool is needed to establish these findings.
 
 ## Tools that were missing
 
@@ -138,10 +138,35 @@ Fresh oracle points: `python3 -I tools/sverif/fresh_points.py` makes `tests/sver
 
 ## Ignored tests
 
-`cargo test --offline --test sverif` -> `19 passed; 0 failed; 0 ignored`. No test is ignored.
+`cargo test --offline --test sverif` -> `21 passed; 0 failed; 0 ignored`. No test is ignored.
 
 ## Gate
 
 `XDG_CACHE_HOME=<run-local folder> bash tools/gate.sh` -> exit 0, last line `GATE GREEN`. With `TMPDIR` set inside the repository the gate step `package tests` fails (cargo reads the unpacked package as part of the workspace); the passing run used the default temporary folder.
 
 SVERIF: B 2026-12-26 60195b502a1671d948ecdbce8d9221dc78f7944d
+
+## R2 skipped-statement audit
+
+The new tests use oracle rows from the generator. No fixture value was edited.
+`fresh_best_fraction_entry_points_agree` compares exact integer input on 32 rows.
+It compares all three entry points on 25 short exact decimal forms of doubles.
+Long binary decimal expansions can exceed the decimal parser limits, so they are not used for that comparison.
+The oracle uses exact `Fraction` values. Decimal input uses `Decimal(x)`, with no context rounding.
+The rounding test computes each expected result from an integer quotient and remainder.
+It includes negative zero output, carries, exact results, and ties of both signs.
+
+The C header and the Rust mapping agree on all six status values.
+`Write` reaches the wildcard mapping to INTERNAL (5).
+It has no path through the public C exports with their fixed internal buffers.
+The existing C mapping test checks that branch by source inspection.
+
+The audit does not change the grade or close the four findings listed in F4.
+
+
+R2 validation: `cargo test --offline --test sverif` passed all 21 tests, with none ignored.
+The final focused run took 0.41 seconds.
+`cargo clippy --offline --locked --workspace --all-targets -- -D warnings` passed.
+`XDG_CACHE_HOME="$PWD/target/cache" bash tools/gate.sh` exited 0.
+Its last line was `GATE GREEN`.
+The gate ran the C status mapping test and the C, wasm and Python exact-double replays.

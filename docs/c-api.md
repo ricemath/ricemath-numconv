@@ -19,7 +19,6 @@ Nothing is published.
 
 The header is `capi/include/ricemath_numconv.h`.
 Run `python3 -I tools/gen_capi.py` to generate it from the Rust exports.
-The gate checks the header and checks that each public Rust function has an export.
 
 ## Types and storage
 
@@ -468,7 +467,7 @@ Steps:
 
 ## Complete example
 
-This is `capi/examples/roman.c`. The gate checks the source and output.
+This is `capi/examples/roman.c`.
 
 ```c
 #include "ricemath_numconv.h"
@@ -494,7 +493,17 @@ Output:
 MCMXCIV
 ```
 
-## Fixture results file
+## Release notes
+
+There is no release yet. Each change is in the [change log](https://github.com/ricemath/ricemath-numconv/blob/main/CHANGELOG.md).
+
+## Technical notes
+
+The gate checks the header and checks that each public Rust function has an export.
+For `capi/examples/roman.c`:
+The gate checks the source and output.
+
+### Fixture results file
 
 The program `wasm/examples/fixture_results.rs` prints the result of the Rust core for each row of `tests/fixtures/values.tsv`. Run it from the repository root:
 
@@ -518,10 +527,6 @@ Each `R` line has eight fields, separated by tabs:
 A floating-point number is its bits as 16 (`f64`) or 8 (`f32`) hexadecimal digits. An integer is `i` and its decimal digits. A text is `t` and its UTF-8 bytes as hexadecimal digits. A complex number is two numbers. A slice argument is `n` and its length, then its elements. An empty list is `-`.
 
 The last line is `END` and the number of `R` lines. A fixture row that no public Rust function can run is listed by name, with the reason, in the constant `EXCEPTIONS` of the program. That list is empty now. The program ends with a failure status when a result differs from the fixture value.
-
-## Release notes
-
-There is no release yet. Each change is in the [change log](https://github.com/ricemath/ricemath-numconv/blob/main/CHANGELOG.md).
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

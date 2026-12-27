@@ -171,9 +171,13 @@ best_fraction(3.141592653589793, 10)
 #>      "22"         "7"
 ```
 
-Functions: `decimal_text_to_fraction`, `float_to_fraction_exact`, `best_fraction`, `best_fraction_exact`, `best_fraction_text`, `nearest_fraction_of` (gives `whole`, `numerator`, `denominator`, not reduced), `nearest_fraction_error`, `write_mixed`, `write_fraction`, `parse_fraction`, `is_terminating_decimal`, `decimal_digits_needed`, `fraction_to_decimal_text` (gives a list with `text` and `exact`; `rounding` is `"half-even"`, `"half-up"` or `"toward-zero"`) and `write_feet_inches`. Each has a help page with an example that the gate runs.
+Functions: `decimal_text_to_fraction`, `float_to_fraction_exact`, `best_fraction`, `best_fraction_exact`, `best_fraction_text`, `nearest_fraction_of` (gives `whole`, `numerator`, `denominator`, not reduced), `nearest_fraction_error`, `write_mixed`, `write_fraction`, `parse_fraction`, `is_terminating_decimal`, `decimal_digits_needed`, `fraction_to_decimal_text` (gives a list with `text` and `exact`; `rounding` is `"half-even"`, `"half-up"` or `"toward-zero"`) and `write_feet_inches`. Each has a help page with an example.
 
 [Source folder](https://github.com/ricemath/ricemath-numconv/tree/main/r)
+
+## Technical notes
+
+The gate runs the examples in the help pages.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

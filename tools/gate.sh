@@ -18,6 +18,10 @@ step "each language folder has each function of the C header"
 python3 -I tools/check_language_functions.py
 python3 -I tools/check_language_functions.py --self-test
 
+step "third-party notices: NOTICE holds the licence texts of the compiled crates"
+python3 -I tools/third_party_notices.py --check
+python3 -I -c 'import sys; from pathlib import Path; t = Path("wasm/build-npm.sh").read_text(); c = Path(".github/workflows/c-release.yml").read_text(); sys.exit("npm package or C archive lacks NOTICE" if "NOTICE wasm/js/" not in t or "NOTICE" not in c else 0)'
+
 step "C header and export coverage"
 python3 -I tools/gen_capi.py --check
 
@@ -67,7 +71,22 @@ if ! command -v mypy >/dev/null 2>&1; then echo "FAILED: mypy is not installed; 
 mypy --strict --python-version 3.10 python/pyrmathnumconv python/build_backend.py
 step "Python wheel: offline build, coverage, fixture replay and four threads"
 cargo build --offline --locked $J --release -p ricemath-numconv-capi
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
 python3 -I python/build_backend.py target/python-wheel
+python3 -I - <<'PY'
+import glob, sys, zipfile
+from pathlib import Path
+wheels = glob.glob("target/python-wheel/*.whl")
+if len(wheels) != 1:
+    sys.exit("expected one wheel")
+with zipfile.ZipFile(wheels[0]) as wheel:
+    for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+        hits = [n for n in wheel.namelist() if n.endswith("/licenses/" + name)]
+        if len(hits) != 1:
+            sys.exit(f"wheel lacks {name}")
+        if wheel.read(hits[0]) != Path(name).read_bytes():
+            sys.exit(f"wheel {name} differs from the root file")
+PY
 for wheel in target/python-wheel/*.whl; do python3 -I python/tests/run_tests.py "$wheel"; done
 step "Java binding: javac, fixture replay, javadoc"
 for tool in javac java javadoc jar; do

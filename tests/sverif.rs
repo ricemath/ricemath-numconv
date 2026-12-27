@@ -6,10 +6,10 @@ mod common;
 
 use ricemath_numconv::Error;
 use ricemath_numconv::fraction::{
-    Rounding, best_fraction, best_fraction_exact, decimal_digits_needed, decimal_text_to_fraction,
-    float_to_fraction_exact, fraction_to_decimal_text, is_terminating_decimal,
-    nearest_fraction_error, nearest_fraction_of, parse_fraction, write_feet_inches, write_fraction,
-    write_mixed,
+    Rounding, best_fraction, best_fraction_exact, best_fraction_text, decimal_digits_needed,
+    decimal_text_to_fraction, float_to_fraction_exact, fraction_to_decimal_text,
+    is_terminating_decimal, nearest_fraction_error, nearest_fraction_of, parse_fraction,
+    write_feet_inches, write_fraction, write_mixed,
 };
 use ricemath_numconv::parse::parse_cardinal;
 use ricemath_numconv::radix::{
@@ -35,10 +35,12 @@ fn fresh(function: &str) -> Vec<(Vec<&'static str>, &'static str)> {
     found
 }
 
+#[cfg(test)]
 fn fraction_text(f: (i128, u128)) -> String {
     format!("{}/{}", f.0, f.1)
 }
 
+#[cfg(test)]
 fn rounding(name: &str) -> Rounding {
     match name {
         "half-even" => Rounding::HalfEven,
@@ -48,6 +50,7 @@ fn rounding(name: &str) -> Rounding {
 }
 
 /// The text of a write function in a big buffer.
+#[cfg(test)]
 fn big<F: Fn(&mut [u8]) -> Result<&str, Error>>(f: F) -> String {
     let mut out = [0u8; 1000];
     f(&mut out).unwrap().to_owned()
@@ -584,6 +587,7 @@ fn go_cgo_has_every_fraction_function() {
     assert!(missing.is_empty(), "go/cgo lacks: {missing:?}");
 }
 
+#[cfg(test)]
 fn gcd(a: u128, b: u128) -> u128 {
     if b == 0 { a } else { gcd(b, a % b) }
 }
@@ -664,4 +668,82 @@ fn fraction_properties() {
     for text in ["zero one", "one thousand zero"] {
         assert!(parse_cardinal(text).is_err(), "{text}");
     }
+}
+
+#[test]
+fn fresh_best_fraction_entry_points_agree() {
+    for (a, want) in fresh("best_fraction_exact") {
+        let n = a[0].parse().unwrap();
+        let d = a[1].parse().unwrap();
+        let limit = a[2].parse().unwrap();
+        let got = best_fraction_exact(n, d, limit).unwrap();
+        let x = a[0].parse::<f64>().unwrap() / a[1].parse::<f64>().unwrap();
+        assert_eq!(float_to_fraction_exact(x), Ok((n, d)), "{a:?}");
+        assert_eq!(best_fraction(x, limit), Ok(got), "{a:?}");
+        assert!(want.split('|').any(|w| w == fraction_text(got)), "{a:?}");
+    }
+    for (a, want) in fresh("best_fraction_text") {
+        let x: f64 = a[0].parse().unwrap();
+        let limit = a[1].parse().unwrap();
+        let (n, d) = decimal_text_to_fraction(a[0]).unwrap();
+        assert_eq!(float_to_fraction_exact(x), Ok((n, d)), "{a:?}");
+        let got = best_fraction(x, limit).unwrap();
+        assert!(want.split('|').any(|w| w == fraction_text(got)), "{a:?}");
+        assert_eq!(best_fraction_exact(n, d, limit), Ok(got), "{a:?}");
+        assert_eq!(best_fraction_text(a[0], limit), Ok(got), "{a:?}");
+    }
+}
+
+#[cfg(test)]
+fn rounded_units(n: i128, d: u128, digits: u32, mode: Rounding) -> (i128, bool) {
+    let mut out = [0; 160];
+    let (text, exact) = fraction_to_decimal_text(n, d, digits, mode, &mut out).unwrap();
+    let units = text.replace('.', "").parse().unwrap();
+    assert!(
+        !text.starts_with('-') || units != 0,
+        "negative zero: {text}"
+    );
+    (units, exact)
+}
+
+#[test]
+fn rounding_modes_obey_ties_and_signs() {
+    let mut ties = [0; 2];
+    for n in -64_i128..=64 {
+        for d in 1_u128..=40 {
+            for digits in 0..=3 {
+                let scaled = n * 10_i128.pow(digits);
+                let magnitude = scaled.unsigned_abs();
+                let whole = magnitude / d;
+                let remainder = magnitude % d;
+                let tie = remainder * 2 == d;
+                let sign = n.signum();
+                let up = whole + u128::from(remainder * 2 >= d);
+                let even = whole + u128::from(remainder * 2 > d || (tie && whole % 2 == 1));
+                let toward = rounded_units(n, d, digits, Rounding::TowardZero);
+                let half_up = rounded_units(n, d, digits, Rounding::HalfUp);
+                let half_even = rounded_units(n, d, digits, Rounding::HalfEven);
+                assert_eq!(
+                    toward,
+                    (sign * i128::try_from(whole).unwrap(), remainder == 0)
+                );
+                assert_eq!(
+                    half_up,
+                    (sign * i128::try_from(up).unwrap(), remainder == 0)
+                );
+                assert_eq!(
+                    half_even,
+                    (sign * i128::try_from(even).unwrap(), remainder == 0)
+                );
+                assert!(toward.0.unsigned_abs() <= half_up.0.unsigned_abs());
+                if tie {
+                    assert_eq!(half_even.0 % 2, 0);
+                    ties[usize::from(n < 0)] += 1;
+                } else {
+                    assert_eq!(half_even, half_up, "{n}/{d}, digits={digits}");
+                }
+            }
+        }
+    }
+    assert!(ties.iter().all(|&count| count > 0));
 }
