@@ -211,3 +211,12 @@ Go now subtracts exact big.Rat values before one float conversion.
 The Go race tests and cgo parity replay pass.
 `XDG_CACHE_HOME="$PWD/target/cache" bash tools/gate.sh` exited 0.
 Its last line was `GATE GREEN`. D7.6 is closed.
+
+## R4 recheck
+
+`cargo test --offline --test sverif` -> `24 passed; 0 failed; 0 ignored`. No test is ignored. mpmath imports with the system Python, so no statement is SKIPPED for a missing tool.
+Closed: D6.2 (R3 fix 2, the `# Ranges` sections) and D7.6 (R3 fix 1, binade spacing; evidence in the R3 fix 1 section).
+Still open: D5.18. Evidence: `cut -f1 tests/sverif/generated/fresh_points.tsv | sort | uniq -c` -> at least 50 rows for each function name, and Rust checks them. `grep -rl fresh_points wasm python go capi` -> only wasm/js/test/fresh.mjs and python/tests/test_binding_gaps.py. The Go and C bindings do not replay the fresh rows. The grade of D5.18 stays B, so the lowest open grade is B.
+The code is not changed in this row.
+
+SVERIF: B 2026-12-27 c47d0f2fdd5b301433d445869c2f3dac07c2c620
