@@ -177,8 +177,9 @@ def make_exact() -> None:
     ):
         whole, num, den, err = GR.nearest(x, d)
         add("nearest_fraction_of", [x, d], f"{whole},{num},{den}")
-        mp = mpmath.mpf(err.numerator) / mpmath.mpf(err.denominator)
-        add("nearest_fraction_error", [x, d], mpmath.nstr(mp, 17))
+        with mpmath.workdps(60):
+            mp = mpmath.mpf(err.numerator) / mpmath.mpf(err.denominator)
+            add("nearest_fraction_error", [x, d], mpmath.nstr(mp, 17))
 
 
 def make_text() -> None:
