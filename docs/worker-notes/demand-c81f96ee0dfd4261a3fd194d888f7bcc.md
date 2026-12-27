@@ -9,3 +9,4 @@ The supported-range sweep passed 20000 exact Fraction comparisons. Updated the m
 The gate found a signed-zero compatibility regression in the COBOL replay for -0.75;16. Added a Rust bit-level test that fails first, then made exact zero residuals positive zero. Both Rust suites pass again; rerun the full gate next.
 The zero-sign regression test now passes. All 15 fraction tests and 22 SVERIF tests pass; the rerun has passed Rust lint, C and wasm checks and is testing the language bindings again.
 The gate rerun passed Java replay and the C# build. Waiting for the remaining package and language checks. No further code changes are planned unless verification finds a defect.
+The C# package replay passed all 5778 fixtures and the R install passed. The gate is continuing through the remaining checks; no source edits since the positive-zero correction.
