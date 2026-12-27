@@ -536,10 +536,10 @@ pub fn nearest_fraction_error(x: f64, denominator: u64) -> Result<f64, Error> {
     }
     // x - fraction is negative when x is positive and rounded up, or x is negative and rounded down.
     let magnitude = quotient_to_f64(distance, d, -i32::try_from(k).map_err(|_| overflow(NAME))?);
-    Ok(if negative != up {
-        -magnitude
-    } else {
+    Ok(if negative == up {
         magnitude
+    } else {
+        -magnitude
     })
 }
 
