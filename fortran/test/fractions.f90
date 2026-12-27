@@ -134,6 +134,44 @@ contains
     read (s, *) v
   end function
 
+  ! A denominator above huge(int64) does not fit c_int64_t. This function tells whether the row has one.
+  function wide_limit(fn, a2) result(flag)
+    character(len=*), intent(in) :: fn, a2
+    logical :: flag
+    flag = .false.
+    if (fn == "best_fraction" .or. fn == "best_fraction_text" .or. fn == "nearest_fraction_of" &
+        .or. fn == "nearest_fraction_error" .or. fn == "write_feet_inches") then
+      if (len(a2) > 19) then
+        flag = .true.
+      else if (len(a2) == 19) then
+        flag = a2 > "9223372036854775807"
+      end if
+    end if
+  end function
+
+  ! The binding must reject a negative int64 limit, which stands for a value above huge(int64).
+  function rejected_limit(fn, a1) result(flag)
+    character(len=*), intent(in) :: fn, a1
+    logical :: flag
+    integer(nc_i128) :: n, d, w
+    real(c_double) :: e
+    character(len=:), allocatable :: got
+    integer :: st
+    select case (fn)
+    case ("best_fraction")
+      call numconv_best_fraction(as_real(a1), -1_c_int64_t, n, d, st)
+    case ("best_fraction_text")
+      call numconv_best_fraction_text(a1, -1_c_int64_t, n, d, st)
+    case ("nearest_fraction_of")
+      call numconv_nearest_fraction_of(as_real(a1), -1_c_int64_t, w, n, d, st)
+    case ("nearest_fraction_error")
+      call numconv_nearest_fraction_error(as_real(a1), -1_c_int64_t, e, st)
+    case default
+      call numconv_write_feet_inches(as_real(a1), -1_c_int64_t, got, st)
+    end select
+    flag = st == NC_INVALID
+  end function
+
   ! Given one fixture row, when its function runs, then the result equals the oracle value.
   subroutine row(s)
     character(len=*), intent(in) :: s
@@ -151,6 +189,10 @@ contains
     a2 = field(args, 2, ";")
     a3 = field(args, 3, ";")
     a4 = field(args, 4, ";")
+    if (wide_limit(fn, a2)) then
+      call expect(rejected_limit(fn, a1), fn // " " // args)
+      return
+    end if
     select case (fn)
     case ("decimal_text_to_fraction")
       call numconv_decimal_text_to_fraction(args, n, d, st)
