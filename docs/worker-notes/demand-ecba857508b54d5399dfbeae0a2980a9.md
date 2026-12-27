@@ -10,3 +10,4 @@ The R, Fortran and COBOL checks passed. Workspace tests, package tests, validati
 The no_std tests, Rust documentation build, microcontroller build and Perl checks passed. The gate is running Go checks. All requested text remains complete.
 The first gate stopped because staticcheck could not write its cache outside the checkout. I will rerun the unchanged gate with XDG_CACHE_HOME under target so its cache is writable.
 The gate rerun uses a cache under target. I am waiting for the full result; the focused tests and documentation checks already pass.
+The rerun passed the early checks and reached C# again. The Rust diff still contains doc comments only. I will let the gate finish before reporting its result.
