@@ -334,8 +334,13 @@ fn best_magnitude(n: u128, d: u128, max: u64) -> Result<(u128, u128), Error> {
 ///
 /// The value is dimensionless.
 ///
+/// # Ranges
+/// `num` is any `i128` (-2^127 through 2^127 - 1). `den` is a `u128` from 0 through 2^128 - 1. `max_denominator` is a `u64` from 0 through 2^64 - 1.
+/// The result numerator is an `i128` and the denominator is a `u128`, both in lowest terms.
+///
 /// # Errors
-/// `InvalidInput` for `den == 0` or `max_denominator < 1`; `Overflow` when a result does not fit.
+/// `InvalidInput` for `den == 0` or `max_denominator < 1`; `Overflow` when a result does not fit
+/// in `i128` (numerator) or `u128` (denominator).
 ///
 /// # Examples
 /// ```
@@ -373,6 +378,10 @@ pub fn best_fraction_exact(
 /// The value is dimensionless.
 /// The fraction is computed exactly in integers, with no rounding in `f32`.
 ///
+/// # Ranges
+/// `x` is any finite `f64`. `max_denominator` is a `u64` from 1 through 2^64 - 1.
+/// The result is an `i128` numerator and a `u128` denominator.
+///
 /// # Errors
 /// `InvalidInput` for NaN, infinity or `max_denominator < 1`; `Overflow` when the exact value
 /// of `x` (for example `1e-300`) does not fit in a fraction.
@@ -397,8 +406,15 @@ pub fn best_fraction(x: f64, max_denominator: u64) -> Result<(i128, u128), Error
 ///
 /// The value is dimensionless.
 ///
+/// # Ranges
+/// `text` is a decimal text whose reduced value fits an `i128` numerator and a `u128` denominator.
+/// `max_denominator` is a `u64` from 1 through 2^64 - 1.
+///
 /// # Errors
-/// The errors of `decimal_text_to_fraction` and `best_fraction_exact`.
+/// `InvalidInput` for text that is not a decimal number or for `max_denominator < 1`.
+/// `Overflow` when the reduced exact value of the text does not fit in `i128` over `u128`,
+/// or when a result does not fit. These are the bounds of `decimal_text_to_fraction`
+/// and `best_fraction_exact`.
 ///
 /// # Examples
 /// ```

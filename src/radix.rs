@@ -104,6 +104,9 @@ fn push(digits: &mut [u8], length: &mut usize, byte: u8) -> Result<(), Error> {
 /// [`parse_radix`] reads the text back. For a negative base use [`write_negative_radix`].
 /// For signed digits in base 3 use [`write_balanced_ternary`].
 ///
+/// # Ranges
+/// `value` is any `i128`, from -170141183460469231731687303715884105728 through 170141183460469231731687303715884105727 (-2^127 through 2^127 - 1). `base` is 2 through 36. `out` needs 129 bytes for the longest result (base 2, with a sign).
+///
 /// # Errors
 /// Returns `InvalidInput` for `base` outside 2 through 36, or `Length` for a
 /// short `out`. Each error leaves `out` unchanged.
@@ -150,6 +153,9 @@ pub fn write_radix(value: i128, base: u32, out: &mut [u8]) -> Result<&str, Error
 /// # How it fits
 /// It is the inverse of [`write_radix`]. For a negative base use [`parse_negative_radix`].
 ///
+/// # Ranges
+/// `text` is digits in `base`, which is 2 through 36. The result is an `i128` from -170141183460469231731687303715884105728 through 170141183460469231731687303715884105727; a value outside this range gives `Overflow`.
+///
 /// # Errors
 /// Returns `InvalidInput` naming `base` or `text` for an invalid argument.
 /// Returns `Overflow` if the value does not fit in `i128`.
@@ -193,6 +199,9 @@ pub fn parse_radix(text: &str, base: u32) -> Result<i128, Error> {
 /// # How it fits
 /// [`parse_negative_radix`] reads the text back. For a normal base use [`write_radix`].
 ///
+/// # Ranges
+/// `value` is any `i128`, from -170141183460469231731687303715884105728 through 170141183460469231731687303715884105727. `base` is 2 through 36. `out` needs 129 bytes for the longest result.
+///
 /// # Errors
 /// Returns `InvalidInput` for `base` outside 2 through 36, or `Length` for a
 /// short `out`. Each error leaves `out` unchanged.
@@ -234,6 +243,9 @@ pub fn write_negative_radix(mut value: i128, base: u32, out: &mut [u8]) -> Resul
 /// # How it fits
 /// It is the inverse of [`write_negative_radix`]. The sign is in the digits, so the text has no `-`.
 ///
+/// # Ranges
+/// `text` is signless digits in `-base`, with `base` 2 through 36. The result is an `i128` from -170141183460469231731687303715884105728 through 170141183460469231731687303715884105727; a value outside this range gives `Overflow`.
+///
 /// # Errors
 /// Returns `InvalidInput` naming `base` or `text` for an invalid argument.
 /// Returns `Overflow` if the value does not fit in `i128`.
@@ -271,6 +283,9 @@ pub fn parse_negative_radix(text: &str, base: u32) -> Result<i128, Error> {
 ///
 /// # How it fits
 /// [`parse_balanced_ternary`] reads the text back. For ordinary digits use [`write_radix`] with base 3.
+///
+/// # Ranges
+/// `value` is any `i128`, from -170141183460469231731687303715884105728 through 170141183460469231731687303715884105727. `out` needs 81 bytes for the longest result.
 ///
 /// # Errors
 /// Returns `Length` for a short `out` and leaves `out` unchanged.
@@ -317,6 +332,9 @@ pub fn write_balanced_ternary(mut value: i128, out: &mut [u8]) -> Result<&str, E
 /// # How it fits
 /// It is the inverse of [`write_balanced_ternary`]. Unlike [`parse_radix`], it reads `-` as a digit,
 /// not as a sign.
+///
+/// # Ranges
+/// `text` is balanced ternary digits. The result is an `i128` from -170141183460469231731687303715884105728 through 170141183460469231731687303715884105727; a value outside this range gives `Overflow`.
 ///
 /// # Errors
 /// Returns `InvalidInput` naming `text` for invalid text, or `Overflow` if the
