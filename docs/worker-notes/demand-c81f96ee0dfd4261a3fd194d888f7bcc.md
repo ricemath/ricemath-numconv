@@ -10,3 +10,4 @@ The gate found a signed-zero compatibility regression in the COBOL replay for -0
 The zero-sign regression test now passes. All 15 fraction tests and 22 SVERIF tests pass; the rerun has passed Rust lint, C and wasm checks and is testing the language bindings again.
 The gate rerun passed Java replay and the C# build. Waiting for the remaining package and language checks. No further code changes are planned unless verification finds a defect.
 The C# package replay passed all 5778 fixtures and the R install passed. The gate is continuing through the remaining checks; no source edits since the positive-zero correction.
+COBOL now passes all fraction fixtures. The workspace tests, 56 packaged-crate tests, validation-report comparison, spec coverage, bibliography and page checks pass. The gate is running no_std and the remaining language checks.
