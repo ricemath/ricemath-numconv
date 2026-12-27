@@ -501,7 +501,7 @@ pub fn nearest_fraction_of(x: f64, denominator: u64) -> Result<(i128, i128, u128
 /// # References
 ///
 /// - Method: `docs/methods/exact.md#nearest_fraction_error`
-/// - Status: gap: not complete
+/// - Status: complete
 pub fn nearest_fraction_error(x: f64, denominator: u64) -> Result<f64, Error> {
     let (negative, units) = nearest_scaled(x, denominator)?;
     let value = to_f64(units) / to_f64(u128::from(denominator));

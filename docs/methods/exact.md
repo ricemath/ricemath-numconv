@@ -69,6 +69,8 @@ Definition: The result is the multiple of `1/denominator` nearest to `x`, ties t
 
 Calculates `x - nearest/denominator` as an `f64`, where the nearest value is the one of `nearest_fraction_of`. It computes `units` in the same way, converts `units` and `denominator` to `f64` in four 32 bit chunks, divides, and subtracts from `x`. The result is rounded in `f64` arithmetic, so it is exact only to `f64` precision.
 
+Definition: The result is `x` minus the nearest multiple of `1/denominator` of `nearest_fraction_of`, computed in `f64` arithmetic as described above.
+
 Gap: as `nearest_fraction_of`.
 
 ## write_mixed

@@ -1,6 +1,6 @@
 # Bibliography
 
-25 of 26 public functions are complete. The gaps are in `docs/missing-citations.txt`. A work that nobody read says so below.
+26 of 26 public functions are complete. The gaps are in `docs/missing-citations.txt`. A work that nobody read says so below.
 
 ## Balanced ternary (`wikipedia-balanced-ternary`)
 
