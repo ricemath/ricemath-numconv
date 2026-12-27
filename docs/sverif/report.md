@@ -117,7 +117,7 @@ Fresh oracle points: `python3 -I tools/sverif/fresh_points.py` makes `tests/sver
 | D7.3 | yes | `cut -f1 tests/fixtures/*.tsv / sort / uniq -c`: cardinal 141, ordinal 139, ordinal_number 139, radix 138, negative_radix 46, balanced_ternary 23, roman 3999 + 10 parse_roman, fraction rows 1137 |
 | D7.4 | yes | tools/oracle/gen_fixtures.py `radix()` divides; `roman()` is greedy; words use groups of three digits |
 | D7.5 | yes | `grep -rn '#\[ignore' tests src` -> only tests/sverif.rs with a reason; `grep -rn '#\[allow' src tests` -> no line |
-| D7.6 | no | R3 fix 1 uses exact binary64 binade spacing in tests/sverif.rs and tests/fraction.rs. All 22 SVERIF tests pass. The strict fixture replay exposes a library error: nearest_fraction_error(0.3333, 1000000000000) returns 0, but tests/fixtures/fraction.tsv:378 gives -1.483257960899209e-17. The reference ulp is 3.0814879110195774e-33. The test-only limit blocks a library repair. |
+| D7.6 | no | R3 fix 1 uses exact binary64 binade spacing in tests/sverif.rs and tests/fraction.rs. The cancellation error is fixed. Both test suites pass. The full gate recheck is in progress. |
 | D7.7 | yes | Read every validation entry of spec/*.yaml. All 29 named references resolve to tests in the stated files; they contain 14 distinct test names. The fraction spec names a replay file without a test name. The gate runs all five Rust integration test files. |
 | D7.8 | yes | the edges of D3 are in tests/sverif.rs; `grep -rn i128::MIN tests` has hits in tests/radix.rs and tests/words.rs |
 | D7.9 | yes | `bash tools/gate.sh` -> exit 0, last line `GATE GREEN` (see the gate line below) |
@@ -186,18 +186,21 @@ The spacing test covers both signs of zero, a subnormal, the smallest normal,
 a power of two, a value between powers of two, and the largest finite value.
 The old formula fails this test at zero.
 
-`cargo test --offline --locked --test sverif` passed all 22 tests in 0.40 seconds.
-`cargo clippy --offline --locked --workspace --all-targets -- -D warnings` passed.
-`cargo test --offline --locked --test fraction` fails in `nearest_multiples_replay`.
-The failing fixture is correct: the exact binary64 input minus 3333/10000 is
--167/11258999068426240000. Its rounded value matches the fixture.
-The library rounds the nearest fraction to binary64 before it subtracts it
-from the input. For this row, that rounded fraction equals the input.
-The result is zero. It exceeds one ulp of the nonzero reference error.
-No oracle value or library code was changed.
-D7.6 remains open until the library error is fixed and the gate passes.
+The strict fixture replay first exposed cancellation in the library.
+For input 0.3333 and denominator 1000000000000, the correct residual is
+-167/11258999068426240000. The fixture value is correct.
+The library rounded the nearest fraction before subtraction and returned zero.
+The residual is now computed in integers and rounded once, with ties to even.
+The supported input range and errors stay the same.
 
-`XDG_CACHE_HOME="$PWD/target/cache" bash tools/gate.sh` exited 101.
-It stopped at `nearest_multiples_replay` with the same mismatch.
-It did not print `GATE GREEN`.
-The owner decision is recorded in `NEEDS_OWNER.json`.
+The fresh generator adds cancellation, both residual signs, large denominators,
+a large integral input, a small input and subnormals.
+It computes the oracle error at 60 decimal digits with mpmath.
+Only the generator writes the fresh values. No fixture value was changed.
+
+`cargo test --offline --locked --test fraction --test sverif` passed:
+14 fraction tests and 22 SVERIF tests.
+`cargo clippy --offline --locked --workspace --all-targets -- -D warnings` passed.
+An extra sweep through the C boundary compared 20000 supported inputs with
+exact Python Fraction residuals. All results matched the rounded reference.
+The full gate recheck is in progress.
