@@ -156,11 +156,30 @@ def make_exact() -> None:
             add("best_fraction_exact", [n, d, lim], value)
             # Use the exact decimal value of the binary double, not its short repr.
             add("best_fraction_text", [format(Decimal(x), "f"), lim], value)
-    for x, d in ((0.0625 * 3, 16), (2.71, 64), (-5.43, 8), (11.999, 32), (143.5, 4), (0.9999, 16)):
+    for x, d in (
+        (0.0625 * 3, 16),
+        (2.71, 64),
+        (-5.43, 8),
+        (11.999, 32),
+        (143.5, 4),
+        (0.9999, 16),
+        # Cancellation, both residual signs, and large non-dyadic denominators.
+        (0.3334, 10**12),
+        (-0.3334, 10**12),
+        (2.7, 10**6),
+        (-2.7, 10**6),
+        (math.nextafter(1.0, 0.0), 2**64 - 1),
+        (math.nextafter(1.0, math.inf), 2**64 - 1),
+        (2.0**60, 2**64 - 1),
+        (2.0**-128, 3),
+        (math.ulp(0.0), 2**64 - 1),
+        (-math.ulp(0.0), 2**64 - 1),
+    ):
         whole, num, den, err = GR.nearest(x, d)
         add("nearest_fraction_of", [x, d], f"{whole},{num},{den}")
-        mp = mpmath.mpf(err.numerator) / mpmath.mpf(err.denominator)
-        add("nearest_fraction_error", [x, d], mpmath.nstr(mp, 17))
+        with mpmath.workdps(60):
+            mp = mpmath.mpf(err.numerator) / mpmath.mpf(err.denominator)
+            add("nearest_fraction_error", [x, d], mpmath.nstr(mp, 17))
 
 
 def make_text() -> None:

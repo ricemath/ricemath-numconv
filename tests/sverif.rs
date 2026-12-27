@@ -19,6 +19,39 @@ use ricemath_numconv::radix::{
 use ricemath_numconv::roman::{parse_roman, write_roman};
 use ricemath_numconv::words::{write_cardinal, write_ordinal, write_ordinal_number};
 
+/// The spacing in the binade of a finite reference value.
+#[cfg(test)]
+fn reference_ulp(reference: f64) -> f64 {
+    let binade = f64::from_bits(reference.to_bits() & (0x7ff_u64 << 52));
+    (binade * f64::EPSILON).max(f64::from_bits(1))
+}
+
+#[test]
+fn reference_ulp_uses_binade_spacing() {
+    for reference in [
+        0.0,
+        -0.0,
+        f64::from_bits(1),
+        f64::MIN_POSITIVE,
+        1.0,
+        1.5,
+        -1.5,
+        f64::MAX,
+    ] {
+        let magnitude = reference.abs();
+        let expected = if magnitude.to_bits() == f64::MAX.to_bits() {
+            magnitude - f64::from_bits(magnitude.to_bits() - 1)
+        } else {
+            f64::from_bits(magnitude.to_bits() + 1) - magnitude
+        };
+        assert_eq!(
+            reference_ulp(reference).to_bits(),
+            expected.to_bits(),
+            "{reference}"
+        );
+    }
+}
+
 /// The fresh rows of one function: (arguments, oracle value).
 #[cfg(test)]
 fn fresh(function: &str) -> Vec<(Vec<&'static str>, &'static str)> {
@@ -219,8 +252,11 @@ fn fresh_fractions_rounded() {
         let x: f64 = a[0].parse().unwrap();
         let want: f64 = want.parse().unwrap();
         let got = nearest_fraction_error(x, a[1].parse().unwrap()).unwrap();
-        let ulp = want.abs() * f64::EPSILON;
-        assert!((got - want).abs() <= ulp, "{a:?}: {got} {want}");
+        let ulp = reference_ulp(want);
+        assert!(
+            got.is_finite() && want.is_finite() && (got - want).abs() <= ulp,
+            "{a:?}: {got} {want}"
+        );
     }
     for (a, want) in fresh("write_feet_inches") {
         let x: f64 = a[0].parse().unwrap();

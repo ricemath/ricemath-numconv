@@ -117,7 +117,7 @@ Fresh oracle points: `python3 -I tools/sverif/fresh_points.py` makes `tests/sver
 | D7.3 | yes | `cut -f1 tests/fixtures/*.tsv / sort / uniq -c`: cardinal 141, ordinal 139, ordinal_number 139, radix 138, negative_radix 46, balanced_ternary 23, roman 3999 + 10 parse_roman, fraction rows 1137 |
 | D7.4 | yes | tools/oracle/gen_fixtures.py `radix()` divides; `roman()` is greedy; words use groups of three digits |
 | D7.5 | yes | `grep -rn '#\[ignore' tests src` -> only tests/sverif.rs with a reason; `grep -rn '#\[allow' src tests` -> no line |
-| D7.6 | no | Read float assertions in tests/*.rs. tests/fraction.rs:105 allows 1e-15 * abs(x) + 1e-300 for nearest_fraction_error, wider than the 1 ulp of the reference value in spec/fraction.yaml:37. tests/sverif.rs uses abs(reference) * EPSILON, which can also exceed one representable spacing. Integer and text assertions use exact equality. This audit records the tolerance finding; it does not change fixtures or production code. |
+| D7.6 | yes | R3 fix 1 uses exact binary64 binade spacing in tests/sverif.rs and tests/fraction.rs. Integer residuals fix cancellation. All 15 fraction tests and 22 SVERIF tests pass. The full gate exits 0 with GATE GREEN. |
 | D7.7 | yes | Read every validation entry of spec/*.yaml. All 29 named references resolve to tests in the stated files; they contain 14 distinct test names. The fraction spec names a replay file without a test name. The gate runs all five Rust integration test files. |
 | D7.8 | yes | the edges of D3 are in tests/sverif.rs; `grep -rn i128::MIN tests` has hits in tests/radix.rs and tests/words.rs |
 | D7.9 | yes | `bash tools/gate.sh` -> exit 0, last line `GATE GREEN` (see the gate line below) |
@@ -176,3 +176,38 @@ The gate ran the C status mapping test and the C, wasm and Python exact-double r
 Open findings: D5.18 (50 fresh values per function in all bindings), D6.2 (range notes in doc blocks), D7.6 (float tolerance wider than 1 ulp). The lowest open grade is B. The code is not changed in this row.
 
 SVERIF: B 2026-12-27 977c748e608502502bec1ecf55b255f7649941f0
+
+## R3 fix 1: float tolerance
+
+The float assertions use the spacing in the binade of the reference.
+Zero and subnormal references use the smallest positive binary64 value.
+The checks reject nonfinite values.
+The spacing test covers both signs of zero, a subnormal, the smallest normal,
+a power of two, a value between powers of two, and the largest finite value.
+The old formula fails this test at zero.
+
+The strict fixture replay first exposed cancellation in the library.
+For input 0.3333 and denominator 1000000000000, the correct residual is
+-167/11258999068426240000. The fixture value is correct.
+The library rounded the nearest fraction before subtraction and returned zero.
+The residual is now computed in integers and rounded once, with ties to even.
+The supported input range and errors stay the same.
+Exact residuals remain positive zero. A Rust test checks the zero sign.
+The first gate run found this sign difference in the COBOL replay.
+The code now preserves the previous zero sign.
+
+The fresh generator adds cancellation, both residual signs, large denominators,
+a large integral input, a small input and subnormals.
+It computes the oracle error at 60 decimal digits with mpmath.
+Only the generator writes the fresh values. No fixture value was changed.
+
+`cargo test --offline --locked --test fraction --test sverif` passed:
+15 fraction tests and 22 SVERIF tests.
+`cargo clippy --offline --locked --workspace --all-targets -- -D warnings` passed.
+An extra sweep through the C boundary compared 20000 supported inputs with
+exact Python Fraction residuals. All results matched the rounded reference.
+The gate also found the same cancellation in the pure Go port.
+Go now subtracts exact big.Rat values before one float conversion.
+The Go race tests and cgo parity replay pass.
+`XDG_CACHE_HOME="$PWD/target/cache" bash tools/gate.sh` exited 0.
+Its last line was `GATE GREEN`. D7.6 is closed.
