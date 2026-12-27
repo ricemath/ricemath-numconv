@@ -162,3 +162,11 @@ It has no path through the public C exports with their fixed internal buffers.
 The existing C mapping test checks that branch by source inspection.
 
 The audit does not change the grade or close the four findings listed in F4.
+
+
+R2 validation: `cargo test --offline --test sverif` passed all 21 tests, with none ignored.
+The final focused run took 0.41 seconds.
+`cargo clippy --offline --locked --workspace --all-targets -- -D warnings` passed.
+`XDG_CACHE_HOME="$PWD/target/cache" bash tools/gate.sh` exited 0.
+Its last line was `GATE GREEN`.
+The gate ran the C status mapping test and the C, wasm and Python exact-double replays.
