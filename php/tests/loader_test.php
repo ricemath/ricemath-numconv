@@ -11,9 +11,6 @@ $library = getenv(Loader::ENVIRONMENT);
 check(is_string($library) && is_file($library), 'the test needs ' . Loader::ENVIRONMENT . ' to be a file');
 
 $missing = '/nonexistent-folder/' . Loader::fileName();
-$ffi = Loader::openFrom([$missing, $library]);
-check($ffi instanceof FFI, 'a later candidate loads after an earlier one fails');
-
 // The failing case runs first: after a load, the system search finds the library by its name.
 try {
     Loader::openFrom([$missing, null]);
@@ -26,5 +23,7 @@ try {
 }
 $ffi = Loader::openFrom([$library]);
 check($ffi instanceof FFI, 'the named file loads');
+$ffi = Loader::openFrom([$missing, $library]);
+check($ffi instanceof FFI, 'a later candidate loads after an earlier one fails');
 
 echo "loader ok\nLOADER PASS\n";
