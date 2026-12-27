@@ -206,4 +206,7 @@ Only the generator writes the fresh values. No fixture value was changed.
 `cargo clippy --offline --locked --workspace --all-targets -- -D warnings` passed.
 An extra sweep through the C boundary compared 20000 supported inputs with
 exact Python Fraction residuals. All results matched the rounded reference.
+The gate also found the same cancellation in the pure Go port.
+Go now subtracts exact big.Rat values before one float conversion.
+The Go race tests and cgo parity replay pass.
 The full gate recheck is in progress.

@@ -14,3 +14,4 @@ COBOL now passes all fraction fixtures. The workspace tests, 56 packaged-crate t
 The gate passed no_std host tests, warning-free Rust documentation, the microcontroller build and all 444 Perl tests. It has reached Go checks; the code and generated oracle data remain unchanged.
 Go formatting and lint checks passed with zero issues. The gate continues through race tests and the remaining language checks. No additional failures have appeared.
 The gate found that the pure Go port still used the old cancellation-prone subtraction, so cgo parity failed. Updated Go to subtract exact big.Rat values and round once; all Go race tests and cgo fixture parity now pass. Rerun the unchanged full gate.
+The final gate rerun is active with both Rust and Go residuals corrected. The report records the signed-zero and Go parity findings and their fixes. Awaiting complete cross-language validation.
