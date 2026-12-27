@@ -168,6 +168,8 @@ fn exponent_of(text: &str) -> Result<i64, Error> {
 /// The text is an optional sign, digits with an optional point, and an optional exponent
 /// (`e` or `E`, an optional sign and digits). No rounding and no binary float is used.
 ///
+/// The value is dimensionless.
+///
 /// # Errors
 /// `InvalidInput` for text that is not a decimal number, `Overflow` when the reduced numerator
 /// or denominator does not fit.
@@ -229,6 +231,9 @@ pub fn decimal_text_to_fraction(text: &str) -> Result<(i128, u128), Error> {
 ///
 /// Each finite double is an integer times a power of two, so the denominator is a power of
 /// two: `0.1` is `3602879701896397/36028797018963968` (the denominator is 2^55).
+///
+/// The value is dimensionless.
+/// The fraction is computed exactly in integers, with no rounding in `f32`.
 ///
 /// # Errors
 /// `InvalidInput` for NaN and infinity, `Overflow` when the value does not fit.
@@ -327,6 +332,8 @@ fn best_magnitude(n: u128, d: u128, max: u64) -> Result<(u128, u128), Error> {
 /// convergent with the last semiconvergent, exactly in integers. On a tie the smaller
 /// denominator wins. The result is in lowest terms.
 ///
+/// The value is dimensionless.
+///
 /// # Errors
 /// `InvalidInput` for `den == 0` or `max_denominator < 1`; `Overflow` when a result does not fit.
 ///
@@ -363,6 +370,9 @@ pub fn best_fraction_exact(
 /// Finds the fraction `p/q` with `q <= max_denominator` that is nearest to the exact value of
 /// the double `x`.
 ///
+/// The value is dimensionless.
+/// The fraction is computed exactly in integers, with no rounding in `f32`.
+///
 /// # Errors
 /// `InvalidInput` for NaN, infinity or `max_denominator < 1`; `Overflow` when the exact value
 /// of `x` (for example `1e-300`) does not fit in a fraction.
@@ -384,6 +394,8 @@ pub fn best_fraction(x: f64, max_denominator: u64) -> Result<(i128, u128), Error
 }
 
 /// Like `best_fraction`, for a decimal text: `"0.333"` is read as 333/1000, not as a double.
+///
+/// The value is dimensionless.
 ///
 /// # Errors
 /// The errors of `decimal_text_to_fraction` and `best_fraction_exact`.
@@ -438,6 +450,9 @@ fn nearest_scaled(x: f64, denominator: u64) -> Result<(bool, u128), Error> {
 /// zero; `num` has the sign of the value, so `-2.3` with 16 gives `(-2, -5, 16)`. The value is
 /// `whole + num/den`. The denominator is a `u64` so that all products stay exact.
 ///
+/// The value is dimensionless.
+/// The fraction is computed exactly in integers, with no rounding in `f32`.
+///
 /// # Errors
 /// `InvalidInput` for NaN, infinity or `denominator < 1`; `Overflow` when the result does not fit.
 ///
@@ -469,6 +484,10 @@ pub fn nearest_fraction_of(x: f64, denominator: u64) -> Result<(i128, i128, u128
 /// The result is computed in `f64`, so the error is exact only to about one unit in the last
 /// place of `x`.
 ///
+/// The value is dimensionless.
+/// The fraction rounding is computed exactly in integers, with no rounding in `f32`.
+/// The final error is computed in `f64`.
+///
 /// # Errors
 /// The errors of `nearest_fraction_of`.
 ///
@@ -498,6 +517,8 @@ fn put_fraction(text: &mut Text, n: u128, d: u128) {
 /// Writes an improper fraction as a mixed number: `"2 5/16"`, `"-2 5/16"`, `"5/16"`, `"3"`, `"0"`.
 ///
 /// The fraction is reduced first.
+///
+/// The value is dimensionless.
 ///
 /// # Errors
 /// `InvalidInput` for `den == 0`, `Length` for a short `out` (then `out` stays unchanged).
@@ -534,6 +555,8 @@ pub fn write_mixed(num: i128, den: u128, out: &mut [u8]) -> Result<&str, Error> 
 }
 
 /// Writes a fraction in lowest terms as `"37/16"`; a whole number is `"3/1"`.
+///
+/// The value is dimensionless.
 ///
 /// # Errors
 /// `InvalidInput` for `den == 0`, `Length` for a short `out` (then `out` stays unchanged).
@@ -617,6 +640,8 @@ fn fraction_part(text: &str) -> Result<(u128, u128), Error> {
 ///
 /// The sign is the first character and applies to the whole value. The result is in lowest terms.
 ///
+/// The value is dimensionless.
+///
 /// # Errors
 /// `InvalidInput` for a zero denominator and for other text; `Overflow` for a value that does not
 /// fit.
@@ -666,6 +691,8 @@ pub fn parse_fraction(text: &str) -> Result<(i128, u128), Error> {
 /// Tells whether a reduced denominator gives a decimal that ends: it has only the prime factors
 /// 2 and 5. Zero is not a denominator and gives `false`.
 ///
+/// The value is dimensionless.
+///
 /// # Examples
 /// ```
 /// use ricemath_numconv::fraction::is_terminating_decimal;
@@ -696,6 +723,8 @@ fn factors(mut den: u128) -> Option<(u32, u32)> {
 
 /// Gives the number of decimal places that `1/den` and every `k/den` need: the larger of the
 /// exponents of 2 and 5 in `den` (pass the reduced denominator).
+///
+/// The value is dimensionless.
 ///
 /// # Errors
 /// `InvalidInput` when `den` is zero or has another prime factor than 2 and 5.
@@ -740,6 +769,8 @@ fn round_up(digits: &mut [u8]) -> bool {
 /// Gives the text and `exact`, which is true when no digit was lost. A result that rounds to
 /// zero has no sign. Rounding modes: see [`Rounding`]. The remainder step multiplies by 10, so
 /// a denominator above `u128::MAX / 10` gives `Overflow`.
+///
+/// The value is dimensionless.
 ///
 /// # Errors
 /// `InvalidInput` for `den == 0` or `digits > 100`, `Overflow`, `Length` for a short `out`.
@@ -814,6 +845,9 @@ pub fn fraction_to_decimal_text(
 ///
 /// The rounding is done on the total, so `11 16/16` inches carries into the next foot. A length
 /// under one foot has no feet part; a negative length has a leading `-`.
+///
+/// The input is total inches. The output is in feet and inches.
+/// The fraction is computed exactly in integers, with no rounding in `f32`.
 ///
 /// # Errors
 /// The errors of `nearest_fraction_of`, and `Length` for a short `out`.
