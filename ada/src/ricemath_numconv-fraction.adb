@@ -508,6 +508,68 @@ is
       end if;
    end Nearest_Scaled;
 
+   --  The double nearest to Num / Den * 2**Scale, with one rounding (Den >= 1, Num > 0).
+   --  Long division gives 64 significant bits and a sticky bit; the result is then
+   --  rounded to 53 bits, or to the subnormal grid when the value is below 2**(-1022).
+   --  A tie goes to the even significand.
+   function Quotient_To_Float
+     (Num, Den : U128; Scale : Integer) return Long_Float
+   is
+      Q       : U128 := Num / Den;
+      R       : U128 := Num mod Den;
+      M       : U128;
+      E       : Integer := Scale;
+      Sticky  : Boolean := False;
+      Extra   : Natural;
+      Bit     : U128;
+      Top     : Integer;
+      Keep    : Integer;
+      Drop    : Integer;
+      Kept    : U128;
+      Low     : U128;
+      Half    : U128;
+      Up      : Boolean;
+      Sig     : U128;
+   begin
+      if Q >= U128 (2)**64 then
+         Extra := Bits (Q) - 64;
+         Sticky := Q mod U128 (2)**Extra /= 0;
+         M := Q / U128 (2)**Extra;
+         E := E + Extra;
+      else
+         M := Q;
+         while M < U128 (2)**63 loop
+            R := R * 2;
+            Bit := 0;
+            if R >= Den then
+               R := R - Den;
+               Bit := 1;
+            end if;
+            M := M * 2 + Bit;
+            E := E - 1;
+         end loop;
+      end if;
+      Sticky := Sticky or else R /= 0;
+      Top := 63 + E;
+      if Top >= -1022 then
+         Keep := 53;
+      else
+         Keep := Top + 1075;
+      end if;
+      Drop := 64 - Keep;
+      if Drop > 64 then
+         return 0.0;
+      end if;
+      Kept := M / U128 (2)**Drop;
+      Low := M mod U128 (2)**Drop;
+      Half := U128 (2)**(Drop - 1);
+      Up :=
+        Low > Half
+        or else (Low = Half and then (Sticky or else Kept mod 2 = 1));
+      Sig := Kept + (if Up then 1 else 0);
+      return Long_Float'Scaling (To_Float (Sig), E + Drop);
+   end Quotient_To_Float;
+
    function Nearest_Fraction_Of
      (X : Long_Float; Denominator : U64) return Mixed_Result
    is
@@ -544,14 +606,49 @@ is
       Units    : U128;
       Err      : Error;
       Ok       : Boolean;
-      Value    : Long_Float;
+      M        : U64;
+      E        : Integer;
+      Dec_Ok   : Boolean;
+      D        : constant U128 := U128 (Denominator);
+      Product  : U128;
+      K        : Natural;
+      Quot     : U128;
+      Rest     : U128;
+      Half     : U128;
+      Up       : Boolean;
+      Distance : U128;
+      Magnitude : Long_Float;
    begin
+      --  The same checks and overflow errors as Nearest_Fraction_Of.
       Nearest_Scaled (X, Denominator, Negative, Units, Err, Ok);
       if not Ok then
          return (Ok => False, Err => Err);
       end if;
-      Value := To_Float (Units) / To_Float (U128 (Denominator));
-      return (Ok => True, Value => X - (if Negative then -Value else Value));
+      Decompose (X, Negative, M, E, Dec_Ok);
+      if M = 0 or else E >= 0 then
+         --  X is 0, or X is a whole number of units: the error is exactly 0.
+         return (Ok => True, Value => 0.0);
+      end if;
+      K := Natural (-E);
+      if K >= 128 then
+         --  Every unit is larger than X, so the nearest multiple is 0.
+         return (Ok => True, Value => X);
+      end if;
+      --  X = Product / 2**K / D, exactly. Product < 2**117.
+      Product := U128 (M) * D;
+      Quot := Product / U128 (2)**K;
+      Rest := Product mod U128 (2)**K;
+      Half := U128 (2)**(K - 1);
+      Up := Rest > Half or else (Rest = Half and then Quot mod 2 = 1);
+      --  X - n/D in units of 1/(2**K * D): Rest rounded down, 2**K - Rest rounded up.
+      Distance := (if Up then U128 (2)**K - Rest else Rest);
+      if Distance = 0 then
+         return (Ok => True, Value => 0.0);
+      end if;
+      Magnitude := Quotient_To_Float (Distance, D, -K);
+      return
+        (Ok    => True,
+         Value => (if Negative = Up then Magnitude else -Magnitude));
    end Nearest_Fraction_Error;
 
    procedure Put_Fraction
