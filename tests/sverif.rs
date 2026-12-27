@@ -677,6 +677,9 @@ fn fresh_best_fraction_entry_points_agree() {
         let d = a[1].parse().unwrap();
         let limit = a[2].parse().unwrap();
         let got = best_fraction_exact(n, d, limit).unwrap();
+        let x = a[0].parse::<f64>().unwrap() / a[1].parse::<f64>().unwrap();
+        assert_eq!(float_to_fraction_exact(x), Ok((n, d)), "{a:?}");
+        assert_eq!(best_fraction(x, limit), Ok(got), "{a:?}");
         assert!(want.split('|').any(|w| w == fraction_text(got)), "{a:?}");
     }
     for (a, want) in fresh("best_fraction_text") {
