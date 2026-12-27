@@ -12,3 +12,4 @@ The first gate stopped because staticcheck could not write its cache outside the
 The gate rerun uses a cache under target. I am waiting for the full result; the focused tests and documentation checks already pass.
 The rerun passed the early checks and reached C# again. The Rust diff still contains doc comments only. I will let the gate finish before reporting its result.
 The rerun passed the C# package check and continues through the later checks. The cache override is the only change to how the gate is invoked.
+The rerun passed Rust, documentation and no_std checks again. It continues through Perl and Go with the writable cache. No further edit is needed.
