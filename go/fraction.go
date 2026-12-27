@@ -401,28 +401,20 @@ func NearestFractionOf(x float64, denominator uint64) (Mixed, error) {
 	return Mixed{Whole: whole, Num: num, Den: rest.Den}, nil
 }
 
-// toFloat64 adds four 32-bit chunks as the Rust code does.
-func toFloat64(v *big.Int) float64 {
-	sum := 0.0
-	mask := big.NewInt(0xFFFF_FFFF)
-	for _, shift := range []uint{96, 64, 32, 0} {
-		chunk := new(big.Int).And(new(big.Int).Rsh(v, shift), mask)
-		sum = sum*4294967296.0 + float64(chunk.Uint64())
-	}
-	return sum
-}
-
 // NearestFractionError gives x minus its nearest multiple of 1/denominator.
 func NearestFractionError(x float64, denominator uint64) (float64, error) {
 	negative, units, err := nearestScaled(x, denominator)
 	if err != nil {
 		return 0, err
 	}
-	value := toFloat64(units) / toFloat64(new(big.Int).SetUint64(denominator))
+	value := new(big.Rat).SetFrac(units, new(big.Int).SetUint64(denominator))
 	if negative {
-		value = -value
+		value.Neg(value)
 	}
-	return x - value, nil
+	residual := new(big.Rat).SetFloat64(x)
+	residual.Sub(residual, value)
+	result, _ := residual.Float64()
+	return result, nil
 }
 
 func fractionText(n, d *big.Int) string { return n.String() + "/" + d.String() }
