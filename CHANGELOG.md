@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fix the shared C library on Linux and macOS: it names itself, so a program that links with it finds it in the folder where it is installed, not in the build folder. Program code and the library functions are unchanged.
+
 - Fix `nearest_fraction_error`: it gave 0 for a small error, for example `nearest_fraction_error(0.3333, 1000000000000)` gave 0 and now gives -1.483257960899209e-17. It was wrong for errors below one unit in the last place of `x`. It is correct from this version on.
 
 - Fix the npm page: its Node examples now import from `@ricemath/numconv` and find `numconv.wasm` through the package, so they run as written after `npm install`. The gate packs the package and runs each example to check it.
