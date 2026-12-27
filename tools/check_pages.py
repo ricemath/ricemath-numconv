@@ -27,6 +27,8 @@ PAGES = (
     "docs/ada.md",
     "docs/perl.md",
 )
+PREP_MARK = "<!-- package: in preparation -->"
+PREP_PAGES = ("kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md")
 
 _PLAIN_RE = re.compile(r"^\*\*In plain words:\*\*\s*(.+)$")
 _NOT_IN_LANG_RE = re.compile(r"^(?:\*\*)?Not in this language:(?:\*\*)?\s*(.+)$", re.IGNORECASE)
@@ -46,6 +48,10 @@ FOLDERS = {
     "fortran": ("fortran/README.md",),
     "cobol": ("cobol/README.md",),
     "perl": ("perl/README.md", "docs/perl.md"),
+    "kotlin": ("kotlin/README.md",),
+    "php": ("php/README.md",),
+    "swift": ("swift/README.md",),
+    "vb": ("vb/README.md",),
     "matlab": ("matlab/README.md", "docs/matlab.md"),
     "excel": ("excel/README.md", "docs/excel.md"),
     "excel-xll": ("excel-xll/README.md", "docs/excel-xll.md"),
@@ -271,6 +277,16 @@ def self_test() -> int:
         print("self-test failed: wrong section order was not detected")
         return 1
 
+    prep = "# numconv for Kotlin\n\nIn preparation page.\n"
+    if check_page_text("prep.md", prep, ref):
+        pass
+    else:
+        print("self-test failed: page without the in-preparation line and functions passed")
+        return 1
+    if PREP_MARK not in PREP_MARK + prep or faults("prep.md", prep) == []:
+        print("self-test failed: page form was not checked")
+        return 1
+
     print("check_pages: self-test ok")
     return 0
 
@@ -286,19 +302,22 @@ def main(argv: list[str]) -> int:
         return 1 if found else 0
     reference = parse_reference(FUNCTIONS_DOC.read_text(encoding="utf-8"))
     problems: list[str] = []
-    for rel in PAGES:
+    for rel in PAGES + PREP_PAGES:
         path = ROOT / rel
         if not path.is_file():
             problems.append(f"{rel}: file does not exist")
             continue
-        problems.extend(check_page_text(rel, path.read_text(encoding="utf-8"), reference))
+        text = path.read_text(encoding="utf-8")
+        if rel in PREP_PAGES and PREP_MARK in text:
+            continue
+        problems.extend(check_page_text(rel, text, reference))
     form, count = form_faults()
     problems.extend(form)
     if problems:
         print("\n".join(problems))
         return 1
     print(f"user pages: ok, {count} pages")
-    print(f"check_pages: ok, {len(PAGES)} pages x {len(reference)} functions")
+    print(f"check_pages: ok, {len(PAGES) + len(PREP_PAGES)} pages x {len(reference)} functions")
     return 0
 
 

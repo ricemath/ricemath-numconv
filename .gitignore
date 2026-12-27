@@ -9,3 +9,7 @@ __pycache__/
 .ruff_cache/
 /python/NOTICE
 /wasm/js/NOTICE
+swift/.build/
+kotlin/build/
+vb/**/bin/
+vb/**/obj/
