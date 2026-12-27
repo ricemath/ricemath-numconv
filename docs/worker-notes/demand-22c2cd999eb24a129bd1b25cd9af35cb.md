@@ -14,3 +14,4 @@ The gate rerun uses the writable cache. The completed page edits remain unchange
 - 2026-12-27T02:26:45Z launcher: no commit for 61 s; 685 s elapsed. Files changed so far: docs/ada.md, docs/c-api.md, docs/excel-xll.md, docs/matlab.md, docs/worker-notes/demand-22c2cd999eb24a129bd1b25cd9af35cb.md, go/README.md, r/README.md.
 The rerun has passed Python and Java again and is checking C#. No page changes were needed after the final preservation check.
 C# build and fixture replay passed on the rerun. Full-gate validation continues with the writable cache.
+The gate rerun passed the binding checks through COBOL and reached Rust tests again. I am waiting for Go and the final language checks.
