@@ -45,3 +45,4 @@ Read `PLAN.md` first.
 13. The Ada crate `ada/` (Alire crate `ricemath_numconv`, Ada 2022, errors as values, math from `Ada.Numerics.Generic_Elementary_Functions`) is edited only by Ada rows in `ada/` (the document row also `docs/ada.md` and `README.md`); the first row adds all Ada steps to `tools/gate.sh`, later rows do not edit it; a row may add up to 8 new files (one spec and one body per package); build output goes to `target/ada`, never under `ada/`; write a lint exception only as `pragma Annotate (Gnatcheck, Exempt_On, "<rule>", "<reason>");` with its closing `Exempt_Off`, or `pragma Warnings (Off, "<text>", Reason => "<reason>");`.
 
 The `capi/` crate uses `unsafe` only at the C boundary. Each use has a `// SAFETY:` comment.
+14. The folders `kotlin/`, `php/`, `swift/` and `vb/` each have a package, tests, a page and their own `gate.sh`; a row of one language changes only its folder and its generator in `tools/`.

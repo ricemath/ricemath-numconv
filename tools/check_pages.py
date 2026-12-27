@@ -237,8 +237,11 @@ def self_test() -> int:
         "### `rm_numconv_best_fraction`\n\n"
         "**In plain words:** Finds the nearest fraction.\n"
     )
-    if check_page_text("good.md", good, ref):
-        print("self-test failed: valid page reported faults")
+    # A language page without the in-preparation line and without functions is a fault.
+    bare = "# numconv for Kotlin\n\nNo functions here.\n"
+    bare_ok = PREP_MARK not in bare and bool(check_page_text("kotlin/README.md", bare, ref))
+    if check_page_text("good.md", good, ref) or not bare_ok:
+        print("self-test failed: valid page reported faults or a bare page passed")
         return 1
 
     omitted_ok = (
@@ -275,16 +278,6 @@ def self_test() -> int:
     order_faults = check_page_text("order.md", bad_order, ref)
     if not any("order" in f for f in order_faults):
         print("self-test failed: wrong section order was not detected")
-        return 1
-
-    prep = "# numconv for Kotlin\n\nIn preparation page.\n"
-    if check_page_text("prep.md", prep, ref):
-        pass
-    else:
-        print("self-test failed: page without the in-preparation line and functions passed")
-        return 1
-    if PREP_MARK not in PREP_MARK + prep or faults("prep.md", prep) == []:
-        print("self-test failed: page form was not checked")
         return 1
 
     print("check_pages: self-test ok")
