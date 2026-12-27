@@ -15,3 +15,4 @@ The gate rerun uses the writable cache. The completed page edits remain unchange
 The rerun has passed Python and Java again and is checking C#. No page changes were needed after the final preservation check.
 C# build and fixture replay passed on the rerun. Full-gate validation continues with the writable cache.
 The gate rerun passed the binding checks through COBOL and reached Rust tests again. I am waiting for Go and the final language checks.
+The rerun passed the page tests, documentation checks, and no_std checks. It is approaching the Go step that used the read-only cache on the first run.
