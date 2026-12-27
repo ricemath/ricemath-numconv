@@ -84,7 +84,7 @@ Fresh oracle points: `python3 -I tools/sverif/fresh_points.py` makes `tests/sver
 | D4.15 | yes | tests/sverif.rs `rounding_modes_obey_ties_and_signs`: 20,640 cases, n in -64..=64, d in 1..=40, digits in 0..=3. Integer quotient and remainder check all modes, ties of both signs, even parity, exact flags and unsigned magnitude order. |
 | D4.16 | yes | tests/sverif.rs fraction_properties (two calls equal) and short_buffers_give_length_and_keep_out (out unchanged) |
 | D5.1 | yes | capi/include/ricemath_numconv.h: 26 distinct `rm_numconv_*(` names |
-| D5.2 | yes | capi/include/ricemath_numconv.h:9-10: OK=0, INVALID=1, LENGTH=2, OVERFLOW=3, NULL=4, INTERNAL=5. capi/src/lib.rs:99-120 maps InvalidInput=1, Length=2, Overflow=3, Write via the wildcard=5; :122-141 returns success=0; :144-149 maps null=4. capi/tests/errors.rs `write_error_maps_to_internal_status` checks Write. |
+| D5.2 | yes | capi/include/ricemath_numconv.h:9-10: OK=0, INVALID=1, LENGTH=2, OVERFLOW=3, NULL=4, INTERNAL=5. capi/src/lib.rs:98 maps InvalidInput=1; :106 maps Length=2; :108 maps Overflow=3; :109 maps Write via the wildcard=5; :116 returns success=0; :138 maps null=4. capi/tests/errors.rs `write_error_maps_to_internal_status` checks Write. |
 | D5.3 | yes | gate step C binding/capi replay -> GATE GREEN (exit 0) |
 | D5.4 | yes | gate step C binding/capi replay -> GATE GREEN (exit 0) |
 | D5.5 | yes | `bash tools/gate.sh` -> exit 0, last line GATE GREEN (capi replay is a gate step) |
@@ -138,14 +138,13 @@ Fresh oracle points: `python3 -I tools/sverif/fresh_points.py` makes `tests/sver
 
 ## Ignored tests
 
-`cargo test --offline --test sverif` -> `19 passed; 0 failed; 0 ignored`. No test is ignored.
+`cargo test --offline --test sverif` -> `21 passed; 0 failed; 0 ignored`. No test is ignored.
 
 ## Gate
 
 `XDG_CACHE_HOME=<run-local folder> bash tools/gate.sh` -> exit 0, last line `GATE GREEN`. With `TMPDIR` set inside the repository the gate step `package tests` fails (cargo reads the unpacked package as part of the workspace); the passing run used the default temporary folder.
 
 SVERIF: B 2026-12-26 60195b502a1671d948ecdbce8d9221dc78f7944d
-
 
 ## R2 skipped-statement audit
 
