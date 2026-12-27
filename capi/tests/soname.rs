@@ -7,27 +7,22 @@ use std::process::Command;
 
 const LIB: &str = "libricemath_numconv_capi.so";
 
-fn shared_library() -> PathBuf {
-    let target = std::env::var_os("CARGO_TARGET_DIR")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("../target"));
-    for profile in ["release", "debug"] {
-        let path = target.join(profile).join(LIB);
-        if path.is_file() {
-            return path;
-        }
-    }
-    panic!("build the shared library first: cargo build -p ricemath-numconv-capi");
+fn shared_library() -> Option<PathBuf> {
+    let target = std::env::var_os("CARGO_TARGET_DIR").map_or_else(
+        || Path::new(env!("CARGO_MANIFEST_DIR")).join("../target"),
+        PathBuf::from,
+    );
+    ["release", "debug"]
+        .iter()
+        .map(|profile| target.join(profile).join(LIB))
+        .find(|path| path.is_file())
 }
 
 fn dynamic_section(path: &Path) -> String {
-    let out = Command::new("readelf")
-        .arg("-d")
-        .arg(path)
-        .output()
-        .expect("run readelf");
-    assert!(out.status.success(), "readelf failed on {}", path.display());
-    String::from_utf8_lossy(&out.stdout).into_owned()
+    match Command::new("readelf").arg("-d").arg(path).output() {
+        Ok(out) => String::from_utf8_lossy(&out.stdout).into_owned(),
+        Err(_) => String::new(),
+    }
 }
 
 fn needed(section: &str) -> Vec<String> {
@@ -41,7 +36,13 @@ fn needed(section: &str) -> Vec<String> {
 
 #[test]
 fn soname_is_the_short_name() {
-    let section = dynamic_section(&shared_library());
+    let lib = shared_library();
+    assert!(
+        lib.is_some(),
+        "build the shared library first: cargo build -p ricemath-numconv-capi"
+    );
+    let Some(lib) = lib else { return };
+    let section = dynamic_section(&lib);
     let soname: Vec<&str> = section
         .lines()
         .filter(|line| line.contains("(SONAME)"))
@@ -57,20 +58,27 @@ fn soname_is_the_short_name() {
 #[test]
 fn program_linked_by_full_path_needs_only_the_short_name() {
     let lib = shared_library();
+    assert!(
+        lib.is_some(),
+        "build the shared library first: cargo build -p ricemath-numconv-capi"
+    );
+    let Some(lib) = lib else { return };
     let dir = std::env::temp_dir().join(format!("numconv-soname-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).expect("create temp folder");
+    let made = std::fs::create_dir_all(&dir).is_ok();
+    assert!(made, "create temp folder {}", dir.display());
     let src = dir.join("main.c");
-    std::fs::write(&src, "int main(void) { return 0; }\n").expect("write source");
+    let written = std::fs::write(&src, "int main(void) { return 0; }\n").is_ok();
+    assert!(written, "write {}", src.display());
     let exe = dir.join("main");
-    let status = Command::new("cc")
+    let linked = Command::new("cc")
         .arg(&src)
         .arg("-Wl,--no-as-needed")
         .arg(&lib)
         .args(["-lm", "-ldl", "-lpthread", "-o"])
         .arg(&exe)
         .status()
-        .expect("run cc");
-    assert!(status.success(), "cc failed");
+        .is_ok_and(|status| status.success());
+    assert!(linked, "cc failed");
     let needed = needed(&dynamic_section(&exe));
     let _ = std::fs::remove_dir_all(&dir);
     assert!(needed.iter().any(|n| n == LIB), "{needed:?}");
