@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Gate of the PHP package: generator check, build of the C library, syntax check, tests, page example.
 set -euo pipefail
-cd "${BASH_SOURCE[0]%/*}/.."
+HERE="${BASH_SOURCE[0]}"
+case "$HERE" in */*) HERE="${HERE%/*}" ;; *) HERE="." ;; esac
+cd "$HERE/.."
 
 command -v php >/dev/null 2>&1 || { echo "SKIPPED: PHP: php is not installed, nothing was tested"; exit 0; }
 
