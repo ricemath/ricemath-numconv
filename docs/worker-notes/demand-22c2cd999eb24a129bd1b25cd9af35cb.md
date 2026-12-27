@@ -19,3 +19,4 @@ The rerun passed the page tests, documentation checks, and no_std checks. It is 
 Perl passed all 444 tests. Go staticcheck and lint are running with the writable cache.
 Go staticcheck and lint passed with zero issues. The writable cache fixed the first gate failure. The gate is running Go race tests and benchmarks.
 - 2026-12-27T02:32:29Z launcher: no commit for 60 s; 1030 s elapsed. Files changed so far: docs/ada.md, docs/c-api.md, docs/excel-xll.md, docs/matlab.md, docs/worker-notes/demand-22c2cd999eb24a129bd1b25cd9af35cb.md, go/README.md, r/README.md.
+Go race tests, document example tests, and benchmarks passed. The gate is running cross builds before Ada, MATLAB, Excel, and XLL checks.
