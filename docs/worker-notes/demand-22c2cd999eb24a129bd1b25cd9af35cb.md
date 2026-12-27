@@ -22,3 +22,5 @@ Go staticcheck and lint passed with zero issues. The writable cache fixed the fi
 Go race tests, document example tests, and benchmarks passed. The gate is running cross builds before Ada, MATLAB, Excel, and XLL checks.
 Go cross builds passed. Ada build, format, and lint checks passed. Ada proof checks are running.
 Ada passed all 30 tests, including the document example check. MATLAB/Octave passed with zero test failures. The gate is checking Excel before XLL.
+Excel passed all 20 tests and its build. XLL passed its build and lint checks. Its Wine harness is running after a display socket path warning.
+Finished: the gate exited 0 with GATE GREEN. The XLL harness passed 247 checks with zero failures. All six criteria have passing checks; only the six pages and this required note changed.
