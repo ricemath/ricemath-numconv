@@ -10,7 +10,7 @@ import { join, resolve } from "node:path";
 const pkgDir = resolve(new URL("../js", import.meta.url).pathname);
 
 test("the package files exist", () => {
-  for (const f of ["index.js", "index.d.ts", "numconv.wasm", "LICENSE-MIT", "LICENSE-APACHE"]) {
+  for (const f of ["index.js", "index.d.ts", "numconv.wasm", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]) {
     assert.ok(existsSync(join(pkgDir, f)), `${f} is missing: run wasm/build-npm.sh`);
   }
 });

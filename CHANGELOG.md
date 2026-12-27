@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add `tools/third_party_notices.py`: NOTICE gets the licence texts of the crates that compiled packages contain. The gate runs it with `--check`. The wheel, the npm package and the C archive carry NOTICE with the licence files, and the gate checks the wheel.
+
 - Add the language line, the footer and the user-page mark to each user page, a page for languages under construction, and a new README. `tools/check_pages.py` checks the form of each user page; the Go page is now `go/README.md`.
 
 - Fix the platform test workflow: the Alpine job turns globbing on before it finds the `.crate` file (the flag split had turned it off), and the emulated job registers binfmt emulators and checks that their version is 8 or later before the tests. `tests/platform_tests_workflow.rs` checks both. The other jobs and the crate are unchanged.

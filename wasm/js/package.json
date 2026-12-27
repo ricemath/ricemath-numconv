@@ -19,7 +19,8 @@
     "numconv.wasm",
     "README.md",
     "LICENSE-MIT",
-    "LICENSE-APACHE"
+    "LICENSE-APACHE",
+    "NOTICE"
   ],
   "sideEffects": false,
   "repository": "https://github.com/ricemath/ricemath-numconv"
