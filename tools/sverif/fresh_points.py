@@ -155,7 +155,7 @@ def make_exact() -> None:
             add("best_fraction", [x, lim], value)
             add("best_fraction_exact", [n, d, lim], value)
             # Use the exact decimal value of the binary double, not its short repr.
-            add("best_fraction_text", [format(Decimal.from_float(x), "f"), lim], value)
+            add("best_fraction_text", [format(Decimal(x), "f"), lim], value)
     for x, d in ((0.0625 * 3, 16), (2.71, 64), (-5.43, 8), (11.999, 32), (143.5, 4), (0.9999, 16)):
         whole, num, den, err = GR.nearest(x, d)
         add("nearest_fraction_of", [x, d], f"{whole},{num},{den}")
