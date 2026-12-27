@@ -1,2 +1,3 @@
 - start: fix nearest_fraction_error exact integer method in src/fraction/exact.rs; add tests; propagate to ports; update docs/changelog
 - found: existing exact-int code on branch; gate failure is Java u64() rejecting largest u64 (negative long). Checking Java fix.
+- java replay: rows with denominator > i64max now assert documented OVERFLOW (java/src/test). running gate -> /tmp/numconv-gate.log
