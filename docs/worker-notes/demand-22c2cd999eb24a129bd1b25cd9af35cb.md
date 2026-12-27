@@ -12,3 +12,4 @@ Rust workspace, package, documentation, and no_std checks passed. The gate conti
 The first gate stopped because staticcheck used a read-only cache folder. I will rerun with XDG_CACHE_HOME under target so tool caches stay in the writable checkout.
 The gate rerun uses the writable cache. The completed page edits remain unchanged while validation runs.
 - 2026-12-27T02:26:45Z launcher: no commit for 61 s; 685 s elapsed. Files changed so far: docs/ada.md, docs/c-api.md, docs/excel-xll.md, docs/matlab.md, docs/worker-notes/demand-22c2cd999eb24a129bd1b25cd9af35cb.md, go/README.md, r/README.md.
+The rerun has passed Python and Java again and is checking C#. No page changes were needed after the final preservation check.
