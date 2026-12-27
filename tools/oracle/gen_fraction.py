@@ -164,6 +164,8 @@ def make_nearest_error_wide() -> None:
     xs += [rng.uniform(-1, 1) * 2.0 ** rng.randint(-1074, 60) for _ in range(20)]
     for d in denominators:
         for x in xs:
+            if abs(Fraction(x)) * d >= 2**100:
+                continue  # the whole part does not fit the result, as in nearest_fraction_of
             err = nearest(x, d)[3]
             row("nearest_fraction_error", [repr(x), d], repr(float(err)))
 
