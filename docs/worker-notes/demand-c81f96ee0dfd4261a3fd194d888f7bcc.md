@@ -17,3 +17,4 @@ The gate found that the pure Go port still used the old cancellation-prone subtr
 The final gate rerun is active with both Rust and Go residuals corrected. The report records the signed-zero and Go parity findings and their fixes. Awaiting complete cross-language validation.
 - 2026-12-27T13:06:54Z launcher: no commit for 60 s; 730 s elapsed. Files changed so far: docs/methods/exact.md, docs/sverif/report.md, docs/worker-notes/demand-c81f96ee0dfd4261a3fd194d888f7bcc.md, go/fraction.go, src/fraction/exact.rs, tests/fraction.rs, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
 Continued the final gate run after the Go parity fix. Waiting for the next check result; no further implementation changes.
+Continued the final gate run after the Go parity fix. Waiting for the next check result; no further implementation changes.
