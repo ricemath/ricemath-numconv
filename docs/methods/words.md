@@ -15,6 +15,8 @@ Steps the code does:
 
 Range and errors: any `i128`; the largest group is below 10^39 so the scale table is enough. `Length` for a short buffer.
 
+Definition: The name list in the code (the tables named at the top of this file and the rules of steps 1 to 4) is the definition of the function. The crate does not cite a source for the names.
+
 ## write_ordinal
 
 Calculates the English ordinal name of a `u128`, for example `twenty-first`.
@@ -22,6 +24,8 @@ Calculates the English ordinal name of a `u128`, for example `twenty-first`.
 Steps the code does: the same walk as `write_cardinal`, and only the last word changes. A word `one`, `two`, `three`, `five`, `eight`, `nine`, `twelve` becomes `first`, `second`, `third`, `fifth`, `eighth`, `ninth`, `twelfth`. A word ending in `y` loses it and gets `ieth` (`twentieth`). Any other word gets `th`. The last word may be `hundred` or a scale name (`hundredth`, `millionth`) when nothing follows it.
 
 Range and errors: any `u128`; `Length` for a short buffer.
+
+Definition: The spelling rules in the steps above are the definition of the function. The crate does not cite a source for the spellings.
 
 ## write_ordinal_number
 

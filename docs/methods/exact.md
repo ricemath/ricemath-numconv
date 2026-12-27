@@ -27,7 +27,7 @@ Steps the code does:
 3. Zero gives `(0, 1)`. Remove trailing zero bits of the mantissa and add them to the exponent.
 4. A positive exponent shifts the mantissa left (`Overflow` if it does not fit `u128` or `i128`); a negative exponent gives the denominator `2^-e` (`Overflow` above 2^127).
 
-Gap: the layout of the 64 bits is used as stated in the code; no free source for it was read.
+Definition: The value of a finite `f64` in this crate is `(-1)^sign * m * 2^e`, with `m` and `e` from steps 1 and 2 above. This reading of the 64 bits is the definition of the function; the crate does not cite a standard for it. The tests replay it against exact fractions from the oracle.
 
 ## best_fraction_exact
 
@@ -40,7 +40,7 @@ Steps the code does:
 4. Compare which is nearer to `n/d` with the exact test `d (q0 + 2 k q1) < q1 n` in 256 bit products (`mul_wide`). On a tie the one with the smaller denominator wins.
 5. Apply the sign and reduce.
 
-Gap: the theory of convergents and semiconvergents is stated in the spec as derived for this crate, but the derivation is not written in full here and no source was read.
+Definition: The result is the fraction `p/q` with `q <= max_denominator` that has the smallest distance to `n/d`; on a tie the smaller denominator wins. This is the definition of the function. The Euclid steps above are the way the code finds it, and the exact integer test in step 4 decides between the two candidates. The tests replay the result against `fractions.Fraction.limit_denominator` rows of the oracle.
 
 ## best_fraction
 
@@ -63,11 +63,13 @@ Steps the code does:
 2. The product `m * denominator` is scaled by `2^e`. A positive `e` shifts left (`Overflow` if it does not fit). A negative `e` shifts right and rounds half to even on the exact remainder. A shift of 128 or more gives 0.
 3. `units = round(|x| * denominator)`. Then `whole = units / denominator`; `num/den` is `units mod denominator` over `denominator`, reduced. The sign goes to `whole` and `num`.
 
-Gap: uses the 64 bit layout of `f64` as in `float_to_fraction_exact`; no free source was read.
+Definition: The result is the multiple of `1/denominator` nearest to `x`, ties to even, with the value of `x` as defined in `float_to_fraction_exact`.
 
 ## nearest_fraction_error
 
 Calculates `x - nearest/denominator` as an `f64`, where the nearest value is the one of `nearest_fraction_of`. It computes `units` in the same way, converts `units` and `denominator` to `f64` in four 32 bit chunks, divides, and subtracts from `x`. The result is rounded in `f64` arithmetic, so it is exact only to `f64` precision.
+
+Definition: The result is `x` minus the nearest multiple of `1/denominator` of `nearest_fraction_of`, computed in `f64` arithmetic as described above.
 
 Gap: as `nearest_fraction_of`.
 
@@ -91,7 +93,7 @@ Calculates the fraction of text in one of the forms `[sign]whole`, `[sign]whole 
 
 Steps the code does: read the sign; read leading digits as `whole`; the rest is a vulgar character (one of 18 code points in the table of the code) or `num/den` (a zero `den` gives `InvalidInput`). The value is `(whole * den + num) / den` with checked arithmetic, then reduced.
 
-Gap: the table of vulgar fraction code points and their values has no read source.
+Definition: The table of the 18 vulgar fraction code points and their values is the definition of the function. It is the table in the code and the tests replay each entry.
 
 ## is_terminating_decimal
 

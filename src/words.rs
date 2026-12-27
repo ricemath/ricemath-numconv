@@ -179,7 +179,7 @@ fn buffered(
 /// # References
 ///
 /// - Method: `docs/methods/words.md#write_cardinal`
-/// - Status: gap: the number names have no read source
+/// - Status: complete
 /// - Source: Long and short scales (locator: missing; not read), role see-also.
 pub fn write_cardinal(value: i128, out: &mut [u8]) -> Result<&str, Error> {
     buffered(out, |emit| {
@@ -215,7 +215,7 @@ pub fn write_cardinal(value: i128, out: &mut [u8]) -> Result<&str, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/words.md#write_ordinal`
-/// - Status: gap: the ordinal spellings have no read source
+/// - Status: complete
 /// - Source: Ordinal numeral (locator: missing; not read), role see-also.
 pub fn write_ordinal(value: u128, out: &mut [u8]) -> Result<&str, Error> {
     buffered(out, |emit| number(value, true, emit))

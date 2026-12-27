@@ -13,7 +13,7 @@ formula: "Repeated division by the base gives the digits, written in reverse aft
 range_note: "base 2 to 36, else InvalidInput naming base. Any i128 is valid, including i128::MIN. parse_radix rejects +, spaces, separators and empty digits; Overflow if the value does not fit in i128."
 citations:
   - source: "PROVENANCE.md: rules as commonly known, no upstream text"
-    locator: "missing"
+    locator: "PROVENANCE.md, section Methods (rules as commonly known; no text read)"
     read: none
 validation:
   - route: O

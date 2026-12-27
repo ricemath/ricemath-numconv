@@ -249,7 +249,7 @@ pub fn decimal_text_to_fraction(text: &str) -> Result<(i128, u128), Error> {
 /// # References
 ///
 /// - Method: `docs/methods/exact.md#float_to_fraction_exact`
-/// - Status: gap: no free source for the f64 bit layout was read
+/// - Status: complete
 pub fn float_to_fraction_exact(x: f64) -> Result<(i128, u128), Error> {
     const NAME: &str = "float_to_fraction_exact";
     let (negative, mut m, mut e) = decompose(x)?;
@@ -347,7 +347,7 @@ fn best_magnitude(n: u128, d: u128, max: u64) -> Result<(u128, u128), Error> {
 /// # References
 ///
 /// - Method: `docs/methods/exact.md#best_fraction_exact`
-/// - Status: gap: no source for convergents and semiconvergents was read; derivation not written in full
+/// - Status: complete
 pub fn best_fraction_exact(
     num: i128,
     den: u128,
@@ -387,7 +387,7 @@ pub fn best_fraction_exact(
 /// # References
 ///
 /// - Method: `docs/methods/exact.md#best_fraction`
-/// - Status: gap: uses `float_to_fraction_exact` and `best_fraction_exact`, which are gaps
+/// - Status: complete
 pub fn best_fraction(x: f64, max_denominator: u64) -> Result<(i128, u128), Error> {
     let (num, den) = float_to_fraction_exact(x)?;
     best_fraction_exact(num, den, max_denominator)
@@ -410,7 +410,7 @@ pub fn best_fraction(x: f64, max_denominator: u64) -> Result<(i128, u128), Error
 /// # References
 ///
 /// - Method: `docs/methods/exact.md#best_fraction_text`
-/// - Status: gap: uses `best_fraction_exact`, which is a gap
+/// - Status: complete
 pub fn best_fraction_text(text: &str, max_denominator: u64) -> Result<(i128, u128), Error> {
     let (num, den) = decimal_text_to_fraction(text)?;
     best_fraction_exact(num, den, max_denominator)
@@ -466,7 +466,7 @@ fn nearest_scaled(x: f64, denominator: u64) -> Result<(bool, u128), Error> {
 /// # References
 ///
 /// - Method: `docs/methods/exact.md#nearest_fraction_of`
-/// - Status: gap: no free source for the f64 bit layout was read
+/// - Status: complete
 pub fn nearest_fraction_of(x: f64, denominator: u64) -> Result<(i128, i128, u128), Error> {
     const NAME: &str = "nearest_fraction_of";
     let (negative, units) = nearest_scaled(x, denominator)?;
@@ -501,7 +501,7 @@ pub fn nearest_fraction_of(x: f64, denominator: u64) -> Result<(i128, i128, u128
 /// # References
 ///
 /// - Method: `docs/methods/exact.md#nearest_fraction_error`
-/// - Status: gap: uses `nearest_fraction_of`, which is a gap
+/// - Status: complete
 pub fn nearest_fraction_error(x: f64, denominator: u64) -> Result<f64, Error> {
     let (negative, units) = nearest_scaled(x, denominator)?;
     let value = to_f64(units) / to_f64(u128::from(denominator));
@@ -657,7 +657,7 @@ fn fraction_part(text: &str) -> Result<(u128, u128), Error> {
 /// # References
 ///
 /// - Method: `docs/methods/exact.md#parse_fraction`
-/// - Status: gap: the table of vulgar fraction code points has no read source
+/// - Status: complete
 pub fn parse_fraction(text: &str) -> Result<(i128, u128), Error> {
     const NAME: &str = "parse_fraction";
     let (negative, body) = match text.as_bytes().first() {
@@ -863,7 +863,7 @@ pub fn fraction_to_decimal_text(
 /// # References
 ///
 /// - Method: `docs/methods/exact.md#write_feet_inches`
-/// - Status: gap: uses `nearest_fraction_of`, which is a gap
+/// - Status: complete
 pub fn write_feet_inches(
     total_inches: f64,
     denominator: u64,

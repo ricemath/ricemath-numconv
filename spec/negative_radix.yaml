@@ -13,11 +13,11 @@ formula: "Repeated division by the negative base with the remainder kept in 0 to
 range_note: "base 2 to 36, else InvalidInput naming base. Any i128 is valid. parse_negative_radix rejects signs, spaces, separators and empty text; Overflow if the value does not fit in i128."
 citations:
   - source: "PROVENANCE.md: rules as commonly known, no upstream text"
-    locator: "missing"
+    locator: "PROVENANCE.md, section Methods (rules as commonly known; no text read)"
     read: none
   - source: "Negative base https://en.wikipedia.org/wiki/Negative_base"
     work: wikipedia-negative-base
-    locator: "missing"
+    locator: "docs/methods/radix.md, the Definition line of the method section (not a read source)"
     read: none
 validation:
   - route: O

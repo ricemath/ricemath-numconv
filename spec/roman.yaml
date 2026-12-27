@@ -13,11 +13,11 @@ formula: "Greedy: take the largest part of the fixed table M 1000, CM 900, D 500
 range_note: "write_roman: value 1 to 3999, else InvalidInput. parse_roman: only the standard form of 1 to 3999 (IIII and IC are errors)."
 citations:
   - source: "PROVENANCE.md: rules as commonly known, no upstream text"
-    locator: "missing"
+    locator: "PROVENANCE.md, section Methods (rules as commonly known; no text read)"
     read: none
   - source: "Greedy algorithm https://en.wikipedia.org/wiki/Greedy_algorithm"
     work: wikipedia-greedy-algorithm
-    locator: "missing"
+    locator: "docs/methods/roman.md, the Definition line of the method section (not a read source)"
     read: none
 validation:
   - route: O

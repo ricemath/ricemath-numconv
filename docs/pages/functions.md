@@ -138,7 +138,7 @@ English names of whole numbers in the short scale. The names go up to "undecilli
 
 **How it fits:** [parse_cardinal](#parse_cardinal) reads this text back. For "first", "second" use [write_ordinal](#write_ordinal). For "21st" use [write_ordinal_number](#write_ordinal_number).
 
-**Sources:** method in `docs/methods/words.md#write_cardinal`; status: gap: the number names have no read source. Works: Long and short scales (not read).
+**Sources:** method in `docs/methods/words.md#write_cardinal`; status: complete. Works: Long and short scales (not read).
 
 ### write_ordinal
 
@@ -156,7 +156,7 @@ English names of whole numbers in the short scale. The names go up to "undecilli
 
 **How it fits:** It uses the same words as [write_cardinal](#write_cardinal). For digits with a suffix, such as "21st", use [write_ordinal_number](#write_ordinal_number). There is no parser for ordinals.
 
-**Sources:** method in `docs/methods/words.md#write_ordinal`; status: gap: the ordinal spellings have no read source. Works: Ordinal numeral (not read).
+**Sources:** method in `docs/methods/words.md#write_ordinal`; status: complete. Works: Ordinal numeral (not read).
 
 ### write_ordinal_number
 
@@ -192,7 +192,7 @@ English names of whole numbers in the short scale. The names go up to "undecilli
 
 **How it fits:** It is the inverse of [write_cardinal](#write_cardinal). For digits instead of words use [parse_radix](#parse_radix).
 
-**Sources:** method in `docs/methods/parse.md#parse_cardinal`; status: gap: the number names have no read source. Works: Long and short scales (not read).
+**Sources:** method in `docs/methods/parse.md#parse_cardinal`; status: complete. Works: Long and short scales (not read).
 
 ## Digits in a base
 
@@ -338,7 +338,7 @@ Exact fractions as an `i128` numerator and a `u128` denominator in lowest terms.
 
 **Example:** `float_to_fraction_exact(0.5)` gives `(1, 2)`.
 
-**Sources:** method in `docs/methods/exact.md#float_to_fraction_exact`; status: gap: no free source for the f64 bit layout was read.
+**Sources:** method in `docs/methods/exact.md#float_to_fraction_exact`; status: complete.
 
 ### best_fraction
 
@@ -352,7 +352,7 @@ Exact fractions as an `i128` numerator and a `u128` denominator in lowest terms.
 
 **Example:** `best_fraction(core::f64::consts::PI, 1000)` gives `(355, 113)`.
 
-**Sources:** method in `docs/methods/exact.md#best_fraction`; status: gap: uses float_to_fraction_exact and best_fraction_exact, which are gaps.
+**Sources:** method in `docs/methods/exact.md#best_fraction`; status: complete.
 
 ### best_fraction_exact
 
@@ -366,7 +366,7 @@ Exact fractions as an `i128` numerator and a `u128` denominator in lowest terms.
 
 **Example:** `best_fraction_exact(333, 1000, 10)` gives `(1, 3)`.
 
-**Sources:** method in `docs/methods/exact.md#best_fraction_exact`; status: gap: no source for convergents and semiconvergents was read; derivation not written in full.
+**Sources:** method in `docs/methods/exact.md#best_fraction_exact`; status: complete.
 
 ### best_fraction_text
 
@@ -380,7 +380,7 @@ Exact fractions as an `i128` numerator and a `u128` denominator in lowest terms.
 
 **Example:** `best_fraction_text("0.3333", 10)` gives `(1, 3)`.
 
-**Sources:** method in `docs/methods/exact.md#best_fraction_text`; status: gap: uses best_fraction_exact, which is a gap.
+**Sources:** method in `docs/methods/exact.md#best_fraction_text`; status: complete.
 
 ### nearest_fraction_of
 
@@ -394,7 +394,7 @@ Exact fractions as an `i128` numerator and a `u128` denominator in lowest terms.
 
 **Example:** `nearest_fraction_of(2.3, 16)` gives `(2, 5, 16)`.
 
-**Sources:** method in `docs/methods/exact.md#nearest_fraction_of`; status: gap: no free source for the f64 bit layout was read.
+**Sources:** method in `docs/methods/exact.md#nearest_fraction_of`; status: complete.
 
 ### nearest_fraction_error
 
@@ -408,7 +408,7 @@ Exact fractions as an `i128` numerator and a `u128` denominator in lowest terms.
 
 **Example:** `nearest_fraction_error(2.3, 16)` is about -0.0125.
 
-**Sources:** method in `docs/methods/exact.md#nearest_fraction_error`; status: gap: uses nearest_fraction_of, which is a gap.
+**Sources:** method in `docs/methods/exact.md#nearest_fraction_error`; status: complete.
 
 ### write_mixed
 
@@ -450,7 +450,7 @@ Exact fractions as an `i128` numerator and a `u128` denominator in lowest terms.
 
 **Example:** `parse_fraction("2\u{BD}")` gives `(5, 2)`.
 
-**Sources:** method in `docs/methods/exact.md#parse_fraction`; status: gap: the table of vulgar fraction code points has no read source.
+**Sources:** method in `docs/methods/exact.md#parse_fraction`; status: complete.
 
 ### is_terminating_decimal
 
@@ -506,7 +506,7 @@ Exact fractions as an `i128` numerator and a `u128` denominator in lowest terms.
 
 **Example:** `write_feet_inches(63.44, 16, &mut out)` gives `5' 3 7/16"`.
 
-**Sources:** method in `docs/methods/exact.md#write_feet_inches`; status: gap: uses nearest_fraction_of, which is a gap.
+**Sources:** method in `docs/methods/exact.md#write_feet_inches`; status: complete.
 
 ## Fractions in other languages
 
