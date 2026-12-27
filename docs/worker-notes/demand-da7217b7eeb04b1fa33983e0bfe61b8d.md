@@ -1,2 +1,3 @@
 - start: plan = add tools/third_party_notices.py, run --write, gate step --check, copy NOTICE to go/fortran, fix libm licence line, python/ and wheel copies, npm/C checks.
 - wrote tools/third_party_notices.py verbatim; next: run --write (offline cargo)
+- applied edits: build_backend, pyproject, workflows, npm, gate steps, go/NOTICE copy

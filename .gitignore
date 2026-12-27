@@ -7,3 +7,5 @@ __pycache__/
 *.swp
 .codegraph/
 .ruff_cache/
+/python/NOTICE
+/wasm/js/NOTICE

@@ -63,6 +63,7 @@ def build_wheel(
         f"pyrmathnumconv/{library_name()}": library.read_bytes(),
         f"{INFO}/licenses/LICENSE-MIT": (PACKAGE / "LICENSE-MIT").read_bytes(),
         f"{INFO}/licenses/LICENSE-APACHE": (PACKAGE / "LICENSE-APACHE").read_bytes(),
+        f"{INFO}/licenses/NOTICE": (PACKAGE / "NOTICE").read_bytes(),
         f"{INFO}/WHEEL": (
             f"Wheel-Version: 1.0\nGenerator: pyrmathnumconv\nRoot-Is-Purelib: false\nTag: {tag}\n"
         ).encode(),
@@ -70,7 +71,7 @@ def build_wheel(
             f"Metadata-Version: 2.4\nName: pyrmathnumconv\nVersion: {VERSION}\n"
             "Summary: Number text conversions through the C library\n"
             "Requires-Python: >=3.10\nLicense-Expression: MIT OR Apache-2.0\n"
-            "License-File: LICENSE-MIT\nLicense-File: LICENSE-APACHE\n"
+            "License-File: LICENSE-MIT\nLicense-File: LICENSE-APACHE\nLicense-File: NOTICE\n"
             "Description-Content-Type: text/markdown\n\n" + (PACKAGE / "README.md").read_text()
         ).encode(),
     }
