@@ -121,6 +121,114 @@ Each call uses its own memory and keeps none after the call. Calls can run from 
 
 English only. No currency.
 
+## Function details
+
+Each function has its name, its words, and its row in the table above.
+
+### writeRoman
+
+**In plain words:** Writes a number from 1 to 3999 as a Roman numeral in upper case. Use it for dates, chapter numbers and similar labels.
+
+### parseRoman
+
+**In plain words:** Reads a Roman numeral in upper case and gives its value. It accepts only the standard form, so `IIII` and `IC` are errors.
+
+### writeCardinal
+
+**In plain words:** Writes a whole number in English words, for example "minus one hundred twenty-one". Use it when a person must read the number as text.
+
+### writeOrdinal
+
+**In plain words:** Writes a position in English words, for example "one thousand twenty-first". Use it for "first", "second", "third" in running text.
+
+### writeOrdinalNumber
+
+**In plain words:** Writes a position as digits with a short ending, for example "21st" or "112th". Use it for labels such as "3rd place".
+
+### parseCardinal
+
+**In plain words:** Reads English number words and gives the number, for example "one million one" gives 1000001. Use it to read text that `write_cardinal` wrote.
+
+### writeRadix
+
+**In plain words:** Writes a whole number in a base from 2 to 36, for example −255 in base 16 as `-ff`. Use it to print binary, octal or hexadecimal numbers.
+
+### parseRadix
+
+**In plain words:** Reads digits in a base from 2 to 36 and gives the number, for example `-FF` in base 16 gives −255.
+
+### writeNegativeRadix
+
+**In plain words:** Writes a whole number in a negative base such as −2, with no minus sign. For example −9 in base −2 is `1011`. Use it to study or test this unusual number system.
+
+### parseNegativeRadix
+
+**In plain words:** Reads signless digits in a negative base such as −2 and gives the number. For example `1011` in base −2 gives −9.
+
+### writeBalancedTernary
+
+**In plain words:** Writes a whole number in balanced ternary, base 3 with the digits −1, 0 and +1. For example 2 is `+-`. Use it to study this system, which some early computers used.
+
+### parseBalancedTernary
+
+**In plain words:** Reads balanced ternary text made of `-`, `0` and `+` and gives the number. For example `+-` gives 2.
+
+### decimalTextToFraction
+
+**In plain words:** Reads a decimal text such as `0.125`, `-0.75` or `2.5E2` as an exact fraction.
+
+### floatToFractionExact
+
+**In plain words:** Gives the exact value of a double as a fraction: `0.1` is really 3602879701896397/36028797018963968.
+
+### bestFraction
+
+**In plain words:** Finds the fraction nearest to a double with a denominator up to a limit, for example 355/113 for pi with a limit of 1000.
+
+### bestFractionExact
+
+**In plain words:** Like best_fraction, for an exact fraction `num/den`.
+
+### bestFractionText
+
+**In plain words:** Like best_fraction, for a decimal text: `0.333` is read as 333/1000, not as a double.
+
+### nearestFractionOf
+
+**In plain words:** Rounds a number to the nearest multiple of 1/`denominator` and gives a mixed number: 2.3 with 16 is 2 5/16.
+
+### nearestFractionError
+
+**In plain words:** Gives the error `x - result` of nearest_fraction_of.
+
+### writeMixed
+
+**In plain words:** Writes an improper fraction as a mixed number: `2 5/16`, `-2 5/16`, `5/16`, `3`, `0`.
+
+### writeFraction
+
+**In plain words:** Writes a fraction in lowest terms as `37/16`.
+
+### parseFraction
+
+**In plain words:** Reads `37/16`, `2 5/16`, `-1 1/2`, `3` or a single Unicode fraction character, alone or after a whole number.
+
+### isTerminatingDecimal
+
+**In plain words:** Tells whether a denominator gives a decimal that ends (only the prime factors 2 and 5).
+
+### decimalDigitsNeeded
+
+**In plain words:** Gives the number of decimal places that a terminating decimal needs: the larger exponent of 2 and 5 in the denominator.
+
+### fractionToDecimalText
+
+**In plain words:** Writes a fraction with a fixed number of decimal places, using integers only, and tells whether a digit was lost.
+
+### writeFeetInches
+
+**In plain words:** Writes a length in inches as feet and inches with the nearest fraction of an inch: 63.44 with 16 is `5' 3 7/16"`.
+
 ## Release notes
 
 Nothing is published yet. This is the first Kotlin release: all functions of the C library, through the Java package.

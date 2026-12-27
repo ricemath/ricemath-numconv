@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Kotlin package gate: build the C library, compile Java and Kotlin, run the tests and the page example.
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "${BASH_SOURCE[0]%/*}/.."
 
 command -v kotlinc >/dev/null 2>&1 || { echo "SKIPPED: Kotlin: kotlinc is not installed, nothing was tested"; exit 0; }
 for tool in javac java python3; do
