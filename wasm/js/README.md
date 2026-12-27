@@ -23,9 +23,9 @@ Whole numbers:
 
 ```js
 import { readFileSync } from "node:fs";
-import { initSync, writeCardinal, writeRadix, parseRoman } from "./index.js";
+import { initSync, writeCardinal, writeRadix, parseRoman } from "@ricemath/numconv";
 
-initSync(readFileSync(new URL("./numconv.wasm", import.meta.url)));
+initSync(readFileSync(new URL(import.meta.resolve("@ricemath/numconv/numconv.wasm"))));
 console.log(writeCardinal(1994n));
 console.log(writeRadix(255n, 16));
 console.log(parseRoman("MCMXCIV"));
@@ -43,9 +43,9 @@ Fractions and mixed numbers:
 
 ```js
 import { readFileSync } from "node:fs";
-import { initSync, bestFraction, writeMixed, writeFeetInches } from "./index.js";
+import { initSync, bestFraction, writeMixed, writeFeetInches } from "@ricemath/numconv";
 
-initSync(readFileSync(new URL("./numconv.wasm", import.meta.url)));
+initSync(readFileSync(new URL(import.meta.resolve("@ricemath/numconv/numconv.wasm"))));
 const f = bestFraction(Math.PI, 10);
 console.log(`${f.num}/${f.den}`);
 console.log(writeMixed(-37n, 16n));
@@ -80,11 +80,21 @@ Each function throws `NumconvError` (it extends `Error`). It has three fields:
 - `reason`: the rule that the argument breaks.
 
 ```js
+import { readFileSync } from "node:fs";
+import { initSync, parseRoman } from "@ricemath/numconv";
+
+initSync(readFileSync(new URL(import.meta.resolve("@ricemath/numconv/numconv.wasm"))));
 try {
   parseRoman("IIII");
 } catch (error) {
   console.log(error.kind, error.argument, error.reason);
 }
+```
+
+Output:
+
+```text
+invalid text must be a standard Roman numeral from I to MMMCMXCIX
 ```
 
 The message is `argument: reason`. Text input is at most 2048 bytes of UTF-8.

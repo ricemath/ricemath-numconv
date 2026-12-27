@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fix the npm page: its Node examples now import from `@ricemath/numconv` and find `numconv.wasm` through the package, so they run as written after `npm install`. The gate packs the package and runs each example to check it.
+
 - Add `tools/third_party_notices.py`: NOTICE gets the licence texts of the crates that compiled packages contain. The gate runs it with `--check`. The wheel, the npm package and the C archive carry NOTICE with the licence files, and the gate checks the wheel.
 
 - Add the language line, the footer and the user-page mark to each user page, a page for languages under construction, and a new README. `tools/check_pages.py` checks the form of each user page; the Go page is now `go/README.md`.

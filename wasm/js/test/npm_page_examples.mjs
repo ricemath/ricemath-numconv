@@ -28,8 +28,9 @@ function readExamples(text) {
       const code = [];
       let j = i + 1;
       while (j < lines.length && lines[j].trim() !== "```") code.push(lines[j++]);
+      // The output block is the next ```text block, before any other code block.
       let k = j + 1;
-      while (k < lines.length && lines[k].trim() === "") k++;
+      while (k < lines.length && lines[k].trim() !== "```text" && !lines[k].trim().startsWith("```js")) k++;
       let output = null;
       if (lines[k] !== undefined && lines[k].trim() === "```text") {
         const out = [];
