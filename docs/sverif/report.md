@@ -192,6 +192,9 @@ For input 0.3333 and denominator 1000000000000, the correct residual is
 The library rounded the nearest fraction before subtraction and returned zero.
 The residual is now computed in integers and rounded once, with ties to even.
 The supported input range and errors stay the same.
+Exact residuals remain positive zero. A Rust test checks the zero sign.
+The first gate run found this sign difference in the COBOL replay.
+The code now preserves the previous zero sign.
 
 The fresh generator adds cancellation, both residual signs, large denominators,
 a large integral input, a small input and subnormals.
@@ -199,7 +202,7 @@ It computes the oracle error at 60 decimal digits with mpmath.
 Only the generator writes the fresh values. No fixture value was changed.
 
 `cargo test --offline --locked --test fraction --test sverif` passed:
-14 fraction tests and 22 SVERIF tests.
+15 fraction tests and 22 SVERIF tests.
 `cargo clippy --offline --locked --workspace --all-targets -- -D warnings` passed.
 An extra sweep through the C boundary compared 20000 supported inputs with
 exact Python Fraction residuals. All results matched the rounded reference.
