@@ -407,14 +407,20 @@ func NearestFractionError(x float64, denominator uint64) (float64, error) {
 	if err != nil {
 		return 0, err
 	}
-	value := new(big.Rat).SetFrac(units, new(big.Int).SetUint64(denominator))
+	// The error is computed exactly with big.Rat and rounded once to the nearest float64, so a
+	// difference far below one unit in the last place of x is still correct.
+	signed := new(big.Int).Set(units)
 	if negative {
-		value.Neg(value)
+		signed.Neg(signed)
 	}
-	residual := new(big.Rat).SetFloat64(x)
-	residual.Sub(residual, value)
-	result, _ := residual.Float64()
-	return result, nil
+	fraction := new(big.Rat).SetFrac(signed, new(big.Int).SetUint64(denominator))
+	// SetFloat64 is nil only for NaN or infinity, and nearestScaled has already rejected those.
+	exact := new(big.Rat).SetFloat64(x)
+	if exact == nil {
+		return 0, nil
+	}
+	value, _ := new(big.Rat).Sub(exact, fraction).Float64()
+	return value, nil
 }
 
 func fractionText(n, d *big.Int) string { return n.String() + "/" + d.String() }

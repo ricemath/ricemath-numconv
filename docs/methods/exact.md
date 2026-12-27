@@ -67,19 +67,9 @@ Definition: The result is the multiple of `1/denominator` nearest to `x`, ties t
 
 ## nearest_fraction_error
 
-Calculates `x - nearest/denominator` as an `f64`.
-The nearest value is the one of `nearest_fraction_of`.
-For `x = sign * m * 2^e`, form the product `m * denominator` in integers.
-For a negative exponent, its low `-e` bits give the residual before rounding.
-If the nearest numerator rounds up, subtract those bits from `2^-e`.
-Apply the input sign and the rounding direction to the residual sign.
-Divide the residual magnitude by the denominator with integer arithmetic.
-Scale the quotient to 53 bits and use the remainder to round ties to even.
-Apply the binary exponent with an exact power of two.
-An integral input has zero error.
-If `-e` is at least 128, the nearest numerator is zero and the error is `x`.
+Calculates `x - nearest/denominator` as an `f64`, where the nearest value is the one of `nearest_fraction_of`. With `x = m * 2^e` and `k = -e`, the difference is `(m * denominator - units * 2^k) / (2^k * denominator)`. The numerator `m * denominator` is exact in `u128`, so the difference is exact in integers. The code rounds it once to the nearest `f64`, with a tie to the even significand; a result below 2^-1022 rounds to the subnormal grid. For `e >= 0` the error is 0. For `k >= 128` the error is `x`. The sign is the sign of `x - nearest/denominator`. The tests compare with `float(Fraction(x) - n/d)` from `tools/oracle/gen_fraction.py`, at most 1 ulp.
 
-Definition: The result is `x` minus the nearest multiple of `1/denominator` of `nearest_fraction_of`, rounded once to binary64 with ties to even.
+Definition: The result is `x` minus the nearest multiple of `1/denominator` of `nearest_fraction_of`, rounded once to the nearest `f64` from the exact difference.
 
 Gap: as `nearest_fraction_of`.
 

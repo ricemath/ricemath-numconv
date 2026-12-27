@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Fix `nearest_fraction_error`: it gave 0 for a small error, for example `nearest_fraction_error(0.3333, 1000000000000)` gave 0 and now gives -1.483257960899209e-17. It was wrong for errors below one unit in the last place of `x`. It is correct from this version on.
+
+- Fix the npm page: its Node examples now import from `@ricemath/numconv` and find `numconv.wasm` through the package, so they run as written after `npm install`. The gate packs the package and runs each example to check it.
+
 - Add `tools/third_party_notices.py`: NOTICE gets the licence texts of the crates that compiled packages contain. The gate runs it with `--check`. The wheel, the npm package and the C archive carry NOTICE with the licence files, and the gate checks the wheel.
 
 - Add the language line, the footer and the user-page mark to each user page, a page for languages under construction, and a new README. `tools/check_pages.py` checks the form of each user page; the Go page is now `go/README.md`.
