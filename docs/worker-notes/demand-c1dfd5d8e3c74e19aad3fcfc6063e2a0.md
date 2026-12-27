@@ -12,3 +12,4 @@ Tests pass locally (py, node, capi). Running gate.
 - 2026-12-27T00:01:52Z launcher: no commit for 61 s; 667 s elapsed. Files changed so far: capi/tests/errors.rs, docs/worker-notes/demand-c1dfd5d8e3c74e19aad3fcfc6063e2a0.md, python/tests/test_binding_gaps.py, wasm/js/test/fresh.mjs, wasm/js/test/replay.mjs.
 - 2026-12-27T00:02:55Z launcher: no commit for 61 s; 730 s elapsed. Files changed so far: capi/tests/errors.rs, docs/worker-notes/demand-c1dfd5d8e3c74e19aad3fcfc6063e2a0.md, python/tests/test_binding_gaps.py, wasm/js/test/fresh.mjs, wasm/js/test/replay.mjs.
 Fixed ruff findings; gate running in background.
+- 2026-12-27T00:04:35Z launcher: no commit for 60 s; 829 s elapsed. Files changed so far: capi/tests/errors.rs, docs/worker-notes/demand-c1dfd5d8e3c74e19aad3fcfc6063e2a0.md, python/tests/test_binding_gaps.py, wasm/js/test/fresh.mjs, wasm/js/test/replay.mjs.
