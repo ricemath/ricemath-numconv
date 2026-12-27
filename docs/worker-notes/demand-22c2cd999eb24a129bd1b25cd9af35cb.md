@@ -1,3 +1,3 @@
-# Worker notes: demand-22c2cd999eb24a129bd1b25cd9af35cb
-
-- 2026-12-27T02:16:49Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
+I will check the six language pages and their text tests.
+I will move build-work text to Technical notes and keep code examples unchanged.
+I will run the page check, focused tests, and the project gate.
