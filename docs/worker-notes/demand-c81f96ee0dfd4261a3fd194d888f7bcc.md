@@ -4,3 +4,4 @@ Tighten test assertions to one ULP and use only generator output for oracle data
 Run focused Rust tests and the project gate; record evidence and any limits.
 Reproduced nearest_multiples_replay: the strict oracle expects a nonzero residual but the library returns zero. The latest request permits fixing code; preserve all oracle fixtures and compute the residual before float conversion.
 Exact integer residual and one final rounding pass all 14 fraction tests and all 22 SVERIF tests. Clippy passes. Added generator cases for cancellation, both signs, maximal denominators, large exact values and subnormals; the expanded fresh replay passes.
+The full gate is running and has passed Rust lint, C checks, wasm, Python and Java. The fresh generator now explicitly uses its documented 60-digit precision. An extra Fraction sweep first hit the existing large-input overflow boundary; reran within the supported range.
