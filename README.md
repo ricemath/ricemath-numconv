@@ -67,7 +67,7 @@ There is no release yet. These changes are in the next one:
 - The fraction functions are in the C library, Python, Go, Ada, JavaScript, Excel, MATLAB and Octave, Perl, R, Fortran, COBOL, C#, Java and the Excel XLL.
 - The full list of changes is in the [change log](https://github.com/ricemath/ricemath-numconv/blob/main/CHANGELOG.md).
 
-Sources and methods: 26 of 26 public functions have a complete source or method; see [the bibliography](docs/pages/bibliography.md) and [the gaps](docs/missing-citations.txt).
+Sources and methods: 15 of 26 public functions have a complete source or method; see [the bibliography](docs/pages/bibliography.md) and [the gaps](docs/missing-citations.txt).
 
 ## Licence
 
