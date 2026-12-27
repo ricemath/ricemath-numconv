@@ -143,7 +143,12 @@ def make_exact() -> None:
     for x in doubles[:6]:
         add("float_to_fraction_exact", [x], GR.frac(Fraction(x)))
     for x, lim in zip(doubles, (3, 50, 99, 1000, 8, 10**5, 12), strict=False):
-        add("best_fraction", [x, lim], GR.best_value(x, lim))
+        value = GR.best_value(x, lim)
+        add("best_fraction", [x, lim], value)
+        exact = Fraction(x)
+        add("best_fraction_exact", [exact.numerator, exact.denominator, lim], value)
+        # Use the exact decimal value of the binary double, not its short repr.
+        add("best_fraction_text", [format(Decimal.from_float(x), "f"), lim], value)
     for x, d in ((0.0625 * 3, 16), (2.71, 64), (-5.43, 8), (11.999, 32), (143.5, 4), (0.9999, 16)):
         whole, num, den, err = GR.nearest(x, d)
         add("nearest_fraction_of", [x, d], f"{whole},{num},{den}")
