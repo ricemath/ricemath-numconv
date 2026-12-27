@@ -7,3 +7,4 @@ All 22 SVERIF tests pass in 0.40 s, and workspace Clippy passes. The strict fixt
 Exact rational arithmetic confirms the failing fixture: binary64 0.3333 minus 3333/10000 is -167/11258999068426240000. Updated the verification report with this evidence. No oracle data or library code was changed.
 Recorded an owner decision because the tests-only rule blocks the required production repair. Recommended a prerequisite repair rather than changing fixtures or weakening assertions. The gate is still running.
 Gate checks for formatting, Clippy, lint baselines, C, wasm, Python and Java have passed. The C# checks are still running. The strict Rust replay remains the known blocker.
+The gate exited 101 at nearest_multiples_replay with the confirmed zero-versus-nonzero error; it did not print GATE GREEN. Strict checks, passing SVERIF tests, report evidence and the owner decision request are complete. Stop pending a decision on the production repair.

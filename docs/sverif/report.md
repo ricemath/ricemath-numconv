@@ -196,3 +196,8 @@ from the input. For this row, that rounded fraction equals the input.
 The result is zero. It exceeds one ulp of the nonzero reference error.
 No oracle value or library code was changed.
 D7.6 remains open until the library error is fixed and the gate passes.
+
+`XDG_CACHE_HOME="$PWD/target/cache" bash tools/gate.sh` exited 101.
+It stopped at `nearest_multiples_replay` with the same mismatch.
+It did not print `GATE GREEN`.
+The owner decision is recorded in `NEEDS_OWNER.json`.
