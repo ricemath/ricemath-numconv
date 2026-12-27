@@ -57,10 +57,9 @@ final class Loader
         $variable = getenv(self::ENVIRONMENT);
         if (is_string($variable) && $variable !== '') {
             $candidates[] = $variable;
-        } else {
-            $candidates[] = dirname(__DIR__) . '/lib/' . self::fileName();
-            $candidates[] = null;
         }
+        $candidates[] = dirname(__DIR__) . '/lib/' . self::fileName();
+        $candidates[] = null;
         return self::openFrom($candidates);
     }
 }
