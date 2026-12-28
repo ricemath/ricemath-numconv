@@ -1,0 +1,15 @@
+{
+    "name": "ricemath/numconv",
+    "description": "Numbers as text and back: Roman numerals, English words, digits in any base, and fractions. PHP binding of the C library with FFI.",
+    "type": "library",
+    "license": ["MIT", "Apache-2.0"],
+    "require": {
+        "php": ">=8.2",
+        "ext-ffi": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "RiceMath\\Numconv\\": "src/"
+        }
+    }
+}
