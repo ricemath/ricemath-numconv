@@ -8,7 +8,7 @@
 //! ricemath-numconv = { version = "0.1.0", default-features = false }
 //! ```
 //!
-//! The default `std` feature enables implementations of the standard library error traits for the crate's error type. No other selectable features are defined.
+//! The `std` feature enables the `std` library; the crate does not use it internally. No other selectable features are defined.
 #![no_std]
 #![forbid(unsafe_code)]
 
