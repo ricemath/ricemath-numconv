@@ -4,7 +4,6 @@ Imports System.Reflection
 Imports System.Text.RegularExpressions
 Imports RiceMath.Numconv
 
-Namespace VbTests
     Public Module Program
         Private failures As Integer
 
@@ -203,4 +202,3 @@ Namespace VbTests
             End Try
         End Sub
     End Module
-End Namespace
