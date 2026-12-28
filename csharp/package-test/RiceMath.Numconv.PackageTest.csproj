@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AssemblyName>RiceMath.Numconv.PackageTest</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The same replay program, built against the package and not against the source project. -->
+    <Compile Include="../tests/Program.cs" />
+    <PackageReference Include="RiceMath.Numconv" Version="$(NumconvVersion)" />
+  </ItemGroup>
+</Project>
