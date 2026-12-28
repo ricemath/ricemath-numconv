@@ -25,16 +25,15 @@ fn each_action_has_a_full_commit_id_and_no_other_repository_workflow() {
 }
 
 #[test]
-fn only_a_version_tag_publishes() {
+fn workflow_uploads_the_artifact_and_has_no_publish_step_or_key() {
     let text = read(".github/workflows/nuget.yml");
     assert!(text.contains("tags: ['v*']"));
-    assert!(text.contains("environment: nuget"));
-    let publish = text.split("  publish:").nth(1).unwrap();
-    assert!(publish.contains("startsWith(github.ref, 'refs/tags/v')"));
-    assert!(publish.contains("github.event_name == 'push'"));
-    assert_eq!(text.matches("dotnet nuget push").count(), 1);
-    assert!(text.contains("is not set"));
-    assert!(text.contains("already on NuGet"));
+    assert!(text.contains("name: nuget-package"));
+    assert!(!text.contains("dotnet nuget push"));
+    assert!(!text.contains("environment:"));
+    assert!(!text.contains("secrets."));
+    assert!(!text.contains("NUGET_API_KEY"));
+    assert!(text.contains("bash csharp/pack.sh target/csharp/native"));
 }
 
 #[test]
@@ -55,7 +54,7 @@ fn package_metadata_is_complete() {
 
 #[test]
 fn gate_packs_and_the_readme_names_the_missing_platform() {
-    assert!(read("tools/gate.sh").contains("bash csharp/pack-test.sh"));
+    assert!(read("tools/gate.sh").contains("bash csharp/pack.sh"));
     let readme = read("csharp/README.md");
     assert!(readme.contains("dotnet add package RiceMath.Numconv"));
     assert!(readme.contains("win-arm64"));
