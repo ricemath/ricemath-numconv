@@ -80,32 +80,32 @@ The table is the same as in the [C# and .NET page](https://github.com/ricemath/r
 
 | Method | Result and rule |
 |---|---|
-`WriteRoman(int value)` | `string`. Standard Roman numeral, 1 to 3999. |
-`ParseRoman(string text)` | `int`. Reads a strict standard Roman numeral. |
-`WriteCardinal(Int128 value)` | `string`. English name of a signed 128-bit integer. |
-`ParseCardinal(string text)` | `Int128`. Reads the exact English form from the writer. |
-`WriteOrdinal(UInt128 value)` | `string`. English ordinal name of an unsigned 128-bit integer. |
-`WriteOrdinalNumber(UInt128 value)` | `string`. Ordinal digits, such as `21st`. |
-`WriteRadix(Int128 value, int radix)` | `string`. Signed 128-bit integer in base 2 to 36. |
-`ParseRadix(string text, int radix)` | `Int128`. Reads digits in base 2 to 36. |
-`WriteNegativeRadix(Int128 value, int radix)` | `string`. Digits in base -radix. The size is 2 to 36. |
-`ParseNegativeRadix(string text, int radix)` | `Int128`. Reads digits in base -radix. |
-`WriteBalancedTernary(Int128 value)` | `string`. Digits `-`, `0` and `+`. |
-`ParseBalancedTernary(string text)` | `Int128`. Reads balanced ternary. |
-`DecimalTextToFraction(string text)` | `Fraction`. Exact value of a decimal text such as `1.50`. |
-`FloatToFractionExact(double x)` | `Fraction`. Exact value of a double. |
-`BestFraction(double x, ulong maxDenominator)` | `Fraction`. Nearest fraction with a denominator of at most `maxDenominator`. |
-`BestFractionExact(Int128 numerator, UInt128 denominator, ulong maxDenominator)` | `Fraction`. The same for an exact fraction. |
-`BestFractionText(string text, ulong maxDenominator)` | `Fraction`. The same for a decimal text. |
-`NearestFractionOf(double x, ulong denominator)` | `(Int128 Whole, Int128 Numerator, UInt128 Denominator)`. Not reduced. |
-`NearestFractionError(double x, ulong denominator)` | `double`. Signed error of that fraction. |
-`WriteMixed(Int128 numerator, UInt128 denominator)` | `string`. Mixed number such as `133 15/26`. |
-`WriteFraction(Int128 numerator, UInt128 denominator)` | `string`. Fraction such as `37/16`. |
-`ParseFraction(string text)` | `Fraction`. Reads `37/16` or `2 5/16`. |
-`IsTerminatingDecimal(UInt128 denominator)` | `bool`. True when the decimal form is finite. |
-`DecimalDigitsNeeded(UInt128 denominator)` | `uint`. Digits of a finite decimal form. |
-`FractionToDecimalText(Int128 numerator, UInt128 denominator, uint digits, Rounding rounding)` | `(string Text, bool Exact)`. `Rounding` is `HalfEven`, `HalfUp` or `TowardZero`. |
-`WriteFeetInches(double totalInches, ulong denominator)` | `string`. Text such as `5' 3 7/16"`. |
+| `WriteRoman(int value)` | `string`. Standard Roman numeral, 1 to 3999. |
+| `ParseRoman(string text)` | `int`. Reads a strict standard Roman numeral. |
+| `WriteCardinal(Int128 value)` | `string`. English name of a signed 128-bit integer. |
+| `ParseCardinal(string text)` | `Int128`. Reads the exact English form from the writer. |
+| `WriteOrdinal(UInt128 value)` | `string`. English ordinal name of an unsigned 128-bit integer. |
+| `WriteOrdinalNumber(UInt128 value)` | `string`. Ordinal digits, such as `21st`. |
+| `WriteRadix(Int128 value, int radix)` | `string`. Signed 128-bit integer in base 2 to 36. |
+| `ParseRadix(string text, int radix)` | `Int128`. Reads digits in base 2 to 36. |
+| `WriteNegativeRadix(Int128 value, int radix)` | `string`. Digits in base -radix. The size is 2 to 36. |
+| `ParseNegativeRadix(string text, int radix)` | `Int128`. Reads digits in base -radix. |
+| `WriteBalancedTernary(Int128 value)` | `string`. Digits `-`, `0` and `+`. |
+| `ParseBalancedTernary(string text)` | `Int128`. Reads balanced ternary. |
+| `DecimalTextToFraction(string text)` | `Fraction`. Exact value of a decimal text such as `1.50`. |
+| `FloatToFractionExact(double x)` | `Fraction`. Exact value of a double. |
+| `BestFraction(double x, ulong maxDenominator)` | `Fraction`. Nearest fraction with a denominator of at most `maxDenominator`. |
+| `BestFractionExact(Int128 numerator, UInt128 denominator, ulong maxDenominator)` | `Fraction`. The same for an exact fraction. |
+| `BestFractionText(string text, ulong maxDenominator)` | `Fraction`. The same for a decimal text. |
+| `NearestFractionOf(double x, ulong denominator)` | `(Int128 Whole, Int128 Numerator, UInt128 Denominator)`. Not reduced. |
+| `NearestFractionError(double x, ulong denominator)` | `double`. Signed error of that fraction. |
+| `WriteMixed(Int128 numerator, UInt128 denominator)` | `string`. Mixed number such as `133 15/26`. |
+| `WriteFraction(Int128 numerator, UInt128 denominator)` | `string`. Fraction such as `37/16`. |
+| `ParseFraction(string text)` | `Fraction`. Reads `37/16` or `2 5/16`. |
+| `IsTerminatingDecimal(UInt128 denominator)` | `bool`. True when the decimal form is finite. |
+| `DecimalDigitsNeeded(UInt128 denominator)` | `uint`. Digits of a finite decimal form. |
+| `FractionToDecimalText(Int128 numerator, UInt128 denominator, uint digits, Rounding rounding)` | `(string Text, bool Exact)`. `Rounding` is `HalfEven`, `HalfUp` or `TowardZero`. |
+| `WriteFeetInches(double totalInches, ulong denominator)` | `string`. Text such as `5' 3 7/16"`. |
 
 ### write_roman
 
