@@ -25,6 +25,14 @@ This library turns whole numbers into text and text back into whole numbers. It 
 cargo add ricemath-numconv
 ```
 
+For a system without the standard library, use this dependency line in `Cargo.toml`:
+
+```toml
+ricemath-numconv = { version = "0.1.0", default-features = false }
+```
+
+The `std` feature enables the `std` library; the crate does not use it internally. No other selectable features are defined.
+
 There is no release yet. Until there is one, use the source folder of this repository.
 
 ## Quick start

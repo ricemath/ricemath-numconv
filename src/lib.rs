@@ -1,6 +1,14 @@
 //! Numbers as text and back: Roman numerals, English words for cardinal and ordinal numbers, and digits in any base from 2 to 36, in a negative base and in balanced ternary. `no_std`, no allocation.
 //!
 //! The seed has `roman::{write_roman, parse_roman}`. `PLAN.md` lists the functions that follow.
+//!
+//! For a system without the standard library, use this dependency line in `Cargo.toml`:
+//!
+//! ```toml
+//! ricemath-numconv = { version = "0.1.0", default-features = false }
+//! ```
+//!
+//! The `std` feature enables the `std` library; the crate does not use it internally. No other selectable features are defined.
 #![no_std]
 #![forbid(unsafe_code)]
 

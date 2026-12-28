@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Check a small path-dependent crate with `default-features = false` for `thumbv7em-none-eabihf` using `cargo check --offline`.
+
 - Add pages, Languages lines and gate steps for Kotlin, PHP, Swift and Visual Basic; the packages are in preparation.
 
 - Fix the shared C library on Linux and macOS: it names itself, so a program that links with it finds it in the folder where it is installed, not in the build folder. Program code and the library functions are unchanged.
