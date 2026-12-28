@@ -1,8 +1,10 @@
-name: NuGet package
+name: NuGet
 
+# Builds and tests the NuGet package. It publishes nothing: ricemath/ricemath-publish uploads the artifact nuget-package.
 on:
   push:
     tags: ['v*']
+    branches: ['nuget/**']
   workflow_dispatch:
 
 permissions:
@@ -10,7 +12,11 @@ permissions:
 
 env:
   LIB_CAPI_PACKAGE: ricemath-numconv-capi
+  LIB_CAPI_FILE: ricemath_numconv_capi
   CARGO_BUILD_JOBS: '2'
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+  # LF line ends on every runner: git reads these before the checkout step.
   GIT_CONFIG_COUNT: '2'
   GIT_CONFIG_KEY_0: core.autocrlf
   GIT_CONFIG_VALUE_0: 'false'
@@ -27,75 +33,56 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - rid: linux-x64
-            target: x86_64-unknown-linux-gnu
+          - target: x86_64-unknown-linux-gnu
             os: ubuntu-24.04
-            file: libricemath_numconv_capi.so
-          - rid: linux-arm64
-            target: aarch64-unknown-linux-gnu
+            shared: so
+            rid: linux-x64
+          - target: aarch64-unknown-linux-gnu
             os: ubuntu-24.04-arm
-            file: libricemath_numconv_capi.so
-          - rid: osx-x64
-            target: x86_64-apple-darwin
+            shared: so
+            rid: linux-arm64
+          - target: x86_64-apple-darwin
             os: macos-15-intel
-            file: libricemath_numconv_capi.dylib
-          - rid: osx-arm64
-            target: aarch64-apple-darwin
+            shared: dylib
+            rid: osx-x64
+          - target: aarch64-apple-darwin
             os: macos-15
-            file: libricemath_numconv_capi.dylib
-          - rid: win-x64
-            target: x86_64-pc-windows-msvc
+            shared: dylib
+            rid: osx-arm64
+          - target: x86_64-pc-windows-msvc
             os: windows-2025
-            file: ricemath_numconv_capi.dll
+            shared: dll
+            rid: win-x64
     runs-on: ${{ matrix.os }}
     defaults:
       run:
         shell: bash
+    env:
+      TARGET: ${{ matrix.target }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
         with:
           toolchain: 1.100.1
           targets: ${{ matrix.target }}
+      - name: Fetch locked dependencies before the offline build
+        run: cargo fetch --locked --target "$TARGET"
       - name: Build the C library
-        run: cargo build --locked --release --target "${{ matrix.target }}" -p "$LIB_CAPI_PACKAGE"
-      - name: Stage the library for the package
+        run: cargo build --offline --locked --release --target "$TARGET" -p "$LIB_CAPI_PACKAGE"
+      - name: Stage the native file
         run: |
-          mkdir -p "native/runtimes/${{ matrix.rid }}/native"
-          cp "target/${{ matrix.target }}/release/${{ matrix.file }}" "native/runtimes/${{ matrix.rid }}/native/"
+          if [[ "$RUNNER_OS" == Windows ]]; then prefix=""; else prefix="lib"; fi
+          file="${prefix}${LIB_CAPI_FILE}.${{ matrix.shared }}"
+          mkdir -p "stage/native/${{ matrix.rid }}/native"
+          cp "target/$TARGET/release/$file" "stage/native/${{ matrix.rid }}/native/"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: native-${{ matrix.rid }}
-          path: native
+          path: stage/native
           if-no-files-found: error
 
-  pack:
+  package:
     needs: build
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: native-*
-          merge-multiple: true
-          path: native
-      - name: Pack all platforms in one package
-        run: |
-          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
-          if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "${GITHUB_REF_NAME#v}" = "$version"; fi
-          for rid in linux-x64 linux-arm64 osx-x64 osx-arm64 win-x64; do
-            test -n "$(ls native/runtimes/$rid/native)"
-          done
-          dotnet pack csharp/src/RiceMath.Numconv.csproj -c Release -o dist \
-            -p:NumconvVersion="$version" -p:NativeDir="$PWD/native"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: nuget-package
-          path: dist/*.nupkg
-          if-no-files-found: error
-
-  replay:
-    needs: pack
     strategy:
       fail-fast: false
       matrix:
@@ -108,39 +95,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: nuget-package
-          path: pkg
-      - name: Replay the fixtures against the package, with no library variable
-        run: |
-          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
-          unset RICEMATH_NUMCONV_LIB
-          dotnet build csharp/package-test -c Release -o out -p:NumconvVersion="$version" --source "$PWD/pkg"
-          dotnet out/RiceMath.Numconv.PackageTest.dll "$PWD"
-
-  publish:
-    needs: replay
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-24.04
-    environment: nuget
-    steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+          pattern: native-*
+          merge-multiple: true
+          path: target/csharp/native
+      - name: Pack the files of all platforms, then replay the fixtures from the package on this platform
+        run: bash csharp/pack.sh target/csharp/native
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: matrix.os == 'ubuntu-24.04'
         with:
           name: nuget-package
-          path: pkg
-      - name: Push to NuGet when the version is new
-        env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
-        run: |
-          if [ -z "$NUGET_API_KEY" ]; then
-            echo "ERROR: the secret NUGET_API_KEY is not set in the environment nuget. Nothing is published." >&2
-            exit 1
-          fi
-          file=$(ls pkg/RiceMath.Numconv.*.nupkg)
-          version=${file#pkg/RiceMath.Numconv.}
-          version=${version%.nupkg}
-          status=$(curl -s -o /dev/null -w '%{http_code}' "https://api.nuget.org/v3-flatcontainer/ricemath.numconv/${version}/ricemath.numconv.nuspec")
-          if [ "$status" = 200 ]; then
-            echo "Version $version is already on NuGet. Nothing to do."
-            exit 0
-          fi
-          dotnet nuget push "$file" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+          path: target/csharp/pkg/*.nupkg
+          if-no-files-found: error
