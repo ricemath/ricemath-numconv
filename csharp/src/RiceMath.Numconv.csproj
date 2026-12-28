@@ -23,6 +23,8 @@
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
     <!-- NativeDir holds <rid>/native/<library>; pack.sh and nuget.yml set it. -->
-    <None Include="$(NativeDir)/**/native/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" Condition="'$(NativeDir)' != ''" />
+    <None Include="$(NativeDir)/*/native/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" Condition="'$(NativeDir)' != ''" />
+    <!-- The older layout runtimes/<rid>/native/<library> is also accepted (csharp/pack-test.sh). -->
+    <None Include="$(NativeDir)/runtimes/**" Pack="true" PackagePath="runtimes" Condition="'$(NativeDir)' != ''" />
   </ItemGroup>
 </Project>
