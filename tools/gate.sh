@@ -175,7 +175,7 @@ step "crate package: unpack it and run its tests as a user gets them (no python3
 pkg_root="$PWD"
 pkg_tmp=$(mktemp -d "${TMPDIR:-/tmp}/numconv-package.XXXXXX")
 trap 'python3 -I -c "import shutil,sys; shutil.rmtree(sys.argv[1], ignore_errors=True)" "$pkg_tmp"' EXIT
-cargo package --no-verify --allow-dirty --offline
+cargo package --no-verify --allow-dirty --offline --config "patch.crates-io.ricemath-core.path='$pkg_root/vendor/generated/num-core'"
 pkg_crates=("$pkg_root"/target/package/ricemath-numconv-*.crate)
 if [ "${#pkg_crates[@]}" -ne 1 ] || [ ! -f "${pkg_crates[0]}" ]; then echo "expected exactly one .crate file"; exit 1; fi
 mkdir "$pkg_tmp/unpacked" "$pkg_tmp/bin"
@@ -190,7 +190,7 @@ for tool in python3 node git; do
 done
 pkg_cargo_home="${CARGO_HOME:-$HOME/.cargo}"
 pkg_log="$pkg_tmp/test.log"
-if ! (cd "$pkg_tmp"/unpacked/ricemath-numconv-* && env PATH="$pkg_tmp/bin" HOME="$HOME" CARGO_HOME="$pkg_cargo_home" RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" CARGO_TARGET_DIR="$pkg_root/target/package-test" cargo test --offline > "$pkg_log" 2>&1); then
+if ! (cd "$pkg_tmp"/unpacked/ricemath-numconv-* && env PATH="$pkg_tmp/bin" HOME="$HOME" CARGO_HOME="$pkg_cargo_home" RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" CARGO_TARGET_DIR="$pkg_root/target/package-test" cargo test --offline --config "patch.crates-io.ricemath-core.path='$pkg_root/vendor/generated/num-core'" > "$pkg_log" 2>&1); then
   cat "$pkg_log"
   echo "package tests failed"
   exit 1
