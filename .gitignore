@@ -22,3 +22,4 @@ vb/**/obj/
 /tools/lint/baseline.txt
 /docs/bibliography/works.bib
 /docs/pages/bibliography.md
+go/gate.out

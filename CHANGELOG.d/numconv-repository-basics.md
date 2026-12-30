@@ -1,0 +1,1 @@
+- Add `tools/check_basics.py` (files, versions, workflows, links, words, package), `tools/make_sbom.py` and `tools/c_pkg_config.py`. The release workflows write a parts list and a build proof, and the C archives get a pkg-config file. Add `.zenodo.json`, pin the Rust channel to 1.100.1 and stop tracking `go/gate.out`.
