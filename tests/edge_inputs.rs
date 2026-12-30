@@ -114,9 +114,21 @@ fn float_arguments() {
         };
     }
     for x in SPECIAL {
-        denominators(x, |x, d| best_fraction(x, d).map(|f| format!("{f:?}")), "best_fraction");
-        denominators(x, |x, d| nearest_fraction_of(x, d).map(|f| format!("{f:?}")), "nearest_fraction_of");
-        denominators(x, |x, d| nearest_fraction_error(x, d).map(|f| format!("{f:?}")), "nearest_fraction_error");
+        denominators(
+            x,
+            |x, d| best_fraction(x, d).map(|f| format!("{f:?}")),
+            "best_fraction",
+        );
+        denominators(
+            x,
+            |x, d| nearest_fraction_of(x, d).map(|f| format!("{f:?}")),
+            "nearest_fraction_of",
+        );
+        denominators(
+            x,
+            |x, d| nearest_fraction_error(x, d).map(|f| format!("{f:?}")),
+            "nearest_fraction_error",
+        );
         denominators(
             x,
             |x, d| write_feet_inches(x, d, &mut [0_u8; 80]).map(str::to_string),
@@ -132,8 +144,12 @@ fn integer_arguments() {
             for m in SMALL {
                 run("best_fraction_exact", &[], || best_fraction_exact(n, d, m));
             }
-            run("write_mixed", &[], || write_mixed(n, d, &mut [0_u8; 200]).map(str::to_string));
-            run("write_fraction", &[], || write_fraction(n, d, &mut [0_u8; 200]).map(str::to_string));
+            run("write_mixed", &[], || {
+                write_mixed(n, d, &mut [0_u8; 200]).map(str::to_string)
+            });
+            run("write_fraction", &[], || {
+                write_fraction(n, d, &mut [0_u8; 200]).map(str::to_string)
+            });
             for digits in DIGITS {
                 for rounding in [Rounding::HalfEven, Rounding::HalfUp, Rounding::TowardZero] {
                     run("fraction_to_decimal_text", &[], || {
@@ -144,9 +160,13 @@ fn integer_arguments() {
                 }
             }
         }
-        run("write_cardinal", &[], || write_cardinal(n, &mut [0_u8; 400]).map(str::to_string));
+        run("write_cardinal", &[], || {
+            write_cardinal(n, &mut [0_u8; 400]).map(str::to_string)
+        });
         for base in BASES {
-            run("write_radix", &[], || write_radix(n, base, &mut [0_u8; 200]).map(str::to_string));
+            run("write_radix", &[], || {
+                write_radix(n, base, &mut [0_u8; 200]).map(str::to_string)
+            });
             run("write_negative_radix", &[], || {
                 write_negative_radix(n, base, &mut [0_u8; 200]).map(str::to_string)
             });
@@ -156,9 +176,13 @@ fn integer_arguments() {
         });
     }
     for d in UNSIGNED {
-        run("is_terminating_decimal", &[], || Ok::<_, Error>(is_terminating_decimal(d)));
+        run("is_terminating_decimal", &[], || {
+            Ok::<_, Error>(is_terminating_decimal(d))
+        });
         run("decimal_digits_needed", &[], || decimal_digits_needed(d));
-        run("write_ordinal", &[], || write_ordinal(d, &mut [0_u8; 400]).map(str::to_string));
+        run("write_ordinal", &[], || {
+            write_ordinal(d, &mut [0_u8; 400]).map(str::to_string)
+        });
         run("write_ordinal_number", &[], || {
             write_ordinal_number(d, &mut [0_u8; 400]).map(str::to_string)
         });
@@ -178,10 +202,14 @@ fn text_arguments() {
         run("parse_cardinal", &[], || parse_cardinal(t));
         run("parse_balanced_ternary", &[], || parse_balanced_ternary(t));
         run("parse_fraction", &[], || parse_fraction(t));
-        run("decimal_text_to_fraction", &[], || decimal_text_to_fraction(t));
+        run("decimal_text_to_fraction", &[], || {
+            decimal_text_to_fraction(t)
+        });
         for base in BASES {
             run("parse_radix", &[], || parse_radix(t, base));
-            run("parse_negative_radix", &[], || parse_negative_radix(t, base));
+            run("parse_negative_radix", &[], || {
+                parse_negative_radix(t, base)
+            });
         }
         for m in SMALL {
             run("best_fraction_text", &[], || best_fraction_text(t, m));
@@ -191,17 +219,36 @@ fn text_arguments() {
 
 #[test]
 fn empty_lists_and_wrong_lengths() {
-    lengths("write_cardinal", |o| write_cardinal(i128::MIN, o).map(str::to_string));
-    lengths("write_ordinal", |o| write_ordinal(u128::MAX, o).map(str::to_string));
-    lengths("write_ordinal_number", |o| write_ordinal_number(u128::MAX, o).map(str::to_string));
-    lengths("write_radix", |o| write_radix(i128::MIN, 2, o).map(str::to_string));
-    lengths("write_negative_radix", |o| write_negative_radix(i128::MIN, 2, o).map(str::to_string));
-    lengths("write_balanced_ternary", |o| write_balanced_ternary(i128::MIN, o).map(str::to_string));
-    lengths("write_mixed", |o| write_mixed(-355, 113, o).map(str::to_string));
-    lengths("write_fraction", |o| write_fraction(-355, 113, o).map(str::to_string));
-    lengths("write_feet_inches", |o| write_feet_inches(75.4375, 16, o).map(str::to_string));
+    lengths("write_cardinal", |o| {
+        write_cardinal(i128::MIN, o).map(str::to_string)
+    });
+    lengths("write_ordinal", |o| {
+        write_ordinal(u128::MAX, o).map(str::to_string)
+    });
+    lengths("write_ordinal_number", |o| {
+        write_ordinal_number(u128::MAX, o).map(str::to_string)
+    });
+    lengths("write_radix", |o| {
+        write_radix(i128::MIN, 2, o).map(str::to_string)
+    });
+    lengths("write_negative_radix", |o| {
+        write_negative_radix(i128::MIN, 2, o).map(str::to_string)
+    });
+    lengths("write_balanced_ternary", |o| {
+        write_balanced_ternary(i128::MIN, o).map(str::to_string)
+    });
+    lengths("write_mixed", |o| {
+        write_mixed(-355, 113, o).map(str::to_string)
+    });
+    lengths("write_fraction", |o| {
+        write_fraction(-355, 113, o).map(str::to_string)
+    });
+    lengths("write_feet_inches", |o| {
+        write_feet_inches(75.4375, 16, o).map(str::to_string)
+    });
     lengths("fraction_to_decimal_text", |o| {
-        fraction_to_decimal_text(-355, 113, 30, Rounding::HalfUp, o).map(|(t, b)| (t.to_string(), b))
+        fraction_to_decimal_text(-355, 113, 30, Rounding::HalfUp, o)
+            .map(|(t, b)| (t.to_string(), b))
     });
 }
 

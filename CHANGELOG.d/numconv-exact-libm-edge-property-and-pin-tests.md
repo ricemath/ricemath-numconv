@@ -1,0 +1,1 @@
+- Add tests `plain_api` (pinned calls and results in `tests/data/plain_api.tsv`), `edge_inputs`, `properties` and `api_names`, and `docs/validation-gaps.tsv`. The edge test found no panic and no NaN, so no behaviour changes.

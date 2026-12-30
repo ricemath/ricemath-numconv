@@ -33,7 +33,7 @@ impl Random {
 }
 
 fn text(call: impl FnOnce(&mut [u8]) -> Result<&str, Error>) -> String {
-    call(&mut [0_u8; 400]).unwrap().to_string()
+    call(&mut [0_u8; 600]).unwrap().to_string()
 }
 
 #[test]
@@ -55,7 +55,11 @@ fn cardinal_round_trip_and_sign_symmetry() {
         let words = text(|o| write_cardinal(value, o));
         assert_eq!(parse_cardinal(&words), Ok(value), "{words}");
         let opposite = text(|o| write_cardinal(-value, o));
-        let (positive, negative) = if value > 0 { (&words, &opposite) } else { (&opposite, &words) };
+        let (positive, negative) = if value > 0 {
+            (&words, &opposite)
+        } else {
+            (&opposite, &words)
+        };
         if value != 0 {
             assert_eq!(*negative, format!("minus {positive}"), "{value}");
         }
@@ -90,9 +94,17 @@ fn radix_round_trips() {
         let digits = text(|o| write_radix(value, base, o));
         assert_eq!(parse_radix(&digits, base), Ok(value), "{value} base {base}");
         let negative = text(|o| write_negative_radix(value, base, o));
-        assert_eq!(parse_negative_radix(&negative, base), Ok(value), "{value} base -{base}");
+        assert_eq!(
+            parse_negative_radix(&negative, base),
+            Ok(value),
+            "{value} base -{base}"
+        );
         let ternary = text(|o| write_balanced_ternary(value, o));
-        assert_eq!(parse_balanced_ternary(&ternary), Ok(value), "{value} ternary");
+        assert_eq!(
+            parse_balanced_ternary(&ternary),
+            Ok(value),
+            "{value} ternary"
+        );
     }
 }
 
@@ -148,7 +160,8 @@ fn best_fraction_respects_the_limit_and_the_error_order() {
 fn fraction_text_round_trip() {
     let mut random = Random(18);
     for _ in 0..CASES {
-        let n = i128::from(i64::try_from(random.next() >> 2).unwrap()) * if random.next() & 1 == 0 { 1 } else { -1 };
+        let n = i128::from(i64::try_from(random.next() >> 2).unwrap())
+            * if random.next() & 1 == 0 { 1 } else { -1 };
         let d = u128::from(random.next() >> 2) + 1;
         let (rn, rd) = best_fraction_exact(n, d, u64::MAX).unwrap();
         let shown = text(|o| write_fraction(rn, rd, o));
@@ -167,7 +180,11 @@ fn decimal_text_matches_the_exact_fraction() {
         let tail = random.next() % 10_000;
         let text = format!("{whole}.{tail:04}");
         let (n, d) = decimal_text_to_fraction(&text).unwrap();
-        assert_eq!(n * 10_000, i128::from(whole * 10_000 + tail) * i128::try_from(d).unwrap(), "{text}");
+        assert_eq!(
+            n * 10_000,
+            i128::from(whole * 10_000 + tail) * i128::try_from(d).unwrap(),
+            "{text}"
+        );
         assert!(is_terminating_decimal(d), "{text}");
     }
 }
@@ -179,6 +196,9 @@ fn feet_and_inches_error_is_half_a_step_at_most() {
         let x = random.number(0.0, 1000.0);
         let step = 1 + random.next() % 64;
         let error = nearest_fraction_error(x, step).unwrap();
-        assert!(error.abs() <= 0.5 / step as f64 * (1.0 + 1e-9), "{x} {step}");
+        assert!(
+            error.abs() <= 0.5 / step as f64 * (1.0 + 1e-9),
+            "{x} {step}"
+        );
     }
 }
