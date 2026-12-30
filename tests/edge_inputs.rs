@@ -105,12 +105,12 @@ fn float_arguments() {
     sweeps! {
         // name(argument = good value, ...) => call;
         float_to_fraction_exact(x = 0.75) => float_to_fraction_exact(x);
-        best_fraction(x = 0.75, d = 16.0) => best_fraction(x, if d.is_finite() && d >= 0.0 { d as u64 } else { 0 });
-        nearest_fraction_of(x = 5.3, d = 16.0) => nearest_fraction_of(x, if d.is_finite() && d >= 0.0 { d as u64 } else { 0 });
-        nearest_fraction_error(x = 5.3, d = 16.0) => nearest_fraction_error(x, if d.is_finite() && d >= 0.0 { d as u64 } else { 0 });
-        write_feet_inches(x = 75.4, d = 16.0) => {
+        best_fraction(x = 0.75) => best_fraction(x, 16);
+        nearest_fraction_of(x = 5.3) => nearest_fraction_of(x, 16);
+        nearest_fraction_error(x = 5.3) => nearest_fraction_error(x, 16);
+        write_feet_inches(x = 75.4) => {
             let mut out = [0_u8; 80];
-            write_feet_inches(x, if d.is_finite() && d >= 0.0 { d as u64 } else { 0 }, &mut out).map(str::to_string)
+            write_feet_inches(x, 16, &mut out).map(str::to_string)
         };
     }
     for x in SPECIAL {

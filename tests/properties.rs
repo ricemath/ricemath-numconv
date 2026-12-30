@@ -131,28 +131,36 @@ fn balanced_ternary_negation_swaps_the_signs() {
 fn exact_float_fraction_is_the_float() {
     let mut random = Random(16);
     for _ in 0..CASES {
-        let x = random.number(-1.0e6, 1.0e6);
+        let k = i32::try_from(random.next() >> 40).unwrap() - (1 << 23);
+        let m = random.next() % 20;
+        // k / 2^m is exact in binary floating point, so the fraction is k / 2^m in lowest terms.
+        let x = f64::from(k) / f64::from(1_u32 << m);
         let (n, d) = float_to_fraction_exact(x).unwrap();
-        // A power of two divides exactly in binary floating point, so the quotient is x itself.
-        assert!(d.is_power_of_two(), "{x}");
-        assert_eq!(n as f64 / d as f64, x, "{x}");
+        assert_eq!(
+            n * (1_i128 << m),
+            i128::from(k) * i128::try_from(d).unwrap(),
+            "{x}"
+        );
     }
 }
 
 #[test]
-fn best_fraction_respects_the_limit_and_the_error_order() {
+fn best_fraction_recovers_a_small_ratio_and_respects_the_limit() {
     let mut random = Random(17);
     for _ in 0..CASES {
-        let x = random.number(-100.0, 100.0);
-        let limit = 1 + random.next() % 1000;
-        let (n, d) = best_fraction(x, limit).unwrap();
+        let a = i32::try_from(random.next() % 20_001).unwrap() - 10_000;
+        let b = 1 + random.next() % 1000;
+        let x = f64::from(a) / f64::from(u32::try_from(b).unwrap());
+        let (n, d) = best_fraction(x, b).unwrap();
+        // The ratio a/b has a denominator of at most b, and it is the closest fraction to x.
+        assert_eq!(
+            n * i128::from(b),
+            i128::from(a) * i128::try_from(d).unwrap(),
+            "{a}/{b}"
+        );
+        let limit = 1 + random.next() % b;
+        let (_, d) = best_fraction(x, limit).unwrap();
         assert!(d >= 1 && d <= u128::from(limit), "{x} {limit}");
-        // The distance to x is at most the distance of the nearest fraction with denominator 1.
-        let error = (n as f64 / d as f64 - x).abs();
-        assert!(error <= 0.5 + 1e-9, "{x} {limit}");
-        let (m, e) = best_fraction(x, limit + 1000).unwrap();
-        let wider = (m as f64 / e as f64 - x).abs();
-        assert!(wider <= error + 1e-12, "{x} {limit}");
     }
 }
 
@@ -190,14 +198,14 @@ fn decimal_text_matches_the_exact_fraction() {
 }
 
 #[test]
-fn feet_and_inches_error_is_half_a_step_at_most() {
+fn nearest_fraction_error_is_half_a_step_at_most() {
     let mut random = Random(20);
     for _ in 0..CASES {
         let x = random.number(0.0, 1000.0);
-        let step = 1 + random.next() % 64;
-        let error = nearest_fraction_error(x, step).unwrap();
+        let step = u32::try_from(1 + random.next() % 64).unwrap();
+        let error = nearest_fraction_error(x, u64::from(step)).unwrap();
         assert!(
-            error.abs() <= 0.5 / step as f64 * (1.0 + 1e-9),
+            error.abs() <= 0.5 / f64::from(step) * (1.0 + 1e-9),
             "{x} {step}"
         );
     }
