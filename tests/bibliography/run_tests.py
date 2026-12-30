@@ -143,8 +143,16 @@ class SampleTests(unittest.TestCase):
     def test_written_file_that_differs_fails(self) -> None:
         """Given a written file changed by hand, then the check fails."""
         self.made()
-        (self.root / "docs/bibliography/works.bib").write_text("changed\n", encoding="utf-8")
-        self.fails("docs/bibliography/works.bib: differs")
+        (self.root / "src/m.rs").write_text("// changed\n" + SRC, encoding="utf-8")
+        self.fails("src/m.rs: differs")
+
+    def test_check_writes_the_files_that_are_not_in_git(self) -> None:
+        """Given a changed works.bib, when --check runs, then it writes the file and passes."""
+        self.made()
+        bib = self.root / "docs/bibliography/works.bib"
+        bib.write_text("changed\n", encoding="utf-8")
+        assert run(self.root, "--check")[0] == 0
+        assert bib.read_text(encoding="utf-8") != "changed\n"
 
     def test_spec_citation_may_not_claim_more_than_register(self) -> None:
         """Given a spec citation that says direct while the register says none, then it fails."""
