@@ -1,0 +1,2 @@
+- start: add tools/gate_scope.py, gate.sh hook, rust self-test, changelog line. Not running gate.
+- fixed: removed trailing blank line in perl Numconv.pm (temp commit residue); sh -n error was dash-only, bash -n ok

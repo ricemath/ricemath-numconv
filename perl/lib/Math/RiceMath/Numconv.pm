@@ -192,4 +192,3 @@ A missing C library dies with C<LibraryNotFound>.
 MIT OR Apache-2.0
 
 =cut
-
