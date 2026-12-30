@@ -83,7 +83,11 @@ jobs:
           pattern: java-native-*
           merge-multiple: true
           path: java/src/main/resources
-      - name: Select Java 22 or later
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Check Java 22 or later
         shell: bash
         run: bash java/tools/jdk.sh
       - name: Check metadata and build all three jars
@@ -113,7 +117,11 @@ jobs:
         with:
           name: java-package
           path: java/target
-      - name: Select Java 22 or later
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Check Java 22 or later
         shell: bash
         run: bash java/tools/jdk.sh
       - name: Replay from the same jar with no library override
