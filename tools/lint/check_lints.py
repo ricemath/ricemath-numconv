@@ -262,17 +262,26 @@ def source_counts(root: Path, faults: list[str]) -> dict[str, int]:
     return counts
 
 
+def load_baseline(root: Path, faults: list[str]) -> dict[str, int]:
+    """Join tools/lint/baseline.d/*.txt in name order; `-PATH` removes a line."""
+    baseline: dict[str, int] = {}
+    for part in sorted((root / "tools/lint/baseline.d").glob("*.txt")):
+        for line in significant(part.read_text(encoding="utf-8")):
+            if line.startswith("-"):
+                baseline.pop(line[1:].strip(), None)
+                continue
+            name, count = line.split()
+            if int(count) <= 0:
+                faults.append(f"check_lints: {part.name}: nonpositive entry")
+            baseline[name] = int(count)
+    return baseline
+
+
 def check_counts(root: Path) -> list[str]:
     """Require exact agreement between suppression counts and the baseline."""
     faults = []
     counts = source_counts(root, faults)
-    baseline = {}
-    text = (root / "tools/lint/baseline.txt").read_text(encoding="utf-8")
-    for line in significant(text):
-        name, count = line.split()
-        if name in baseline or int(count) <= 0:
-            faults.append("check_lints: tools/lint/baseline.txt: duplicate or nonpositive entry")
-        baseline[name] = int(count)
+    baseline = load_baseline(root, faults)
     for name in sorted(counts.keys() | baseline.keys()):
         actual, expected = counts.get(name, 0), baseline.get(name, 0)
         if actual != expected:
@@ -352,7 +361,7 @@ def self_test() -> list[str]:
                     "tools/lint/clippy.toml",
                     lambda text: text.replace("threshold = 20", "threshold = 21"),
                 ),
-                ("tools/lint/baseline.txt", lambda text: text + "src/missing.rs 1\n"),
+                ("tools/lint/baseline.d/_frame.txt", lambda text: text + "src/missing.rs 1\n"),
                 ("tools/lint/ruff-baseline.toml", lambda text: "unexpected = true\n" + text),
             ]
         )
@@ -380,9 +389,7 @@ def main() -> int:
     if faults:
         print("\n".join(faults))
         return 1
-    total = sum(
-        int(line.split()[1]) for line in significant((ROOT / "tools/lint/baseline.txt").read_text())
-    )
+    total = sum(load_baseline(ROOT, []).values())
     print(f"lint standard v1: ok, {total} baseline exceptions")
     return 0
 
