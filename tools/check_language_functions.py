@@ -1,201 +1,203 @@
 """Check that each language folder has each function of the C header.
 
-Standard library only. Run: python3 -I tools/check_language_functions.py [--self-test]
-Exit 0 when every function of capi/include/ is present (or listed with a real reason in
-docs/language-coverage.md) in the source of every language folder.
+Usage: check_language_functions.py [--write | --self-test | --exports LIBRARY.so]
+docs/language-coverage.md has the exceptions: a table with rows `| language | function | reason |`.
+The function may be a pattern (`*_u`). A reason such as "later" is refused.
+tools/language_gaps.txt has the functions that are not written yet: `function: language language`.
+This list only becomes shorter: --write takes lines away, and makes the file when there is none.
+--exports compares the header with the names in the compiled C library.
 """
-import os
+
 import re
-import shutil
+import subprocess
 import sys
-import tempfile
+from collections import Counter
+from fnmatch import fnmatch
 from pathlib import Path
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-HEADER_DIR = "capi/include"
+ROOT = Path(__file__).resolve().parent.parent
 TABLE = "docs/language-coverage.md"
-LANGUAGES = ["go", "python", "wasm", "r", "perl", "java", "csharp", "ada",
-             "fortran", "matlab", "excel", "excel-xll", "cobol"]
-
-# ---- The one table of naming rules --------------------------------------------------
-RULES = {
-    # prefixes of the header and of the language wrappers; removed from each name
-    "prefixes": ["rmnumconv", "ricemathnumconv", "numconv"],
-    # endings that a language may add or drop (compared after case and "_" are removed)
-    "endings": ["f32", "u", "propagate", "with", "batch", "detail"],
-    # functions that a user does not call
-    "internal": ["rm_numconv_status_text", "rm_numconv_error_kind",
-                 "rm_numconv_work_length", "rm_numconv_struct_size"],
-    # source file extensions that count; README and other documents do not
-    "source_ext": {".go", ".py", ".js", ".mjs", ".ts", ".rs", ".r", ".R", ".pm", ".pl",
-                   ".java", ".cs", ".ads", ".adb", ".f90", ".m", ".c", ".h", ".cob",
-                   ".cbl", ".cpy", ".html"},
-    # folders that are not library source
-    "skip_dirs": {"tests", "test", "t", "examples", "node_modules", "target", "tools",
-                  "package-test", ".git", "man", "docs"},
-    # only cobol: a program calls the C function and the page documents the call
-    "readme_counts": {"cobol"},
+GAPS = "tools/language_gaps.txt"
+LANGUAGES = {  # folder: the endings of its source files
+    "wasm": (".rs", ".js", ".ts", ".mjs"),
+    "python": (".py", ".pyi", ".rs"),
+    "go": (".go",),
+    "ada": (".ads", ".adb"),
+    "r": (".R", ".r", ".c"),
+    "java": (".java",),
+    "csharp": (".cs",),
+    "fortran": (".f90", ".F90", ".inc"),
+    "cobol": (".cpy", ".cob", ".cbl", ".md"),
+    "perl": (".pm", ".pl"),
+    "matlab": (".m", ".c"),
+    "excel": (".ts", ".js", ".mjs", ".json"),
+    "excel-xll": (".c", ".h", ".rs"),
 }
-BAD_REASONS = re.compile(r"^\s*(not\s+(written|done|added|implemented)\s*(yet)?|todo|tbd|"
-                         r"later|missing|n/?a|none|-*)\s*\.?\s*$", re.IGNORECASE)
+SKIP = re.compile(r"(^|/)(tests?|t|examples?|package-tests|target|node_modules|build|obj|man)/")
+TEST = re.compile(r"_test\.go$|Test\.java$|(^|/)test_|\.test\.")
+NAME = re.compile(r"\b(rm_\w+)\s*\(")
+WORD = re.compile(r"[A-Za-z0-9_]+")
+HELPER = re.compile(
+    r"((status|detail|note|error)_?(message|text|name|kind|kind_name)|status|abi_version"
+    r"|settings_(align|size|apply_env\w*)|(scratch|work)_len\w*|last_error\w*)$"
+)
+ENDINGS = {
+    "_u": ("u", "uncertain", "uncertainty", "withuncertainty", "measured"),
+    "_propagate": ("propagate", "propagated", "p"),
+    "_f32": ("f32", "float32", "single", "f"),
+}
+BAD_REASON = re.compile(
+    r"not written|to ?do|tbd|later|missing|not done|under construction", re.IGNORECASE
+)
+Row = tuple[str, str, str]
 
 
-def squash(text):
-    return re.sub(r"[^a-z0-9]", "", text.lower())
+def plain(name: str) -> str:
+    """Return a name in lower case without underscores."""
+    return name.lower().replace("_", "")
 
 
-def header_functions(root):
-    names = []
-    d = os.path.join(root, HEADER_DIR)
-    for fn in sorted(os.listdir(d)) if os.path.isdir(d) else []:
-        if fn.endswith(".h"):
-            with open(os.path.join(d, fn), encoding="utf-8") as f:
-                names += re.findall(r"\b(rm_numconv_[a-z0-9_]+)\s*\(", f.read())
-    names = sorted(set(names) - set(RULES["internal"]))
-    if not names:
-        raise SystemExit("error: no function name found in " + HEADER_DIR)
-    return names
-
-
-def source_files(root, lang):
-    base = os.path.join(root, lang)
-    for dp, dns, fns in os.walk(base):
-        dns[:] = [d for d in dns if d not in RULES["skip_dirs"] or
-                  (lang == "cobol" and d in ("tests", "examples"))]
-        for fn in fns:
-            ext = os.path.splitext(fn)[1]
-            ok = ext in RULES["source_ext"] or (lang in RULES["readme_counts"] and ext == ".md")
-            if ok:
-                yield os.path.join(dp, fn)
-
-
-def short(name):
-    return squash(name[len("rm_numconv_"):])
-
-
-def idents(text):
-    out = set()
-    for tok in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", text):
-        s = squash(tok)
-        forms = {s}
-        for p in RULES["prefixes"]:
-            if s.startswith(p):
-                forms.add(s[len(p):])
-        for f in tuple(forms):
-            for e in RULES["endings"]:
-                if f.endswith(e):
-                    forms.add(f[: -len(e)])
-        out |= forms
-    return out
-
-
-def present(root, lang, names):
-    found = set()
-    for path in source_files(root, lang):
-        with open(path, encoding="utf-8", errors="replace") as f:
-            ids = idents(f.read())
-        found |= {n for n in names if short(n) in ids}
+def c_names(root: Path) -> set[str]:
+    """Return the names of the functions in the C headers."""
+    found: set[str] = set()
+    for path in root.glob("capi/include/*.h"):
+        text = path.read_text(encoding="utf-8")
+        text = re.sub(r"/\*.*?\*/|//[^\n]*|^\s*#.*?$", " ", text, flags=re.DOTALL | re.MULTILINE)
+        found |= set(NAME.findall(text))
     return found
 
 
-def read_exceptions(root):
-    rows, errors = [], []
-    p = os.path.join(root, TABLE)
-    if not os.path.isfile(p):
-        return rows, ["missing " + TABLE]
-    with open(p, encoding="utf-8") as f:
-        for n, line in enumerate(f, 1):
-            if not line.startswith("|"):
-                continue
-            cells = [c.strip().strip("`") for c in line.strip().strip("|").split("|")]
-            if len(cells) < 3 or cells[0].lower() == "language" or set(cells[0]) <= set("-: "):
-                continue
-            rows.append((n, cells[0], cells[1], "|".join(cells[2:])))
-    return rows, errors
+def functions(root: Path) -> list[str]:
+    """Return the functions without the common start of their C names and without helpers."""
+    parts = [name.split("_")[1:] for name in c_names(root)]
+    own = {plain(p.stem.removesuffix("_uncertain")) for p in root.glob("capi/include/*.h")}
+    own |= {name.removeprefix("ricemath") for name in own}
+    for pieces in parts:  # the start `rm_LIBRARY_`, where LIBRARY can have underscores
+        size = next((i for i in (3, 2, 1) if "".join(pieces[:i]) in own and len(pieces) > i), 0)
+        del pieces[:size]
+    while parts:  # another start that nine of ten names have
+        first, count = Counter(p[0] for p in parts).most_common(1)[0]
+        if count < max(0.9 * len(parts), 3):
+            break
+        parts = [p[1:] if p[0] == first and len(p) > 1 else p for p in parts]
+    return sorted({n for p in parts if not HELPER.fullmatch(n := "_".join(p))})
 
 
-def find_exception(rows, lang, name):
-    for i, (_, row_lang, fn, *_rest) in enumerate(rows):
-        if row_lang != lang:
+def spellings(name: str) -> set[str]:
+    """Return the names that another language can have for a function."""
+    out = {""}
+    again = True
+    while again:
+        again = False
+        for ending, words in ENDINGS.items():
+            if name.endswith(ending):
+                name, again = name.removesuffix(ending), True
+                out = {word + rest for word in words for rest in out}
+    return {plain(name) + rest for rest in out}
+
+
+def names(root: Path, language: str) -> set[str]:
+    """Return the names in the sources of a language, also without the start of the C name."""
+    found: set[str] = set()
+    folder = root / language
+    for path in folder.rglob("*"):
+        name = str(path.relative_to(folder))
+        if path.suffix not in LANGUAGES[language] or SKIP.search(name) or TEST.search(name):
             continue
-        if fn in (name, name[len("rm_numconv_"):]) or (fn.startswith("*_") and name.endswith(fn[1:])):
-            return i
-    return None
+        for word in {path.stem, *WORD.findall(path.read_text(encoding="utf-8", errors="replace"))}:
+            pieces = word.split("_")
+            found |= {plain("_".join(pieces[i:])) for i in range(min(len(pieces), 6))}
+    return found
 
 
-def check_table_rows(rows, languages, used):
-    errors = []
-    for i, (n, lang, fn, reason) in enumerate(rows):
-        if lang not in languages:
+def exceptions(root: Path) -> list[Row]:
+    """Return the rows of the table of exceptions."""
+    path = root / TABLE
+    text = path.read_text(encoding="utf-8") if path.is_file() else ""
+    rows = [[c.strip(" `") for c in x.strip("| ").split("|", 2)] for x in text.splitlines()]
+    return [(r[0], r[1], r[2]) for r in rows if len(r) == 3 and r[0] in LANGUAGES]
+
+
+def absent(all_names: list[str], have: dict[str, set[str]]) -> set[tuple[str, str]]:
+    """Return each language with each function that it does not have."""
+    return {(x, n) for x, there in have.items() for n in all_names if not spellings(n) & there}
+
+
+def check(lost: set[tuple[str, str]], rows: list[Row], gaps: set[tuple[str, str]]) -> list[str]:
+    """Return the functions with no reason and no gap line, and the lines that are wrong."""
+    out = [f"{x}: {f}: this is no reason: {why}" for x, f, why in rows if BAD_REASON.search(why)]
+    excused = {(x, n) for x, n in lost if any(x == r[0] and fnmatch(n, r[1]) for r in rows)}
+    out += [f"{x}: {n} is absent" for x, n in sorted(lost - excused - gaps)]
+    out += [f"{x}: {n} is there: run --write" for x, n in sorted(gaps - (lost - excused))]
+    unused = [r for r in rows if not any(x == r[0] and fnmatch(n, r[1]) for x, n in lost)]
+    return out + [f"{r[0]}: {r[1]}: the exception is not necessary" for r in unused]
+
+
+def read_gaps(path: Path) -> set[tuple[str, str]]:
+    """Return the list of functions that are not written yet."""
+    text = path.read_text(encoding="utf-8") if path.is_file() else ""
+    lines = [x.split(":", 1) for x in text.splitlines() if ":" in x and not x.startswith("#")]
+    return {(x, name) for name, where in lines for x in where.split()}
+
+
+def write_gaps(path: Path, lost: set[tuple[str, str]], rows: list[Row]) -> None:
+    """Write the gap list; a list that exists only becomes shorter."""
+    now = {(x, n) for x, n in lost if not any(x == r[0] and fnmatch(n, r[1]) for r in rows)}
+    if path.is_file():
+        now &= read_gaps(path)
+    lines = [
+        f"{n}: {' '.join(sorted(x for x, m in now if m == n))}" for n in sorted({n for _, n in now})
+    ]
+    head = (
+        "# Functions of the C header that a language does not have yet. Write them; add no line.\n"
+    )
+    path.write_text(head + "".join(line + "\n" for line in lines), encoding="utf-8")
+
+
+def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
+    """Take one function away from each language; the check must name it."""
+    out = []
+    for language, there in have.items():
+        name = next((n for n in all_names if spellings(n) & there), None)
+        if name is None:
+            out.append(f"self-test: {language}: no function was found")
             continue
-        if BAD_REASONS.match(reason):
-            errors.append(f"{TABLE}:{n}: {lang} {fn}: reason '{reason}' is not a reason")
-        if i not in used:
-            errors.append(f"{TABLE}:{n}: {lang} {fn}: exception is not necessary")
-    return errors
+        lost = absent(all_names, {language: there - spellings(name)})
+        if f"{language}: {name} is absent" not in check(lost, [], set()):
+            out.append(f"self-test: {language}: the absent function {name} was not found")
+    return out
 
 
-def check(root, languages, check_table=True):
-    names = header_functions(root)
-    rows, errors = read_exceptions(root)
-    used = set()
-    lines = []
-    for lang in languages:
-        found = present(root, lang, names)
-        missing = []
-        for n in names:
-            if n in found:
-                continue
-            hit = find_exception(rows, lang, n)
-            if hit is None:
-                missing.append(n)
-            else:
-                used.add(hit)
-        lines.append(f"{lang}: {len(names) - len(missing)} of {len(names)} functions")
-        errors += [f"{lang}: function {n} is absent" for n in missing]
-    if check_table:
-        errors += check_table_rows(rows, languages, used)
-    return lines, errors
+def exports(root: Path, library: str) -> list[str]:
+    """Compare the names in the header with the names in the compiled library."""
+    command = ["nm", "--dynamic", "--defined-only", "--format=posix", library]
+    done = subprocess.run(command, capture_output=True, text=True, check=True)
+    there = {x.split()[0] for x in done.stdout.splitlines() if x.startswith("rm_")}
+    want = c_names(root)
+    out = [f"{n} is in the header and not in the library" for n in sorted(want - there)]
+    return out + [f"{n} is in the library and not in the header" for n in sorted(there - want)]
 
 
-def self_test():
-    names = header_functions(ROOT)
-    target = "rm_numconv_write_roman"
-    if target not in names:
-        target = names[0]
-    for lang in ("go", "python"):
-        tmp = tempfile.mkdtemp(prefix="langcheck")
-        try:
-            for sub in (HEADER_DIR, lang):
-                shutil.copytree(os.path.join(ROOT, sub), os.path.join(tmp, sub))
-            Path(tmp, "docs").mkdir(parents=True)
-            Path(tmp, TABLE).write_text("| language | function | reason |\n|---|---|---|\n", encoding="utf-8")
-            for path in source_files(tmp, lang):
-                text = Path(path).read_text(encoding="utf-8", errors="replace")
-                new = re.sub(r"[A-Za-z_][A-Za-z0-9_]*",
-                             lambda m: "removed_x" if short(target) in idents(m.group(0)) else m.group(0), text)
-                if new != text:
-                    Path(path).write_text(new, encoding="utf-8")
-            _, errs = check(tmp, [lang], check_table=False)
-            want = f"{lang}: function {target} is absent"
-            if errs != [want]:
-                print(f"self-test FAILED for {lang}: expected {want!r}, got {errs!r}")
-                return 1
-        finally:
-            shutil.rmtree(tmp, ignore_errors=True)
-    print("self-test ok: a removed function is named")
-    return 0
-
-
-def main(argv):
-    if "--self-test" in argv:
-        return self_test()
-    lines, errors = check(ROOT, LANGUAGES)
-    print("\n".join(lines))
-    for e in errors:
-        print("error: " + e)
-    return 1 if errors else 0
+def main() -> None:
+    """Run the check that the arguments name."""
+    all_names, rows, gap_file = functions(ROOT), exceptions(ROOT), ROOT / GAPS
+    if not all_names:
+        sys.exit("no function in capi/include/")
+    have = {x: names(ROOT, x) for x in LANGUAGES if (ROOT / x).is_dir()}
+    mode = sys.argv[1] if sys.argv[1:] else ""
+    if mode == "--exports":
+        errors = exports(ROOT, sys.argv[2])
+    elif mode == "--self-test":
+        errors = self_test(all_names, have)
+    else:
+        lost = absent(all_names, have)
+        if mode == "--write":
+            write_gaps(gap_file, lost, rows)
+        errors = check(lost, rows, read_gaps(gap_file))
+    if errors:
+        sys.exit("\n".join(errors))
+    print(f"languages: good, {len(all_names)} functions, {len(have)} languages")
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    main()

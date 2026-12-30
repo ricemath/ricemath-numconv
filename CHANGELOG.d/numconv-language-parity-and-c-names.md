@@ -1,0 +1,1 @@
+- The check of language functions has a list of gaps (`tools/language_gaps.txt`) and a `--exports` mode that compares the C header with the compiled C library.
