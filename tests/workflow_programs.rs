@@ -77,7 +77,9 @@ fn each_lib_name_that_is_used_is_defined() {
             rest = &tail[len..];
         }
         for name in used {
-            let defined = text.lines().any(|l| l.trim_start().starts_with(&format!("{name}:")));
+            let defined = text
+                .lines()
+                .any(|l| l.trim_start().starts_with(&format!("{name}:")));
             assert!(defined, "{file}: {name} is used but not defined");
         }
     }
@@ -99,7 +101,8 @@ fn cpanm_and_pytest_are_installed_before_use() {
                 );
                 let step = &body[step.unwrap_or(0)..at];
                 assert!(
-                    step.contains("cpanminus") && step.contains("PERL5LIB=$HOME/perl5/lib/perl5")
+                    step.contains("cpanminus")
+                        && step.contains("PERL5LIB=$HOME/perl5/lib/perl5")
                         && step.contains("\"$GITHUB_ENV\""),
                     "{file}: job {job} does not set PERL5LIB in GITHUB_ENV"
                 );
@@ -118,7 +121,10 @@ fn cpanm_and_pytest_are_installed_before_use() {
 fn java_jobs_have_the_setup_java_step() {
     let Some(files) = workflows() else { return };
     for (file, text) in files {
-        assert!(!text.contains("JAVA_HOME_"), "{file}: names a JAVA_HOME_ variable");
+        assert!(
+            !text.contains("JAVA_HOME_"),
+            "{file}: names a JAVA_HOME_ variable"
+        );
         for (job, body) in jobs(&text) {
             let calls = ["javac", "java", "mvn"]
                 .iter()
