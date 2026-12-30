@@ -1,0 +1,1 @@
+- Add `docs/pages/examples.md` (three daily examples, run by `tests/doc_examples.rs`), and add keywords and licence to `.zenodo.json` and `CITATION.cff`.
