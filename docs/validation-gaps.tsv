@@ -1,0 +1,27 @@
+# function<TAB>reason: the function is not in docs/validation-report.json
+write_roman	exact whole numbers: compared bit for bit in tests/roman.rs
+parse_roman	exact whole numbers: compared bit for bit in tests/roman.rs
+write_cardinal	gives a text: compared in tests/words.rs
+write_ordinal	gives a text: compared in tests/words.rs
+write_ordinal_number	gives a text: compared in tests/words.rs
+parse_cardinal	exact whole numbers: compared bit for bit in tests/parse.rs
+write_radix	gives a text: compared in tests/radix.rs
+parse_radix	exact whole numbers: compared bit for bit in tests/radix.rs
+write_negative_radix	gives a text: compared in tests/radix.rs
+parse_negative_radix	exact whole numbers: compared bit for bit in tests/radix.rs
+write_balanced_ternary	gives a text: compared in tests/radix.rs
+parse_balanced_ternary	exact whole numbers: compared bit for bit in tests/radix.rs
+decimal_text_to_fraction	exact integers and texts: compared bit for bit in tests/fraction.rs
+float_to_fraction_exact	exact integers and texts: compared bit for bit in tests/fraction.rs
+best_fraction	exact integers and texts: compared bit for bit in tests/fraction.rs
+best_fraction_exact	exact integers and texts: compared bit for bit in tests/fraction.rs
+best_fraction_text	exact integers and texts: compared bit for bit in tests/fraction.rs
+nearest_fraction_of	exact integers and texts: compared bit for bit in tests/fraction.rs
+nearest_fraction_error	exact integers and texts: compared bit for bit in tests/fraction.rs
+write_mixed	exact integers and texts: compared bit for bit in tests/fraction.rs
+write_fraction	exact integers and texts: compared bit for bit in tests/fraction.rs
+parse_fraction	exact integers and texts: compared bit for bit in tests/fraction.rs
+is_terminating_decimal	exact integers and texts: compared bit for bit in tests/fraction.rs
+decimal_digits_needed	exact integers and texts: compared bit for bit in tests/fraction.rs
+fraction_to_decimal_text	exact integers and texts: compared bit for bit in tests/fraction.rs
+write_feet_inches	exact integers and texts: compared bit for bit in tests/fraction.rs
