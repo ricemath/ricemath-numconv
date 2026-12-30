@@ -1,3 +1,5 @@
+//! Gate scope self-test: runs `python3 -I tools/gate_scope.py --self-test` and expects it to pass.
+
 // Runs the self-test of tools/gate_scope.py, the program that leaves out the gate steps of the
 // languages a review change does not touch. The crate package has no tools/ folder, so the test
 // passes with a message when python3 or the program is not there.
