@@ -397,26 +397,6 @@ def rewrite_functions_page(reg: Register, text: str) -> str:
     return "\n".join(lines)
 
 
-def rewrite_readme(reg: Register, text: str) -> str:
-    """Do the step named rewrite readme."""
-    done, total = counts(reg)
-    line = (
-        f"Sources and methods: {done} of {total} public functions have a complete source or "
-        "method; see [the bibliography](docs/pages/bibliography.md) and "
-        "[the gaps](docs/missing-citations.txt)."
-    )
-    lines = text.split("\n")
-    while any(x.startswith("Sources and methods:") for x in lines):
-        at = next(i for i, x in enumerate(lines) if x.startswith("Sources and methods:"))
-        del lines[at : at + (2 if lines[at + 1 : at + 2] == [""] else 1)]
-    if "## Licence" in lines:
-        at = lines.index("## Licence")
-        lines[at:at] = [line, ""]
-    else:
-        lines += ["", line, ""]
-    return "\n".join(lines)
-
-
 def outputs(reg: Register) -> dict[str, str]:
     """Do the step named outputs."""
     tree = reg.tree
@@ -426,14 +406,13 @@ def outputs(reg: Register) -> dict[str, str]:
     }
     for rel in sorted({v[0] for v in reg.public.values()}):
         result[rel] = rewrite_rust(reg, rel, tree.text(rel) or "")
-    for rel, func in (
-        ("docs/pages/functions.md", rewrite_functions_page),
-        ("README.md", rewrite_readme),
-    ):
-        text = tree.text(rel)
-        if text is not None:
-            result[rel] = func(reg, text)
+    text = tree.text("docs/pages/functions.md")
+    if text is not None:
+        result["docs/pages/functions.md"] = rewrite_functions_page(reg, text)
     return result
+
+
+MADE = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 
 
 def main(argv: list[str]) -> int:
@@ -455,7 +434,10 @@ def main(argv: list[str]) -> int:
         return 2
     check_rules(reg)
     for rel, text in outputs(reg).items():
-        if tree.text(rel) != text:
+        if rel in MADE:
+            tree.path(rel).parent.mkdir(parents=True, exist_ok=True)
+            tree.path(rel).write_text(text, encoding="utf-8")
+        elif tree.text(rel) != text:
             tree.fail(
                 rel,
                 "differs from what --write gives; run: python3 -I tools/bibliography.py --write",
