@@ -1,5 +1,7 @@
 //! Numbers as text and back: Roman numerals, English words for cardinal and ordinal numbers, and digits in any base from 2 to 36, in a negative base and in balanced ternary. `no_std`, no allocation.
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! The seed has `roman::{write_roman, parse_roman}`. `PLAN.md` lists the functions that follow.
 //!
 //! For a system without the standard library, use this dependency line in `Cargo.toml`:
@@ -14,6 +16,7 @@
 
 mod error;
 pub mod fraction;
+mod number;
 pub mod parse;
 pub mod radix;
 pub mod roman;
@@ -26,6 +29,7 @@ pub use fraction::{
     is_terminating_decimal, nearest_fraction_error, nearest_fraction_of, parse_fraction,
     write_feet_inches, write_fraction, write_mixed,
 };
+pub use number::{ExactNumber, Fraction};
 pub use parse::parse_cardinal;
 pub use radix::{
     parse_balanced_ternary, parse_negative_radix, parse_radix, write_balanced_ternary,

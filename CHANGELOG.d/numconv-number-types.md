@@ -1,0 +1,1 @@
+- NUMCONV-NUMBER-TYPES: exact input numbers: `ExactNumber` for 32-bit and 64-bit integers, `Fraction` and `(i64, i64)` ratios; an integer that `f64` cannot hold is refused.

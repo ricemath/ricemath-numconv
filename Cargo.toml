@@ -18,8 +18,13 @@ name = "ricemath_numconv"
 default = ["std"]
 std = []
 
-# No dependency.
+# The library depends on the shared number crate only (AGENTS.md, rule 1.3).
 [dependencies]
+num_core = { package = "ricemath-core", version = "0.1.3" }
+
+# The checked copy of the shared number crate, in vendor/generated/num-core/.
+[patch.crates-io]
+ricemath-core = { path = "vendor/generated/num-core" }
 
 [lints]
 workspace = true
