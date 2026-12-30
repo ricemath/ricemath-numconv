@@ -2,6 +2,12 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "ricemath-numconv"
 version: 0.1.0
+keywords:
+  - "roman numerals"
+  - "number words"
+  - "radix conversion"
+  - "balanced ternary"
+  - "no_std"
 license: "MIT OR Apache-2.0"
 authors:
   - family-names: "Rice"
