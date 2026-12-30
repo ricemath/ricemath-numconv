@@ -128,7 +128,7 @@ fn fraction_calls() -> Vec<(&'static str, String)> {
         decimal_text_to_fraction("1e60");
         decimal_text_to_fraction("abc");
         float_to_fraction_exact(0.1);
-        float_to_fraction_exact(-2.718_3);
+        float_to_fraction_exact(-2.612_3);
         float_to_fraction_exact(1.0e-300);
         float_to_fraction_exact(f64::NAN);
         best_fraction(core::f64::consts::PI, 1000);
