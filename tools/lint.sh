@@ -7,7 +7,8 @@ cd "$(dirname "$0")/.." || exit 1
 for place in "$HOME/.local/bin" "$HOME/.local/opt/gnatcheck/gate-bin" "$HOME/.local/rlang/bin" "$HOME/perl5/bin"; do
     PATH="$PATH:$place"
 done
-export PATH LC_ALL=C.UTF-8
+PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+export PATH PERL5LIB LC_ALL=C.UTF-8
 JS=${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}/node_modules
 OUT=$(mktemp -d) || exit 1
 trap 'rm -rf "$OUT"' EXIT
@@ -51,9 +52,11 @@ lint_go() {
 }
 
 lint_ada() {
-    for p in $(files ada '*.gpr'); do
-        gnatcheck -P "$p" -rules -from="$PWD/ada/gnatcheck.rules" || return 1
-    done
+    # The library project only: the test project needs AUnit, and gnatcheck -q writes its findings to a file.
+    rm -f "$OUT/ada/lib/gnatcheck.out"
+    (cd ada && gnatcheck -q -P ricemath_numconv.gpr "-XRICEMATH_ADA_OBJ=$OUT/ada" -rules -from=gnatcheck.rules) && return 0
+    cat "$OUT/ada/lib/gnatcheck.out" 2>/dev/null
+    return 1
 }
 
 lint_r() {
