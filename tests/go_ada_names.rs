@@ -33,10 +33,19 @@ fn go_module_has_its_final_name_and_package_comment() {
         "go/go.mod: wrong module path"
     );
     let doc = read("go/doc.go");
-    assert!(doc.starts_with("// Package numconv "), "go/doc.go: package comment");
-    assert!(doc.contains("\npackage numconv\n"), "go/doc.go: package clause");
+    assert!(
+        doc.starts_with("// Package numconv "),
+        "go/doc.go: package comment"
+    );
+    assert!(
+        doc.contains("\npackage numconv\n"),
+        "go/doc.go: package clause"
+    );
     assert!(doc.contains("Example:"), "go/doc.go: no example");
-    assert!(doc.contains("go/README.md"), "go/doc.go: no pointer to the function list");
+    assert!(
+        doc.contains("go/README.md"),
+        "go/doc.go: no pointer to the function list"
+    );
     let readme = read("go/README.md");
     assert!(readme.contains("Module path: `ricemath.com/numconv`. Package: `numconv`."));
 }
@@ -47,9 +56,21 @@ fn ada_crate_has_its_final_name_and_author_fields() {
         return;
     }
     let alire = read("ada/alire.toml");
-    assert!(alire.contains("name = \"ricemath_numconv\"\n"), "ada: crate name");
-    assert!(alire.contains("licenses = \"MIT OR Apache-2.0\"\n"), "ada: licence");
-    assert!(alire.contains("authors = [\"Kevin J. Rice\"]\n"), "ada: authors");
-    assert!(alire.contains("project-files = [\"ricemath_numconv.gpr\"]\n"), "ada: project file");
+    assert!(
+        alire.contains("name = \"ricemath_numconv\"\n"),
+        "ada: crate name"
+    );
+    assert!(
+        alire.contains("licenses = \"MIT OR Apache-2.0\"\n"),
+        "ada: licence"
+    );
+    assert!(
+        alire.contains("authors = [\"Kevin J. Rice\"]\n"),
+        "ada: authors"
+    );
+    assert!(
+        alire.contains("project-files = [\"ricemath_numconv.gpr\"]\n"),
+        "ada: project file"
+    );
     read("ada/ricemath_numconv.gpr");
 }
