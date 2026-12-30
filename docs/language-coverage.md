@@ -4,5 +4,5 @@
 
 Today every language folder has every function, so the table has no entry.
 
-| language | function | other name or reason |
+| language | function | reason |
 |---|---|---|
