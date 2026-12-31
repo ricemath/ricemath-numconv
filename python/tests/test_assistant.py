@@ -14,7 +14,6 @@ class AssistantFile(unittest.TestCase):
 
     def test_package_copy_equals_the_document_copy(self) -> None:
         """The package file is the same bytes as docs/assistant/functions.json."""
-        packaged = importlib.resources.files("pyrmathnumconv").joinpath("assistant.json")
-        data = packaged.read_bytes()
+        data = importlib.resources.files("pyrmathnumconv").joinpath("assistant.json").read_bytes()
         assert data == (ROOT / "docs/assistant/functions.json").read_bytes()
         assert json.loads(data)["library"] == "pyrmathnumconv"
