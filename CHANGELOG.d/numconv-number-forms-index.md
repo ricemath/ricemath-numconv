@@ -1,0 +1,1 @@
+- Added a list of the number forms, `docs/number-forms.tsv`, and a check of the list in the gate. The check is complete: each module has a list.

@@ -59,6 +59,33 @@ Ok(1994)
 
 See [the functions page](docs/pages/functions.md) for each function, with inputs, results, errors, drawings and links.
 
+## Number types
+
+Each function `name` takes `f64`. The same function has more forms:
+
+- `name_f32` takes `f32`. It calculates in `f64` and rounds the result one time.
+- `name_u` takes measured numbers, that is, numbers with an uncertainty.
+- `name_ratio` takes integers and exact ratios. A ratio is a pair `(numerator, denominator)`.
+
+The `_ratio` form rounds each ratio to `f64` one time before it calculates. Its result is exact only when the
+exact answer is the same fraction as the input. Otherwise the result is the nearest fraction that the function gives.
+
+An integer of 64 bits that `f64` cannot hold is an error. The function does not round it. For example,
+`9_007_199_254_740_993_i64` is refused, because `f64` has no such number.
+
+The list of all forms is in [docs/number-forms.tsv](docs/number-forms.tsv). It has one line for each function.
+
+Examples, one for each form:
+
+```rust
+use ricemath_numconv::fraction::{best_fraction, best_fraction_f32, best_fraction_ratio};
+
+assert_eq!(best_fraction(0.375, 10)?, (3, 8));
+assert_eq!(best_fraction_f32(0.375, 10)?, (3, 8));
+assert_eq!(best_fraction_ratio((3_i64, 8_i64), 10)?, (3, 8));
+# Ok::<(), ricemath_numconv::Error>(())
+```
+
 ## Other languages
 
 The language line above links to each language page. A static and shared C library is in `capi/`: see [the C API](docs/c-api.md). The WebAssembly package for `@ricemath/numconv` is in `wasm/js/`: see [its page](wasm/js/README.md). The Python package `pyrmathnumconv` is in `python/`: see [the Python page](python/README.md). The Go, Ada, Perl, MATLAB and Octave, Excel and Excel XLL pages are linked from the language line and from [the Go page](go/README.md), [the Ada page](docs/ada.md), [the Perl page](docs/perl.md), [the MATLAB page](docs/matlab.md), [the Excel page](docs/excel.md) and [the XLL page](docs/excel-xll.md).
