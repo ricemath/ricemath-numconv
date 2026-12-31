@@ -79,8 +79,10 @@ fn has_bounds(comment: &str, kind: &str) -> bool {
                 || (comment.contains(&i128::MIN.to_string())
                     && comment.contains(&i128::MAX.to_string()))
         }
-        "u128" => comment.contains("u128::MAX") || comment.contains("2^128 - 1"),
-        "u64" => comment.contains("u64::MAX") || comment.contains("2^64 - 1"),
+        "u128" => {
+            comment.contains("0 through u128::MAX") || comment.contains("1 through u128::MAX")
+        }
+        "u64" => comment.contains("1 through u64::MAX"),
         _ => false,
     }
 }
@@ -92,14 +94,29 @@ fn original_doc_ranges_match_specs() {
             comment.contains("# Ranges"),
             "{name}: missing range section; spec: {range}"
         );
+        let ranges = comment
+            .split_once("# Ranges")
+            .unwrap()
+            .1
+            .split("# Errors")
+            .next()
+            .unwrap();
         for kind in ["i128", "u128", "u64"] {
             if signature.contains(kind) {
                 assert!(range.contains(kind), "{name}: spec range omits {kind}");
                 assert!(
-                    has_bounds(&comment, kind),
+                    has_bounds(ranges, kind),
                     "{name}: missing {kind} bounds; spec: {range}"
                 );
             }
+        }
+        if signature.contains("out:") {
+            let error = if name == "write_roman" {
+                "Write"
+            } else {
+                "Length"
+            };
+            assert!(comment.contains(error), "{name}: output storage error");
         }
         if range.contains("3999") {
             assert!(comment.contains("1 through 3999"), "{name}: Roman range");
@@ -118,6 +135,16 @@ fn original_doc_ranges_match_specs() {
             );
         }
     }
+}
+
+#[test]
+fn doc_extraction_keeps_exact_names_and_attributes() {
+    let source = "/// Other function.\npub fn best_fraction_exact() {}\n\n\
+        /// dimensionless\n/// # Examples\n/// inches\n#[must_use]\npub fn best_fraction() {}";
+    assert_eq!(docs(source, "best_fraction"), "dimensionless ");
+    assert!(!has_bounds("0 through u64::MAX", "u64"));
+    assert!(!has_bounds("u128::MAX / 10", "u128"));
+    assert!(!has_bounds("i128::MAX", "i128"));
 }
 
 #[cfg(test)]
