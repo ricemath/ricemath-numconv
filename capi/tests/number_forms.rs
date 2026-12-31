@@ -61,21 +61,33 @@ macro_rules! check_ratio {
 }
 
 #[test]
-fn every_rounded_form_checks_integers_and_zero_denominators() {
+fn float_exact_checks_integers_and_zero_denominators() {
     check_ratio!(
         rm_numconv_float_to_fraction_exact_i64,
         rm_numconv_float_to_fraction_exact_ratio
     );
+}
+
+#[test]
+fn best_checks_integers_and_zero_denominators() {
     check_ratio!(
         rm_numconv_best_fraction_i64,
         rm_numconv_best_fraction_ratio,
         10
     );
+}
+
+#[test]
+fn nearest_checks_integers_and_zero_denominators() {
     check_ratio!(
         rm_numconv_nearest_fraction_of_i64,
         rm_numconv_nearest_fraction_of_ratio,
         16
     );
+}
+
+#[test]
+fn error_checks_integers_and_zero_denominators() {
     check_ratio!(
         rm_numconv_nearest_fraction_error_i64,
         rm_numconv_nearest_fraction_error_ratio,

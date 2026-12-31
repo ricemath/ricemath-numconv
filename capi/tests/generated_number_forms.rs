@@ -22,7 +22,7 @@ fn float_to_fraction_exact_f32_example() {
     // SAFETY: all pointers are live, writable and disjoint.
     let status = unsafe { rm_numconv_float_to_fraction_exact_f32(0.5_f32, &raw mut num, &raw mut den, null_mut()) };
     assert_eq!(status, 0);
-    let expected = ricemath_numconv::fraction::float_to_fraction_exact_f32(0.5_f32).unwrap();
+    let expected = ricemath_numconv::fraction::float_to_fraction_exact(f64::from(0.5_f32)).unwrap();
     assert_eq!((signed(num), unsigned(den)), expected);
 }
 
@@ -55,7 +55,7 @@ fn best_fraction_f32_example() {
     // SAFETY: all pointers are live, writable and disjoint.
     let status = unsafe { rm_numconv_best_fraction_f32(0.375_f32, 10, &raw mut num, &raw mut den, null_mut()) };
     assert_eq!(status, 0);
-    let expected = ricemath_numconv::fraction::best_fraction_f32(0.375_f32, 10).unwrap();
+    let expected = ricemath_numconv::fraction::best_fraction(f64::from(0.375_f32), 10).unwrap();
     assert_eq!((signed(num), unsigned(den)), expected);
 }
 
@@ -88,7 +88,7 @@ fn nearest_fraction_of_f32_example() {
     // SAFETY: all pointers are live, writable and disjoint.
     let status = unsafe { rm_numconv_nearest_fraction_of_f32(2.3_f32, 16, &raw mut whole, &raw mut num, &raw mut den, null_mut()) };
     assert_eq!(status, 0);
-    let expected = ricemath_numconv::fraction::nearest_fraction_of_f32(2.3_f32, 16).unwrap();
+    let expected = ricemath_numconv::fraction::nearest_fraction_of(f64::from(2.3_f32), 16).unwrap();
     assert_eq!((signed(whole), signed(num), unsigned(den)), expected);
 }
 
@@ -121,8 +121,8 @@ fn nearest_fraction_error_f32_example() {
     // SAFETY: all pointers are live, writable and disjoint.
     let status = unsafe { rm_numconv_nearest_fraction_error_f32(2.3_f32, 16, &raw mut out, null_mut()) };
     assert_eq!(status, 0);
-    let expected = ricemath_numconv::fraction::nearest_fraction_error_f32(2.3_f32, 16).unwrap();
-    assert_eq!(out.to_bits(), expected.to_bits());
+    let expected = ricemath_numconv::fraction::nearest_fraction_error(f64::from(2.3_f32), 16).unwrap();
+    assert_eq!(out.to_bits(), expected.to_string().parse::<f32>().unwrap().to_bits());
 }
 
 #[test]

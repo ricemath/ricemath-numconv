@@ -154,11 +154,13 @@ def example_test(row: dict[str, str], params: list[tuple[str, str]], form: str) 
             "mixed": "&raw mut whole, &raw mut num, &raw mut den",
             "real": "&raw mut out",
         }[kind]
-        want = f"ricemath_numconv::fraction::{name}_f32({arg}{tail}).unwrap()"
+        want = f"ricemath_numconv::fraction::{name}(f64::from({arg}){tail}).unwrap()"
         check = {
             "pair": "assert_eq!((signed(num), unsigned(den)), expected);",
             "mixed": "assert_eq!((signed(whole), signed(num), unsigned(den)), expected);",
-            "real": "assert_eq!(out.to_bits(), expected.to_bits());",
+            "real": (
+                "assert_eq!(out.to_bits(), expected.to_string().parse::<f32>().unwrap().to_bits());"
+            ),
         }[kind]
     else:
         arg = f"RmRatio {{ num: {x.numerator}, den: {x.denominator} }}"
