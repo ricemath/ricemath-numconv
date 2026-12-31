@@ -543,6 +543,66 @@ pub fn nearest_fraction_error(x: f64, denominator: u64) -> Result<f64, Error> {
     })
 }
 
+/// The rounding residual with a first-order standard deviation for measured `x`.
+///
+/// The denominator is an exact setting. Slopes from both sides and two step widths
+/// must agree. The value is bit for bit the result of [`nearest_fraction_error`].
+/// The value and standard deviation are dimensionless.
+///
+/// # Errors
+/// Returns the plain function's errors. Returns `InvalidInput` for `x` when
+/// no single finite slope can be found, including a rounding tie or steps that
+/// cannot resolve the rounding grid.
+/// An exact input needs no slope, even at a tie.
+///
+/// # Examples
+/// ```
+/// use num_core::measured::Measured;
+/// use ricemath_numconv::nearest_fraction_error_u;
+/// let result = nearest_fraction_error_u(Measured::new(0.125, 0.001)?, 16)?;
+/// assert_eq!(result.value.to_bits(), 0.0_f64.to_bits());
+/// assert!((result.std_dev - 0.001).abs() < 1e-9);
+/// # Ok::<(), Box<dyn core::error::Error>>(())
+/// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/exact.md#nearest_fraction_error_u`
+/// - Status: complete
+pub fn nearest_fraction_error_u(
+    x: num_core::measured::Measured<f64>,
+    denominator: u64,
+) -> Result<num_core::measured::Uncertain<f64>, Error> {
+    let value = nearest_fraction_error(x.value(), denominator)?;
+    let ([std_dev], warning) = crate::numeric_slope::std_devs(
+        |values: &[f64; 1]| {
+            let [value] = *values;
+            nearest_fraction_error(value, denominator).ok().map(|v| [v])
+        },
+        &["x"],
+        &[x.value()],
+        &[x.std_dev()],
+    )
+    .map_err(|_| Error::InvalidInput {
+        name: "x",
+        reason: "no single finite slope at this input",
+    })?;
+    // Between ties the residual is x minus a constant, so its derivative is 1.
+    // Large trial steps can sample the same residual on several rounding cells.
+    // Refuse such an aliased slope instead of reporting zero uncertainty.
+    if x.std_dev() > 0.0 && (std_dev / x.std_dev() - 1.0).abs() > 1e-6 {
+        return Err(Error::InvalidInput {
+            name: "x",
+            reason: "no single finite slope at this input",
+        });
+    }
+    Ok(num_core::measured::Uncertain {
+        value,
+        std_dev,
+        warning,
+    })
+}
+
 /// The double nearest to `num / den * 2^scale`, with one rounding. Needs `num > 0` and `den >= 1`.
 ///
 /// Long division makes 64 significant bits and a sticky bit for the rest. The rounding is then
