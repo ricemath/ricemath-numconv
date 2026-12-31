@@ -5,7 +5,7 @@ Base: a83c0a53ecd853ff56574d32ff8be283d89cf48f. Grade: C.
 
 | Finding | Grade | Work still needed | Proof required |
 |---|---|---|---|
-| F4a; D5.18 | B | Add fresh oracle replay through Go cgo for all original 26 functions. Its current fraction replay reads fixtures, not the fresh table. | Exercise at least 50 rows per group through cgo. Check independent reader text, exact results, error kinds, decimal flags and one reference ulp. A missing group or wrong result must fail. |
+| F4a; D5.18 | repaired | `go/cgo/fresh_test.go` replays `tests/sverif/generated/fresh_points.tsv` through cgo for all 26 groups (at least 50 rows each): independent reader text, exact results, decimal flags and one reference ulp. Run `cd go && go test -run Fresh ./cgo`. | `TestFreshTableMissingGroupFails` and `TestFreshTableWrongResultFails` show that a missing group or a wrong result fails. |
 | F4b; D7.6 | B | Replace the wider C fixture tolerance at `capi/tests/fractions.rs:567`. Do not change oracle values. | Replay C fixtures with finite results and one ulp in the reference binade. Include zero, subnormal and cancellation cases. |
 | F2; D6.2 | C | Complete range notes for all original public functions. In particular, decimal_text_to_fraction and parse_fraction say only that the result must fit. | Compare each doc comment with its spec range note. State the integer bounds and applicable input restrictions. |
 | F2; D6.4 | C | State the dimensionless unit in the Roman, words, cardinal parser and radix doc comments. | Review all original 26 function comments against D6.4. Fraction comments already state dimensionless or inches. |

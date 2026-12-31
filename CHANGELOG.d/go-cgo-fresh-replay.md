@@ -1,0 +1,1 @@
+- Go cgo: a new test replays the fresh oracle table for all 26 first functions through cgo; a missing group or a wrong result fails. No result changed.
