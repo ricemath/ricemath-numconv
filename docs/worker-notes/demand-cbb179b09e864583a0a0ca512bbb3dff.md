@@ -1,2 +1,0 @@
-- Plan: add go/cgo/fresh_test.go replaying tests/sverif/generated/fresh_points.tsv through cgo (copy of go/fresh_test.go), plus missing-group test and followups line.
-- Done: test passes, followups and changelog written.
