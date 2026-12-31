@@ -1318,3 +1318,66 @@ pub unsafe extern "C" fn rm_numconv_write_feet_inches(
         detail,
     )
 }
+
+/// A reduced exact ratio with signed 64-bit fields. A zero denominator is invalid.
+#[repr(C)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RmRatio {
+    /// Signed numerator.
+    pub num: i64,
+    /// Signed denominator on input; positive on output.
+    pub den: i64,
+}
+
+fn integer_real(value: i64) -> Result<f64, Failure> {
+    use ricemath_numconv::ExactNumber;
+    value
+        .to_f64()
+        .ok_or(Failure::new(1, "x", "integer is not exact in f64"))
+}
+
+fn ratio_real(value: RmRatio) -> Result<f64, Failure> {
+    let fraction = ricemath_numconv::Fraction::new(i128::from(value.num), i128::from(value.den))
+        .ok_or(Failure::new(1, "x", "denominator must not be zero"))?;
+    if fraction.denom() == 1 {
+        let magnitude = fraction.numer().unsigned_abs();
+        if 128 - magnitude.leading_zeros() > 53 + magnitude.trailing_zeros() {
+            return Err(Failure::new(1, "x", "integer is not exact in f64"));
+        }
+    }
+    fraction
+        .to_float::<f64>()
+        .ok_or(Failure::new(3, "x", "ratio does not fit f64"))
+}
+
+fn narrow_ratio(num: i128, den: u128) -> Result<RmRatio, Failure> {
+    let overflow = || Failure::new(3, "out", "ratio does not fit signed 64-bit fields");
+    let den = i128::try_from(den).map_err(|_| overflow())?;
+    let fraction = ricemath_numconv::Fraction::new(num, den).ok_or_else(overflow)?;
+    Ok(RmRatio {
+        num: i64::try_from(fraction.numer()).map_err(|_| overflow())?,
+        den: i64::try_from(fraction.denom()).map_err(|_| overflow())?,
+    })
+}
+
+fn mixed_ratio(value: (i128, i128, u128)) -> Result<RmRatio, Failure> {
+    let overflow = || Failure::new(3, "out", "mixed ratio does not fit");
+    let den = i128::try_from(value.2).map_err(|_| overflow())?;
+    let num = value
+        .0
+        .checked_mul(den)
+        .and_then(|n| n.checked_add(value.1))
+        .ok_or_else(overflow)?;
+    narrow_ratio(num, value.2)
+}
+
+fn real_ratio(value: f64) -> Result<RmRatio, Failure> {
+    let (num, den) =
+        ricemath_numconv::fraction::float_to_fraction_exact(value).map_err(Failure::from)?;
+    narrow_ratio(num, den)
+}
+
+#[rustfmt::skip]
+#[path = "generated/number_forms.rs"]
+mod number_forms;
+pub use number_forms::*;
