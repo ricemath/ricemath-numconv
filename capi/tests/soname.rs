@@ -12,11 +12,7 @@ fn shared_library() -> Option<PathBuf> {
         || Path::new(env!("CARGO_MANIFEST_DIR")).join("../target"),
         PathBuf::from,
     );
-    let target_triple = std::env::var("CARGO_BUILD_TARGET").ok();
-    let mut roots = vec![target.clone()];
-    if let Some(triple) = target_triple {
-        roots.push(target.join(triple));
-    }
+    let mut roots = vec![target.clone(), target.join(env!("NUMCONV_TARGET"))];
     roots.push(Path::new(env!("CARGO_MANIFEST_DIR")).join("../release"));
     ["release", "debug"]
         .iter()
@@ -27,8 +23,7 @@ fn shared_library() -> Option<PathBuf> {
 
 fn can_skip_missing_library() -> bool {
     cfg!(target_env = "musl")
-        || std::env::var("CARGO_BUILD_TARGET")
-            .is_ok_and(|target| target != std::env::consts::ARCH)
+        || env!("NUMCONV_TARGET") != env!("NUMCONV_HOST")
 }
 
 fn dynamic_section(path: &Path) -> String {
