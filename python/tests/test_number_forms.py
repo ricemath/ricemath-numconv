@@ -7,14 +7,17 @@ import ctypes
 import inspect
 import sys
 import unittest
-from collections.abc import Iterator
 from contextlib import contextmanager
 from fractions import Fraction
 from pathlib import Path
+from typing import TYPE_CHECKING
 from unittest.mock import patch
 
 import pyrmathnumconv as nc
 from pyrmathnumconv import _number_forms
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
 
 ROOT = Path(__file__).resolve().parents[2]
 

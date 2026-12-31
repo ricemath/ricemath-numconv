@@ -4,11 +4,13 @@
 from __future__ import annotations
 
 from fractions import Fraction as _Fraction
-import typing as _typing
 from typing import SupportsFloat as _SupportsFloat
+from typing import TypeAlias as _TypeAlias
 from typing import cast as _cast
 
 from ._forms import dispatch as _dispatch
+
+_Real: _TypeAlias = int | _Fraction | _SupportsFloat
 
 FORMS = {
     "float_to_fraction_exact": ["f32", "ratio", "integer"],
@@ -19,7 +21,7 @@ FORMS = {
 
 
 def float_to_fraction_exact(
-    x: int | _Fraction | _SupportsFloat
+    x: _Real
 ) -> _Fraction:
     """Give the exact value of a double as a fraction in lowest terms.
 
@@ -33,7 +35,7 @@ def float_to_fraction_exact(
 
 
 def best_fraction(
-    x: int | _Fraction | _SupportsFloat, max_denominator: int
+    x: _Real, max_denominator: int
 ) -> _Fraction:
     """Give the fraction nearest to a double with a den up to max_denominator.
 
@@ -47,7 +49,7 @@ def best_fraction(
 
 
 def nearest_fraction_of(
-    x: int | _Fraction | _SupportsFloat, denominator: int
+    x: _Real, denominator: int
 ) -> tuple[int, int, int] | _Fraction:
     """Give (whole, num, den) of the nearest fraction with this denominator.
 
@@ -61,7 +63,7 @@ def nearest_fraction_of(
 
 
 def nearest_fraction_error(
-    x: int | _Fraction | _SupportsFloat, denominator: int
+    x: _Real, denominator: int
 ) -> float | _Fraction:
     """Give the nearest fraction minus x, in the unit of x, for this denominator.
 
@@ -73,8 +75,6 @@ def nearest_fraction_error(
         "nearest_fraction_error", "real", x, (denominator,)
     ))
 
-# Keep runtime type names for introspection without importing NumPy.
-_typing.get_type_hints(float_to_fraction_exact)
 EXPORTS = {
     "float_to_fraction_exact": float_to_fraction_exact,
     "best_fraction": best_fraction,

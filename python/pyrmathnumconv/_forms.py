@@ -48,7 +48,7 @@ def _native(name: str, shape: str, form: str) -> Callable[..., int]:
     inputs: list[type] = [scalar]
     if name != "float_to_fraction_exact":
         inputs.append(ct.c_uint64)
-    outputs = {
+    outputs: dict[str, list[type]] = {
         "pair": [_I_PTR, _U_PTR],
         "mixed": [_I_PTR, _I_PTR, _U_PTR],
         "real": [ct.POINTER(ct.c_float)],

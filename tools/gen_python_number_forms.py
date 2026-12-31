@@ -29,11 +29,13 @@ def render() -> str:
         "from __future__ import annotations",
         "",
         "from fractions import Fraction as _Fraction",
-        "import typing as _typing",
         "from typing import SupportsFloat as _SupportsFloat",
+        "from typing import TypeAlias as _TypeAlias",
         "from typing import cast as _cast",
         "",
         "from ._forms import dispatch as _dispatch",
+        "",
+        "_Real: _TypeAlias = int | _Fraction | _SupportsFloat",
         "",
         "FORMS = {",
     ]
@@ -54,7 +56,7 @@ def render() -> str:
         shape = shapes[result]
         if result != "_Fraction" and row["ratio"] != "-":
             result += " | _Fraction"
-        parameters = [f"{args[0].arg}: int | _Fraction | _SupportsFloat"]
+        parameters = [f"{args[0].arg}: _Real"]
         parameters.extend(f"{arg.arg}: {ast.unparse(arg.annotation)}" for arg in args[1:])
         tail = f"({args[1].arg},)" if len(args) == 2 else "()"
         doc = ast.get_docstring(node)
@@ -62,16 +64,52 @@ def render() -> str:
             "",
             f"def {name}(\n    {', '.join(parameters)}\n) -> {result}:",
             '    """' + str(doc).replace("\n", "\n    ") + '\n    """',
-            f"    return _cast({json.dumps(result)}, _dispatch(\n"
-            f"        {json.dumps(name)}, {json.dumps(shape)}, {args[0].arg}, {tail}\n    ))",
+            (f"    return _cast({json.dumps(result)}, _dispatch(\n"
+             f"        {json.dumps(name)}, {json.dumps(shape)}, {args[0].arg}, {tail}\n    ))"),
             "",
         ])
-    lines.append("# Keep runtime type names for introspection without importing NumPy.")
-    lines.append("_typing.get_type_hints(float_to_fraction_exact)")
     lines.append("EXPORTS = {")
     lines.extend(f'    {json.dumps(row["function"])}: {row["function"]},' for row in selected)
     lines.extend(["}", ""])
     return "\n".join(line.rstrip() for line in "\n".join(lines).splitlines()) + "\n"
+
+
+def render_stub() -> str:
+    """Expose generated argument and result types to static type checkers."""
+    tree = ast.parse((PACKAGE / "__init__.py").read_text())
+    selected: set[str] = set()
+    with (ROOT / "docs/number-forms.tsv").open() as source:
+        for row in csv.DictReader(source, delimiter="\t"):
+            if any(row[f] != "-" for f in ("f32", "ratio", "integer")):
+                selected.add(row["function"])
+    lines = [
+        HEADER.rstrip(),
+        '"""Public signatures for the generated type-directed binding."""',
+        "",
+        "from fractions import Fraction as _Fraction",
+        "",
+    ]
+    lines.extend(f"from ._number_forms import {name} as {name}" for name in sorted(selected))
+    lines.extend([
+        "",
+        "__all__: list[str]",
+        "",
+        "class NumconvError(ValueError):",
+        "    kind: str",
+        "    name: str",
+        "    reason: str",
+        "    def __init__(self, kind: str, name: str, reason: str) -> None: ...",
+        "",
+        "class NumconvOverflowError(NumconvError, OverflowError): ...",
+        "",
+    ])
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef) and not node.name.startswith("_"):
+            if node.name not in selected:
+                lines.append(
+                    f"def {node.name}({ast.unparse(node.args)}) -> {ast.unparse(node.returns)}: ..."
+                )
+    return "\n".join(lines) + "\n"
 
 
 def main() -> None:
@@ -79,14 +117,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    path = PACKAGE / "_number_forms.py"
-    text = render()
-    if args.check:
-        if not path.exists() or path.read_text() != text:
-            message = "stale Python number forms; run tools/gen_python_number_forms.py"
-            raise SystemExit(message)
-    else:
-        path.write_text(text)
+    for name, text in (("_number_forms.py", render()), ("__init__.pyi", render_stub())):
+        path = PACKAGE / name
+        if args.check:
+            if not path.exists() or path.read_text() != text:
+                message = "stale Python number forms; run tools/gen_python_number_forms.py"
+                raise SystemExit(message)
+        else:
+            path.write_text(text)
 
 
 if __name__ == "__main__":
