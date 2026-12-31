@@ -230,8 +230,8 @@ fn fresh_best_fraction_exact() {
         let n = RmI128::from(args[0].parse::<i128>().unwrap());
         let d = RmU128::from(args[1].parse::<u128>().unwrap());
         // SAFETY: input slices and the distinct output pointers remain live for the call.
-        let got = pair(|n, d, e| unsafe {
-            rm_numconv_best_fraction_exact(n, d, args[2].parse().unwrap(), n, d, e)
+        let got = pair(|out_n, out_d, e| unsafe {
+            rm_numconv_best_fraction_exact(n, d, args[2].parse().unwrap(), out_n, out_d, e)
         });
         assert_eq!(got.as_deref(), Ok(value));
     }
