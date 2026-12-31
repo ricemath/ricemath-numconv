@@ -1,0 +1,12 @@
+float_to_fraction_exact_f32	The binding calls the double C functions; it has no float C signature.
+float_to_fraction_exact_ratio	The binding uses separate 128-bit fraction fields; it has no signed-64 ratio C signature.
+float_to_fraction_exact_i64	The real-number binding calls the double C functions; it has no checked signed-64 real input signature.
+best_fraction_f32	The binding calls the double C functions; it has no float C signature.
+best_fraction_ratio	The binding uses separate 128-bit fraction fields; it has no signed-64 ratio C signature.
+best_fraction_i64	The real-number binding calls the double C functions; it has no checked signed-64 real input signature.
+nearest_fraction_of_f32	The binding calls the double C functions; it has no float C signature.
+nearest_fraction_of_ratio	The binding uses separate 128-bit fraction fields; it has no signed-64 ratio C signature.
+nearest_fraction_of_i64	The real-number binding calls the double C functions; it has no checked signed-64 real input signature.
+nearest_fraction_error_f32	The binding calls the double C functions; it has no float C signature.
+nearest_fraction_error_ratio	The binding uses separate 128-bit fraction fields; it has no signed-64 ratio C signature.
+nearest_fraction_error_i64	The real-number binding calls the double C functions; it has no checked signed-64 real input signature.
