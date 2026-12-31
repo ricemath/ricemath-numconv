@@ -5,7 +5,7 @@ fraction/exact	best_fraction_exact	-	-	-	-	-			no real number
 fraction/exact	best_fraction	yes	rounded	-	rounded	yes		0.375, 10	uncertain: the result has integer fraction fields; separate field deviations do not describe the represented value
 fraction/exact	best_fraction_text	-	-	-	-	-			no real number
 fraction/exact	nearest_fraction_of	yes	rounded	-	rounded	yes		2.3, 16	uncertain: the result has integer fraction fields; separate field deviations do not describe the represented value
-fraction/exact	nearest_fraction_error	yes	rounded	yes	rounded	yes		2.3, 16	
+fraction/exact	nearest_fraction_error	yes	rounded	yes	rounded	yes		2.3, 16	uncertain: rounding ties or unresolved slopes give an error for measured inputs
 fraction/exact	write_mixed	-	-	-	-	-			no real number
 fraction/exact	write_fraction	-	-	-	-	-			no real number
 fraction/exact	parse_fraction	-	-	-	-	-			no real number
