@@ -3,7 +3,7 @@
 //! The first-order rule for independent inputs is `s^2 = sum (df/dx_i s_i)^2`.
 //! Left and right slopes and two step widths must agree.
 
-use num_core::Float;
+use num_core::Scalar;
 use num_core::measured::{Unavailable, UncertainError, Warning, WarningKind};
 
 /// Largest step as a part of the input or its standard deviation.
@@ -98,7 +98,7 @@ pub(crate) fn std_devs<const N: usize, const M: usize>(
                     .filter(|r| r.is_finite())
             };
             let part = slope(&g, *xi, *ui).ok_or(NO_SLOPE)? * ui;
-            *o = Float::hypot(*o, part);
+            *o = Scalar::hypot(*o, part);
         }
         let outside = |v: f64| f(&with_input(x, i, v)).is_none();
         if warning.is_none() && (outside(xi - 2.0 * ui) || outside(xi + 2.0 * ui)) {
@@ -118,7 +118,7 @@ pub(crate) fn std_devs<const N: usize, const M: usize>(
 #[cfg(test)]
 mod tests {
     use super::slope;
-    use num_core::Float;
+    use num_core::Scalar;
 
     #[test]
     fn smooth_functions_have_the_analytic_slope() {
@@ -128,11 +128,17 @@ mod tests {
                 "{a:?} {b}"
             );
         };
-        near(slope(&|x| Some(Float::sin(x)), 1.2, 0.01), Float::cos(1.2));
-        near(slope(&|x| Some(x * x), 0.0, 0.5), 0.0);
-        near(slope(&|x| Some(Float::exp(x)), 5.0, 1e-9), Float::exp(5.0));
         near(
-            slope(&|x| (x >= 0.0).then(|| Float::powf(x, 1.5)), 4.0, 9.0),
+            slope(&|x| Some(Scalar::sin(x)), 1.2, 0.01),
+            Scalar::cos(1.2),
+        );
+        near(slope(&|x| Some(x * x), 0.0, 0.5), 0.0);
+        near(
+            slope(&|x| Some(Scalar::exp(x)), 5.0, 1e-9),
+            Scalar::exp(5.0),
+        );
+        near(
+            slope(&|x| (x >= 0.0).then(|| Scalar::powf(x, 1.5)), 4.0, 9.0),
             3.0,
         );
         near(slope(&|x: f64| Some((x - 1.0).abs()), 1.0001, 0.1), 1.0);
@@ -140,7 +146,7 @@ mod tests {
 
     #[test]
     fn an_edge_of_the_domain_uses_one_side() {
-        let s = slope(&|x| (x >= 0.0).then(|| Float::sin(x)), 0.0, 0.1).unwrap();
+        let s = slope(&|x| (x >= 0.0).then(|| Scalar::sin(x)), 0.0, 0.1).unwrap();
         assert!((s - 1.0).abs() < 1e-7);
         let s = slope(&|x| (x <= 2.0).then_some(x * x), 2.0, 0.1).unwrap();
         assert!((s - 4.0).abs() < 1e-7);
@@ -162,7 +168,7 @@ mod tests {
             None
         );
         assert_eq!(
-            slope(&|x| (x >= 0.0).then(|| Float::sqrt(x)), 0.0, 0.1),
+            slope(&|x| (x >= 0.0).then(|| Scalar::sqrt(x)), 0.0, 0.1),
             None
         );
     }
