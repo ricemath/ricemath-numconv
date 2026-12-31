@@ -100,7 +100,7 @@ Fresh oracle points: `python3 -I tools/sverif/fresh_points.py` makes `tests/sver
 | D5.15 | yes | gate step `Python wheel: offline build, coverage, fixture replay and four threads` -> green |
 | D5.16 | yes | gate step Python wheel -> green |
 | D5.17 | yes | gate step Python wheel -> green |
-| D5.18 | no | The gate checks each binding against shared fixtures. Fresh rows run through Rust, wasm and Python, but no test supplies 50 fresh values per function across all five bindings. Existing replay does not meet this count or coverage. Row R3-3 adds the generator rows: each of the 21 row names (26 functions) now has at least 50 fresh rows, and `cargo test --offline --test sverif` checks the Rust results against them. Roman has only 3999 values, and all are fixtures, so its fresh rows are keyed by text (`roman_text`). The other four bindings do not yet replay the fresh rows; this stays an open coverage finding. |
+| D5.18 | yes | Repaired by `capi/tests/fractions.rs::fresh_*`, `go/fresh_test.go::TestFreshOracleRows`, `wasm/js/test/fresh.mjs` and `python/tests/test_binding_gaps.py::FreshFractionRows.test_all_fresh_functions`. Each of the 21 oracle groups covers at least 50 rows across Rust, C, Go, wasm and Python. The five paired parsers make these 26 functions. Roman coverage uses fresh text keys because all valid integers are fixtures. See docs/sverif/followups.md for focused commands, sensitivity checks and the full-gate limit. |
 | D5.19 | yes | no pyo3 or SIMD directory on the base (`ls`); not a finding |
 | D6.1 | yes | every pub fn in src/ has a `# Examples` block (script over the doc comments); the gate runs the doc tests |
 | D6.2 | yes | Closed in R3 fix 2: the doc blocks of src/radix.rs and src/fraction/exact.rs now have a `# Ranges` section (i128 range, argument widths, delegated error bounds). Finding text before the fix: Read the doc blocks of all 26 functions against the 8 range_note fields. src/radix.rs:100-122 and :189-212 state base bounds but omit the full i128 value range in prose. src/fraction/exact.rs:396-413 delegates text bounds and max_denominator errors to other functions. These are gaps under the explicit per-argument rule; signatures still state integer widths. |
@@ -220,3 +220,23 @@ Still open: D5.18. Evidence: `cut -f1 tests/sverif/generated/fresh_points.tsv | 
 The code is not changed in this row.
 
 SVERIF: B 2026-12-27 c47d0f2fdd5b301433d445869c2f3dac07c2c620
+
+## Open-finding repair
+
+D5.18 is repaired. The fresh replay checks all function groups in C and Go.
+The wasm and Python replays now check each group too. Each replay requires
+at least 50 rows per group. Paired parsers read independent oracle text.
+No oracle or fixture value was changed. Best-fraction ties accept only the
+alternatives listed by the oracle. Decimal checks include the exactness flag.
+Residual comparisons use one ulp in the reference binade, with subnormal spacing.
+
+Focused proof:
+
+- `mw-test --full tests/sverif.rs`: 24 passed, zero ignored.
+- `mw-test --full -p ricemath-numconv-capi capi/tests/fractions.rs`: 25 passed.
+- `mw-test --full tools/sverif/test_fresh_bindings.mjs`: binding replay and sensitivity checks.
+
+The sensitivity test rejects a wrong fraction result and an omitted group.
+It changes the replay in memory. It leaves the source and generated table intact.
+`docs/sverif/followups.md` records all former open and skipped statements.
+The full gate is reserved for merge checks. This repair assigns no grade.

@@ -204,16 +204,16 @@ func freshFraction(t *testing.T, name string, a []string) (string, error) {
 
 func freshRoman(t *testing.T, text string) (string, error) {
 	t.Helper()
-		n, err := ParseRoman(text)
-		if err != nil {
-			return "", err
-		}
-		var out strings.Builder
-		if err := WriteRoman(n, &out); err != nil {
-			return "", err
-		}
-		if out.String() != text {
-			t.Fatalf("Roman writer: %q != %q", out.String(), text)
-		}
-		return strconv.Itoa(int(n)), nil
+	n, err := ParseRoman(text)
+	if err != nil {
+		return "", err
+	}
+	var out strings.Builder
+	if err := WriteRoman(n, &out); err != nil {
+		return "", err
+	}
+	if out.String() != text {
+		t.Fatalf("Roman writer: %q != %q", out.String(), text)
+	}
+	return strconv.Itoa(int(n)), nil
 }
