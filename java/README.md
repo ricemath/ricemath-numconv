@@ -11,26 +11,6 @@ All values and bases have no units.
 
 The package is `com.ricemath.numconv`. It needs Java 22 or later.
 It calls the C library with the Foreign Function and Memory API. It has no JNI code and no other package.
-The package is not on Maven Central yet.
-
-Until then, build it from the source. Rust and Cargo are required for the first step.
-Run these commands at the root of the checkout. The build uses no network.
-
-```sh
-cargo build --offline --locked --release -p ricemath-numconv-capi
-mkdir -p target/java/main
-javac --release 22 -d target/java/main java/src/main/java/com/ricemath/numconv/*.java
-jar --create --file target/java/ricemath-numconv.jar -C target/java/main .
-java --enable-native-access=ALL-UNNAMED -Dricemath.numconv.lib="$PWD/target/release/libricemath_numconv_capi.so" -cp target/java/ricemath-numconv.jar:<your classes> <your main class>
-```
-
-Use the name of the C library for your platform in `ricemath.numconv.lib`.
-You can set the environment variable `RICEMATH_NUMCONV_LIB` instead.
-
-## Later: Maven Central
-
-The jar contains the C library. No C installation is required.
-When the package is on Maven Central, this command installs it:
 
 Maven:
 
@@ -47,6 +27,24 @@ Gradle:
 ```groovy
 implementation 'com.ricemath:ricemath-numconv:0.1.0'
 ```
+
+If the registry does not have this version, build it from the source:
+
+Rust and Cargo are required for the first step.
+Run these commands at the root of the checkout. The build uses no network.
+
+```sh
+cargo build --offline --locked --release -p ricemath-numconv-capi
+mkdir -p target/java/main
+javac --release 22 -d target/java/main java/src/main/java/com/ricemath/numconv/*.java
+jar --create --file target/java/ricemath-numconv.jar -C target/java/main .
+java --enable-native-access=ALL-UNNAMED -Dricemath.numconv.lib="$PWD/target/release/libricemath_numconv_capi.so" -cp target/java/ricemath-numconv.jar:<your classes> <your main class>
+```
+
+Use the name of the C library for your platform in `ricemath.numconv.lib`.
+You can set the environment variable `RICEMATH_NUMCONV_LIB` instead.
+
+The jar contains the C library. No C installation is required.
 
 The jar supports Linux x86_64 and aarch64, macOS x86_64 and aarch64,
 and Windows x86_64 and aarch64.

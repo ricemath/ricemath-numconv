@@ -166,7 +166,28 @@ def packed(root: Path) -> list[str]:
     ]
 
 
-CHECKS: tuple[Callable[[Path], list[str]], ...] = (files, versions, workflows, links, words, packed)
+def registries(root: Path) -> list[str]:
+    """Check that no user page says a package is not in a registry."""
+    bad = re.compile(
+        r"\b(not on|not yet on|not in)\b.*\b(NuGet|Maven Central|npm|CPAN|PyPI|crates\.io)\b",
+        re.IGNORECASE,
+    )
+    return [
+        f"{n}: says package is not in registry: {m.group(0)}"
+        for n, t in user_pages(root).items()
+        if (m := bad.search(t))
+    ]
+
+
+CHECKS: tuple[Callable[[Path], list[str]], ...] = (
+    files,
+    versions,
+    workflows,
+    links,
+    words,
+    registries,
+    packed,
+)
 
 
 def self_test() -> list[str]:
@@ -174,7 +195,7 @@ def self_test() -> list[str]:
     bad = {
         "Cargo.toml": '[package]\nname = "ricemath-demo"\nversion = "1.0.0"\n',
         "python/pyproject.toml": 'version = "0.9.0"\n',
-        "README.md": "[a](docs/none.md) DEMO-ADD-ONE-MORE\n",
+        "README.md": "[a](docs/none.md) DEMO-ADD-ONE-MORE\nThe package is not on NuGet yet\n",
         "docs/commit-msg.txt": "x\n",
         ".github/workflows/a.yml": "runs-on: macos-13\n  - uses: actions/checkout@v4\n",
         ".zenodo.json": json.dumps({"version": "1.0.0"}),
@@ -190,6 +211,7 @@ def self_test() -> list[str]:
         "retired runner",
         "broken link",
         "DEMO-ADD-ONE",
+        "says package is not in registry",
     )
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder)

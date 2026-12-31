@@ -4,9 +4,15 @@
 
 Numbers as text and back. Roman numerals, English words for cardinal and ordinal numbers, digits in any base from 2 to 36, negative bases, balanced ternary, and exact fractions and mixed numbers.
 
-The package is WebAssembly with a small JavaScript layer. It has no dependency. It works in Node and in web pages. It is not published yet.
+The package is WebAssembly with a small JavaScript layer. It has no dependency. It works in Node and in web pages.
 
 ## Install
+
+```sh
+npm install @ricemath/numconv@0.1.0
+```
+
+If the registry does not have this version, build it from the source:
 
 Build `numconv.wasm` and put it next to `index.js`:
 
