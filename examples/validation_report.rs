@@ -4,9 +4,6 @@
 //! standard output. Every function of this crate gives an exact result (text or an integer),
 //! so each record has type `exact`, worst 0, and one difference ends the program with an error.
 
-#[path = "../tests/common/mod.rs"]
-mod common;
-
 use std::io::Write;
 
 use ricemath_numconv::roman::{parse_roman, write_roman};
@@ -15,6 +12,53 @@ use ricemath_numconv::{
     write_balanced_ternary, write_cardinal, write_negative_radix, write_ordinal,
     write_ordinal_number, write_radix,
 };
+
+/// The fixture fields used by the report.
+struct Row<'a> {
+    args: Vec<&'a str>,
+    error: &'a str,
+    value: &'a str,
+}
+
+/// Read all five fields without indexing or unchecked conversions.
+fn parse_row(line: &str) -> Result<(&str, Row<'_>), String> {
+    let mut fields = line.split('\t');
+    let function = fields.next().ok_or("no function")?;
+    let args = fields.next().ok_or("no arguments")?;
+    let error = fields.next().ok_or("no error field")?;
+    let value = fields.next().ok_or("no value field")?;
+    let scale = fields.next().ok_or("no scale field")?;
+    if fields.next().is_some()
+        || function.is_empty()
+        || (!error.is_empty() && !value.is_empty())
+        || scale.contains(';')
+    {
+        return Err("invalid fixture row".to_owned());
+    }
+    Ok((
+        function,
+        Row {
+            args: args.split(';').collect(),
+            error,
+            value,
+        },
+    ))
+}
+
+/// Read the requested function and report malformed or missing rows.
+fn rows(function: &str) -> Result<Vec<Row<'static>>, String> {
+    let mut found = Vec::new();
+    for line in include_str!("../tests/fixtures/values.tsv").lines().skip(2) {
+        let (name, row) = parse_row(line)?;
+        if name == function {
+            found.push(row);
+        }
+    }
+    if found.is_empty() {
+        return Err(format!("no fixture rows for {function}"));
+    }
+    Ok(found)
+}
 
 /// The fixture functions of the report, in the order of the report.
 const FUNCTIONS: [&str; 9] = [
@@ -39,7 +83,7 @@ fn kind(result: &Result<(), Error>) -> &'static str {
 }
 
 /// Checks one row, and gives the reason of a difference.
-fn check(function: &str, row: &common::Row) -> Result<(), String> {
+fn check(function: &str, row: &Row<'_>) -> Result<(), String> {
     let mut buf = [0_u8; 1024];
     let arg0 = row.args.first().copied().ok_or("no argument")?;
     let big = |t: &str| t.parse::<i128>().map_err(|e| e.to_string());
@@ -108,7 +152,7 @@ fn check(function: &str, row: &common::Row) -> Result<(), String> {
 fn main() -> Result<(), String> {
     let mut records = Vec::new();
     for function in FUNCTIONS {
-        let rows = common::rows(function);
+        let rows = rows(function)?;
         for row in &rows {
             check(function, row).map_err(|why| format!("{function} {:?}: {why}", row.args))?;
         }
@@ -149,11 +193,28 @@ mod tests {
     }
 
     #[test]
+    fn fixture_reader_keeps_empty_input_arguments() -> Result<(), String> {
+        let (_, row) = parse_row("fn\t\tinvalid\t\t")?;
+        assert_eq!(row.args, [""]);
+        assert_eq!(row.error, "invalid");
+        Ok(())
+    }
+
+    #[test]
     fn fixture_reader_rejects_malformed_rows() {
-        for line in ["", "fn\targ", "fn\targ\t\tvalue", "fn\targ\t\tvalue\t\textra"] {
+        for line in [
+            "",
+            "fn\targ",
+            "fn\targ\t\tvalue",
+            "fn\targ\t\tvalue\t\textra",
+        ] {
             assert!(parse_row(line).is_err());
         }
-        for line in ["fn\t\t\tvalue\t", "fn\targ\tinvalid\tvalue\t", "fn\targ\t\tvalue\ta;b"] {
+        for line in [
+            "\targ\t\tvalue\t",
+            "fn\targ\tinvalid\tvalue\t",
+            "fn\targ\t\tvalue\ta;b",
+        ] {
             assert!(parse_row(line).is_err());
         }
     }
