@@ -12,7 +12,25 @@ It is for the desktop and server JVM, Java 22 or later. It is not for Android.
 ## Install
 
 The package is `com.ricemath.numconv.kotlin`. It needs Java 22 or later, `kotlinc`, and the Java package.
-The package is not on Maven Central yet. Build it from the source folder.
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-numconv-kotlin</artifactId>
+  <version>0.1.0</version>
+</dependency>
+```
+
+Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-numconv-kotlin:0.1.0'
+```
+
+If the registry does not have this version, build it from the source:
+
 Rust and Cargo are required for the first step. Run these commands at the root of the checkout. The build uses no network.
 
 ```sh

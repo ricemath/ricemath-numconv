@@ -1,0 +1,1 @@
+- Made install texts in user-facing READMEs true before and after package publication, and added a registry-absence check to `tools/check_basics.py`.
