@@ -1,0 +1,1 @@
+- Tighten the C fraction fixture replay to one ulp in the reference binade. Check zero, subnormal and cancellation rows. Reject nonfinite results. Add spacing and comparison regression tests. Library results and oracle values do not change.
