@@ -44,10 +44,31 @@ static void smoke_radix(void)
     assert(parsed.high == value.high && parsed.low == value.low);
 }
 
+static void smoke_number_types(void)
+{
+    RmI128 num = {0, 0};
+    RmU128 den = {0, 0};
+    rm_ratio out = {0, 1};
+    const rm_ratio x = {3, 8};
+    const rm_ratio mixed = {23, 10};
+    assert(rm_numconv_float_to_fraction_exact_f32(0.5f, &num, &den, NULL) == 0);
+    assert(num.high == 0 && num.low == 1 && den.high == 0 && den.low == 2);
+    assert(rm_numconv_best_fraction_ratio(x, 10, &out, NULL) == 0);
+    assert(out.num == 3 && out.den == 8);
+    assert(rm_numconv_nearest_fraction_of_ratio(mixed, 16, &out, NULL) == 0);
+    assert(out.num == 37 && out.den == 16);
+    assert(rm_numconv_best_fraction_i64(3, 10, &out, NULL) == 0);
+    assert(out.num == 3 && out.den == 1);
+    assert(rm_numconv_best_fraction_i64(INT64_C(9007199254740993), 10, &out, NULL)
+           == RM_NUMCONV_INVALID);
+    assert(out.num == 3 && out.den == 1);
+}
+
 int main(void)
 {
     smoke_roman();
     smoke_words();
     smoke_radix();
+    smoke_number_types();
     return 0;
 }

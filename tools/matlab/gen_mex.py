@@ -217,6 +217,10 @@ def parse_header() -> tuple[list[Func], list[str]]:
     bound, skipped = [], []
     for match in re.finditer(r"int32_t\s+" + PREFIX + r"(\w+)\s*\(([^)]*)\)\s*;", text):
         name = match.group(1)
+        # The numeric MEX ABI has double scalars and separate 128-bit fraction fields.
+        # C float and signed-64 ratio forms do not fit that ABI.
+        if name.endswith(("_f32", "_ratio", "_i64")):
+            continue
         func = classify(name, split_params(match.group(2)))
         if func is None:
             skipped.append(name)

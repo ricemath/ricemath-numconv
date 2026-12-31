@@ -41,9 +41,14 @@ public final class NumconvTests {
     static void coverage(Path root) throws IOException {
         String header = Files.readString(root.resolve("capi/include/ricemath_numconv.h"));
         String readme = Files.readString(root.resolve("java/README.md"));
+        String exceptions = Files.readString(root.resolve("docs/language-coverage.md"));
         Matcher m = Pattern.compile("rm_numconv_(\\w+)\\(").matcher(header);
         int count = 0;
         while (m.find()) {
+            if (exceptions.lines().anyMatch(line -> line.startsWith("| java | `*")
+                    && m.group(1).endsWith(line.split("`")[1].substring(1)))) {
+                continue;
+            }
             String method = camel(m.group(1));
             count++;
             boolean found = false;

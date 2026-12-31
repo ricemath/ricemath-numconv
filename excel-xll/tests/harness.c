@@ -330,6 +330,30 @@ static void check_fraction_udfs(HMODULE module)
           "decimal_text_to_fraction invalid");
 }
 
+/* Numeric forms use C types outside the XLOPER numeric ABI. Use the shared reasons. */
+static int documented_exception(const char *fixture_directory, const char *name)
+{
+    const char *suffix = strrchr(name, '_');
+    if (suffix == NULL) {
+        return 0;
+    }
+    char path[MAX_PATH];
+    char needle[128];
+    char line[512];
+    (void)snprintf(path, sizeof path, "%s/../../docs/language-coverage.md", fixture_directory);
+    (void)snprintf(needle, sizeof needle, "| excel-xll | `*%s` |", suffix);
+    FILE *reasons = fopen(path, "r");
+    if (reasons == NULL) {
+        return 0;
+    }
+    int found = 0;
+    while (fgets(line, sizeof line, reasons) != NULL) {
+        found = found || strstr(line, needle) != NULL;
+    }
+    (void)fclose(reasons);
+    return found;
+}
+
 /* Every C export of the header (no callback) must have a UDF row: scan the header, name the gap. */
 static void check_exports(const char *fixture_directory)
 {
@@ -349,6 +373,9 @@ static void check_exports(const char *fixture_directory)
             continue;
         }
         *end = '\0';
+        if (documented_exception(fixture_directory, &start[sizeof prefix - 1U])) {
+            continue;
+        }
         char procedure[MAX_TEXT];
         (void)snprintf(procedure, sizeof procedure, "xll_%s", &start[sizeof prefix - 1U]);
         int found = 0;

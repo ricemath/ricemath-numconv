@@ -416,9 +416,24 @@ English only. No currency.
 
 **Result:** `string`: feet and inches, such as `5' 3 7/16"`. A failure throws `NumconvException`.
 
+## C number forms
+
+This package calls the plain C functions for real numbers.
+It does not call the following C number forms.
+The `_f32` forms need float C inputs and outputs.
+The `_ratio` forms need the signed-64 `rm_ratio` C structure.
+The `_i64` forms need checked signed-64 real inputs.
+These C signatures are not part of this binding.
+See [C number types](../docs/c-api.md#number-types) for their rules.
+
+- `float_to_fraction_exact_f32`, `float_to_fraction_exact_ratio`, `float_to_fraction_exact_i64`.
+- `best_fraction_f32`, `best_fraction_ratio`, `best_fraction_i64`.
+- `nearest_fraction_of_f32`, `nearest_fraction_of_ratio`, `nearest_fraction_of_i64`.
+- `nearest_fraction_error_f32`, `nearest_fraction_error_ratio`, `nearest_fraction_error_i64`.
+
 ## Release notes
 
-This is the first PHP release: all functions of the C library. It is not on Packagist yet.
+This is the first PHP release: all 26 plain functions of the C library. It is not on Packagist yet.
 
 [Source folder](https://github.com/ricemath/ricemath-numconv/tree/main/php)
 

@@ -3,6 +3,7 @@ enum { RM_NUMCONV_OK = 0, RM_NUMCONV_INVALID = 1, RM_NUMCONV_LENGTH = 2, RM_NUMC
 typedef struct RmI128 { int64_t high; uint64_t low; } RmI128;
 typedef struct RmU128 { uint64_t high; uint64_t low; } RmU128;
 typedef struct RmDetail { int32_t kind; const uint8_t * argument; size_t argument_len; const uint8_t * reason; size_t reason_len; size_t expected; size_t found; } RmDetail;
+typedef struct rm_ratio { int64_t num; int64_t den; } rm_ratio;
 int32_t rm_numconv_write_roman(uint16_t value, uint8_t * out, size_t size, size_t * needed, RmDetail * detail);
 int32_t rm_numconv_write_cardinal(RmI128 value, uint8_t * out, size_t size, size_t * needed, RmDetail * detail);
 int32_t rm_numconv_write_ordinal(RmU128 value, uint8_t * out, size_t size, size_t * needed, RmDetail * detail);
@@ -29,3 +30,15 @@ int32_t rm_numconv_is_terminating_decimal(RmU128 den, uint8_t * out, RmDetail * 
 int32_t rm_numconv_decimal_digits_needed(RmU128 den, uint32_t * out, RmDetail * detail);
 int32_t rm_numconv_fraction_to_decimal_text(RmI128 num, RmU128 den, uint32_t digits, uint32_t rounding, uint8_t * out, size_t size, size_t * needed, uint8_t * exact, RmDetail * detail);
 int32_t rm_numconv_write_feet_inches(double total_inches, uint64_t denominator, uint8_t * out, size_t size, size_t * needed, RmDetail * detail);
+int32_t rm_numconv_float_to_fraction_exact_f32(float x, RmI128 * num, RmU128 * den, RmDetail * detail);
+int32_t rm_numconv_float_to_fraction_exact_ratio(rm_ratio x, rm_ratio * out, RmDetail * detail);
+int32_t rm_numconv_float_to_fraction_exact_i64(int64_t x, rm_ratio * out, RmDetail * detail);
+int32_t rm_numconv_best_fraction_f32(float x, uint64_t max_denominator, RmI128 * num, RmU128 * den, RmDetail * detail);
+int32_t rm_numconv_best_fraction_ratio(rm_ratio x, uint64_t max_denominator, rm_ratio * out, RmDetail * detail);
+int32_t rm_numconv_best_fraction_i64(int64_t x, uint64_t max_denominator, rm_ratio * out, RmDetail * detail);
+int32_t rm_numconv_nearest_fraction_of_f32(float x, uint64_t denominator, RmI128 * whole, RmI128 * num, RmU128 * den, RmDetail * detail);
+int32_t rm_numconv_nearest_fraction_of_ratio(rm_ratio x, uint64_t denominator, rm_ratio * out, RmDetail * detail);
+int32_t rm_numconv_nearest_fraction_of_i64(int64_t x, uint64_t denominator, rm_ratio * out, RmDetail * detail);
+int32_t rm_numconv_nearest_fraction_error_f32(float x, uint64_t denominator, float * out, RmDetail * detail);
+int32_t rm_numconv_nearest_fraction_error_ratio(rm_ratio x, uint64_t denominator, rm_ratio * out, RmDetail * detail);
+int32_t rm_numconv_nearest_fraction_error_i64(int64_t x, uint64_t denominator, rm_ratio * out, RmDetail * detail);

@@ -179,7 +179,7 @@ private fun replayFractions(root: Path): Int {
 /** Given the replay data of the Java tests, when the replay runs, then each result agrees. */
 private fun replay(root: Path) {
     println("replay ok: ${replayIntegers(root)} integer rows, ${replayFractions(root)} fraction rows")
-    println("replay note: no float form: the Java package and the C library have no f32 call, so only double is replayed")
+    println("replay note: no float form: the Java package has no f32 C binding, so only double is replayed")
     println("replay note: no replay data for uncertain results: the library has no such call")
 }
 

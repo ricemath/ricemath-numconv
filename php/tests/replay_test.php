@@ -214,7 +214,7 @@ function replayFractions(): int
 
 echo 'replay ok: ' . replayValues() . "\n";
 echo 'fraction replay ok: ' . replayFractions() . "\n";
-echo "No replay data in double and float form: this package has the double form only (the C library has no float form).\n";
+echo "No float replay: this package calls the double C functions only.\n";
 foreach (headerFunctions() as $name) {
     if (!isset($used[camel($name)])) {
         echo 'no replay data for ' . camel($name) . ": the fixtures have no row for it\n";

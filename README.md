@@ -114,3 +114,6 @@ MIT OR Apache-2.0. See `PROVENANCE.md` for the sources.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-numconv/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-numconv/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+The [C number types](docs/c-api.md#number-types) include generated float, integer
+and signed-64 ratio forms. The shared list controls which forms exist.
