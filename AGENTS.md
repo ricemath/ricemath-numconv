@@ -33,7 +33,7 @@ Read `PLAN.md` first.
    its count in `tools/lint/baseline.txt`. Do not weaken the lint tables.
 2. Each public function has a doc comment with its rule, its errors and a tested example.
 3. No `unsafe`, no panic, no allocation in `src/`.
-4. `tools/gate.sh` must end with `GATE GREEN`. It needs no network.
+4. `tools/gate.sh` must end with `GATE GREEN`. It needs no network. A missing tool stops it with `MISSING TOOL: name` and exit code 1; it never skips a check.
 5. Do not publish, push or tag. Each language is a directory of this repository.
 6. Write documents in short, simple sentences (ASD-STE100).
 7. The Perl dist `perl/` (Math::RiceMath::Numconv) binds the C library with FFI::Platypus (its only runtime dependency; tests use Test2::V0); Perl rows edit only `perl/` (the document row also `docs/perl.md` and `README.md`), add at most 30 new files, keep the Perl steps of `tools/gate.sh` green, and write a lint exception only as `## no critic (Policy::Name) -- reason`.
