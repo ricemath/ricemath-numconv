@@ -1,0 +1,1 @@
+- JavaScript package: `nameF32` and `nameRatio` forms of the real-number functions, written by `tools/gen_wasm_number_forms.py`.

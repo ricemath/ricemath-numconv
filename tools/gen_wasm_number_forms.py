@@ -29,7 +29,9 @@ def signatures() -> dict[str, tuple[list[tuple[str, str]], str]]:
     found = {}
     for name, params, result in SIGNATURE.findall(text):
         pairs = []
-        for item in [p.strip() for p in params.replace("\n", " ").split(",") if p.strip()]:
+        for item in [
+            p.strip() for p in params.replace("\n", " ").split(",") if p.strip()
+        ]:
             label, _, kind = item.partition(":")
             pairs.append((label.strip().rstrip("?"), kind.strip()))
         found[name] = (pairs, result.strip())
@@ -60,7 +62,9 @@ def generate() -> dict[Path, str]:
             for label, kind in params:
                 real = kind == "number" and label == "x"
                 call_args.append(
-                    f"{'f32' if form == 'f32' else 'ratioReal'}({label})" if real else label
+                    f"{'f32' if form == 'f32' else 'ratioReal'}({label})"
+                    if real
+                    else label
                 )
                 declared.append(
                     f"{label}: {'number' if form == 'f32' else 'bigint | Ratio'}"
@@ -82,7 +86,10 @@ def generate() -> dict[Path, str]:
             new = name + ending
             names.append(new)
             plain = ", ".join(a for a, _ in params)
-            jsdoc = [f" * @param {{{'unknown' if (k == 'number' and a == 'x') else k}}} {a}" for a, k in params]
+            jsdoc = [
+                f" * @param {{{'unknown' if (k == 'number' and a == 'x') else k}}} {a}"
+                for a, k in params
+            ]
             jsdoc.append(f" * @returns {{{JS_TYPES.get(out, out)}}}")
             bodies.append(
                 "/**\n * The `"
@@ -96,7 +103,9 @@ def generate() -> dict[Path, str]:
             )
             doc = f"/** The `{form}` form of `{name}`. */"
             types.append(f"{doc}\nexport function {new}({', '.join(declared)}): {out};")
-    used = sorted(n for n in [*sigs, "floatToFractionExact"] if any(f"{n}(" in b for b in bodies))
+    used = sorted(
+        n for n in {*sigs, "floatToFractionExact"} if any(f"{n}(" in b for b in bodies)
+    )
     js = (
         HEADER
         + f'import {{ {", ".join(used)} }} from "./index.js";\n'
@@ -124,7 +133,9 @@ def main() -> int:
     for path, text in generate().items():
         if args.check:
             if not path.exists() or path.read_text(encoding="utf-8") != text:
-                print(f"{path.relative_to(ROOT)} is not current; run tools/gen_wasm_number_forms.py")
+                print(
+                    f"{path.relative_to(ROOT)} is not current; run tools/gen_wasm_number_forms.py"
+                )
                 bad = 1
         else:
             path.write_text(text, encoding="utf-8")
