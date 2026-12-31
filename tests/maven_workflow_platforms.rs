@@ -37,10 +37,10 @@ fn maven_replay_runs_on_windows_aarch64() {
 }
 
 #[test]
-fn c_release_publish_counts_six_archives() {
+fn c_release_publish_counts_ten_archives() {
     let text = read(".github/workflows/c-release.yml");
-    assert!(text.contains("test \"${#archives[@]}\" -eq 6"));
+    assert!(text.contains("test \"${#archives[@]}\" -eq 10"));
     let release = text.split("\n  release:").nth(1).unwrap();
     assert!(release.contains("aarch64-pc-windows-msvc"));
-    assert!(release.contains("-eq 6"));
+    assert!(release.contains("-eq 10"));
 }

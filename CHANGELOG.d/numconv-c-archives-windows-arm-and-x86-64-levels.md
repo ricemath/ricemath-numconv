@@ -1,0 +1,1 @@
+- C archives: Windows on ARM, and x86-64-v3 and x86-64-v4 archives for Linux and Windows (no FMA, fixtures replayed before packing); table in docs/c-api.md.

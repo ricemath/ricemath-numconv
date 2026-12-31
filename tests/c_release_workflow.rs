@@ -91,10 +91,58 @@ fn six_targets_in_build_matrix_and_publish_list() {
         assert!(build.contains(&format!("- target: {target}")), "{target}");
         assert!(release.contains(target), "{target}");
     }
-    assert_eq!(build.matches("- target: ").count(), 6);
+    assert_eq!(build.matches("- target: ").count(), 10);
+    assert_eq!(build.matches("level: baseline").count(), 6);
     assert!(build.contains("os: windows-11-arm"));
     assert!(build.contains("vs_arch: arm64"));
     assert!(build.contains("vs_arch: x64"));
     assert!(text.contains("-arch=$env:VS_ARCH"));
-    assert!(release.contains("-eq 6"));
+    assert!(release.contains("-eq 10"));
+}
+
+#[test]
+fn levels_have_flags_without_fma_and_never_native() {
+    let text = workflow();
+    assert!(!text.contains("native"));
+    for target in ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"] {
+        for level in ["x86-64-v3", "x86-64-v4"] {
+            let entry = format!(
+                "- target: {target}\n            os: {}\n            shared: {}\n            static: {}\n{}            level: {level}\n            rustflags: -C target-cpu={level} -C target-feature=-fma\n",
+                if target.contains("windows") {
+                    "windows-2025"
+                } else {
+                    "ubuntu-24.04"
+                },
+                if target.contains("windows") {
+                    "dll"
+                } else {
+                    "so"
+                },
+                if target.contains("windows") {
+                    "lib"
+                } else {
+                    "a"
+                },
+                if target.contains("windows") {
+                    "            vs_arch: x64\n"
+                } else {
+                    ""
+                },
+            );
+            assert!(text.contains(&entry), "{target} {level}");
+        }
+    }
+    assert_eq!(text.matches("target-cpu=").count(), 4);
+    assert!(text.contains("RUSTFLAGS: ${{ matrix.rustflags }}"));
+    assert!(text.contains("package=\"${package}-${LEVEL}\""));
+}
+
+#[test]
+fn level_archives_are_replayed_before_packing() {
+    let text = workflow();
+    let replay = text.find("Replay the fixtures").unwrap();
+    let pack = text.find("- name: Pack with stable").unwrap();
+    assert!(replay < pack);
+    assert!(text.contains("built, not run"));
+    assert!(text.contains("mkdir -p notes"));
 }
