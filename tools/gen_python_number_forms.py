@@ -29,6 +29,7 @@ def render() -> str:
         "from __future__ import annotations",
         "",
         "from fractions import Fraction as _Fraction",
+        "import typing as _typing",
         "from typing import SupportsFloat as _SupportsFloat",
         "from typing import cast as _cast",
         "",
@@ -53,7 +54,7 @@ def render() -> str:
         shape = shapes[result]
         if result != "_Fraction" and row["ratio"] != "-":
             result += " | _Fraction"
-        parameters = [f"{args[0].arg}: float | int | _Fraction | _SupportsFloat"]
+        parameters = [f"{args[0].arg}: int | _Fraction | _SupportsFloat"]
         parameters.extend(f"{arg.arg}: {ast.unparse(arg.annotation)}" for arg in args[1:])
         tail = f"({args[1].arg},)" if len(args) == 2 else "()"
         doc = ast.get_docstring(node)
@@ -61,13 +62,16 @@ def render() -> str:
             "",
             f"def {name}(\n    {', '.join(parameters)}\n) -> {result}:",
             '    """' + str(doc).replace("\n", "\n    ") + '\n    """',
-            f"    return _cast({result}, _dispatch({json.dumps(name)}, {json.dumps(shape)}, {args[0].arg}, {tail}))",
+            f"    return _cast({json.dumps(result)}, _dispatch(\n"
+            f"        {json.dumps(name)}, {json.dumps(shape)}, {args[0].arg}, {tail}\n    ))",
             "",
         ])
+    lines.append("# Keep runtime type names for introspection without importing NumPy.")
+    lines.append("_typing.get_type_hints(float_to_fraction_exact)")
     lines.append("EXPORTS = {")
     lines.extend(f'    {json.dumps(row["function"])}: {row["function"]},' for row in selected)
     lines.extend(["}", ""])
-    return "\n".join(lines)
+    return "\n".join(line.rstrip() for line in "\n".join(lines).splitlines()) + "\n"
 
 
 def main() -> None:

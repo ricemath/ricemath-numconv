@@ -7,13 +7,27 @@ import ctypes
 import inspect
 import sys
 import unittest
+from collections.abc import Iterator
+from contextlib import contextmanager
 from fractions import Fraction
 from pathlib import Path
 from unittest.mock import patch
 
 import pyrmathnumconv as nc
+from pyrmathnumconv import _number_forms
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+@contextmanager
+def raises(expected: type[Exception]) -> Iterator[None]:
+    """Require the named error without a third-party test dependency."""
+    try:
+        yield
+    except expected:
+        return
+    message = f"expected {expected.__name__}"
+    raise AssertionError(message)
 
 
 class Float32:
@@ -33,8 +47,6 @@ class NumberFormsTests(unittest.TestCase):
 
     def test_examples_and_coverage(self) -> None:
         """Given every indexed form, when its example runs, then the binding carries it."""
-        from pyrmathnumconv import _number_forms
-
         with (ROOT / "docs/number-forms.tsv").open() as source:
             rows = list(csv.DictReader(source, delimiter="\t"))
         page = (ROOT / "python/README.md").read_text()
@@ -66,7 +78,7 @@ class NumberFormsTests(unittest.TestCase):
                     plain = ctypes.c_float(plain).value
                 assert got == plain, (name, got, plain)
             assert function(x, *tail) == expected
-            assert list(inspect.signature(function).parameters)[0] == "x"
+            assert next(iter(inspect.signature(function).parameters)) == "x"
 
     def test_rounded_integer_rejects_loss(self) -> None:
         """Given 2**53+1, when rounded forms run, then each rejects lost bits."""
@@ -77,22 +89,21 @@ class NumberFormsTests(unittest.TestCase):
             (nc.nearest_fraction_error, (16,)),
         ):
             for value in (2**53 + 1, -(2**53 + 1), Fraction(2**53 + 1)):
-                with self.subTest(function=function.__name__, value=value):
-                    with self.assertRaises(nc.NumconvError):
-                        function(value, *tail)
-            for value in (True, False):
-                with self.assertRaises(nc.NumconvError):
+                with self.subTest(function=function.__name__, value=value), raises(nc.NumconvError):
                     function(value, *tail)
-            with self.assertRaises(nc.NumconvOverflowError):
+            for value in (True, False):
+                with raises(nc.NumconvError):
+                    function(value, *tail)
+            with raises(nc.NumconvOverflowError):
                 function(2**64, *tail)
 
     def test_zero_and_f32_range(self) -> None:
         """Given zero limits or f32 overflow, when called, then the input is refused."""
-        with self.assertRaises(ZeroDivisionError):
+        with raises(ZeroDivisionError):
             Fraction(1, 0)
         for function in (nc.best_fraction, nc.nearest_fraction_of, nc.nearest_fraction_error):
             for x in (0.5, 1, Fraction(1, 2)):
-                with self.assertRaises(nc.NumconvError):
+                with raises(nc.NumconvError):
                     function(x, 0)
         with patch.dict(sys.modules, {"numpy": type("Numpy", (), {"float32": Float32})}):
             for function, tail in (
@@ -101,7 +112,7 @@ class NumberFormsTests(unittest.TestCase):
                 (nc.nearest_fraction_of, (16,)),
                 (nc.nearest_fraction_error, (16,)),
             ):
-                with self.assertRaises(nc.NumconvError):
+                with raises(nc.NumconvError):
                     function(Float32(1e40), *tail)
 
     def test_no_numpy_import(self) -> None:

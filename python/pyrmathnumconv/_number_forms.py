@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 from fractions import Fraction as _Fraction
+import typing as _typing
 from typing import SupportsFloat as _SupportsFloat
 from typing import cast as _cast
 
@@ -18,52 +19,62 @@ FORMS = {
 
 
 def float_to_fraction_exact(
-    x: float | int | _Fraction | _SupportsFloat
+    x: int | _Fraction | _SupportsFloat
 ) -> _Fraction:
     """Give the exact value of a double as a fraction in lowest terms.
-    
+
     Raise NumconvError if x is not finite, NumconvOverflowError if the result does not fit.
     >>> float_to_fraction_exact(x=0.5)
     Fraction(1, 2)
     """
-    return _cast(_Fraction, _dispatch("float_to_fraction_exact", "pair", x, ()))
+    return _cast("_Fraction", _dispatch(
+        "float_to_fraction_exact", "pair", x, ()
+    ))
 
 
 def best_fraction(
-    x: float | int | _Fraction | _SupportsFloat, max_denominator: int
+    x: int | _Fraction | _SupportsFloat, max_denominator: int
 ) -> _Fraction:
     """Give the fraction nearest to a double with a den up to max_denominator.
-    
+
     Raise NumconvError for invalid input, NumconvOverflowError if x is too small or large.
     >>> best_fraction(x=3.141592653589793, max_denominator=10)
     Fraction(22, 7)
     """
-    return _cast(_Fraction, _dispatch("best_fraction", "pair", x, (max_denominator,)))
+    return _cast("_Fraction", _dispatch(
+        "best_fraction", "pair", x, (max_denominator,)
+    ))
 
 
 def nearest_fraction_of(
-    x: float | int | _Fraction | _SupportsFloat, denominator: int
+    x: int | _Fraction | _SupportsFloat, denominator: int
 ) -> tuple[int, int, int] | _Fraction:
     """Give (whole, num, den) of the nearest fraction with this denominator.
-    
+
     The num has the sign of x, and the result is not reduced.
     >>> nearest_fraction_of(x=2.3, denominator=16)
     (2, 5, 16)
     """
-    return _cast(tuple[int, int, int] | _Fraction, _dispatch("nearest_fraction_of", "mixed", x, (denominator,)))
+    return _cast("tuple[int, int, int] | _Fraction", _dispatch(
+        "nearest_fraction_of", "mixed", x, (denominator,)
+    ))
 
 
 def nearest_fraction_error(
-    x: float | int | _Fraction | _SupportsFloat, denominator: int
+    x: int | _Fraction | _SupportsFloat, denominator: int
 ) -> float | _Fraction:
     """Give the nearest fraction minus x, in the unit of x, for this denominator.
-    
+
     Raise NumconvError for invalid input.
     >>> round(nearest_fraction_error(x=2.3, denominator=16), 4)
     -0.0125
     """
-    return _cast(float | _Fraction, _dispatch("nearest_fraction_error", "real", x, (denominator,)))
+    return _cast("float | _Fraction", _dispatch(
+        "nearest_fraction_error", "real", x, (denominator,)
+    ))
 
+# Keep runtime type names for introspection without importing NumPy.
+_typing.get_type_hints(float_to_fraction_exact)
 EXPORTS = {
     "float_to_fraction_exact": float_to_fraction_exact,
     "best_fraction": best_fraction,
