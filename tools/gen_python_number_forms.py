@@ -59,7 +59,11 @@ def render() -> str:
         parameters = [f"{args[0].arg}: _Real"]
         parameters.extend(f"{arg.arg}: {ast.unparse(arg.annotation)}" for arg in args[1:])
         tail = f"({args[1].arg},)" if len(args) == 2 else "()"
-        doc = ast.get_docstring(node)
+        doc = str(ast.get_docstring(node))
+        doc += (
+            "\n\nInteger and Fraction inputs use the rounded C ratio form and return Fraction.\n"
+            "NumPy float32 inputs use binary32. Bool and lossy integers raise NumconvError."
+        )
         lines.extend([
             "",
             f"def {name}(\n    {', '.join(parameters)}\n) -> {result}:",

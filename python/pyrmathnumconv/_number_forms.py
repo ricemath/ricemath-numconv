@@ -28,6 +28,9 @@ def float_to_fraction_exact(
     Raise NumconvError if x is not finite, NumconvOverflowError if the result does not fit.
     >>> float_to_fraction_exact(x=0.5)
     Fraction(1, 2)
+
+    Integer and Fraction inputs use the rounded C ratio form and return Fraction.
+    NumPy float32 inputs use binary32. Bool and lossy integers raise NumconvError.
     """
     return _cast("_Fraction", _dispatch(
         "float_to_fraction_exact", "pair", x, (),
@@ -43,6 +46,9 @@ def best_fraction(
     Raise NumconvError for invalid input, NumconvOverflowError if x is too small or large.
     >>> best_fraction(x=3.141592653589793, max_denominator=10)
     Fraction(22, 7)
+
+    Integer and Fraction inputs use the rounded C ratio form and return Fraction.
+    NumPy float32 inputs use binary32. Bool and lossy integers raise NumconvError.
     """
     return _cast("_Fraction", _dispatch(
         "best_fraction", "pair", x, (max_denominator,),
@@ -58,6 +64,9 @@ def nearest_fraction_of(
     The num has the sign of x, and the result is not reduced.
     >>> nearest_fraction_of(x=2.3, denominator=16)
     (2, 5, 16)
+
+    Integer and Fraction inputs use the rounded C ratio form and return Fraction.
+    NumPy float32 inputs use binary32. Bool and lossy integers raise NumconvError.
     """
     return _cast("tuple[int, int, int] | _Fraction", _dispatch(
         "nearest_fraction_of", "mixed", x, (denominator,),
@@ -73,6 +82,9 @@ def nearest_fraction_error(
     Raise NumconvError for invalid input.
     >>> round(nearest_fraction_error(x=2.3, denominator=16), 4)
     -0.0125
+
+    Integer and Fraction inputs use the rounded C ratio form and return Fraction.
+    NumPy float32 inputs use binary32. Bool and lossy integers raise NumconvError.
     """
     return _cast("float | _Fraction", _dispatch(
         "nearest_fraction_error", "real", x, (denominator,),

@@ -23,11 +23,13 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 @contextmanager
-def raises(expected: type[Exception]) -> Iterator[None]:
+def raises(expected: type[Exception]) -> Iterator[list[Exception]]:
     """Require the named error without a third-party test dependency."""
+    caught: list[Exception] = []
     try:
-        yield
-    except expected:
+        yield caught
+    except expected as error:
+        caught.append(error)
         return
     message = f"expected {expected.__name__}"
     raise AssertionError(message)
@@ -117,6 +119,23 @@ class NumberFormsTests(unittest.TestCase):
             ):
                 with raises(nc.NumconvError):
                     function(Float32(1e40), *tail)
+
+    def test_ratio_edges_and_error_names(self) -> None:
+        """Given ratio limits and signs, when called, then values and errors stay checked."""
+        assert nc.float_to_fraction_exact(-(2**63)) == Fraction(-(2**63))
+        assert nc.best_fraction(Fraction(-3, 8), 10) == Fraction(-3, 8)
+        assert nc.nearest_fraction_of(Fraction(-23, 10), 16) == Fraction(-37, 16)
+        for value in (Fraction(1, 2**63), Fraction(1, 2**63 - 1)):
+            with raises(nc.NumconvOverflowError):
+                nc.float_to_fraction_exact(value)
+        for value in (1, Fraction(1, 2), 0.5):
+            with raises(nc.NumconvError) as caught:
+                nc.best_fraction(value, 0)
+            assert isinstance(caught[0], nc.NumconvError)
+            assert caught[0].name == "max_denominator"
+        for value in ("0.5", object(), [0.5]):
+            with raises(nc.NumconvError):
+                nc.float_to_fraction_exact(value)
 
     def test_no_numpy_import(self) -> None:
         """Given no NumPy module, when plain and ratio calls run, then none is imported."""

@@ -74,7 +74,8 @@ def dispatch(
         _bad("x", "must not be bool")
     if isinstance(value, float):
         return _plain[name](value, *tail)
-    limits = tuple(_limit(v, "denominator") for v in tail)
+    argument_name = "max_denominator" if name == "best_fraction" else "denominator"
+    limits = tuple(_limit(v, argument_name) for v in tail)
     if isinstance(value, (int, Fraction)):
         form = "integer" if isinstance(value, int) else "ratio"
         if form not in forms:
