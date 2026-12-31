@@ -9,7 +9,13 @@ All values and bases have no units.
 
 ## Install
 
-Build it from the source. Rust, Cargo and the .NET SDK are required.
+```text
+dotnet add package RiceMath.Numconv --version 0.1.0
+```
+
+If the registry does not have this version, build it from the source:
+
+Rust, Cargo and the .NET SDK are required.
 Run these commands at the root of the checkout:
 
 ```sh
@@ -20,12 +26,6 @@ export RICEMATH_NUMCONV_LIB="$PWD/target/release/libricemath_numconv_capi.so"
 ```
 
 Use the name of the C library for your platform in `RICEMATH_NUMCONV_LIB` (see the file names below).
-
-When the package is on NuGet, this command installs it:
-
-```text
-dotnet add package RiceMath.Numconv
-```
 
 The package is `RiceMath.Numconv`. It targets `net10.0`. It depends on no other package.
 It holds the C library `ricemath_numconv_capi` for each platform in `runtimes/<rid>/native/`.
