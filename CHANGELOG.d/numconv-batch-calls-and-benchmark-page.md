@@ -1,0 +1,1 @@
+- Added `docs/benchmarks.md`. It says that the library has no plain `f64` function for a table, so it has no batch call and no SIMD candidate.
