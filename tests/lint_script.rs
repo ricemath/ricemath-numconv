@@ -2,11 +2,14 @@
 
 // The crate package has no tools/ folder: the test then prints a message and passes.
 
+#[cfg(unix)]
 use std::fs;
-use std::os::unix::fs::PermissionsExt;
+#[cfg(unix)]
 use std::path::{Path, PathBuf};
+#[cfg(unix)]
 use std::process::{Command, Output};
 
+#[cfg(unix)]
 fn git(dir: &Path, args: &[&str]) {
     let status = Command::new("git")
         .args(args)
@@ -16,6 +19,7 @@ fn git(dir: &Path, args: &[&str]) {
     assert!(status.success(), "git {args:?} failed");
 }
 
+#[cfg(unix)]
 fn tool(dir: &Path, name: &str, body: &str) {
     let path = dir.join(name);
     fs::write(&path, format!("#!/bin/sh\n{body}\n")).expect("write tool");
@@ -23,6 +27,7 @@ fn tool(dir: &Path, name: &str, body: &str) {
 }
 
 /// Builds the repository: the script, folders capi and go, one commit known to a remote.
+#[cfg(unix)]
 fn repository(name: &str) -> Option<(PathBuf, PathBuf)> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let script = root.join("tools/lint.sh");
@@ -60,6 +65,7 @@ fn repository(name: &str) -> Option<(PathBuf, PathBuf)> {
     Some((dir, bin))
 }
 
+#[cfg(unix)]
 fn run(dir: &Path, bin: &Path, fail: bool, args: &[&str]) -> Output {
     let path = format!("{}:/usr/bin:/bin", bin.display());
     Command::new("sh")
@@ -72,6 +78,7 @@ fn run(dir: &Path, bin: &Path, fail: bool, args: &[&str]) -> Output {
         .expect("sh runs")
 }
 
+#[cfg(unix)]
 #[test]
 fn clean_branch_names_no_language() {
     let Some((dir, bin)) = repository("clean") else {
@@ -83,6 +90,7 @@ fn clean_branch_names_no_language() {
     assert!(!text.contains("lint:"), "{text}");
 }
 
+#[cfg(unix)]
 #[test]
 fn a_new_file_lints_only_its_language() {
     let Some((dir, bin)) = repository("new") else {
@@ -96,6 +104,7 @@ fn a_new_file_lints_only_its_language() {
     assert!(!text.contains("capi"), "{text}");
 }
 
+#[cfg(unix)]
 #[test]
 fn a_finding_exits_1_and_names_the_language() {
     let Some((dir, bin)) = repository("finding") else {

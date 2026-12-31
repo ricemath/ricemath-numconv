@@ -2,9 +2,11 @@
 
 // The crate package has no tools/ folder: the test then prints a message and passes.
 
+#[cfg(unix)]
 use std::fs;
-use std::os::unix::fs::PermissionsExt;
+#[cfg(unix)]
 use std::path::{Path, PathBuf};
+#[cfg(unix)]
 use std::process::{Command, Output};
 
 fn script() -> Option<PathBuf> {
@@ -18,6 +20,7 @@ fn script() -> Option<PathBuf> {
 }
 
 /// Runs `require_tools ARGS` with a PATH that holds only the tools in `present`.
+#[cfg(unix)]
 fn run(name: &str, present: &[&str], args: &str) -> Option<Output> {
     let script = script()?;
     let bin = std::env::temp_dir().join(format!("gate-tools-{name}-{}", std::process::id()));
@@ -38,6 +41,7 @@ fn run(name: &str, present: &[&str], args: &str) -> Option<Output> {
     Some(output)
 }
 
+#[cfg(unix)]
 #[test]
 fn missing_tool_fails_and_is_named() {
     let Some(out) = run("one", &["alpha", "gamma"], "alpha beta gamma") else {
@@ -49,6 +53,7 @@ fn missing_tool_fails_and_is_named() {
     assert!(!err.contains("MISSING TOOL: alpha"), "stderr: {err}");
 }
 
+#[cfg(unix)]
 #[test]
 fn all_missing_tools_are_named_at_one_time() {
     let Some(out) = run(
@@ -68,6 +73,7 @@ fn all_missing_tools_are_named_at_one_time() {
     }
 }
 
+#[cfg(unix)]
 #[test]
 fn present_tools_pass() {
     let Some(out) = run("none", &["alpha", "beta"], "alpha beta") else {
