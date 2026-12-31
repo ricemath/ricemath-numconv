@@ -1,7 +1,7 @@
 # Open verification findings
 
 Independent recheck date: 2026-12-31.
-Base: a83c0a53ecd853ff56574d32ff8be283d89cf48f. Grade: B.
+Base: a83c0a53ecd853ff56574d32ff8be283d89cf48f. Grade: C.
 
 | Finding | Grade | Work still needed | Proof required |
 |---|---|---|---|

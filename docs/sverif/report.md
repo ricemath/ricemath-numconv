@@ -128,7 +128,7 @@ Fresh oracle points: `python3 -I tools/sverif/fresh_points.py` makes `tests/sver
 ## Findings
 
 R5 grades use B for incomplete numerical verification and C for documentation gaps.
-The lowest open grade is B. Closed findings have no remaining grade.
+The lowest open grade is C. Closed findings have no remaining grade.
 
 | Finding | Status | Grade | Evidence |
 |---|---|---|---|
@@ -284,7 +284,8 @@ The cgo check links the release static library. Its build command is
 `cargo build --offline --locked --release -p ricemath-numconv-capi`.
 The new source check first exposed its own multi-module parsing error; that
 parser now reads each module listed in a spec. The report-grade check first
-failed because the report lacked a current final grade line.
+failed because the report lacked a current final grade line. It also caught
+a provisional grade B that did not account for the lower documentation grade C.
 The unchanged Roman control passes; the changed scratch copy fails as expected.
 No mutation reaches the source tree or the fixtures.
 
@@ -295,6 +296,6 @@ coverage and the full gate for merge checks. This is a test-execution limit,
 not a claim that those checks pass on this base.
 
 D5.18 and D7.6 remain grade B. D6.2, D6.4 and D6.6 remain grade C.
-The lowest open grade is B. Follow-up rows retain each gap.
+The lowest open grade is C. Follow-up rows retain each gap.
 
-SVERIF: B 2026-12-31 a83c0a53ecd853ff56574d32ff8be283d89cf48f
+SVERIF: C 2026-12-31 a83c0a53ecd853ff56574d32ff8be283d89cf48f
