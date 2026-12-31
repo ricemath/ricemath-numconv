@@ -45,64 +45,73 @@ def rows() -> list[dict[str, str]]:
         return list(csv.DictReader(source, delimiter="\t"))
 
 
+def params_for(form: str, params: list[tuple[str, str]]) -> tuple[list[str], list[str]]:
+    """Build the call arguments and the declared parameters of one form."""
+    call_args = []
+    declared = []
+    for label, kind in params:
+        if kind == "number" and label == "x":
+            call_args.append(f"{'f32' if form == 'f32' else 'ratioReal'}({label})")
+            declared.append(
+                f"{label}: {'number' if form == 'f32' else 'bigint | Ratio'}"
+            )
+        else:
+            call_args.append(label)
+            declared.append(f"{label}{'?' if label == 'rounding' else ''}: {kind}")
+    return call_args, declared
+
+
+def wrap_result(form: str, name: str, call: str, result: str) -> tuple[str, str]:
+    """Return the body expression and the result type of one form."""
+    if form == "f32":
+        return (f"Math.fround({call})" if result == "number" else call), result
+    wrappers = {
+        "Fraction": f"fractionRatio({call})",
+        "MixedFraction": f"mixedRatio({call})",
+        "number": f"fractionRatio(floatToFractionExact({call}))",
+    }
+    if result not in wrappers:
+        raise SystemExit(f"{name}: result {result} has no {form} form")
+    return wrappers[result], "Ratio"
+
+
+def doc_block(form: str, name: str, params: list[tuple[str, str]], out: str) -> str:
+    """Build the JSDoc comment of one function."""
+    jsdoc = [
+        f" * @param {{{'unknown' if (k == 'number' and a == 'x') else k}}} {a}"
+        for a, k in params
+    ]
+    jsdoc.append(f" * @returns {{{JS_TYPES.get(out, out)}}}")
+    return f"/**\n * The `{form}` form of `{name}`.\n" + "\n".join(jsdoc) + "\n */\n"
+
+
+def one_form(form: str, ending: str, name: str, sig) -> tuple[str, str, str]:
+    """Build the name, the JS source and the type line of one form."""
+    params, result = sig
+    call_args, declared = params_for(form, params)
+    body, out = wrap_result(form, name, f"{name}({', '.join(call_args)})", result)
+    new = name + ending
+    plain = ", ".join(a for a, _ in params)
+    js = (
+        doc_block(form, name, params, out)
+        + f"export function {new}({plain}) {{\n  return {body};\n}}\n"
+    )
+    doc = f"/** The `{form}` form of `{name}`. */"
+    return new, js, f"{doc}\nexport function {new}({', '.join(declared)}): {out};"
+
+
 def generate() -> dict[Path, str]:
     """Build forms.js and forms.d.ts."""
     sigs = signatures()
-    names = []
     bodies = []
     types = []
     for row in rows():
         name = camel(row["function"])
         for form, ending in FORMS.items():
-            if row[form] == "-":
-                continue
-            params, result = sigs[name]
-            call_args = []
-            declared = []
-            for label, kind in params:
-                real = kind == "number" and label == "x"
-                call_args.append(
-                    f"{'f32' if form == 'f32' else 'ratioReal'}({label})"
-                    if real
-                    else label
-                )
-                declared.append(
-                    f"{label}: {'number' if form == 'f32' else 'bigint | Ratio'}"
-                    if real
-                    else f"{label}{'?' if label == 'rounding' else ''}: {kind}"
-                )
-            call = f"{name}({', '.join(call_args)})"
-            if form == "f32":
-                body = f"Math.fround({call})" if result == "number" else call
-                out = result
-            elif result == "Fraction":
-                body, out = f"fractionRatio({call})", "Ratio"
-            elif result == "MixedFraction":
-                body, out = f"mixedRatio({call})", "Ratio"
-            elif result == "number":
-                body, out = f"fractionRatio(floatToFractionExact({call}))", "Ratio"
-            else:
-                raise SystemExit(f"{name}: result {result} has no {form} form")
-            new = name + ending
-            names.append(new)
-            plain = ", ".join(a for a, _ in params)
-            jsdoc = [
-                f" * @param {{{'unknown' if (k == 'number' and a == 'x') else k}}} {a}"
-                for a, k in params
-            ]
-            jsdoc.append(f" * @returns {{{JS_TYPES.get(out, out)}}}")
-            bodies.append(
-                "/**\n * The `"
-                + form
-                + "` form of `"
-                + name
-                + "`.\n"
-                + "\n".join(jsdoc)
-                + "\n */\nexport function "
-                + f"{new}({plain}) {{\n  return {body};\n}}\n"
-            )
-            doc = f"/** The `{form}` form of `{name}`. */"
-            types.append(f"{doc}\nexport function {new}({', '.join(declared)}): {out};")
+            if row[form] != "-":
+                _, js_part, ts_part = one_form(form, ending, name, sigs[name])
+                bodies.append(js_part)
+                types.append(ts_part)
     used = sorted(
         n for n in {*sigs, "floatToFractionExact"} if any(f"{n}(" in b for b in bodies)
     )
