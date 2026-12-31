@@ -40,7 +40,9 @@ fn run(name: &str, present: &[&str], args: &str) -> Option<Output> {
 
 #[test]
 fn missing_tool_fails_and_is_named() {
-    let Some(out) = run("one", &["alpha", "gamma"], "alpha beta gamma") else { return };
+    let Some(out) = run("one", &["alpha", "gamma"], "alpha beta gamma") else {
+        return;
+    };
     assert_eq!(out.status.code(), Some(1));
     let err = String::from_utf8_lossy(&out.stderr);
     assert!(err.contains("MISSING TOOL: beta"), "stderr: {err}");
@@ -49,16 +51,27 @@ fn missing_tool_fails_and_is_named() {
 
 #[test]
 fn all_missing_tools_are_named_at_one_time() {
-    let Some(out) = run("many", &["alpha"], "alpha beta gamma dir:/nonexistent-gate-dir") else { return };
+    let Some(out) = run(
+        "many",
+        &["alpha"],
+        "alpha beta gamma dir:/nonexistent-gate-dir",
+    ) else {
+        return;
+    };
     assert_eq!(out.status.code(), Some(1));
     let err = String::from_utf8_lossy(&out.stderr);
     for name in ["beta", "gamma", "/nonexistent-gate-dir"] {
-        assert!(err.contains(&format!("MISSING TOOL: {name}")), "stderr: {err}");
+        assert!(
+            err.contains(&format!("MISSING TOOL: {name}")),
+            "stderr: {err}"
+        );
     }
 }
 
 #[test]
 fn present_tools_pass() {
-    let Some(out) = run("none", &["alpha", "beta"], "alpha beta") else { return };
+    let Some(out) = run("none", &["alpha", "beta"], "alpha beta") else {
+        return;
+    };
     assert_eq!(out.status.code(), Some(0));
 }
