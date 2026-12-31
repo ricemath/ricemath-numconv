@@ -58,58 +58,15 @@
      "meaning": "closest fraction"
     }
    ],
-   "forms": [],
+   "forms": [
+    "best_fraction_exact"
+   ],
    "example": {
     "arguments": {
      "x": 3.141592653589793,
      "max_denominator": 10
     },
-    "result": null
-   },
-   "source": "definition"
-  },
-  {
-   "function": "best_fraction_exact",
-   "summary": "Closest fraction to num over den with a denominator up to a limit",
-   "other_names": [
-    "reduce fraction with limit",
-    "limit denominator",
-    "rational approximation of a ratio"
-   ],
-   "group": "fractions",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "num",
-     "unit": "1",
-     "meaning": "numerator, a whole number"
-    },
-    {
-     "name": "den",
-     "unit": "1",
-     "meaning": "denominator, a whole number above 0"
-    },
-    {
-     "name": "max_denominator",
-     "unit": "1",
-     "meaning": "largest allowed denominator"
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "1",
-     "meaning": "closest fraction"
-    }
-   ],
-   "forms": [],
-   "example": {
-    "arguments": {
-     "num": 333,
-     "den": 1000,
-     "max_denominator": 10
-    },
-    "result": null
+    "result": "22/7"
    },
    "source": "definition"
   },
@@ -148,7 +105,7 @@
      "text": "0.333",
      "max_denominator": 10
     },
-    "result": null
+    "result": "1/3"
    },
    "source": "definition"
   },
@@ -181,7 +138,7 @@
     "arguments": {
      "den": 8
     },
-    "result": null
+    "result": 3
    },
    "source": "derivation"
   },
@@ -215,7 +172,7 @@
     "arguments": {
      "text": "0.125"
     },
-    "result": null
+    "result": "1/8"
    },
    "source": "derivation"
   },
@@ -249,7 +206,7 @@
     "arguments": {
      "x": 0.5
     },
-    "result": null
+    "result": "1/2"
    },
    "source": "definition"
   },
@@ -305,7 +262,10 @@
      "den": 3,
      "digits": 2
     },
-    "result": null
+    "result": [
+     "0.67",
+     false
+    ]
    },
    "source": "derivation"
   },
@@ -339,7 +299,7 @@
     "arguments": {
      "den": 8
     },
-    "result": null
+    "result": true
    },
    "source": "derivation"
   },
@@ -378,7 +338,7 @@
      "x": 2.3,
      "denominator": 16
     },
-    "result": null
+    "result": -0.012500000000000178
    },
    "source": "definition"
   },
@@ -428,7 +388,11 @@
      "x": 2.3,
      "denominator": 16
     },
-    "result": null
+    "result": [
+     2,
+     5,
+     16
+    ]
    },
    "source": "definition"
   },
@@ -461,7 +425,7 @@
     "arguments": {
      "text": "+-"
     },
-    "result": null
+    "result": 2
    },
    "source": "derivation"
   },
@@ -495,7 +459,7 @@
     "arguments": {
      "text": "minus twenty-one"
     },
-    "result": null
+    "result": -21
    },
    "source": "definition"
   },
@@ -528,7 +492,7 @@
     "arguments": {
      "text": "2 5/16"
     },
-    "result": null
+    "result": "37/16"
    },
    "source": "definition"
   },
@@ -567,7 +531,7 @@
      "text": "11",
      "base": 2
     },
-    "result": null
+    "result": -1
    },
    "source": "derivation"
   },
@@ -578,6 +542,7 @@
     "BIN2DEC",
     "HEX2DEC",
     "DECIMAL",
+    "digits in a base to number",
     "binary to decimal",
     "hexadecimal to decimal"
    ],
@@ -608,7 +573,7 @@
      "text": "ff",
      "base": 16
     },
-    "result": null
+    "result": 255
    },
    "source": "derivation"
   },
@@ -617,6 +582,7 @@
    "summary": "Whole number value of a Roman numeral in standard form",
    "other_names": [
     "roman to arabic",
+    "what number is a roman numeral",
     "read roman numeral",
     "ARABIC",
     "decode roman numeral"
@@ -642,7 +608,7 @@
     "arguments": {
      "text": "MCMXCIV"
     },
-    "result": null
+    "result": 1994
    },
    "source": "definition"
   },
@@ -675,7 +641,7 @@
     "arguments": {
      "value": 2
     },
-    "result": null
+    "result": "+-"
    },
    "source": "derivation"
   },
@@ -711,7 +677,7 @@
     "arguments": {
      "value": -21
     },
-    "result": null
+    "result": "minus twenty-one"
    },
    "source": "definition"
   },
@@ -751,7 +717,7 @@
      "total_inches": 63.44,
      "denominator": 16
     },
-    "result": null
+    "result": "5' 3 7/16\""
    },
    "source": "definition"
   },
@@ -791,7 +757,7 @@
      "num": 74,
      "den": 32
     },
-    "result": null
+    "result": "37/16"
    },
    "source": "definition"
   },
@@ -830,7 +796,7 @@
      "num": 3473,
      "den": 26
     },
-    "result": null
+    "result": "133 15/26"
    },
    "source": "definition"
   },
@@ -870,7 +836,7 @@
      "value": -1,
      "base": 2
     },
-    "result": null
+    "result": "11"
    },
    "source": "derivation"
   },
@@ -904,7 +870,7 @@
     "arguments": {
      "value": 21
     },
-    "result": null
+    "result": "twenty-first"
    },
    "source": "definition"
   },
@@ -938,7 +904,7 @@
     "arguments": {
      "value": 21
     },
-    "result": null
+    "result": "21st"
    },
    "source": "definition"
   },
@@ -980,7 +946,7 @@
      "value": 255,
      "base": 16
     },
-    "result": null
+    "result": "ff"
    },
    "source": "derivation"
   },
@@ -1015,7 +981,7 @@
     "arguments": {
      "value": 1994
     },
-    "result": null
+    "result": "MCMXCIV"
    },
    "source": "definition"
   }
