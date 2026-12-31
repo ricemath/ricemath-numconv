@@ -5,7 +5,10 @@ import assert from "node:assert/strict";
 import * as numconv from "../index.js";
 
 const here = new URL(".", import.meta.url);
-const rows = readFileSync(new URL("../../../tests/sverif/generated/fresh_points.tsv", here), "utf8")
+const rows = readFileSync(
+  new URL("../../../tests/sverif/generated/fresh_points.tsv", here),
+  "utf8",
+)
   .split("\n")
   .filter((line) => line !== "" && !line.startsWith("#"))
   .slice(1)
@@ -44,13 +47,20 @@ function freshResult(name, args, want) {
   const values = a.map((value, index) => convert[kinds[index]](value));
   if (reader) {
     const rest = values.slice(1);
-    assert.equal(numconv[reader](want, ...rest), BigInt(a[0]), `${reader} ${want}`);
+    assert.equal(
+      numconv[reader](want, ...rest),
+      BigInt(a[0]),
+      `${reader} ${want}`,
+    );
   }
-  if (name === "roman_text") assert.equal(numconv.writeRoman(Number(want)), a[0]);
+  if (name === "roman_text")
+    assert.equal(numconv.writeRoman(Number(want)), a[0]);
   const got = numconv[method](...values);
   if (name === "nearest_fraction_error") return got;
-  if (name === "fraction_to_decimal_text") return `${got.text}|${got.exact ? "exact" : "inexact"}`;
-  if (name === "nearest_fraction_of") return `${got.whole},${got.num},${got.den}`;
+  if (name === "fraction_to_decimal_text")
+    return `${got.text}|${got.exact ? "exact" : "inexact"}`;
+  if (name === "nearest_fraction_of")
+    return `${got.whole},${got.num},${got.den}`;
   if (typeof got === "object") return `${got.num}/${got.den}`;
   return String(got);
 }
@@ -66,21 +76,32 @@ for (const [name, args, want] of rows) {
     const bits = view.getBigUint64(0) & (0x7ffn << 52n);
     view.setBigUint64(0, bits);
     const ulp = Math.max(view.getFloat64(0) * Number.EPSILON, Number.MIN_VALUE);
-    assert.ok(Number.isFinite(got) && Math.abs(got - reference) <= ulp, `${name} ${args}`);
+    assert.ok(
+      Number.isFinite(got) && Math.abs(got - reference) <= ulp,
+      `${name} ${args}`,
+    );
   } else if (name.startsWith("best_fraction")) {
-    assert.ok(want.split("|").includes(got), `${name} ${args}: ${got} != ${want}`);
+    assert.ok(
+      want.split("|").includes(got),
+      `${name} ${args}: ${got} != ${want}`,
+    );
   } else {
     assert.equal(got, want, `${name} ${args}`);
   }
   counts.set(name, counts.get(name) + 1);
 }
-for (const [name, size] of counts) assert.ok(size >= 50, `${name}: ${size} rows; need 50`);
+for (const [name, size] of counts)
+  assert.ok(size >= 50, `${name}: ${size} rows; need 50`);
 
 let count = 0;
 for (const [fn, argText, oracle] of rows) {
   const a = argText.split(";");
   if (fn === "write_fraction") {
-    assert.equal(numconv.writeFraction(BigInt(a[0]), BigInt(a[1])), oracle, argText);
+    assert.equal(
+      numconv.writeFraction(BigInt(a[0]), BigInt(a[1])),
+      oracle,
+      argText,
+    );
     count += 1;
   } else if (fn === "best_fraction") {
     // best_fraction of a double is best_fraction_exact of its exact value.
