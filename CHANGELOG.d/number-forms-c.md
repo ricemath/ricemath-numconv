@@ -1,2 +1,3 @@
 - Add generated C float, signed-64 integer and ratio forms from the shared number forms list. Check exact output range and reject integers that double cannot hold.
 - Document the C number forms outside the Kotlin, PHP and Swift bindings. Keep their header coverage checks complete.
+- Refresh the generated PHP FFI declarations for the C number forms and the signed-64 ratio structure.
