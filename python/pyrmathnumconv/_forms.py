@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, cast
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-from . import (
+from ._binding import (
     _I128,
     _I_PTR,
     _U128,
@@ -22,9 +22,18 @@ from . import (
     _fraction,
     _integer,
     _limit,
+    best_fraction,
+    float_to_fraction_exact,
+    nearest_fraction_error,
+    nearest_fraction_of,
 )
 
-_core = sys.modules[__package__]
+_plain: dict[str, Callable[..., object]] = {
+    "float_to_fraction_exact": float_to_fraction_exact,
+    "best_fraction": best_fraction,
+    "nearest_fraction_of": nearest_fraction_of,
+    "nearest_fraction_error": nearest_fraction_error,
+}
 
 
 class _Ratio(ct.Structure):
@@ -62,7 +71,7 @@ def dispatch(name: str, shape: str, value: object, tail: tuple[int, ...]) -> obj
     if isinstance(value, bool):
         _bad("x", "must not be bool")
     if isinstance(value, float):
-        return cast("object", _core.__dict__["_plain_functions"][name](value, *tail))
+        return cast("object", _plain[name](value, *tail))
     limits = tuple(_limit(v, "denominator") for v in tail)
     if isinstance(value, (int, Fraction)):
         argument, out, detail = _ratio_input(value), _Ratio(), _Detail()

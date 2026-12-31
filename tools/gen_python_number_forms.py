@@ -17,7 +17,7 @@ def render() -> str:
     """Keep parameter names, result shapes and examples of the plain binding."""
     functions = {
         node.name: node
-        for node in ast.parse((PACKAGE / "__init__.py").read_text()).body
+        for node in ast.parse((PACKAGE / "_binding.py").read_text()).body
         if isinstance(node, ast.FunctionDef)
     }
     with (ROOT / "docs/number-forms.tsv").open() as source:
@@ -74,42 +74,34 @@ def render() -> str:
     return "\n".join(line.rstrip() for line in "\n".join(lines).splitlines()) + "\n"
 
 
-def render_stub() -> str:
-    """Expose generated argument and result types to static type checkers."""
-    tree = ast.parse((PACKAGE / "__init__.py").read_text())
-    selected: set[str] = set()
+def render_package() -> str:
+    """Keep the public names and make generated signatures visible to type checkers."""
+    tree = ast.parse((PACKAGE / "_binding.py").read_text())
+    names = next(
+        ast.literal_eval(node.value)
+        for node in tree.body
+        if isinstance(node, ast.Assign)
+        and any(isinstance(t, ast.Name) and t.id == "__all__" for t in node.targets)
+    )
     with (ROOT / "docs/number-forms.tsv").open() as source:
-        for row in csv.DictReader(source, delimiter="\t"):
-            if any(row[f] != "-" for f in ("f32", "ratio", "integer")):
-                selected.add(row["function"])
-    lines = [
-        HEADER.rstrip(),
-        '"""Public signatures for the generated type-directed binding."""',
-        "",
-        "from fractions import Fraction as _Fraction",
-        "",
-    ]
-    lines.extend(f"from ._number_forms import {name} as {name}" for name in sorted(selected))
-    lines.extend([
-        "",
-        "__all__: list[str]",
-        "",
-        "class NumconvError(ValueError):",
-        "    kind: str",
-        "    name: str",
-        "    reason: str",
-        "    def __init__(self, kind: str, name: str, reason: str) -> None: ...",
-        "",
-        "class NumconvOverflowError(NumconvError, OverflowError): ...",
-        "",
-    ])
-    for node in tree.body:
-        if isinstance(node, ast.FunctionDef) and not node.name.startswith("_"):
-            if node.name not in selected:
-                lines.append(
-                    f"def {node.name}({ast.unparse(node.args)}) -> {ast.unparse(node.returns)}: ..."
-                )
-    return "\n".join(lines) + "\n"
+        selected = {
+            row["function"]
+            for row in csv.DictReader(source, delimiter="\t")
+            if any(row[f] != "-" for f in ("f32", "ratio", "integer"))
+        }
+    lines = [HEADER.rstrip(), '"""Number text conversions through the bundled C library."""', ""]
+    for module, functions in (
+        ("_binding", sorted(set(names) - selected)),
+        ("_number_forms", sorted(selected)),
+    ):
+        lines.append(f"from .{module} import (")
+        lines.extend(f"    {name} as {name}," for name in functions)
+        lines.append(")")
+    lines.extend(["", "__all__ = ["])
+    lines.extend(f"    {json.dumps(name)}," for name in names)
+    lines.extend(["]", "", "# Keep the public docstrings in the package doctest scope.",
+                  "for _name in __all__:", "    globals()[_name].__module__ = __name__", ""])
+    return "\n".join(lines)
 
 
 def main() -> None:
@@ -117,7 +109,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    for name, text in (("_number_forms.py", render()), ("__init__.pyi", render_stub())):
+    for name, text in (("_number_forms.py", render()), ("__init__.py", render_package())):
         path = PACKAGE / name
         if args.check:
             if not path.exists() or path.read_text() != text:
