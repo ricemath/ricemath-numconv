@@ -10,6 +10,7 @@ fn docs(source: &str, name: &str) -> String {
     prefix
         .lines()
         .rev()
+        .skip_while(|line| line.starts_with("#["))
         .take_while(|line| line.starts_with("///"))
         .collect::<Vec<_>>()
         .into_iter()
