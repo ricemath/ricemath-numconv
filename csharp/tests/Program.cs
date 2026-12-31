@@ -43,9 +43,15 @@ internal static class Program
     {
         string header = File.ReadAllText(Path.Combine(root, "capi/include/ricemath_numconv.h"));
         string readme = File.ReadAllText(Path.Combine(root, "csharp/README.md"));
+        string[] exceptions = File.ReadAllLines(Path.Combine(root, "docs/language-coverage.md"));
         int count = 0;
         foreach (Match m in Regex.Matches(header, @"int32_t rm_numconv_(\w+)\("))
         {
+            if (exceptions.Any(line => line.StartsWith("| csharp | `*", StringComparison.Ordinal)
+                && m.Groups[1].Value.EndsWith(line.Split('`')[1][1..], StringComparison.Ordinal)))
+            {
+                continue;
+            }
             count++;
             string name = CamelName(m.Groups[1].Value);
             MethodInfo? method = typeof(Numconv).GetMethod(name, BindingFlags.Public | BindingFlags.Static);

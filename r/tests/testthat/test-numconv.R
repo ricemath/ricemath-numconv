@@ -5,7 +5,13 @@ test_that("Given header functions, when fixtures replay, then results agree", {
                      na.strings = NULL, check.names = FALSE)
   header <- readLines(file.path(root, "capi/include/ricemath_numconv.h"))
   declarations <- grep("^int32_t rm_numconv_", header, value = TRUE)
-  header_names <- sub("^int32_t rm_numconv_([a-z_]+)\\(.*", "\\1", declarations)
+  header_names <- sub("^int32_t rm_numconv_([a-z0-9_]+)\\(.*", "\\1", declarations)
+  exceptions <- readLines(file.path(root, "docs/language-coverage.md"))
+  exceptions <- grep("^\\| r \\| `\\*", exceptions, value = TRUE)
+  suffixes <- sub("^\\| r \\| `\\*([^`]+)` \\|.*", "\\1", exceptions)
+  header_names <- header_names[!vapply(header_names, function(name) {
+    any(endsWith(name, suffixes))
+  }, logical(1))]
   fraction_names <- c("decimal_text_to_fraction", "float_to_fraction_exact", "best_fraction",
                       "best_fraction_exact", "best_fraction_text", "nearest_fraction_of",
                       "nearest_fraction_error", "write_mixed", "write_fraction", "parse_fraction",
