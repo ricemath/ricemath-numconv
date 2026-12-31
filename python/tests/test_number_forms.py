@@ -66,6 +66,7 @@ class NumberFormsTests(unittest.TestCase):
             values = row["example"].split(",")
             x, tail = float(values[0]), [int(v) for v in values[1:]]
             function = getattr(nc, name)
+            assert function.__module__ == nc.__name__
             expected = function(x, *tail)
             for value in (int(x), Fraction(values[0].strip())):
                 result = function(value, *tail)
