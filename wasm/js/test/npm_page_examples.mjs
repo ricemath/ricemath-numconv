@@ -57,7 +57,12 @@ if (runnable.length < 2) {
 }
 
 const work = mkdtempSync(join(tmpdir(), "numconv-npm-page-"));
-const env = { ...process.env, npm_config_update_notifier: "false", npm_config_fund: "false" };
+const env = {
+  ...process.env,
+  npm_config_cache: join(work, "npm-cache"),
+  npm_config_update_notifier: "false",
+  npm_config_fund: "false",
+};
 try {
   // 1. Pack the package in a temporary copy (the repository gets no generated file).
   const src = join(work, "package-src");
