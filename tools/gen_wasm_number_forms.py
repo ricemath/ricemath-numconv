@@ -29,9 +29,7 @@ def signatures() -> dict[str, tuple[list[tuple[str, str]], str]]:
     found = {}
     for name, params, result in SIGNATURE.findall(text):
         pairs = []
-        for item in [
-            p.strip() for p in params.replace("\n", " ").split(",") if p.strip()
-        ]:
+        for item in [p.strip() for p in params.replace("\n", " ").split(",") if p.strip()]:
             label, _, kind = item.partition(":")
             pairs.append((label.strip().rstrip("?"), kind.strip()))
         found[name] = (pairs, result.strip())
@@ -52,9 +50,7 @@ def params_for(form: str, params: list[tuple[str, str]]) -> tuple[list[str], lis
     for label, kind in params:
         if kind == "number" and label == "x":
             call_args.append(f"{'f32' if form == 'f32' else 'ratioReal'}({label})")
-            declared.append(
-                f"{label}: {'number' if form == 'f32' else 'bigint | Ratio'}"
-            )
+            declared.append(f"{label}: {'number' if form == 'f32' else 'bigint | Ratio'}")
         else:
             call_args.append(label)
             declared.append(f"{label}{'?' if label == 'rounding' else ''}: {kind}")
@@ -71,21 +67,23 @@ def wrap_result(form: str, name: str, call: str, result: str) -> tuple[str, str]
         "number": f"fractionRatio(floatToFractionExact({call}))",
     }
     if result not in wrappers:
-        raise SystemExit(f"{name}: result {result} has no {form} form")
+        msg = f"{name}: result {result} has no {form} form"
+        raise SystemExit(msg)
     return wrappers[result], "Ratio"
 
 
 def doc_block(form: str, name: str, params: list[tuple[str, str]], out: str) -> str:
     """Build the JSDoc comment of one function."""
     jsdoc = [
-        f" * @param {{{'unknown' if (k == 'number' and a == 'x') else k}}} {a}"
-        for a, k in params
+        f" * @param {{{'unknown' if (k == 'number' and a == 'x') else k}}} {a}" for a, k in params
     ]
     jsdoc.append(f" * @returns {{{JS_TYPES.get(out, out)}}}")
     return f"/**\n * The `{form}` form of `{name}`.\n" + "\n".join(jsdoc) + "\n */\n"
 
 
-def one_form(form: str, ending: str, name: str, sig) -> tuple[str, str, str]:
+def one_form(
+    form: str, ending: str, name: str, sig: tuple[list[tuple[str, str]], str]
+) -> tuple[str, str, str]:
     """Build the name, the JS source and the type line of one form."""
     params, result = sig
     call_args, declared = params_for(form, params)
@@ -112,9 +110,7 @@ def generate() -> dict[Path, str]:
                 _, js_part, ts_part = one_form(form, ending, name, sigs[name])
                 bodies.append(js_part)
                 types.append(ts_part)
-    used = sorted(
-        n for n in {*sigs, "floatToFractionExact"} if any(f"{n}(" in b for b in bodies)
-    )
+    used = sorted(n for n in {*sigs, "floatToFractionExact"} if any(f"{n}(" in b for b in bodies))
     js = (
         HEADER
         + f'import {{ {", ".join(used)} }} from "./index.js";\n'
