@@ -987,3 +987,8 @@ pub fn write_feet_inches(
     text.put(b"\"");
     text.emit(out)
 }
+
+#[rustfmt::skip]
+#[path = "generated/exact.rs"]
+mod forms;
+pub use forms::*;

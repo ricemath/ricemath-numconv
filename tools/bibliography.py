@@ -62,9 +62,11 @@ def public_functions(tree: Tree) -> dict[str, tuple[str, int]]:
     found: dict[str, tuple[str, int]] = {}
     for file in sorted(tree.path("src").rglob("*.rs")):
         rel = file.relative_to(tree.root).as_posix()
+        # The number-forms tool writes the documents of src/**/generated/ from the plain function.
+        generated = "generated" in file.relative_to(tree.path("src")).parts[:-1]
         for index, line in enumerate(file.read_text(encoding="utf-8").splitlines()):
             match = PUB_FN.match(line)
-            if match:
+            if match and not generated:
                 found[match.group(1)] = (rel, index)
     return found
 

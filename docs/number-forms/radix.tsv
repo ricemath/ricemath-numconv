@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+write_radix	-	-	-	-	-			no real number
+parse_radix	-	-	-	-	-			no real number
+write_negative_radix	-	-	-	-	-			no real number
+parse_negative_radix	-	-	-	-	-			no real number
+write_balanced_ternary	-	-	-	-	-			no real number
+parse_balanced_ternary	-	-	-	-	-			no real number

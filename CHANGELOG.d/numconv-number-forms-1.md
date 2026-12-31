@@ -1,0 +1,1 @@
+- Added f32 and ratio forms for the fraction functions `float_to_fraction_exact`, `best_fraction`, `nearest_fraction_of` and `nearest_fraction_error`.

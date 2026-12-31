@@ -24,10 +24,12 @@ pub mod words;
 
 pub use error::Error;
 pub use fraction::{
-    Rounding, best_fraction, best_fraction_exact, best_fraction_text, decimal_digits_needed,
-    decimal_text_to_fraction, float_to_fraction_exact, fraction_to_decimal_text,
-    is_terminating_decimal, nearest_fraction_error, nearest_fraction_of, parse_fraction,
-    write_feet_inches, write_fraction, write_mixed,
+    Rounding, best_fraction, best_fraction_exact, best_fraction_f32, best_fraction_ratio,
+    best_fraction_text, decimal_digits_needed, decimal_text_to_fraction, float_to_fraction_exact,
+    float_to_fraction_exact_f32, float_to_fraction_exact_ratio, fraction_to_decimal_text,
+    is_terminating_decimal, nearest_fraction_error, nearest_fraction_error_f32,
+    nearest_fraction_error_ratio, nearest_fraction_of, nearest_fraction_of_f32,
+    nearest_fraction_of_ratio, parse_fraction, write_feet_inches, write_fraction, write_mixed,
 };
 pub use number::{ExactNumber, Fraction};
 pub use parse::parse_cardinal;
