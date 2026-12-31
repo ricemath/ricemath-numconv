@@ -108,10 +108,26 @@ fn levels_have_flags_without_fma_and_never_native() {
         for level in ["x86-64-v3", "x86-64-v4"] {
             let entry = format!(
                 "- target: {target}\n            os: {}\n            shared: {}\n            static: {}\n{}            level: {level}\n            rustflags: -C target-cpu={level} -C target-feature=-fma\n",
-                if target.contains("windows") { "windows-2025" } else { "ubuntu-24.04" },
-                if target.contains("windows") { "dll" } else { "so" },
-                if target.contains("windows") { "lib" } else { "a" },
-                if target.contains("windows") { "            vs_arch: x64\n" } else { "" },
+                if target.contains("windows") {
+                    "windows-2025"
+                } else {
+                    "ubuntu-24.04"
+                },
+                if target.contains("windows") {
+                    "dll"
+                } else {
+                    "so"
+                },
+                if target.contains("windows") {
+                    "lib"
+                } else {
+                    "a"
+                },
+                if target.contains("windows") {
+                    "            vs_arch: x64\n"
+                } else {
+                    ""
+                },
             );
             assert!(text.contains(&entry), "{target} {level}");
         }
