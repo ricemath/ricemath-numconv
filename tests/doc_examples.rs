@@ -5,6 +5,7 @@ use ricemath_numconv::{
     parse_radix, write_cardinal, write_mixed, write_ordinal, write_ordinal_number, write_radix,
 };
 
+#[cfg(test)]
 fn run(call: &str) -> String {
     let (name, rest) = call.split_once('(').expect("call has an open bracket");
     let args: Vec<&str> = rest
@@ -44,11 +45,12 @@ fn run(call: &str) -> String {
 
 #[test]
 fn each_example_gives_its_output() {
-    let page = std::fs::read_to_string(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/docs/pages/examples.md"
-    ))
-    .unwrap();
+    let root = std::path::PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap());
+    if !root.join("docs/pages").is_dir() {
+        println!("docs/pages is not in this package; skip page examples");
+        return;
+    }
+    let page = std::fs::read_to_string(root.join("docs/pages/examples.md")).unwrap();
     let mut in_block = false;
     let mut blocks = 0;
     let mut lines = 0;
@@ -64,4 +66,25 @@ fn each_example_gives_its_output() {
     }
     assert!(blocks >= 3, "need at least three examples");
     assert!(lines >= 3);
+}
+
+#[test]
+fn guide_index_links_to_complete_examples() {
+    let root = std::path::PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap());
+    if !root.join("docs").is_dir() {
+        println!("docs is not in this package; skip guide checks");
+        return;
+    }
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
+    let mut guides = 0;
+    for entry in index.lines().filter(|line| line.starts_with("- [")) {
+        let (_, link) = entry.split_once("](").unwrap();
+        let (name, _) = link.split_once(')').unwrap();
+        let page = std::fs::read_to_string(root.join("docs/guide").join(name)).unwrap();
+        assert!(page.contains("```rust\n"), "{name}: missing Rust example");
+        assert!(page.contains("```python\n"), "{name}: missing Python example");
+        guides += 1;
+    }
+    assert!((4..=8).contains(&guides), "need four to eight guides");
+    assert!(index.contains("## Which function do I need?"));
 }
