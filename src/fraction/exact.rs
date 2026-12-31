@@ -563,6 +563,11 @@ pub fn nearest_fraction_error(x: f64, denominator: u64) -> Result<f64, Error> {
 /// assert!((result.std_dev - 0.001).abs() < 1e-9);
 /// # Ok::<(), Box<dyn core::error::Error>>(())
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/exact.md#nearest_fraction_error_u`
+/// - Status: complete
 pub fn nearest_fraction_error_u(
     x: num_core::measured::Measured<f64>,
     denominator: u64,

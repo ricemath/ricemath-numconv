@@ -1,0 +1,1 @@
+- Add `nearest_fraction_error_u` for measured rounding residuals. Record why three exact fraction results have no measured field form.
