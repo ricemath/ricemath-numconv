@@ -1,6 +1,8 @@
-# SVERIF-2 report
+# SVERIF report
 
-Base commit 5447632cc15ceb17acfbe94814e4fc6ff3d06e40. Date 2026-12-26. Grade: C.
+Initial check: base 5447632cc15ceb17acfbe94814e4fc6ff3d06e40, date 2026-12-26, grade C.
+The statement table and Findings section give the current review.
+The R2, R3, R4 and repair sections retain historical results.
 
 ## Method
 
