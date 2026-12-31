@@ -30,7 +30,8 @@ def float_to_fraction_exact(
     Fraction(1, 2)
     """
     return _cast("_Fraction", _dispatch(
-        "float_to_fraction_exact", "pair", x, ()
+        "float_to_fraction_exact", "pair", x, (),
+        FORMS["float_to_fraction_exact"]
     ))
 
 
@@ -44,7 +45,8 @@ def best_fraction(
     Fraction(22, 7)
     """
     return _cast("_Fraction", _dispatch(
-        "best_fraction", "pair", x, (max_denominator,)
+        "best_fraction", "pair", x, (max_denominator,),
+        FORMS["best_fraction"]
     ))
 
 
@@ -58,7 +60,8 @@ def nearest_fraction_of(
     (2, 5, 16)
     """
     return _cast("tuple[int, int, int] | _Fraction", _dispatch(
-        "nearest_fraction_of", "mixed", x, (denominator,)
+        "nearest_fraction_of", "mixed", x, (denominator,),
+        FORMS["nearest_fraction_of"]
     ))
 
 
@@ -72,7 +75,8 @@ def nearest_fraction_error(
     -0.0125
     """
     return _cast("float | _Fraction", _dispatch(
-        "nearest_fraction_error", "real", x, (denominator,)
+        "nearest_fraction_error", "real", x, (denominator,),
+        FORMS["nearest_fraction_error"]
     ))
 
 EXPORTS = {

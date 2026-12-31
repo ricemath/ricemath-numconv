@@ -65,7 +65,8 @@ def render() -> str:
             f"def {name}(\n    {', '.join(parameters)}\n) -> {result}:",
             '    """' + str(doc).replace("\n", "\n    ") + '\n    """',
             (f"    return _cast({json.dumps(result)}, _dispatch(\n"
-             f"        {json.dumps(name)}, {json.dumps(shape)}, {args[0].arg}, {tail}\n    ))"),
+             f"        {json.dumps(name)}, {json.dumps(shape)}, {args[0].arg}, {tail},\n"
+             f"        FORMS[{json.dumps(name)}]\n    ))"),
             "",
         ])
     lines.append("EXPORTS = {")
@@ -94,8 +95,7 @@ def render_package() -> str:
         ("_binding", sorted(set(names) - selected)),
         ("_number_forms", sorted(selected)),
     ):
-        for name in functions:
-            lines.extend([f"from .{module} import (", f"    {name} as {name},", ")"])
+        lines.extend(f"from .{module} import {name} as {name}" for name in functions)
     lines.extend(["", "__all__ = ["])
     lines.extend(f"    {json.dumps(name)}," for name in names)
     lines.extend(["]", "", "# Keep the public docstrings in the package doctest scope.",

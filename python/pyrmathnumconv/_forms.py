@@ -66,7 +66,9 @@ def _native(name: str, shape: str, form: str) -> Callable[..., int]:
     return cast("Callable[..., int]", _bind(name + "_" + form, inputs))
 
 
-def dispatch(name: str, shape: str, value: object, tail: tuple[int, ...]) -> object:
+def dispatch(
+    name: str, shape: str, value: object, tail: tuple[int, ...], forms: list[str]
+) -> object:
     """Choose float, ratio or binary32 without importing NumPy."""
     if isinstance(value, bool):
         _bad("x", "must not be bool")
@@ -74,13 +76,16 @@ def dispatch(name: str, shape: str, value: object, tail: tuple[int, ...]) -> obj
         return _plain[name](value, *tail)
     limits = tuple(_limit(v, "denominator") for v in tail)
     if isinstance(value, (int, Fraction)):
+        form = "integer" if isinstance(value, int) else "ratio"
+        if form not in forms:
+            _bad("x", "this form is absent from the register")
         argument, out, detail = _ratio_input(value), _Ratio(), _Detail()
         function = _native(name, shape, "ratio")
         _check(function(argument, *limits, ct.byref(out), ct.byref(detail)), detail)
         return Fraction(out.num, out.den)
     numpy = sys.modules.get("numpy")
     scalar = getattr(numpy, "float32", None)
-    if scalar is None or not isinstance(value, scalar):
+    if "f32" not in forms or scalar is None or not isinstance(value, scalar):
         _bad("x", "must be float, int, Fraction or numpy.float32")
     function = _native(name, shape, "f32")
     return _binary32(function, shape, value, limits)
