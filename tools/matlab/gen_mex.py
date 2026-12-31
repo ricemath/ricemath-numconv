@@ -81,7 +81,10 @@ SPECIAL = {
         ["x", "max_den"],
         "frac",
         "Find the nearest fraction with a denominator up to a limit.",
-        ["x      real double scalar", "max_den whole number from 1 (double or digit text)"],
+        [
+            "x      real double scalar",
+            "max_den whole number from 1 (double or digit text)",
+        ],
         FRAC_OUT,
     ),
     "best_fraction_exact": (
@@ -99,21 +102,30 @@ SPECIAL = {
         ["text", "max_den"],
         "frac",
         "Find the nearest fraction of a decimal text.",
-        ["text   char row vector", "max_den whole number from 1 (double or digit text)"],
+        [
+            "text   char row vector",
+            "max_den whole number from 1 (double or digit text)",
+        ],
         FRAC_OUT,
     ),
     "nearest_fraction_of": (
         ["x", "den"],
         "parts",
         "Split a number into a whole part and a fraction of a given denominator.",
-        ["x      real double scalar", "den    whole number from 1 (double or digit text)"],
+        [
+            "x      real double scalar",
+            "den    whole number from 1 (double or digit text)",
+        ],
         "struct with the fields whole, num and den (decimal digit text)",
     ),
     "nearest_fraction_error": (
         ["x", "den"],
         "value",
         "Give the error of the nearest fraction of a given denominator.",
-        ["x      real double scalar", "den    whole number from 1 (double or digit text)"],
+        [
+            "x      real double scalar",
+            "den    whole number from 1 (double or digit text)",
+        ],
         "double",
     ),
     "parse_fraction": (
@@ -153,7 +165,10 @@ SPECIAL = {
         ["inches", "den"],
         "text",
         "Write inches as feet, inches and a fraction such as 5' 3 7/16\".",
-        ["inches real double scalar", "den    whole number from 1 (double or digit text)"],
+        [
+            "inches real double scalar",
+            "den    whole number from 1 (double or digit text)",
+        ],
         "char row vector",
     ),
 }
@@ -162,7 +177,9 @@ SPECIAL = {
 class Func:
     """One bound C function."""
 
-    def __init__(self, name: str, kind: str, args: list[tuple[str, str]], result: str) -> None:
+    def __init__(
+        self, name: str, kind: str, args: list[tuple[str, str]], result: str
+    ) -> None:
         """Store the parts of the function."""
         self.name = name
         self.kind = kind
@@ -315,11 +332,15 @@ def wrapper_text(func: Func) -> str:
         )
     )
     if func.kind == "WRITER":
-        lines.append("%     text   char row vector (cell array of them for an array input)")
+        lines.append(
+            "%     text   char row vector (cell array of them for an array input)"
+        )
     elif func.result in ("U16", "U32"):
         lines.append("%     value  double")
     else:
-        lines.append("%     value  decimal digit text (cell array of it for an array input)")
+        lines.append(
+            "%     value  decimal digit text (cell array of it for an array input)"
+        )
     lines += [
         "%",
         "%     err    [] on success, or a struct (two-output form only)",
