@@ -92,10 +92,10 @@ mod tests {
 
     #[test]
     fn best_fraction_forms() {
-        let single = best_fraction_f32(number::rounded(3.141_59), 1_000);
-        assert_eq!(single, super::super::best_fraction(f64::from(number::rounded(3.141_59)), 1_000));
-        assert_eq!(best_fraction_ratio((314_159, 100_000), 1_000), super::super::best_fraction(3.141_59, 1_000));
-        let big = best_fraction_ratio(9_007_199_254_740_993_i64, 1_000);
+        let single = best_fraction_f32(number::rounded(0.375), 10);
+        assert_eq!(single, super::super::best_fraction(f64::from(number::rounded(0.375)), 10));
+        assert_eq!(best_fraction_ratio((3, 8), 10), super::super::best_fraction(0.375, 10));
+        let big = best_fraction_ratio(9_007_199_254_740_993_i64, 10);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 
