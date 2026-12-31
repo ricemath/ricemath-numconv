@@ -3,7 +3,117 @@
 
 from __future__ import annotations
 
-import sys
+import argparse
+import re
+from collections.abc import Iterator
+from fractions import Fraction
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+TOKEN = re.compile(
+    r'(?P<stop>^[ \t]*#\[cfg\(test\)\][ \t]*\r?$)'
+    r'|(?P<block>/\*)'
+    r'|(?P<comment>//[^\n]*)'
+    r'|(?P<raw>(?:br|cr|r)\#*")'
+    r'|(?P<string>(?:b|c)?"(?:\\.|[^"\\])*")'
+    r"|(?P<char>b?'(?:\\(?:u\{[0-9a-fA-F_]+\}|x[0-9a-fA-F]{2}|.)|[^'\\\n])')"
+    r'|(?P<number>0(?:x[0-9a-fA-F_]+|o[0-7_]+|b[01_]+)[a-zA-Z0-9_]*'
+    r'|[0-9][0-9_]*(?:\.(?![.a-zA-Z_])[0-9_]*)?'
+    r'(?:[eE][+-]?[0-9_]+)?(?:[a-zA-Z][a-zA-Z0-9_]*)?)'
+    r'|(?P<word>[a-zA-Z_][a-zA-Z0-9_]*)'
+    r'|(?P<space>\s+)'
+    r'|(?P<punct>\.\.=|\.\.|.)',
+    re.MULTILINE | re.DOTALL,
+)
+DECIMAL = re.compile(
+    r'[0-9][0-9_]*(?:\.[0-9_]*)?(?:[eE][+-]?[0-9_]+)?(?:f32|f64)?'
+)
+MARK = re.compile(r'^(cited-begin|exact-ok-begin|cited|exact-ok):(.*)$')
+
+
+def block_end(text: str, start: int) -> int:
+    """Skip one block comment, including all nested block comments."""
+    depth = 1
+    position = start + 2
+    while position < len(text) and depth:
+        if text.startswith("/*", position):
+            depth += 1
+            position += 2
+        elif text.startswith("*/", position):
+            depth -= 1
+            position += 2
+        else:
+            position += 1
+    return position
+
+
+def token_end(text: str, match: re.Match[str]) -> int:
+    """Find the end of a regular token, nested comment or raw string."""
+    if match.lastgroup == "block":
+        return block_end(text, match.start())
+    if match.lastgroup == "raw":
+        closing = '\"' + "#" * match.group().count("#")
+        end = text.find(closing, match.end())
+        return len(text) if end < 0 else end + len(closing)
+    return match.end()
+
+
+def tokens(text: str) -> Iterator[tuple[str, str, int]]:
+    """Yield code and line comments up to a real test attribute line."""
+    position = 0
+    line = 1
+    previous = ""
+    while position < len(text):
+        match = TOKEN.match(text, position)
+        if match is None or match.lastgroup == "stop":
+            break
+        kind = match.lastgroup or "punct"
+        end = token_end(text, match)
+        if kind == "number" and previous == ".":
+            end = position + len(re.match(r"[0-9_]+", text[position:])[0])
+        fragment = text[position:end]
+        if kind in {"number", "comment"}:
+            yield kind, fragment, line
+        if kind not in {"space", "comment", "block"}:
+            previous = fragment
+        line += fragment.count("\n")
+        position = end
+
+
+def marked_lines(items: list[tuple[str, str, int]], path: str) -> tuple[set[int], list[str]]:
+    """Validate mark reasons and collect lines covered by each mark."""
+    active: set[str] = set()
+    allowed: set[int] = set()
+    faults: list[str] = []
+    for kind, fragment, line in items:
+        if active:
+            allowed.add(line)
+        if kind != "comment":
+            continue
+        comment = fragment[2:].strip()
+        if match := MARK.fullmatch(comment):
+            name, reason = match.groups()
+            if not reason.strip():
+                faults.append(f"{path}:{line}: {name} mark needs text after the colon")
+            elif name.endswith("-begin"):
+                active.add(name.removesuffix("-begin"))
+                allowed.add(line)
+            else:
+                allowed.add(line)
+        elif comment in {"cited-end", "exact-ok-end"}:
+            active.discard(comment.removesuffix("-end"))
+    return allowed, faults
+
+
+def is_inexact(literal: str) -> bool:
+    """Test the reduced decimal denominator without binary rounding."""
+    if not DECIMAL.fullmatch(literal):
+        return False
+    if not any(mark in literal for mark in (".", "e", "E", "f32", "f64")):
+        return False
+    value = re.sub(r"f(?:32|64)$", "", literal).replace("_", "")
+    denominator = Fraction(value).denominator
+    return bool(denominator & (denominator - 1))
 
 
 PASS_CASES = (
@@ -39,7 +149,14 @@ FAIL_CASES = (
 
 def check_text(text: str, path: str) -> list[str]:
     """Return diagnostics for unmarked inexact decimal tokens."""
-    return [f"{path}: checker not implemented: {len(text)} bytes"]
+    items = list(tokens(text))
+    allowed, faults = marked_lines(items, path)
+    faults.extend(
+        f"{path}:{line}: literal {literal} is not exact; use a fraction or mark"
+        for kind, literal, line in items
+        if kind == "number" and line not in allowed and is_inexact(literal)
+    )
+    return faults
 
 
 def self_test() -> None:
@@ -56,5 +173,39 @@ def self_test() -> None:
     print("check_exact_numbers self-test: ok")
 
 
+def check_scope(root: Path) -> list[str]:
+    """Check every scope entry and report missing files as errors."""
+    faults: list[str] = []
+    for entry in (root / "tools/exact_scope.txt").read_text(encoding="utf-8").splitlines():
+        if not entry.strip():
+            continue
+        path = root / entry
+        if not path.is_file():
+            faults.append(f"{entry}: scope path is not a file")
+        else:
+            faults.extend(check_text(path.read_text(encoding="utf-8"), entry))
+    return faults
+
+
+def main() -> int:
+    """Run either the in-memory self-test or the repository scope check."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--self-test", action="store_true")
+    args = parser.parse_args()
+    if args.self_test:
+        self_test()
+        return 0
+    try:
+        faults = check_scope(ROOT)
+    except OSError as error:
+        print(f"check_exact_numbers: {error}")
+        return 1
+    if faults:
+        print("\n".join(faults))
+        return 1
+    print("check_exact_numbers: ok")
+    return 0
+
+
 if __name__ == "__main__":
-    self_test()
+    raise SystemExit(main())
