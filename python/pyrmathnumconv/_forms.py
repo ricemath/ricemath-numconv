@@ -71,7 +71,7 @@ def dispatch(name: str, shape: str, value: object, tail: tuple[int, ...]) -> obj
     if isinstance(value, bool):
         _bad("x", "must not be bool")
     if isinstance(value, float):
-        return cast("object", _plain[name](value, *tail))
+        return _plain[name](value, *tail)
     limits = tuple(_limit(v, "denominator") for v in tail)
     if isinstance(value, (int, Fraction)):
         argument, out, detail = _ratio_input(value), _Ratio(), _Detail()

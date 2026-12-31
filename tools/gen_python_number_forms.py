@@ -94,9 +94,8 @@ def render_package() -> str:
         ("_binding", sorted(set(names) - selected)),
         ("_number_forms", sorted(selected)),
     ):
-        lines.append(f"from .{module} import (")
-        lines.extend(f"    {name} as {name}," for name in functions)
-        lines.append(")")
+        for name in functions:
+            lines.extend([f"from .{module} import (", f"    {name} as {name},", ")"])
     lines.extend(["", "__all__ = ["])
     lines.extend(f"    {json.dumps(name)}," for name in names)
     lines.extend(["]", "", "# Keep the public docstrings in the package doctest scope.",
