@@ -13,8 +13,8 @@ fn shared_library() -> Option<PathBuf> {
         PathBuf::from,
     );
     let roots = [
-        target.clone(),
         target.join(env!("NUMCONV_TARGET")),
+        target.clone(),
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../release"),
     ];
     roots
