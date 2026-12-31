@@ -1,0 +1,1 @@
+- Test the JavaScript page examples with all files in the npm package list. Run the number type examples with imports and check their output.

@@ -62,8 +62,14 @@ try {
   // 1. Pack the package in a temporary copy (the repository gets no generated file).
   const src = join(work, "package-src");
   mkdirSync(src);
-  for (const name of ["index.js", "index.d.ts", "package.json", "README.md"]) {
-    copyFileSync(fileURLToPath(new URL(`../${name}`, here)), join(src, name));
+  const manifest = JSON.parse(readFileSync(new URL("../package.json", here), "utf8"));
+  // Use the package file list so new runtime modules and type files are tested too.
+  for (const name of ["package.json", ...manifest.files]) {
+    if (name === "numconv.wasm") continue;
+    const source = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"].includes(name)
+      ? new URL(`../../../${name}`, here)
+      : new URL(`../${name}`, here);
+    copyFileSync(fileURLToPath(source), join(src, name));
   }
   copyFileSync(wasmSource, join(src, "numconv.wasm"));
   const tgzDir = join(work, "tgz");

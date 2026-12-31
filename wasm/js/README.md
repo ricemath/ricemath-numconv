@@ -86,10 +86,30 @@ It can also have a `F32` form and a `Ratio` form. The list is `docs/number-forms
 - `Ratio`: each real input is a `bigint` or `{ num, den }` with `bigint` parts. A part must fit in 64 bits. A zero denominator is an error. An integer that a `number` cannot hold exactly (such as 2^53 + 1) is an error. A result is `{ num, den }` in lowest terms.
 
 ```js
-nearestFractionOfF32(2.3, 16n); // { whole: 2n, num: 5n, den: 16n }
-nearestFractionOfRatio({ num: 23n, den: 10n }, 16n); // { num: 37n, den: 16n }
-bestFractionRatio(3n, 10n); // { num: 3n, den: 1n }
-floatToFractionExactRatio(2n ** 53n + 1n); // throws NumconvError
+import { readFileSync } from "node:fs";
+import { initSync, nearestFractionOfF32, nearestFractionOfRatio, bestFractionRatio, floatToFractionExactRatio } from "@ricemath/numconv";
+
+initSync(readFileSync(new URL(import.meta.resolve("@ricemath/numconv/numconv.wasm"))));
+const single = nearestFractionOfF32(2.3, 16n);
+console.log(`${single.whole} ${single.num}/${single.den}`);
+const ratio = nearestFractionOfRatio({ num: 23n, den: 10n }, 16n);
+console.log(`${ratio.num}/${ratio.den}`);
+const integer = bestFractionRatio(3n, 10n);
+console.log(`${integer.num}/${integer.den}`);
+try {
+  floatToFractionExactRatio(2n ** 53n + 1n);
+} catch (error) {
+  console.log(error.kind, error.argument, error.reason);
+}
+```
+
+Output:
+
+```text
+2 5/16
+37/16
+3/1
+invalid x integer is not exact in f64
 ```
 
 Functions with no such form: `decimalTextToFraction`, `bestFractionExact`, `bestFractionText`, `writeMixed`, `writeFraction`, `parseFraction`, `isTerminatingDecimal`, `decimalDigitsNeeded`, `fractionToDecimalText`, `writeFeetInches`, and all functions of Roman numerals, number words and radix digits. Their inputs are text or integers, or their forms need an allocation that this package does not do.
