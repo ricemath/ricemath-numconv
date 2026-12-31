@@ -1,0 +1,1 @@
+- Recheck independent verification findings. Assign grade C for remaining documentation gaps. Retain grade B findings for missing fresh cgo replay and the wider C fixture tolerance. Record focused evidence.
