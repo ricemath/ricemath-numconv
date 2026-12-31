@@ -34,18 +34,35 @@ fn original_functions() -> Vec<(String, String, String, String)> {
             continue;
         }
         let spec = std::fs::read_to_string(path).unwrap();
-        let modules = spec.lines().find_map(|line| line.strip_prefix("module: ")).unwrap();
-        let range = spec.lines().find_map(|line| line.strip_prefix("range_note: ")).unwrap();
+        let modules = spec
+            .lines()
+            .find_map(|line| line.strip_prefix("module: "))
+            .unwrap();
+        let range = spec
+            .lines()
+            .find_map(|line| line.strip_prefix("range_note: "))
+            .unwrap();
         let signatures = spec.split_once("signatures: |\n").unwrap().1;
         for signature in signatures.lines().take_while(|line| line.starts_with(' ')) {
-            let Some(rest) = signature.trim().strip_prefix("pub fn ") else { continue };
+            let Some(rest) = signature.trim().strip_prefix("pub fn ") else {
+                continue;
+            };
             let name = rest.split(['(', '<']).next().unwrap();
             // Measured and generated number forms are outside the original audit.
-            if name.ends_with("_u") { continue; }
-            let source = modules.split_whitespace().map(|module| {
-                std::fs::read_to_string(root.join(module)).unwrap()
-            }).find(|source| source.contains(&format!("pub fn {name}"))).unwrap();
-            functions.push((name.to_string(), signature.to_string(), range.to_string(), docs(&source, name)));
+            if name.ends_with("_u") {
+                continue;
+            }
+            let source = modules
+                .split_whitespace()
+                .map(|module| std::fs::read_to_string(root.join(module)).unwrap())
+                .find(|source| source.contains(&format!("pub fn {name}")))
+                .unwrap();
+            functions.push((
+                name.to_string(),
+                signature.to_string(),
+                range.to_string(),
+                docs(&source, name),
+            ));
         }
     }
     functions.sort_by(|left, right| left.0.cmp(&right.0));
@@ -56,9 +73,12 @@ fn original_functions() -> Vec<(String, String, String, String)> {
 #[cfg(test)]
 fn has_bounds(comment: &str, kind: &str) -> bool {
     match kind {
-        "i128" => (comment.contains("i128::MIN") && comment.contains("i128::MAX"))
-            || (comment.contains("-2^127") && comment.contains("2^127 - 1"))
-            || (comment.contains(&i128::MIN.to_string()) && comment.contains(&i128::MAX.to_string())),
+        "i128" => {
+            (comment.contains("i128::MIN") && comment.contains("i128::MAX"))
+                || (comment.contains("-2^127") && comment.contains("2^127 - 1"))
+                || (comment.contains(&i128::MIN.to_string())
+                    && comment.contains(&i128::MAX.to_string()))
+        }
         "u128" => comment.contains("u128::MAX") || comment.contains("2^128 - 1"),
         "u64" => comment.contains("u64::MAX") || comment.contains("2^64 - 1"),
         _ => false,
@@ -68,11 +88,17 @@ fn has_bounds(comment: &str, kind: &str) -> bool {
 #[test]
 fn original_doc_ranges_match_specs() {
     for (name, signature, range, comment) in original_functions() {
-        assert!(comment.contains("# Ranges"), "{name}: missing range section; spec: {range}");
+        assert!(
+            comment.contains("# Ranges"),
+            "{name}: missing range section; spec: {range}"
+        );
         for kind in ["i128", "u128", "u64"] {
             if signature.contains(kind) {
                 assert!(range.contains(kind), "{name}: spec range omits {kind}");
-                assert!(has_bounds(&comment, kind), "{name}: missing {kind} bounds; spec: {range}");
+                assert!(
+                    has_bounds(&comment, kind),
+                    "{name}: missing {kind} bounds; spec: {range}"
+                );
             }
         }
         if range.contains("3999") {
@@ -86,7 +112,10 @@ fn original_doc_ranges_match_specs() {
             assert!(comment.contains("0 through 100"), "{name}: digit range");
         }
         for token in restrictions(&name) {
-            assert!(comment.contains(token), "{name}: missing restriction {token}; spec: {range}");
+            assert!(
+                comment.contains(token),
+                "{name}: missing restriction {token}; spec: {range}"
+            );
         }
     }
 }
@@ -99,10 +128,15 @@ fn restrictions(name: &str) -> &'static [&'static str] {
         "parse_radix" => &["+", "spaces", "separators", "empty", "Overflow"],
         "parse_negative_radix" => &["Signs", "spaces", "separators", "empty", "Overflow"],
         "parse_balanced_ternary" => &["Empty text", "all other bytes", "Overflow"],
-        "decimal_text_to_fraction" | "best_fraction_text" => &["sign", "digits", "point", "exponent", "Overflow"],
+        "decimal_text_to_fraction" | "best_fraction_text" => {
+            &["sign", "digits", "point", "exponent", "Overflow"]
+        }
         "parse_fraction" => &["sign", "zero denominator", "Overflow"],
-        "float_to_fraction_exact" | "best_fraction" | "nearest_fraction_of"
-        | "nearest_fraction_error" | "write_feet_inches" => &["finite", "NaN", "infinity", "Overflow"],
+        "float_to_fraction_exact"
+        | "best_fraction"
+        | "nearest_fraction_of"
+        | "nearest_fraction_error"
+        | "write_feet_inches" => &["finite", "NaN", "infinity", "Overflow"],
         "best_fraction_exact" | "write_mixed" | "write_fraction" => &["den == 0"],
         "is_terminating_decimal" => &["Zero", "false"],
         "decimal_digits_needed" => &["zero", "prime factor"],
@@ -114,7 +148,11 @@ fn restrictions(name: &str) -> &'static [&'static str] {
 #[test]
 fn original_doc_units_are_explicit() {
     for (name, _, _, comment) in original_functions() {
-        let unit = if name == "write_feet_inches" { "inches" } else { "dimensionless" };
+        let unit = if name == "write_feet_inches" {
+            "inches"
+        } else {
+            "dimensionless"
+        };
         assert!(comment.contains(unit), "{name}: missing {unit} unit");
     }
 }
@@ -124,7 +162,10 @@ fn five_float_comments_state_integer_and_f32_rules() {
     let mut count = 0;
     for (name, signature, _, comment) in original_functions() {
         if signature.contains(": f64") {
-            assert!(comment.contains("exactly in integers"), "{name}: integer exactness");
+            assert!(
+                comment.contains("exactly in integers"),
+                "{name}: integer exactness"
+            );
             assert!(comment.contains("no rounding in f32"), "{name}: f32 rule");
             count += 1;
         }
