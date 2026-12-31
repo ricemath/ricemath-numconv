@@ -378,7 +378,7 @@ def _bad(name: str, reason: str) -> _NoReturn:
     raise NumconvError(kind, name, reason)
 
 
-def _number(value: float, name: str) -> float:
+def _number(value: int | float, name: str) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         _bad(name, "must be a number")
     try:

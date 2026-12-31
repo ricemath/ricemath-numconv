@@ -48,7 +48,7 @@ def render() -> str:
         name = row["function"]
         node = functions[name]
         args = node.args.args
-        if len(args) > 2 or ast.unparse(args[0].annotation) != "float":
+        if len(args) > 2 or ast.unparse(args[0]) != f"{args[0].arg}: float" or node.returns is None:
             message = f"unsupported scalar binding: {name}"
             raise ValueError(message)
         result = ast.unparse(node.returns)
@@ -57,9 +57,9 @@ def render() -> str:
         if result != "_Fraction" and row["ratio"] != "-":
             result += " | _Fraction"
         parameters = [f"{args[0].arg}: _Real"]
-        parameters.extend(f"{arg.arg}: {ast.unparse(arg.annotation)}" for arg in args[1:])
+        parameters.extend(ast.unparse(arg) for arg in args[1:])
         tail = f"({args[1].arg},)" if len(args) == 2 else "()"
-        doc = str(ast.get_docstring(node))
+        doc = ast.get_docstring(node) or ""
         doc += (
             "\n\nInteger and Fraction inputs use the rounded C ratio form and return Fraction.\n"
             "NumPy float32 inputs use binary32. Bool and lossy integers raise NumconvError."
@@ -67,7 +67,7 @@ def render() -> str:
         lines.extend([
             "",
             f"def {name}(\n    {', '.join(parameters)}\n) -> {result}:",
-            '    """' + str(doc).replace("\n", "\n    ") + '\n    """',
+            '    """' + doc.replace("\n", "\n    ") + '\n    """',
             (f"    return _cast({json.dumps(result)}, _dispatch(\n"
              f"        {json.dumps(name)}, {json.dumps(shape)}, {args[0].arg}, {tail},\n"
              f"        FORMS[{json.dumps(name)}]\n    ))"),
@@ -103,7 +103,7 @@ def render_package() -> str:
     lines.extend(["", "__all__ = ["])
     lines.extend(f"    {json.dumps(name)}," for name in names)
     lines.extend(["]", "", "# Keep the public docstrings in the package doctest scope.",
-                  "for _name in __all__:", "    globals()[_name].__module__ = __name__", ""])
+                  "for _name in __all__:", '    setattr(globals()[_name], "__module__", __name__)', ""])
     return "\n".join(lines)
 
 
