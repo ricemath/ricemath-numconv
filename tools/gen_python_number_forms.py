@@ -23,4 +23,64 @@ def render() -> str:
         rows = list(csv.DictReader(source, delimiter="\t"))
     lines = [
         HEADER.rstrip(),
-        """Type-directed
+        '"""Type-directed scalar forms. See the package page for limits."""',
+        "",
+        "from __future__ import annotations",
+        "",
+        "from fractions import Fraction as _Fraction",
+        "from typing import SupportsFloat as _SupportsFloat",
+        "from typing import cast as _cast",
+        "",
+        "from ._forms import dispatch as _dispatch",
+        "",
+        "FORMS = {",
+    ]
+    selected = [r for r in rows if any(r[f] != "-" for f in ("f32", "ratio", "integer"))]
+    for row in selected:
+        forms = tuple(f for f in ("f32", "ratio", "integer") if row[f] != "-")
+        lines.append(f'    {row["function"]!r}: {forms!r},')
+    lines.extend(["}", ""])
+    for row in selected:
+        name = row["function"]
+        node = functions[name]
+        args = node.args.args
+        if len(args) > 2 or ast.unparse(args[0].annotation) != "float":
+            message = f"unsupported scalar binding: {name}"
+            raise ValueError(message)
+        result = ast.unparse(node.returns)
+        shape = "pair" if result == "_Fraction" else "mixed" if result.startswith("tuple") else "real"
+        if result != "_Fraction" and row["ratio"] != "-":
+            result += " | _Fraction"
+        parameters = [f"{args[0].arg}: float | int | _Fraction | _SupportsFloat"]
+        parameters.extend(f"{arg.arg}: {ast.unparse(arg.annotation)}" for arg in args[1:])
+        tail = f"({args[1].arg},)" if len(args) == 2 else "()"
+        doc = ast.get_docstring(node)
+        lines.extend([
+            "",
+            f"def {name}({', '.join(parameters)}) -> {result}:",
+            '    \"\"\"' + str(doc).replace("\n", "\n    ") + '\n    \"\"\"',
+            f"    return _cast({result!r}, _dispatch({name!r}, {shape!r}, {args[0].arg}, {tail}))",
+            "",
+        ])
+    lines.append("EXPORTS = {")
+    lines.extend(f'    {row["function"]!r}: {row["function"]},' for row in selected)
+    lines.extend(["}", ""])
+    return "\n".join(lines)
+
+
+def main() -> None:
+    """Write or check the generated wrapper module."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    path = PACKAGE / "_number_forms.py"
+    text = render()
+    if args.check:
+        if not path.exists() or path.read_text() != text:
+            raise SystemExit("stale Python number forms; run tools/gen_python_number_forms.py")
+    else:
+        path.write_text(text)
+
+
+if __name__ == "__main__":
+    main()

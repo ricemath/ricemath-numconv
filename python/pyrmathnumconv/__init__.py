@@ -14,6 +14,8 @@ from typing import NoReturn as _NoReturn
 from typing import Protocol as _Protocol
 from typing import cast as _cast
 
+from . import _number_forms
+
 if TYPE_CHECKING:
     from collections.abc import Sequence as _Sequence
 
@@ -613,3 +615,10 @@ def write_feet_inches(total_inches: float, denominator: int) -> str:
         _number(total_inches, "total_inches"),
         _limit(denominator, "denominator"),
     )
+
+
+# Preserve the original float path and install the generated public signatures.
+_plain_functions = {}
+for _name, _function in _number_forms.EXPORTS.items():
+    _plain_functions[_name] = globals()[_name]
+    globals()[_name] = _function
