@@ -198,7 +198,8 @@ fn fresh_best_fraction_text() {
                 e,
             )
         });
-        assert_eq!(got.as_deref(), Ok(value));
+        let got = got.unwrap();
+        assert!(value.split('|').any(|candidate| candidate == got));
     }
 }
 
@@ -233,7 +234,8 @@ fn fresh_best_fraction_exact() {
         let got = pair(|out_n, out_d, e| unsafe {
             rm_numconv_best_fraction_exact(n, d, args[2].parse().unwrap(), out_n, out_d, e)
         });
-        assert_eq!(got.as_deref(), Ok(value));
+        let got = got.unwrap();
+        assert!(value.split('|').any(|candidate| candidate == got));
     }
 }
 
@@ -323,7 +325,8 @@ fn fresh_fraction_to_decimal_text() {
                 )
             }
         });
-        assert_eq!(format!("{};{}", got.unwrap(), exact != 0), value);
+        let flag = if exact != 0 { "exact" } else { "inexact" };
+        assert_eq!(format!("{}|{flag}", got.unwrap()), value);
     }
 }
 

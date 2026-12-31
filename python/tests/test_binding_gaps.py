@@ -20,7 +20,9 @@ __all__ = ["FreshFractionRows", "WriteErrorMapping"]
 ROOT = Path(__file__).resolve().parents[2]
 FRESH = [
     line.split("\t")
-    for line in (ROOT / "tests/sverif/generated/fresh_points.tsv").read_text().splitlines()
+    for line in (ROOT / "tests/sverif/generated/fresh_points.tsv")
+    .read_text()
+    .splitlines()
     if line and not line.startswith("#")
 ][1:]
 
@@ -89,14 +91,20 @@ class FreshFractionRows(unittest.TestCase):
             "negative_radix": lambda a: nc.write_negative_radix(int(a[0]), int(a[1])),
             "balanced_ternary": lambda a: nc.write_balanced_ternary(int(a[0])),
             "decimal_text_to_fraction": lambda a: nc.decimal_text_to_fraction(a[0]),
-            "float_to_fraction_exact": lambda a: nc.float_to_fraction_exact(float(a[0])),
+            "float_to_fraction_exact": lambda a: nc.float_to_fraction_exact(
+                float(a[0])
+            ),
             "best_fraction": lambda a: nc.best_fraction(float(a[0]), int(a[1])),
             "best_fraction_exact": lambda a: nc.best_fraction_exact(
                 int(a[0]), int(a[1]), int(a[2])
             ),
             "best_fraction_text": lambda a: nc.best_fraction_text(a[0], int(a[1])),
-            "nearest_fraction_of": lambda a: nc.nearest_fraction_of(float(a[0]), int(a[1])),
-            "nearest_fraction_error": lambda a: nc.nearest_fraction_error(float(a[0]), int(a[1])),
+            "nearest_fraction_of": lambda a: nc.nearest_fraction_of(
+                float(a[0]), int(a[1])
+            ),
+            "nearest_fraction_error": lambda a: nc.nearest_fraction_error(
+                float(a[0]), int(a[1])
+            ),
             "write_mixed": lambda a: nc.write_mixed(int(a[0]), int(a[1])),
             "write_fraction": lambda a: nc.write_fraction(int(a[0]), int(a[1])),
             "parse_fraction": lambda a: nc.parse_fraction(a[0]),
@@ -125,10 +133,16 @@ class FreshFractionRows(unittest.TestCase):
                 if name == "nearest_fraction_error":
                     reference = float(oracle)
                     bits = struct.unpack(">Q", struct.pack(">d", reference))[0]
-                    binade = struct.unpack(">d", struct.pack(">Q", bits & (0x7FF << 52)))[0]
-                    ulp = max(binade * 2.0**-52, float.fromhex("0x0.0000000000001p-1022"))
+                    binade = struct.unpack(
+                        ">d", struct.pack(">Q", bits & (0x7FF << 52))
+                    )[0]
+                    ulp = max(
+                        binade * 2.0**-52, float.fromhex("0x0.0000000000001p-1022")
+                    )
                     assert math.isfinite(got)
                     assert abs(got - reference) <= ulp
+                elif name.startswith("best_fraction"):
+                    assert fresh_text(got) in oracle.split("|")
                 else:
                     assert fresh_text(got) == oracle
                 counts[name] += 1
@@ -144,7 +158,7 @@ def fresh_text(value: object) -> str:
         return str(value).lower()
     if isinstance(value, tuple):
         if len(value) == 2:
-            return f"{value[0]};{str(value[1]).lower()}"
+            return f"{value[0]}|{'exact' if value[1] else 'inexact'}"
         return ",".join(map(str, value))
     return str(value)
 

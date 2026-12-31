@@ -55,7 +55,7 @@ const calls = {
   decimal_digits_needed: (a) => String(numconv.decimalDigitsNeeded(BigInt(a[0]))),
   fraction_to_decimal_text: (a) => {
     const f = numconv.fractionToDecimalText(BigInt(a[0]), BigInt(a[1]), Number(a[2]), a[3]);
-    return `${f.text};${f.exact}`;
+    return `${f.text}|${f.exact ? "exact" : "inexact"}`;
   },
   write_feet_inches: (a) => numconv.writeFeetInches(Number(a[0]), BigInt(a[1])),
 };
@@ -72,6 +72,8 @@ for (const [name, args, want] of rows) {
     view.setBigUint64(0, bits);
     const ulp = Math.max(view.getFloat64(0) * Number.EPSILON, Number.MIN_VALUE);
     assert.ok(Number.isFinite(got) && Math.abs(got - reference) <= ulp, `${name} ${args}`);
+  } else if (name.startsWith("best_fraction")) {
+    assert.ok(want.split("|").includes(got), `${name} ${args}: ${got} != ${want}`);
   } else {
     assert.equal(got, want, `${name} ${args}`);
   }

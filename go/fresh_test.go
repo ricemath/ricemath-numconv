@@ -35,7 +35,13 @@ func TestFreshOracleRows(t *testing.T) {
 				}
 			} else {
 				got, err := freshResult(t, c[0], a, c[2])
-				if err != nil || got != c[2] {
+				matches := got == c[2]
+				if strings.HasPrefix(c[0], "best_fraction") {
+					for _, alternative := range strings.Split(c[2], "|") {
+						matches = matches || got == alternative
+					}
+				}
+				if err != nil || !matches {
 					t.Fatalf("got %q, %v; want %q", got, err, c[2])
 				}
 			}
@@ -108,7 +114,11 @@ func freshResult(t *testing.T, name string, a []string, want string) (string, er
 			t.Fatal(err)
 		}
 		v, exact, err := FractionToDecimalText(fbig(t, a[0]), fbig(t, a[1]), digits, mode)
-		return fmt.Sprintf("%s;%t", v, exact), err
+		flag := "inexact"
+		if exact {
+			flag = "exact"
+		}
+		return v + "|" + flag, err
 	case "nearest_fraction_of":
 		v, err := NearestFractionOf(freshFloat(t, a[0]), freshUint(t, a[1]))
 		if err != nil {
