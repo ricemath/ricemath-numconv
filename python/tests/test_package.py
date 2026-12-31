@@ -48,7 +48,7 @@ class PackageTests(unittest.TestCase):
                 source.read_text(),
             ):
                 if name.endswith("_u"):
-                    continue  # forms with a standard deviation are Rust only; the languages come later
+                    continue  # `_u` forms are Rust only for now
                 names.add(name)
                 parameters[name] = [
                     arg.split(":")[0].strip().removeprefix("mut ")
