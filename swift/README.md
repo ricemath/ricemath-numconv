@@ -241,19 +241,6 @@ Each function has its name, its words, and its row in the table above.
 
 **In plain words:** Writes a length in inches as feet and inches with the nearest fraction of an inch: 63.44 with 16 is `5' 3 7/16"`.
 
-## Release notes
-
-Nothing is published yet. This is the first Swift release for Linux: all functions of the C library.
-
-[Source folder](https://github.com/ricemath/ricemath-numconv/tree/main/swift)
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-numconv/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-numconv/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## C number forms
 
 This package calls the plain C functions for real numbers.
@@ -268,3 +255,16 @@ See [C number types](../docs/c-api.md#number-types) for their rules.
 - `best_fraction_f32`, `best_fraction_ratio`, `best_fraction_i64`.
 - `nearest_fraction_of_f32`, `nearest_fraction_of_ratio`, `nearest_fraction_of_i64`.
 - `nearest_fraction_error_f32`, `nearest_fraction_error_ratio`, `nearest_fraction_error_i64`.
+
+## Release notes
+
+Nothing is published yet. This is the first Swift release for Linux: all 26 plain functions of the C library.
+
+[Source folder](https://github.com/ricemath/ricemath-numconv/tree/main/swift)
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-numconv/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-numconv/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

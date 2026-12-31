@@ -416,19 +416,6 @@ English only. No currency.
 
 **Result:** `string`: feet and inches, such as `5' 3 7/16"`. A failure throws `NumconvException`.
 
-## Release notes
-
-This is the first PHP release: all functions of the C library. It is not on Packagist yet.
-
-[Source folder](https://github.com/ricemath/ricemath-numconv/tree/main/php)
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-numconv/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-numconv/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## C number forms
 
 This package calls the plain C functions for real numbers.
@@ -443,3 +430,16 @@ See [C number types](../docs/c-api.md#number-types) for their rules.
 - `best_fraction_f32`, `best_fraction_ratio`, `best_fraction_i64`.
 - `nearest_fraction_of_f32`, `nearest_fraction_of_ratio`, `nearest_fraction_of_i64`.
 - `nearest_fraction_error_f32`, `nearest_fraction_error_ratio`, `nearest_fraction_error_i64`.
+
+## Release notes
+
+This is the first PHP release: all 26 plain functions of the C library. It is not on Packagist yet.
+
+[Source folder](https://github.com/ricemath/ricemath-numconv/tree/main/php)
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-numconv/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-numconv/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
