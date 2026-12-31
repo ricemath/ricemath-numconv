@@ -5,11 +5,6 @@
 //! so each record has type `exact`, worst 0, and one difference ends the program with an error.
 
 #[path = "../tests/common/mod.rs"]
-#[expect(
-    clippy::indexing_slicing,
-    clippy::unwrap_used,
-    reason = "the shared fixture reader is written for tests, where these lints are relaxed"
-)]
 mod common;
 
 use std::io::Write;
