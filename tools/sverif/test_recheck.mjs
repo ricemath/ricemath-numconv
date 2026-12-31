@@ -14,10 +14,11 @@ test("original 26 spec signatures still match their source modules", () => {
   let count = 0;
   for (const file of specs) {
     const spec = read(`spec/${file}`);
-    const source = read(spec.match(/^module: (.+)$/m)[1]);
+    const source = spec.match(/^module: (.+)$/m)[1].split(/\s+/).map(read).join("\n");
     for (const match of spec.matchAll(/^  (pub fn .+)$/gm)) {
       const signature = match[1].replace(/\s/g, "");
-      assert.ok(source.replace(/\s/g, "").includes(`${signature}{`), match[1]);
+      const normalized = source.replace(/\s/g, "").replace(/,\)/g, ")");
+      assert.ok(normalized.includes(`${signature}{`), match[1]);
       count += 1;
     }
   }
@@ -55,6 +56,16 @@ test("citation locators and README cover the original 26 functions", () => {
   }
   assert.equal(count, 26);
   assert.match(readme, /English/);
+});
+
+test("Go cgo parity and error tests pass through the C library", () => {
+  const output = execFileSync("go", ["test", "-count=1", "./cgo"], {
+    cwd: join(root, "go"),
+    encoding: "utf8",
+    timeout: 55000,
+    env: { ...process.env, CGO_ENABLED: "1" },
+  });
+  assert.match(output, /^ok\s/m);
 });
 
 test("Roman fixture replay detects a changed table entry in a scratch copy", () => {
