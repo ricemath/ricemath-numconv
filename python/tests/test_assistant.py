@@ -1,0 +1,19 @@
+"""Check that the wheel carries assistant.json and that it equals docs/assistant/functions.json."""
+
+import importlib.resources
+import json
+import unittest
+from pathlib import Path
+
+__all__ = ["AssistantFile"]
+ROOT = Path(__file__).resolve().parents[2]
+
+
+class AssistantFile(unittest.TestCase):
+    """The data file of the package."""
+
+    def test_package_copy_equals_the_document_copy(self) -> None:
+        """The package file is the same bytes as docs/assistant/functions.json."""
+        data = importlib.resources.files("pyrmathnumconv").joinpath("assistant.json").read_bytes()
+        assert data == (ROOT / "docs/assistant/functions.json").read_bytes()
+        assert json.loads(data)["library"] == "pyrmathnumconv"
