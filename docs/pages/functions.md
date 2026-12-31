@@ -556,4 +556,31 @@ Each language folder has each function of the C header. The gate checks this wit
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-numconv/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-numconv/blob/main/LICENSE-APACHE), at your option.
 
+## Number types
+
+Each function `name` takes `f64`. The same function has more forms:
+
+- `name_f32` takes `f32`. It calculates in `f64` and rounds the result one time.
+- `name_u` takes measured numbers, that is, numbers with an uncertainty.
+- `name_ratio` takes integers and exact ratios. A ratio is a pair `(numerator, denominator)`.
+
+The `_ratio` form rounds each ratio to `f64` one time before it calculates. Its result is exact only when the
+exact answer is the same fraction as the input. Otherwise the result is the nearest fraction that the function gives.
+
+An integer of 64 bits that `f64` cannot hold is an error. The function does not round it. For example,
+`9_007_199_254_740_993_i64` is refused, because `f64` has no such number.
+
+The list of all forms is in [docs/number-forms.tsv](../number-forms.tsv). It has one line for each function.
+
+Examples, one for each form:
+
+```rust
+use ricemath_numconv::fraction::{best_fraction, best_fraction_f32, best_fraction_ratio};
+
+assert_eq!(best_fraction(0.375, 10)?, (3, 8));
+assert_eq!(best_fraction_f32(0.375, 10)?, (3, 8));
+assert_eq!(best_fraction_ratio((3_i64, 8_i64), 10)?, (3, 8));
+# Ok::<(), ricemath_numconv::Error>(())
+```
+
 <!-- user-page -->

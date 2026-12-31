@@ -1,0 +1,27 @@
+module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+fraction/exact	decimal_text_to_fraction	-	-	-	-	-			no real number
+fraction/exact	float_to_fraction_exact	yes	rounded	-	rounded	yes		0.5	uncertain: to do
+fraction/exact	best_fraction_exact	-	-	-	-	-			no real number
+fraction/exact	best_fraction	yes	rounded	-	rounded	yes		0.375, 10	uncertain: to do
+fraction/exact	best_fraction_text	-	-	-	-	-			no real number
+fraction/exact	nearest_fraction_of	yes	rounded	-	rounded	yes		2.3, 16	uncertain: to do
+fraction/exact	nearest_fraction_error	yes	rounded	-	rounded	yes		2.3, 16	uncertain: to do
+fraction/exact	write_mixed	-	-	-	-	-			no real number
+fraction/exact	write_fraction	-	-	-	-	-			no real number
+fraction/exact	parse_fraction	-	-	-	-	-			no real number
+fraction/exact	is_terminating_decimal	-	-	-	-	-			no real number
+fraction/exact	decimal_digits_needed	-	-	-	-	-			no real number
+fraction/exact	fraction_to_decimal_text	-	-	-	-	-			no real number
+fraction/exact	write_feet_inches	yes	-	-	-	-			an output buffer argument has no complete example without a variable; uncertain: to do
+parse	parse_cardinal	-	-	-	-	-			no real number
+radix	write_radix	-	-	-	-	-			no real number
+radix	parse_radix	-	-	-	-	-			no real number
+radix	write_negative_radix	-	-	-	-	-			no real number
+radix	parse_negative_radix	-	-	-	-	-			no real number
+radix	write_balanced_ternary	-	-	-	-	-			no real number
+radix	parse_balanced_ternary	-	-	-	-	-			no real number
+roman	write_roman	-	-	-	-	-			no real number
+roman	parse_roman	-	-	-	-	-			no real number
+words	write_cardinal	-	-	-	-	-			no real number
+words	write_ordinal	-	-	-	-	-			no real number
+words	write_ordinal_number	-	-	-	-	-			no real number
