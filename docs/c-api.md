@@ -62,6 +62,8 @@ No panic can pass through the C boundary. Callers must obey the pointer rules.
 
 The plain real-number functions take `double`.
 The shared list is `docs/number-forms.tsv`. A `-` means that the form does not exist.
+Run `python3 -I tools/gen_capi_number_forms.py` after a list change.
+Then run `python3 -I tools/gen_capi.py` to write the header. The gate checks both.
 The header gives the full declarations. New forms keep the status and optional detail rules.
 All writable outputs stay unchanged on error.
 
