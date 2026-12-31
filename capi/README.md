@@ -45,4 +45,3 @@ example in the shared list, so each added form is `-` there.
 The text, Roman, word, radix and integer-only fraction functions have no added forms.
 Their entries have no real-number input or result.
 There are no list or array real inputs among the enabled C forms.
-
