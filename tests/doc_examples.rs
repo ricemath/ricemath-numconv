@@ -1,4 +1,4 @@
-//! Runs each `call -> output` line in the code blocks of `docs/pages/examples.md`.
+//! Checks reference examples and runs the Rust examples in the task guides.
 
 use ricemath_numconv::roman::{parse_roman, write_roman};
 use ricemath_numconv::{
@@ -71,8 +71,8 @@ fn each_example_gives_its_output() {
 #[test]
 fn guide_index_links_to_complete_examples() {
     let root = std::path::PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap());
-    if !root.join("docs").is_dir() {
-        println!("docs is not in this package; skip guide checks");
+    if !root.join("docs/guide").is_dir() {
+        println!("docs/guide is not in this package; skip guide checks");
         return;
     }
     let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
@@ -153,8 +153,8 @@ fn rustdoc_guide(page: &std::path::Path) -> std::process::Output {
 fn every_rust_guide_example_runs() {
     let root = std::path::PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap());
     let folder = root.join("docs/guide");
-    if !root.join("docs").is_dir() {
-        println!("docs is not in this package; skip guide examples");
+    if !folder.is_dir() {
+        println!("docs/guide is not in this package; skip guide examples");
         return;
     }
     for entry in std::fs::read_dir(folder).unwrap() {
@@ -175,8 +175,8 @@ fn every_rust_guide_example_runs() {
 #[test]
 fn wrong_guide_result_fails() {
     let root = std::path::PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap());
-    if !root.join("docs").is_dir() {
-        println!("docs is not in this package; skip guide mutation check");
+    if !root.join("docs/guide").is_dir() {
+        println!("docs/guide is not in this package; skip guide mutation check");
         return;
     }
     let page = std::fs::read_to_string(root.join("docs/guide/convert-an-integer-base.md")).unwrap();

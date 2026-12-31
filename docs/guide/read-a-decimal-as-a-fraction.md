@@ -28,7 +28,7 @@ Install [the Python package](../../python/README.md#install) first.
 >>> decimal = "2.375"  # Dimensionless value.
 >>> value = nc.decimal_text_to_fraction(decimal)
 >>> assert value == Fraction(19, 8)
->>> assert nc.write_mixed(value.numerator, value.denominator) == "2 3/8
+>>> assert nc.write_mixed(value.numerator, value.denominator) == "2 3/8"
 ```
 
 ## Inputs
