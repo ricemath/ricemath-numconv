@@ -153,7 +153,11 @@ Thus `(4 narrow - wide)/3` cancels the quadratic error.
 Left and right estimates must agree within the supplied numerical thresholds.
 Eight trial widths decrease by a factor of four, starting at
 `0.001 max(abs(x), std_dev)`. These are algorithm settings from the task.
-A domain edge can use one-sided estimates. Failure to find a finite slope gives
+A domain edge can use one-sided estimates.
+For this residual the computed standard deviation must also agree with the
+known unit derivative within a relative difference of `1e-6`, as required by the
+task. This rejects steps that sample the same residual on several rounding
+cells. Such steps can otherwise give a false zero slope at large inputs. Failure to find a finite slope gives
 `InvalidInput` for `x`. An exact input does not need a slope.
 This is a local first-order estimate. It does not describe a distribution that
 crosses a rounding tie. Callers can use Monte Carlo for that distribution.

@@ -59,3 +59,9 @@ fn integer_fraction_fields_have_explicit_uncertainty_reasons() {
         );
     }
 }
+
+#[test]
+fn steps_that_alias_the_rounding_grid_do_not_report_zero_uncertainty() {
+    let result = nearest_fraction_error_u(Measured::new(10_000_000_000.0, 0.001).unwrap(), 16);
+    assert!(result.is_err());
+}

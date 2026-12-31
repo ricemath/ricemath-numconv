@@ -551,7 +551,8 @@ pub fn nearest_fraction_error(x: f64, denominator: u64) -> Result<f64, Error> {
 ///
 /// # Errors
 /// Returns the plain function's errors. Returns `InvalidInput` for `x` when
-/// no single finite slope can be found, including a rounding tie.
+/// no single finite slope can be found, including a rounding tie or steps that
+/// cannot resolve the rounding grid.
 /// An exact input needs no slope, even at a tie.
 ///
 /// # Examples
@@ -586,6 +587,15 @@ pub fn nearest_fraction_error_u(
         name: "x",
         reason: "no single finite slope at this input",
     })?;
+    // Between ties the residual is x minus a constant, so its derivative is 1.
+    // Large trial steps can sample the same residual on several rounding cells.
+    // Refuse such an aliased slope instead of reporting zero uncertainty.
+    if x.std_dev() > 0.0 && (std_dev / x.std_dev() - 1.0).abs() > 1e-6 {
+        return Err(Error::InvalidInput {
+            name: "x",
+            reason: "no single finite slope at this input",
+        });
+    }
     Ok(num_core::measured::Uncertain {
         value,
         std_dev,
