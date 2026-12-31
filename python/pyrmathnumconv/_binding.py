@@ -613,4 +613,3 @@ def write_feet_inches(total_inches: float, denominator: int) -> str:
         _number(total_inches, "total_inches"),
         _limit(denominator, "denominator"),
     )
-
