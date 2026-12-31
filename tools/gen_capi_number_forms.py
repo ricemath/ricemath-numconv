@@ -87,7 +87,7 @@ def wrapper(row: dict[str, str], params: list[tuple[str, str]], form: str) -> st
     ]
     return "\n".join(
         [
-            f"/// The `{form}` form of [`rm_numconv_{name}`].",
+            f"/// The `{form}` form of [`crate::rm_numconv_{name}`].",
             "/// Uses the rule of the plain function and caller storage.",
             "///",
             "/// # Errors",

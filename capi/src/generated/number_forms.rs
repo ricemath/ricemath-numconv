@@ -3,7 +3,7 @@
 use super::{Failure, RmDetail, RmI128, RmU128, RmRatio, finish, integer_real,
     mixed_ratio, narrow_ratio, ratio_real, real_ratio, required, write_one, write_pair};
 
-/// The `f32` form of [`rm_numconv_float_to_fraction_exact`].
+/// The `f32` form of [`crate::rm_numconv_float_to_fraction_exact`].
 /// Uses the rule of the plain function and caller storage.
 ///
 /// # Errors
@@ -36,7 +36,7 @@ pub unsafe extern "C" fn rm_numconv_float_to_fraction_exact_f32(x: f32, num: *mu
     )
 }
 
-/// The `ratio` form of [`rm_numconv_float_to_fraction_exact`].
+/// The `ratio` form of [`crate::rm_numconv_float_to_fraction_exact`].
 /// Uses the rule of the plain function and caller storage.
 ///
 /// # Errors
@@ -71,7 +71,7 @@ pub unsafe extern "C" fn rm_numconv_float_to_fraction_exact_ratio(x: RmRatio, ou
     )
 }
 
-/// The `i64` form of [`rm_numconv_float_to_fraction_exact`].
+/// The `i64` form of [`crate::rm_numconv_float_to_fraction_exact`].
 /// Uses the rule of the plain function and caller storage.
 ///
 /// # Errors
@@ -106,7 +106,7 @@ pub unsafe extern "C" fn rm_numconv_float_to_fraction_exact_i64(x: i64, out: *mu
     )
 }
 
-/// The `f32` form of [`rm_numconv_best_fraction`].
+/// The `f32` form of [`crate::rm_numconv_best_fraction`].
 /// Uses the rule of the plain function and caller storage.
 ///
 /// # Errors
@@ -139,7 +139,7 @@ pub unsafe extern "C" fn rm_numconv_best_fraction_f32(x: f32, max_denominator: u
     )
 }
 
-/// The `ratio` form of [`rm_numconv_best_fraction`].
+/// The `ratio` form of [`crate::rm_numconv_best_fraction`].
 /// Uses the rule of the plain function and caller storage.
 ///
 /// # Errors
@@ -174,7 +174,7 @@ pub unsafe extern "C" fn rm_numconv_best_fraction_ratio(x: RmRatio, max_denomina
     )
 }
 
-/// The `i64` form of [`rm_numconv_best_fraction`].
+/// The `i64` form of [`crate::rm_numconv_best_fraction`].
 /// Uses the rule of the plain function and caller storage.
 ///
 /// # Errors
@@ -209,7 +209,7 @@ pub unsafe extern "C" fn rm_numconv_best_fraction_i64(x: i64, max_denominator: u
     )
 }
 
-/// The `f32` form of [`rm_numconv_nearest_fraction_of`].
+/// The `f32` form of [`crate::rm_numconv_nearest_fraction_of`].
 /// Uses the rule of the plain function and caller storage.
 ///
 /// # Errors
@@ -246,7 +246,7 @@ pub unsafe extern "C" fn rm_numconv_nearest_fraction_of_f32(x: f32, denominator:
     )
 }
 
-/// The `ratio` form of [`rm_numconv_nearest_fraction_of`].
+/// The `ratio` form of [`crate::rm_numconv_nearest_fraction_of`].
 /// Uses the rule of the plain function and caller storage.
 ///
 /// # Errors
@@ -281,7 +281,7 @@ pub unsafe extern "C" fn rm_numconv_nearest_fraction_of_ratio(x: RmRatio, denomi
     )
 }
 
-/// The `i64` form of [`rm_numconv_nearest_fraction_of`].
+/// The `i64` form of [`crate::rm_numconv_nearest_fraction_of`].
 /// Uses the rule of the plain function and caller storage.
 ///
 /// # Errors
@@ -316,7 +316,7 @@ pub unsafe extern "C" fn rm_numconv_nearest_fraction_of_i64(x: i64, denominator:
     )
 }
 
-/// The `f32` form of [`rm_numconv_nearest_fraction_error`].
+/// The `f32` form of [`crate::rm_numconv_nearest_fraction_error`].
 /// Uses the rule of the plain function and caller storage.
 ///
 /// # Errors
@@ -349,7 +349,7 @@ pub unsafe extern "C" fn rm_numconv_nearest_fraction_error_f32(x: f32, denominat
     )
 }
 
-/// The `ratio` form of [`rm_numconv_nearest_fraction_error`].
+/// The `ratio` form of [`crate::rm_numconv_nearest_fraction_error`].
 /// Uses the rule of the plain function and caller storage.
 ///
 /// # Errors
@@ -384,7 +384,7 @@ pub unsafe extern "C" fn rm_numconv_nearest_fraction_error_ratio(x: RmRatio, den
     )
 }
 
-/// The `i64` form of [`rm_numconv_nearest_fraction_error`].
+/// The `i64` form of [`crate::rm_numconv_nearest_fraction_error`].
 /// Uses the rule of the plain function and caller storage.
 ///
 /// # Errors
