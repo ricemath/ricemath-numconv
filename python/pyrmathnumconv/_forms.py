@@ -10,6 +10,20 @@ from typing import TYPE_CHECKING, cast
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+from . import (
+    _I128,
+    _I_PTR,
+    _U128,
+    _U_PTR,
+    _bad,
+    _bind,
+    _check,
+    _Detail,
+    _fraction,
+    _integer,
+    _limit,
+)
+
 _core = sys.modules[__package__]
 
 
@@ -23,8 +37,8 @@ def _ratio_input(value: int | Fraction) -> _Ratio:
     fraction = Fraction(value)
     low, high = -(1 << 63), (1 << 63) - 1
     return _Ratio(
-        _core._integer(fraction.numerator, low, high, "x"),
-        _core._integer(fraction.denominator, 1, high, "x"),
+        _integer(fraction.numerator, low, high, "x"),
+        _integer(fraction.denominator, 1, high, "x"),
     )
 
 
@@ -35,30 +49,30 @@ def _native(name: str, shape: str, form: str) -> Callable[..., int]:
     if name != "float_to_fraction_exact":
         inputs.append(ct.c_uint64)
     outputs = {
-        "pair": [_core._I_PTR, _core._U_PTR],
-        "mixed": [_core._I_PTR, _core._I_PTR, _core._U_PTR],
+        "pair": [_I_PTR, _U_PTR],
+        "mixed": [_I_PTR, _I_PTR, _U_PTR],
         "real": [ct.POINTER(ct.c_float)],
     }
     inputs.extend(outputs[shape] if form == "f32" else [ct.POINTER(_Ratio)])
-    return cast("Callable[..., int]", _core._bind(name + "_" + form, inputs))
+    return cast("Callable[..., int]", _bind(name + "_" + form, inputs))
 
 
 def dispatch(name: str, shape: str, value: object, tail: tuple[int, ...]) -> object:
     """Choose float, ratio or binary32 without importing NumPy."""
     if isinstance(value, bool):
-        _core._bad("x", "must not be bool")
+        _bad("x", "must not be bool")
     if isinstance(value, float):
-        return cast("object", _core._plain_functions[name](value, *tail))
-    limits = tuple(_core._limit(v, "denominator") for v in tail)
+        return cast("object", _core.__dict__["_plain_functions"][name](value, *tail))
+    limits = tuple(_limit(v, "denominator") for v in tail)
     if isinstance(value, (int, Fraction)):
-        argument, out, detail = _ratio_input(value), _Ratio(), _core._Detail()
+        argument, out, detail = _ratio_input(value), _Ratio(), _Detail()
         function = _native(name, shape, "ratio")
-        _core._check(function(argument, *limits, ct.byref(out), ct.byref(detail)), detail)
+        _check(function(argument, *limits, ct.byref(out), ct.byref(detail)), detail)
         return Fraction(out.num, out.den)
     numpy = sys.modules.get("numpy")
     scalar = getattr(numpy, "float32", None)
     if scalar is None or not isinstance(value, scalar):
-        _core._bad("x", "must be float, int, Fraction or numpy.float32")
+        _bad("x", "must be float, int, Fraction or numpy.float32")
     function = _native(name, shape, "f32")
     return _binary32(function, shape, value, limits)
 
@@ -69,15 +83,15 @@ def _binary32(
     """Read scalar binary32 results with the existing Python result shape."""
     argument = float(cast("float", value))
     if shape == "pair":
-        return cast("object", _core._fraction(function, argument, *limits))
-    detail = _core._Detail()
+        return cast("object", _fraction(function, argument, *limits))
+    detail = _Detail()
     if shape == "real":
         real = ct.c_float()
-        _core._check(function(argument, *limits, ct.byref(real), ct.byref(detail)), detail)
+        _check(function(argument, *limits, ct.byref(real), ct.byref(detail)), detail)
         return real.value
-    whole, num, den = _core._I128(), _core._I128(), _core._U128()
+    whole, num, den = _I128(), _I128(), _U128()
     status = function(
         argument, *limits, ct.byref(whole), ct.byref(num), ct.byref(den), ct.byref(detail)
     )
-    _core._check(status, detail)
+    _check(status, detail)
     return (whole.high << 64) | whole.low, (num.high << 64) | num.low, (den.high << 64) | den.low

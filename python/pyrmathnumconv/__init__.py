@@ -8,13 +8,12 @@ from __future__ import annotations
 
 import ctypes as _ct
 from fractions import Fraction as _Fraction
+from importlib import import_module as _import_module
 from pathlib import Path as _Path
 from typing import TYPE_CHECKING
 from typing import NoReturn as _NoReturn
 from typing import Protocol as _Protocol
 from typing import cast as _cast
-
-from . import _number_forms
 
 if TYPE_CHECKING:
     from collections.abc import Sequence as _Sequence
@@ -618,7 +617,9 @@ def write_feet_inches(total_inches: float, denominator: int) -> str:
 
 
 # Preserve the original float path and install the generated public signatures.
+_number_forms = _import_module("._number_forms", __name__)
 _plain_functions = {}
 for _name, _function in _number_forms.EXPORTS.items():
     _plain_functions[_name] = globals()[_name]
+    _function.__module__ = __name__
     globals()[_name] = _function

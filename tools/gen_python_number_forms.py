@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import ast
 import csv
+import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,7 +39,7 @@ def render() -> str:
     selected = [r for r in rows if any(r[f] != "-" for f in ("f32", "ratio", "integer"))]
     for row in selected:
         forms = tuple(f for f in ("f32", "ratio", "integer") if row[f] != "-")
-        lines.append(f'    {row["function"]!r}: {forms!r},')
+        lines.append(f'    {json.dumps(row["function"])}: {json.dumps(forms)},')
     lines.extend(["}", ""])
     for row in selected:
         name = row["function"]
@@ -48,7 +49,8 @@ def render() -> str:
             message = f"unsupported scalar binding: {name}"
             raise ValueError(message)
         result = ast.unparse(node.returns)
-        shape = "pair" if result == "_Fraction" else "mixed" if result.startswith("tuple") else "real"
+        shapes = {"_Fraction": "pair", "tuple[int, int, int]": "mixed", "float": "real"}
+        shape = shapes[result]
         if result != "_Fraction" and row["ratio"] != "-":
             result += " | _Fraction"
         parameters = [f"{args[0].arg}: float | int | _Fraction | _SupportsFloat"]
@@ -57,13 +59,13 @@ def render() -> str:
         doc = ast.get_docstring(node)
         lines.extend([
             "",
-            f"def {name}({', '.join(parameters)}) -> {result}:",
-            '    \"\"\"' + str(doc).replace("\n", "\n    ") + '\n    \"\"\"',
-            f"    return _cast({result!r}, _dispatch({name!r}, {shape!r}, {args[0].arg}, {tail}))",
+            f"def {name}(\n    {', '.join(parameters)}\n) -> {result}:",
+            '    """' + str(doc).replace("\n", "\n    ") + '\n    """',
+            f"    return _cast({result}, _dispatch({json.dumps(name)}, {json.dumps(shape)}, {args[0].arg}, {tail}))",
             "",
         ])
     lines.append("EXPORTS = {")
-    lines.extend(f'    {row["function"]!r}: {row["function"]},' for row in selected)
+    lines.extend(f'    {json.dumps(row["function"])}: {row["function"]},' for row in selected)
     lines.extend(["}", ""])
     return "\n".join(lines)
 
@@ -77,7 +79,8 @@ def main() -> None:
     text = render()
     if args.check:
         if not path.exists() or path.read_text() != text:
-            raise SystemExit("stale Python number forms; run tools/gen_python_number_forms.py")
+            message = "stale Python number forms; run tools/gen_python_number_forms.py"
+            raise SystemExit(message)
     else:
         path.write_text(text)
 
