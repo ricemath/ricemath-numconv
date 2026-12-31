@@ -82,9 +82,93 @@ fn guide_index_links_to_complete_examples() {
         let (name, _) = link.split_once(')').unwrap();
         let page = std::fs::read_to_string(root.join("docs/guide").join(name)).unwrap();
         assert!(page.contains("```rust\n"), "{name}: missing Rust example");
-        assert!(page.contains("```python\n"), "{name}: missing Python example");
+        assert!(
+            page.contains("```python\n"),
+            "{name}: missing Python example"
+        );
         guides += 1;
     }
     assert!((4..=8).contains(&guides), "need four to eight guides");
     assert!(index.contains("## Which function do I need?"));
+}
+
+#[cfg(test)]
+fn rustdoc_guide(page: &std::path::Path) -> std::process::Output {
+    let deps = std::env::current_exe()
+        .unwrap()
+        .parent()
+        .unwrap()
+        .to_path_buf();
+    let library = std::fs::read_dir(&deps)
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .filter(|path| {
+            path.file_name()
+                .unwrap()
+                .to_string_lossy()
+                .starts_with("libricemath_numconv-")
+                && path
+                    .extension()
+                    .is_some_and(|extension| extension == "rlib")
+        })
+        .max_by_key(|path| path.metadata().unwrap().modified().unwrap())
+        .expect("compiled library exists beside this test");
+    std::process::Command::new("rustdoc")
+        .arg("--test")
+        .arg("--edition=2024")
+        .arg(page)
+        .arg("-L")
+        .arg(format!("dependency={}", deps.display()))
+        .arg("--extern")
+        .arg(format!("ricemath_numconv={}", library.display()))
+        .output()
+        .unwrap()
+}
+
+#[test]
+fn every_rust_guide_example_runs() {
+    let root = std::path::PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap());
+    let folder = root.join("docs/guide");
+    if !root.join("docs").is_dir() {
+        println!("docs is not in this package; skip guide examples");
+        return;
+    }
+    for entry in std::fs::read_dir(folder).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|extension| extension == "md") {
+            let result = rustdoc_guide(&path);
+            assert!(
+                result.status.success(),
+                "{}: {}{}",
+                path.display(),
+                String::from_utf8_lossy(&result.stdout),
+                String::from_utf8_lossy(&result.stderr)
+            );
+        }
+    }
+}
+
+#[test]
+fn wrong_guide_result_fails() {
+    let root = std::path::PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap());
+    if !root.join("docs").is_dir() {
+        println!("docs is not in this package; skip guide mutation check");
+        return;
+    }
+    let page = std::fs::read_to_string(root.join("docs/guide/convert-an-integer-base.md")).unwrap();
+    let wrong = page.replacen("assert_eq!(text, \"-ff\")", "assert_eq!(text, \"-fe\")", 1);
+    assert_ne!(page, wrong, "mutation must change the documented result");
+    let target = root.join("target");
+    std::fs::create_dir_all(&target).unwrap();
+    let path = target.join(format!("wrong-guide-{}.md", std::process::id()));
+    std::fs::write(&path, wrong).unwrap();
+    let result = rustdoc_guide(&path);
+    std::fs::remove_file(path).unwrap();
+    assert!(!result.status.success(), "wrong example result must fail");
+    assert!(
+        String::from_utf8_lossy(&result.stdout).contains("assertion `left == right` failed"),
+        "failure must come from the result assertion: {}{}",
+        String::from_utf8_lossy(&result.stdout),
+        String::from_utf8_lossy(&result.stderr)
+    );
 }

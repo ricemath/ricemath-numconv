@@ -22,13 +22,13 @@ fn main() -> Result<(), ricemath_numconv::Error> {
 Install [the Python package](../../python/README.md#install) first.
 
 ```python
-import pyrmathnumconv as nc
-from fractions import Fraction
+>>> import pyrmathnumconv as nc
+>>> from fractions import Fraction
 
-decimal = "2.375"  # Dimensionless value.
-value = nc.decimal_text_to_fraction(decimal)
-assert value == Fraction(19, 8)
-assert nc.write_mixed(value.numerator, value.denominator) == "2 3/8
+>>> decimal = "2.375"  # Dimensionless value.
+>>> value = nc.decimal_text_to_fraction(decimal)
+>>> assert value == Fraction(19, 8)
+>>> assert nc.write_mixed(value.numerator, value.denominator) == "2 3/8
 ```
 
 ## Inputs

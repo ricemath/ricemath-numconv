@@ -23,13 +23,13 @@ fn main() -> Result<(), ricemath_numconv::Error> {
 Install [the Python package](../../python/README.md#install) first.
 
 ```python
-import pyrmathnumconv as nc
+>>> import pyrmathnumconv as nc
 
-value = -255  # Count; no physical unit.
-text = nc.write_radix(value, 16)
-assert text == "-ff"
-assert nc.parse_radix(text, 16) == value
-assert nc.parse_radix("-FF", 16) == value
+>>> value = -255  # Count; no physical unit.
+>>> text = nc.write_radix(value, 16)
+>>> assert text == "-ff"
+>>> assert nc.parse_radix(text, 16) == value
+>>> assert nc.parse_radix("-FF", 16) == value
 ```
 
 ## Inputs

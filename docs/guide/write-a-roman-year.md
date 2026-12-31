@@ -22,12 +22,12 @@ fn main() -> Result<(), ricemath_numconv::Error> {
 Install [the Python package](../../python/README.md#install) first.
 
 ```python
-import pyrmathnumconv as nc
+>>> import pyrmathnumconv as nc
 
-year = 1994  # Calendar year; no physical unit.
-text = nc.write_roman(year)
-assert text == "MCMXCIV"
-assert nc.parse_roman(text) == year
+>>> year = 1994  # Calendar year; no physical unit.
+>>> text = nc.write_roman(year)
+>>> assert text == "MCMXCIV"
+>>> assert nc.parse_roman(text) == year
 ```
 
 ## Inputs

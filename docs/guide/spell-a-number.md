@@ -22,12 +22,12 @@ fn main() -> Result<(), ricemath_numconv::Error> {
 Install [the Python package](../../python/README.md#install) first.
 
 ```python
-import pyrmathnumconv as nc
+>>> import pyrmathnumconv as nc
 
-value = -121  # Count; no physical unit.
-text = nc.write_cardinal(value)
-assert text == "minus one hundred twenty-one"
-assert nc.parse_cardinal(text) == value
+>>> value = -121  # Count; no physical unit.
+>>> text = nc.write_cardinal(value)
+>>> assert text == "minus one hundred twenty-one"
+>>> assert nc.parse_cardinal(text) == value
 ```
 
 ## Inputs
