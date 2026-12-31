@@ -12,3 +12,6 @@ if have node; then
   cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-numconv-wasm
   node wasm/js/test/number_forms.mjs target/wasm32-unknown-unknown/release/ricemath_numconv_wasm.wasm
 fi
+
+step "Python number forms"
+python3 -I tools/gen_python_number_forms.py --check

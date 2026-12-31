@@ -76,6 +76,8 @@ def build_wheel(
             "Description-Content-Type: text/markdown\n\n" + (PACKAGE / "README.md").read_text()
         ).encode(),
     }
+    for module in sorted((PACKAGE / "pyrmathnumconv").glob("_*.py")):
+        entries[f"pyrmathnumconv/{module.name}"] = module.read_bytes()
     record = io.StringIO(newline="")
     writer = csv.writer(record, lineterminator="\n")
     for path, data in entries.items():

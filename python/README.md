@@ -52,6 +52,48 @@ Fraction(22, 7)
 '5\' 3 7/16"'
 ```
 
+## Number types
+
+Use the same function name for each number type. A Python `float` uses the
+plain double form. Its result stays the same. An `int` or `fractions.Fraction`
+uses the C ratio form. This form returns a `Fraction`, including for
+`nearest_fraction_of` and `nearest_fraction_error`. Float inputs keep the
+existing tuple and float results of these two functions.
+
+```python
+>>> from fractions import Fraction
+>>> nc.best_fraction(0.375, 10)
+Fraction(3, 8)
+>>> nc.best_fraction(2, 10)
+Fraction(2, 1)
+>>> nc.best_fraction(Fraction(3, 8), 10)
+Fraction(3, 8)
+```
+
+When NumPy is already imported, `numpy.float32` uses the C binary32 form.
+The package does not import NumPy. NumPy remains optional.
+
+```python
+>>> import numpy as np
+>>> nc.best_fraction(np.float32(0.375), 10)
+Fraction(3, 8)
+```
+
+Only real arguments choose the form. A denominator or limit stays an integer.
+Each current real function has one real argument, so no mixed real arguments
+occur. `bool` is refused. A rounded ratio form refuses an integer that a double
+cannot hold exactly, such as `2**53 + 1`. Ratio input and output fields must fit
+signed 64-bit integers. Ratios follow the rounded rule in the register; they do
+not promise exact rational arithmetic. A zero denominator is an error.
+`Fraction(1, 0)` raises `ZeroDivisionError` before a call reaches the package.
+A binary32 value above its finite range becomes infinity and is refused.
+
+`write_feet_inches` has no binary32, integer or ratio form in the register.
+Its caller buffer has no complete registered example. It keeps its current
+plain binding. The other functions without real inputs keep their current
+integer or text bindings. No current binding takes a list, array or structure
+as a real input. Measured number forms are absent from the register.
+
 ## Errors
 
 Catch `NumconvError`, which is a `ValueError`.
