@@ -6,6 +6,20 @@ set -euo pipefail
 export PATH="$HOME/.local/rlang/bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; fi
 cd "$(dirname "$0")/.."
+export PATH="$PATH:$HOME/perl5/bin:$HOME/.local/go/bin:$HOME/go/bin"
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+# shellcheck source=tools/gate_tools.sh
+. tools/gate_tools.sh
+# Every tool of the gate is checked first: a run that lacks one fails in its first seconds and names all of them.
+GATE_TOOLS="python3 cargo rustc rustup git gcc g++ cc node tsc eslint prettier ruff mypy clang-tidy cppcheck pkg-config
+  perl podchecker perlcritic perltidy prove perl-module:FFI::Platypus perl-module:Test2::V0
+  go gofmt gofumpt goimports staticcheck golangci-lint R Rscript octave dotnet javac java javadoc jar
+  gnat gprbuild gnatformat gnatcheck gnatprove wine x86_64-w64-mingw32-gcc
+  rust-target:wasm32-unknown-unknown rust-target:thumbv7em-none-eabihf rust-target:x86_64-pc-windows-gnu
+  dir:$JS_TOOLS/node_modules/@types/node dir:$JS_TOOLS/node_modules/typescript-eslint"
+# shellcheck disable=SC2086
+require_tools $GATE_TOOLS || exit 1
 # A review names the base commit of the change: the steps of the languages that the change does not
 # touch are left out first. When a step of this shorter gate fails, the whole gate decides.
 if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
@@ -45,13 +59,12 @@ cargo fmt --all --check
 step "cargo clippy -D warnings"
 cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
 
-have() { command -v "$1" >/dev/null 2>&1 || { echo "SKIPPED: $1 is not installed"; return 1; }; }
 step "lint standard v1"
 python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
-if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
+if [ -z "$C_FILES" ]; then echo "C lint: this repository has no C files"
 elif have gcc; then
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
@@ -68,7 +81,7 @@ elif have gcc; then
 fi
 step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
-if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"; fi
+if [ -z "$JS_FILES" ]; then echo "JavaScript lint: this repository has no JavaScript files"; fi
 for f in $JS_FILES; do if have node; then node --check "$f"; fi; done
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ] && have tsc; then tsc -p tools/lint/tsconfig.lint.json; fi
 step "wasm package: build, JavaScript types, fixture replay under Node"
@@ -78,7 +91,7 @@ if rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown;
   if have node; then node wasm/js/test/replay.mjs target/wasm32-unknown-unknown/release/ricemath_numconv_wasm.wasm; fi
   if have node; then node wasm/js/test/npm_page_examples.mjs target/wasm32-unknown-unknown/release/ricemath_numconv_wasm.wasm; fi
 else
-  echo "SKIPPED: rust target wasm32-unknown-unknown is not installed on this host"
+  echo "MISSING TOOL: rust target wasm32-unknown-unknown"; exit 1
 fi
 step "Python lint v1"
 if have ruff; then ruff check --config tools/lint/ruff-baseline.toml $(find tools tests python -name '*.py' | sort); fi
@@ -231,10 +244,9 @@ step "no_std build for a microcontroller target (thumbv7em-none-eabihf)"
 if rustup target list --installed 2>/dev/null | grep -qx thumbv7em-none-eabihf; then
   cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
 else
-  echo "SKIPPED: rust target thumbv7em-none-eabihf is not installed on this host"
+  echo "MISSING TOOL: rust target thumbv7em-none-eabihf"; exit 1
 fi
 
-PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 PERL_FILES=$(find perl \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort)
 PERL_MODULES=$(find perl -name '*.pm' | sort)
 
@@ -265,9 +277,9 @@ fi
 
 step "Perl: tests under prove"
 if ! perl -MFFI::Platypus=2.00 -e1 >/dev/null 2>&1; then
-  echo "SKIPPED: Perl module FFI::Platypus 2.00 is not installed on this host"
+  echo "MISSING TOOL: Perl module FFI::Platypus 2.00"; exit 1
 elif ! perl -MTest2::V0 -e1 >/dev/null 2>&1; then
-  echo "SKIPPED: Perl module Test2::V0 is not installed on this host"
+  echo "MISSING TOOL: Perl module Test2::V0"; exit 1
 else
   cargo build --offline --locked $J --release -p ricemath-numconv-capi
   mkdir -p target/perl
@@ -279,9 +291,8 @@ else
   RICEMATH_NUMCONV_LIB="$PWD/target/release/libricemath_numconv_capi.so" RICEMATH_NUMCONV_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 fi
 
-export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
-have_go() { command -v go >/dev/null 2>&1 || { echo "SKIPPED: go is not installed; $1"; return 1; }; }
+have_go() { have go; }
 
 if have_go "Go build and vet"; then
   step "Go: build, vet, standard library only (go/)"
@@ -316,7 +327,7 @@ if have_go "Go tests"; then
   if have cc; then
     (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
   else
-    echo "SKIPPED: cc is not installed; Go race detector and cgo package"
+    echo "MISSING TOOL: cc"; exit 1
     (cd go && CGO_ENABLED=0 go test -count=1 ./... && CGO_ENABLED=0 go test -run '^$' -bench . -benchtime 1x ./...)
   fi
 fi
@@ -401,13 +412,11 @@ cargo run --offline --locked $J --quiet -p ricemath-numconv-wasm --example fixtu
 RICEMATH_NUMCONV_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 echo "MATLAB build and tests: $((SECONDS - MATLAB_START)) s"
 
-JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
-
 step "Excel: functions.json matches the JSDoc"
 if [ -f excel/tools/addin.mjs ] && have node; then
   node excel/tools/addin.mjs functions-json --check
 else
-  echo "SKIPPED: excel/tools/addin.mjs does not exist yet"
+  echo "MISSING TOOL: excel/tools/addin.mjs"; exit 1
 fi
 
 step "Excel: tsc --strict --noEmit"
@@ -418,7 +427,7 @@ if have tsc; then
       --moduleResolution nodenext --target es2022 --skipLibCheck --noUncheckedIndexedAccess \
       --verbatimModuleSyntax --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
   else
-    echo "SKIPPED: @types/node is not installed; test files are not type-checked"
+    echo "MISSING TOOL: @types/node"; exit 1
   fi
 fi
 
@@ -426,7 +435,7 @@ step "Excel: eslint (typescript-eslint strict) and prettier --check"
 if have eslint && [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
   eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 else
-  echo "SKIPPED: eslint with typescript-eslint is not installed"
+  echo "MISSING TOOL: typescript-eslint"; exit 1
 fi
 if have prettier; then prettier --config excel/package.json --check excel; fi
 if grep -rnE 'eslint-disable' excel --include='*.ts' --include='*.mjs' | grep -vE 'eslint-disable-next-line [@a-z0-9/-]+ -- .+'; then
@@ -438,7 +447,7 @@ step "Excel: manifest check"
 if [ -f excel/manifest.xml ] && have node; then
   node excel/tools/addin.mjs check-manifest
 else
-  echo "SKIPPED: excel/manifest.xml does not exist yet"
+  echo "MISSING TOOL: excel/manifest.xml"; exit 1
 fi
 
 step "Excel: custom functions under Node over the wasm module"
@@ -446,21 +455,21 @@ EXCEL_WASM="$PWD/target/wasm32-unknown-unknown/release/ricemath_numconv_wasm.was
 if have node && [ -f "$EXCEL_WASM" ]; then
   RICEMATH_NUMCONV_WASM="$EXCEL_WASM" node --experimental-strip-types --test excel/tests/*.test.ts
 else
-  echo "SKIPPED: node or the wasm target is missing"
+  echo "MISSING TOOL: node or the wasm build"; exit 1
 fi
 
 step "Excel: add-in build"
 if [ -f excel/tools/addin.mjs ] && have tsc; then
   node excel/tools/addin.mjs build target/excel/dist
 else
-  echo "SKIPPED: excel/tools/addin.mjs does not exist yet"
+  echo "MISSING TOOL: excel/tools/addin.mjs"; exit 1
 fi
 
 XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu
 xll_ready() {
-  command -v "$XLL_CC" >/dev/null 2>&1 || { echo "SKIPPED: $XLL_CC is not installed"; return 1; }
-  rustup target list --installed 2>/dev/null | grep -qx "$XLL_TARGET" || { echo "SKIPPED: rust target $XLL_TARGET is not installed"; return 1; }
+  command -v "$XLL_CC" >/dev/null 2>&1 || { echo "MISSING TOOL: $XLL_CC"; exit 1; }
+  rustup target list --installed 2>/dev/null | grep -qx "$XLL_TARGET" || { echo "MISSING TOOL: rust target $XLL_TARGET"; exit 1; }
 }
 XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -Icapi/include -Iexcel-xll/src"
 XLL_LIB="target/$XLL_TARGET/release/libricemath_numconv_capi.a"
@@ -479,7 +488,7 @@ if [ "$XLL_READY" = 1 ]; then
   $XLL_CC $XLL_FLAGS -shared -static-libgcc excel-xll/src/xll.c "$XLL_LIB" $XLL_NATIVE -o target/xll/ricemath_numconv.xll
   # shellcheck disable=SC2086
   $XLL_CC $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $XLL_NATIVE -o target/xll/harness.exe
-else echo "SKIPPED: XLL build tools are missing"; fi
+else echo "MISSING TOOL: XLL build tools"; exit 1; fi
 step "XLL: clang-tidy and cppcheck"
 if [ "$XLL_READY" = 1 ]; then
   MINGW_INC=$(echo | $XLL_CC -E -Wp,-v -xc - 2>&1 >/dev/null | sed -n 's/^ *\(\/.*x86_64-w64-mingw32\/include\)$/\1/p' | head -n 1)
@@ -489,13 +498,13 @@ if [ "$XLL_READY" = 1 ]; then
   if have cppcheck; then
     cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -D_WIN64 -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
   fi
-else echo "SKIPPED: XLL build tools are missing"; fi
+else echo "MISSING TOOL: XLL build tools"; exit 1; fi
 step "XLL: UDF harness under wine"
 if [ "$XLL_READY" = 1 ] && have wine; then
   cargo run --offline --locked $J --quiet -p ricemath-numconv-wasm --example fixture_results > target/xll/fixture_results.tsv
   mkdir -p target/xll/wine target/xll/tmp
   env -u DISPLAY -u WAYLAND_DISPLAY TMPDIR="$PWD/target/xll/tmp" XDG_RUNTIME_DIR="$PWD/target/xll/tmp" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_numconv.xll target/xll/fixture_results.tsv tests/fixtures
-else echo "SKIPPED: XLL harness needs the cross build tools and wine"; fi
+else echo "MISSING TOOL: wine or the XLL build tools"; exit 1; fi
 
 step "Kotlin package tests"
 if [ -f kotlin/gate.sh ]; then bash kotlin/gate.sh; else echo "Kotlin: no kotlin/gate.sh, the package is in preparation"; fi
