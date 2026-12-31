@@ -5,9 +5,12 @@ from __future__ import annotations
 
 import argparse
 import re
-from collections.abc import Iterator
 from fractions import Fraction
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
 
 ROOT = Path(__file__).resolve().parents[1]
 TOKEN = re.compile(
@@ -26,9 +29,9 @@ TOKEN = re.compile(
     re.MULTILINE | re.DOTALL,
 )
 DECIMAL = re.compile(
-    r'[0-9][0-9_]*(?:\.[0-9_]*)?(?:[eE][+-]?[0-9_]+)?(?:f32|f64)?'
+    r"[0-9][0-9_]*(?:\.[0-9_]*)?(?:[eE][+-]?[0-9_]+)?(?:f32|f64)?"
 )
-MARK = re.compile(r'^(cited-begin|exact-ok-begin|cited|exact-ok):(.*)$')
+MARK = re.compile(r"^(cited-begin|exact-ok-begin|cited|exact-ok):(.*)$")
 
 
 def block_end(text: str, start: int) -> int:
@@ -52,7 +55,7 @@ def token_end(text: str, match: re.Match[str]) -> int:
     if match.lastgroup == "block":
         return block_end(text, match.start())
     if match.lastgroup == "raw":
-        closing = '\"' + "#" * match.group().count("#")
+        closing = '"' + "#" * match.group().count("#")
         end = text.find(closing, match.end())
         return len(text) if end < 0 else end + len(closing)
     return match.end()
@@ -163,13 +166,16 @@ def self_test() -> None:
     """Exercise each required passing and failing Rust form in memory."""
     for text in PASS_CASES:
         if faults := check_text(text, "case.rs"):
-            raise AssertionError(f"passing case {text!r}: {faults}")
+            message = f"passing case {text!r}: {faults}"
+            raise AssertionError(message)
     for text in FAIL_CASES:
         if not check_text(text, "case.rs"):
-            raise AssertionError(f"failing case accepted: {text!r}")
+            message = f"failing case accepted: {text!r}"
+            raise AssertionError(message)
     expected = "case.rs:2: literal 0.3333333333333333 is not exact; use a fraction or mark"
     if check_text("fn f() {\n0.3333333333333333\n}", "case.rs") != [expected]:
-        raise AssertionError("literal diagnostic differs")
+        message = "literal diagnostic differs"
+        raise AssertionError(message)
     print("check_exact_numbers self-test: ok")
 
 
