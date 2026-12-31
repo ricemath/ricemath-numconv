@@ -1,7 +1,7 @@
 // Focused fresh-oracle checks. Build the C shared library and wasm target first.
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { cpSync, mkdtempSync, copyFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { cpSync, mkdtempSync, copyFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -48,4 +48,39 @@ test("wasm fresh oracle and fixture replay", () => {
     "target/wasm32-unknown-unknown/debug/ricemath_numconv_wasm.wasm",
   ], { cwd: root, encoding: "utf8", timeout: 55000 });
   assert.match(output, /fresh fraction rows/);
+});
+
+test("fresh replay rejects a wrong result and a missing function group", () => {
+  const fresh = new URL("../../wasm/js/test/fresh.mjs", import.meta.url);
+  const moduleURL = new URL("../index.js", fresh).href;
+  const wasm = join(root, "target/wasm32-unknown-unknown/debug/ricemath_numconv_wasm.wasm");
+  const original = readFileSync(fresh, "utf8")
+    .replace('"../index.js"', JSON.stringify(moduleURL))
+    .replace('new URL(".", import.meta.url)', `new URL(${JSON.stringify(new URL(".", fresh).href)})`);
+  const mutations = [
+    [
+      'const got = numconv[method](...values);',
+      'const got = name === "write_fraction" ? "wrong result" : numconv[method](...values);',
+      /write_fraction/,
+    ],
+    [
+      'for (const [name, args, want] of rows) {',
+      'for (const [name, args, want] of rows) { if (name === "write_fraction") continue;',
+      /write_fraction: 0 rows; need 50/,
+    ],
+  ];
+  for (const [before, after, expected] of mutations) {
+    assert.ok(original.includes(before), "mutation target must exist");
+    const changed = original.replace(before, after);
+    const source = `import * as nc from ${JSON.stringify(moduleURL)};
+      import { readFileSync } from "node:fs";
+      nc.initSync(readFileSync(${JSON.stringify(wasm)}));
+      await import(${JSON.stringify(`data:text/javascript;base64,${Buffer.from(changed).toString("base64")}`)});`;
+    const result = spawnSync("node", ["--input-type=module", "-e", source], {
+      cwd: root, encoding: "utf8", timeout: 55000,
+    });
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, expected);
+  }
 });
