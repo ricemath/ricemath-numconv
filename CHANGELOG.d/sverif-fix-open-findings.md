@@ -1,0 +1,3 @@
+- Add fresh oracle replay for all C and Go functions. Require at least 50 rows for each function group.
+- Extend wasm and Python fresh replay to all function groups. Check exactness flags, tie alternatives and one-ulp residual limits.
+- Add replay sensitivity checks for a wrong result and an omitted function group. Record repair proof and offline limits in the verification followups.

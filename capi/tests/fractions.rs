@@ -2,6 +2,420 @@
 use core::ptr::null_mut;
 use ricemath_numconv_capi::*;
 
+/// Independent fresh rows, with a minimum for every public entry point.
+#[cfg(test)]
+fn fresh_rows(function: &str) -> Vec<(Vec<&'static str>, &'static str)> {
+    let found: Vec<_> = include_str!("../../tests/sverif/generated/fresh_points.tsv")
+        .lines()
+        .skip(2)
+        .filter_map(|line| {
+            let c: Vec<_> = line.split('\t').collect();
+            (c[0] == function).then(|| (c[1].split(';').collect(), c[2]))
+        })
+        .collect();
+    assert!(
+        found.len() >= 50,
+        "{function}: need at least 50 independent rows"
+    );
+    found
+}
+
+#[test]
+fn fresh_roman_text() {
+    for (args, value) in fresh_rows("roman_text") {
+        let n: u16 = value.parse().unwrap();
+        let got = words(|o, s, needed| {
+            // SAFETY: output pointers are live and distinct; null output requests its size.
+            unsafe { rm_numconv_write_roman(n, o, s, needed, null_mut()) }
+        });
+        assert_eq!(got.as_deref(), Ok(args[0]));
+        let mut parsed = 0;
+        // SAFETY: the input slice and output pointer are live and distinct.
+        let status = unsafe {
+            rm_numconv_parse_roman(args[0].as_ptr(), args[0].len(), &raw mut parsed, null_mut())
+        };
+        assert_eq!(status, 0);
+        assert_eq!(parsed, n);
+    }
+}
+
+#[test]
+fn fresh_cardinal() {
+    for (args, value) in fresh_rows("cardinal") {
+        let n = RmI128::from(args[0].parse::<i128>().unwrap());
+
+        let got = words(|o, s, needed| {
+            // SAFETY: output pointers are live and distinct; null output requests its size.
+            unsafe { rm_numconv_write_cardinal(n, o, s, needed, null_mut()) }
+        });
+        assert_eq!(got.as_deref(), Ok(value));
+        let mut parsed = RmI128::from(0);
+        // SAFETY: the input slice and output pointer are live and distinct.
+        let status = unsafe {
+            rm_numconv_parse_cardinal(value.as_ptr(), value.len(), &raw mut parsed, null_mut())
+        };
+        assert_eq!(status, 0);
+        assert_eq!(shown(parsed, RmU128::from(1)), format!("{}/1", args[0]));
+    }
+}
+
+#[test]
+fn fresh_ordinal() {
+    for (args, value) in fresh_rows("ordinal") {
+        let n = RmU128::from(args[0].parse::<u128>().unwrap());
+
+        let got = words(|o, s, needed| {
+            // SAFETY: output pointers are live and distinct; null output requests its size.
+            unsafe { rm_numconv_write_ordinal(n, o, s, needed, null_mut()) }
+        });
+        assert_eq!(got.as_deref(), Ok(value));
+    }
+}
+
+#[test]
+fn fresh_ordinal_number() {
+    for (args, value) in fresh_rows("ordinal_number") {
+        let n = RmU128::from(args[0].parse::<u128>().unwrap());
+
+        let got = words(|o, s, needed| {
+            // SAFETY: output pointers are live and distinct; null output requests its size.
+            unsafe { rm_numconv_write_ordinal_number(n, o, s, needed, null_mut()) }
+        });
+        assert_eq!(got.as_deref(), Ok(value));
+    }
+}
+
+#[test]
+fn fresh_radix() {
+    for (args, value) in fresh_rows("radix") {
+        let n = RmI128::from(args[0].parse::<i128>().unwrap());
+        let base = args[1].parse().unwrap();
+        let got = words(|o, s, needed| {
+            // SAFETY: output pointers are live and distinct; null output requests its size.
+            unsafe { rm_numconv_write_radix(n, base, o, s, needed, null_mut()) }
+        });
+        assert_eq!(got.as_deref(), Ok(value));
+        let mut parsed = RmI128::from(0);
+        // SAFETY: the input slice and output pointer are live and distinct.
+        let status = unsafe {
+            rm_numconv_parse_radix(
+                value.as_ptr(),
+                value.len(),
+                base,
+                &raw mut parsed,
+                null_mut(),
+            )
+        };
+        assert_eq!(status, 0);
+        assert_eq!(shown(parsed, RmU128::from(1)), format!("{}/1", args[0]));
+    }
+}
+
+#[test]
+fn fresh_negative_radix() {
+    for (args, value) in fresh_rows("negative_radix") {
+        let n = RmI128::from(args[0].parse::<i128>().unwrap());
+        let base = args[1].parse().unwrap();
+        let got = words(|o, s, needed| {
+            // SAFETY: output pointers are live and distinct; null output requests its size.
+            unsafe { rm_numconv_write_negative_radix(n, base, o, s, needed, null_mut()) }
+        });
+        assert_eq!(got.as_deref(), Ok(value));
+        let mut parsed = RmI128::from(0);
+        // SAFETY: the input slice and output pointer are live and distinct.
+        let status = unsafe {
+            rm_numconv_parse_negative_radix(
+                value.as_ptr(),
+                value.len(),
+                base,
+                &raw mut parsed,
+                null_mut(),
+            )
+        };
+        assert_eq!(status, 0);
+        assert_eq!(shown(parsed, RmU128::from(1)), format!("{}/1", args[0]));
+    }
+}
+
+#[test]
+fn fresh_balanced_ternary() {
+    for (args, value) in fresh_rows("balanced_ternary") {
+        let n = RmI128::from(args[0].parse::<i128>().unwrap());
+
+        let got = words(|o, s, needed| {
+            // SAFETY: output pointers are live and distinct; null output requests its size.
+            unsafe { rm_numconv_write_balanced_ternary(n, o, s, needed, null_mut()) }
+        });
+        assert_eq!(got.as_deref(), Ok(value));
+        let mut parsed = RmI128::from(0);
+        // SAFETY: the input slice and output pointer are live and distinct.
+        let status = unsafe {
+            rm_numconv_parse_balanced_ternary(
+                value.as_ptr(),
+                value.len(),
+                &raw mut parsed,
+                null_mut(),
+            )
+        };
+        assert_eq!(status, 0);
+        assert_eq!(shown(parsed, RmU128::from(1)), format!("{}/1", args[0]));
+    }
+}
+
+#[test]
+fn fresh_decimal_text_to_fraction() {
+    for (args, value) in fresh_rows("decimal_text_to_fraction") {
+        // SAFETY: input slices and the distinct output pointers remain live for the call.
+        let got = pair(|n, d, e| unsafe {
+            rm_numconv_decimal_text_to_fraction(args[0].as_ptr(), args[0].len(), n, d, e)
+        });
+        assert_eq!(got.as_deref(), Ok(value));
+    }
+}
+
+#[test]
+fn fresh_parse_fraction() {
+    for (args, value) in fresh_rows("parse_fraction") {
+        // SAFETY: input slices and the distinct output pointers remain live for the call.
+        let got = pair(|n, d, e| unsafe {
+            rm_numconv_parse_fraction(args[0].as_ptr(), args[0].len(), n, d, e)
+        });
+        assert_eq!(got.as_deref(), Ok(value));
+    }
+}
+
+#[test]
+fn fresh_best_fraction_text() {
+    for (args, value) in fresh_rows("best_fraction_text") {
+        // SAFETY: input slices and the distinct output pointers remain live for the call.
+        let got = pair(|n, d, e| unsafe {
+            rm_numconv_best_fraction_text(
+                args[0].as_ptr(),
+                args[0].len(),
+                args[1].parse().unwrap(),
+                n,
+                d,
+                e,
+            )
+        });
+        let got = got.unwrap();
+        assert!(value.split('|').any(|candidate| candidate == got));
+    }
+}
+
+#[test]
+fn fresh_float_to_fraction_exact() {
+    for (args, value) in fresh_rows("float_to_fraction_exact") {
+        // SAFETY: input slices and the distinct output pointers remain live for the call.
+        let got = pair(|n, d, e| unsafe {
+            rm_numconv_float_to_fraction_exact(args[0].parse().unwrap(), n, d, e)
+        });
+        assert_eq!(got.as_deref(), Ok(value));
+    }
+}
+
+#[test]
+fn fresh_best_fraction() {
+    for (args, value) in fresh_rows("best_fraction") {
+        // SAFETY: input slices and the distinct output pointers remain live for the call.
+        let got = pair(|n, d, e| unsafe {
+            rm_numconv_best_fraction(args[0].parse().unwrap(), args[1].parse().unwrap(), n, d, e)
+        });
+        assert_eq!(got.as_deref(), Ok(value));
+    }
+}
+
+#[test]
+fn fresh_best_fraction_exact() {
+    for (args, value) in fresh_rows("best_fraction_exact") {
+        let n = RmI128::from(args[0].parse::<i128>().unwrap());
+        let d = RmU128::from(args[1].parse::<u128>().unwrap());
+        // SAFETY: input slices and the distinct output pointers remain live for the call.
+        let got = pair(|out_n, out_d, e| unsafe {
+            rm_numconv_best_fraction_exact(n, d, args[2].parse().unwrap(), out_n, out_d, e)
+        });
+        let got = got.unwrap();
+        assert!(value.split('|').any(|candidate| candidate == got));
+    }
+}
+
+#[test]
+fn fresh_write_mixed() {
+    for (args, value) in fresh_rows("write_mixed") {
+        let got = words(|o, s, needed| {
+            // SAFETY: all pointers are live and distinct; null output requests its size.
+            unsafe {
+                rm_numconv_write_mixed(
+                    RmI128::from(args[0].parse::<i128>().unwrap()),
+                    RmU128::from(args[1].parse::<u128>().unwrap()),
+                    o,
+                    s,
+                    needed,
+                    null_mut(),
+                )
+            }
+        });
+        assert_eq!(got.as_deref(), Ok(value));
+    }
+}
+
+#[test]
+fn fresh_write_fraction() {
+    for (args, value) in fresh_rows("write_fraction") {
+        let got = words(|o, s, needed| {
+            // SAFETY: all pointers are live and distinct; null output requests its size.
+            unsafe {
+                rm_numconv_write_fraction(
+                    RmI128::from(args[0].parse::<i128>().unwrap()),
+                    RmU128::from(args[1].parse::<u128>().unwrap()),
+                    o,
+                    s,
+                    needed,
+                    null_mut(),
+                )
+            }
+        });
+        assert_eq!(got.as_deref(), Ok(value));
+    }
+}
+
+#[test]
+fn fresh_write_feet_inches() {
+    for (args, value) in fresh_rows("write_feet_inches") {
+        let got = words(|o, s, needed| {
+            // SAFETY: all pointers are live and distinct; null output requests its size.
+            unsafe {
+                rm_numconv_write_feet_inches(
+                    args[0].parse().unwrap(),
+                    args[1].parse().unwrap(),
+                    o,
+                    s,
+                    needed,
+                    null_mut(),
+                )
+            }
+        });
+        assert_eq!(got.as_deref(), Ok(value));
+    }
+}
+
+#[test]
+fn fresh_fraction_to_decimal_text() {
+    for (args, value) in fresh_rows("fraction_to_decimal_text") {
+        let mode = match args[3] {
+            "half-even" => 0,
+            "half-up" => 1,
+            "toward-zero" => 2,
+            other => panic!("unknown rounding: {other}"),
+        };
+        let mut exact = 0;
+        let got = words(|o, s, needed| {
+            // SAFETY: all pointers are live and distinct; null output requests its size.
+            unsafe {
+                rm_numconv_fraction_to_decimal_text(
+                    RmI128::from(args[0].parse::<i128>().unwrap()),
+                    RmU128::from(args[1].parse::<u128>().unwrap()),
+                    args[2].parse().unwrap(),
+                    mode,
+                    o,
+                    s,
+                    needed,
+                    &raw mut exact,
+                    null_mut(),
+                )
+            }
+        });
+        let flag = if exact != 0 { "exact" } else { "inexact" };
+        assert_eq!(format!("{}|{flag}", got.unwrap()), value);
+    }
+}
+
+#[test]
+fn fresh_nearest_fraction_of() {
+    for (args, value) in fresh_rows("nearest_fraction_of") {
+        let (mut whole, mut n, mut d) = (RmI128::from(0), RmI128::from(0), RmU128::from(0));
+        // SAFETY: all output pointers are live and distinct.
+        let status = unsafe {
+            rm_numconv_nearest_fraction_of(
+                args[0].parse().unwrap(),
+                args[1].parse().unwrap(),
+                &raw mut whole,
+                &raw mut n,
+                &raw mut d,
+                null_mut(),
+            )
+        };
+        assert_eq!(status, 0);
+        assert_eq!(
+            format!(
+                "{},{}",
+                shown(whole, RmU128::from(1)).strip_suffix("/1").unwrap(),
+                shown(n, d).replace('/', ",")
+            ),
+            value
+        );
+    }
+}
+
+#[test]
+fn fresh_nearest_fraction_error() {
+    for (args, value) in fresh_rows("nearest_fraction_error") {
+        let mut got = 0.0;
+        let want: f64 = value.parse().unwrap();
+        // SAFETY: the output pointer is live for the call.
+        let status = unsafe {
+            rm_numconv_nearest_fraction_error(
+                args[0].parse().unwrap(),
+                args[1].parse().unwrap(),
+                &raw mut got,
+                null_mut(),
+            )
+        };
+        assert_eq!(status, 0);
+        // One ulp in the reference binade, with subnormal spacing at zero.
+        let binade = f64::from_bits(want.to_bits() & (0x7ff_u64 << 52));
+        let ulp = (binade * f64::EPSILON).max(f64::from_bits(1));
+        assert!(
+            got.is_finite() && (got - want).abs() <= ulp,
+            "{got} != {want}"
+        );
+    }
+}
+
+#[test]
+fn fresh_is_terminating_decimal() {
+    for (args, value) in fresh_rows("is_terminating_decimal") {
+        let mut got = 0;
+        // SAFETY: the output pointer is live for the call.
+        let status = unsafe {
+            rm_numconv_is_terminating_decimal(
+                RmU128::from(args[0].parse::<u128>().unwrap()),
+                &raw mut got,
+                null_mut(),
+            )
+        };
+        assert_eq!(status, 0);
+        assert_eq!((got != 0).to_string(), value);
+    }
+}
+
+#[test]
+fn fresh_decimal_digits_needed() {
+    for (args, value) in fresh_rows("decimal_digits_needed") {
+        let mut got = 0;
+        // SAFETY: the output pointer is live for the call.
+        let status = unsafe {
+            rm_numconv_decimal_digits_needed(
+                RmU128::from(args[0].parse::<u128>().unwrap()),
+                &raw mut got,
+                null_mut(),
+            )
+        };
+        assert_eq!(status, 0);
+        assert_eq!(got.to_string(), value);
+    }
+}
+
 const TABLE: &str = include_str!("../../tests/fixtures/fraction.tsv");
 
 #[cfg(test)]
