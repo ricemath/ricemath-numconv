@@ -18,3 +18,8 @@ pub use exact::{
     is_terminating_decimal, nearest_fraction_error, nearest_fraction_of, parse_fraction,
     write_feet_inches, write_fraction, write_mixed,
 };
+pub use exact::{
+    best_fraction_f32, best_fraction_ratio, float_to_fraction_exact_f32,
+    float_to_fraction_exact_ratio, nearest_fraction_error_f32, nearest_fraction_error_ratio,
+    nearest_fraction_of_f32, nearest_fraction_of_ratio,
+};
