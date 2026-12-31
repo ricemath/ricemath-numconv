@@ -1,1 +1,2 @@
 - Remove four lint exceptions from the validation report and XLL harness. Keep the explicit single precision rounding exception.
+- Keep Swift gate caches and package configuration under the build output folder.

@@ -13,10 +13,11 @@ REL="$PWD/target/release"
 # The replay data is in tests/fixtures. The Java step of tools/gate.sh runs no command that writes it.
 SCRATCH="$PWD/target/swift"
 mkdir -p "$SCRATCH"
+STORAGE=(--cache-path "$SCRATCH/cache" --config-path "$SCRATCH/configuration" --security-path "$SCRATCH/security")
 LINK=(-Xlinker -L -Xlinker "$REL" -Xlinker -rpath -Xlinker "$REL")
 
 LOG="$SCRATCH/test.log"
-swift test --package-path swift --scratch-path "$SCRATCH" -Xswiftc -warnings-as-errors "${LINK[@]}" 2>&1 | tee "$LOG"
+swift test --package-path swift --scratch-path "$SCRATCH" "${STORAGE[@]}" -Xswiftc -warnings-as-errors "${LINK[@]}" 2>&1 | tee "$LOG"
 # swift test fails on a failed test (pipefail). Now check that tests ran.
 N=$(grep -E '^[[:space:]]*Executed [0-9]+ tests?' "$LOG" | tail -n 1 | sed -E 's/^[[:space:]]*Executed ([0-9]+) tests?.*/\1/')
 [ -n "${N:-}" ] && [ "$N" -gt 0 ] || { echo "FAILED: Swift: no XCTest test was executed"; exit 1; }
@@ -35,7 +36,7 @@ if not m:
 (out / "expected.txt").write_text(m.group(2), encoding="utf-8")
 PY
 # The program of the package must have the code of the page.
-swift build --package-path swift --scratch-path "$SCRATCH" -Xswiftc -warnings-as-errors "${LINK[@]}" --product RiceMathNumconvExample
+swift build --package-path swift --scratch-path "$SCRATCH" "${STORAGE[@]}" -Xswiftc -warnings-as-errors "${LINK[@]}" --product RiceMathNumconvExample
 "$SCRATCH/debug/RiceMathNumconvExample" > "$SCRATCH/actual.txt"
 diff "$SCRATCH/expected.txt" "$SCRATCH/actual.txt" || { echo "FAILED: Swift: the example output differs from the page"; exit 1; }
 diff "$SCRATCH/page-example.swift" swift/Sources/RiceMathNumconvExample/main.swift || { echo "FAILED: Swift: the example program differs from the page"; exit 1; }
