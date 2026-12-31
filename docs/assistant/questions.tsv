@@ -1,0 +1,26 @@
+write the year 1994 as roman numerals	write_roman
+what number does MCMXCIV stand for	parse_roman
+spell out 21 in english words	write_cardinal
+spell out the position 21 as first second third	write_ordinal
+add the ending st nd rd th to a number	write_ordinal_number
+turn the words minus twenty-one into a number	parse_cardinal
+show 255 in hexadecimal	write_radix
+read ff as a base 16 number	parse_radix
+write a number in negabinary	write_negative_radix
+read digits of a negative base	parse_negative_radix
+write a number with balanced ternary digits	write_balanced_ternary
+read balanced ternary digits as a number	parse_balanced_ternary
+exact fraction of the decimal text 0.125	decimal_text_to_fraction
+exact fraction equal to a floating point number	float_to_fraction_exact
+approximate pi as a fraction with small denominator	best_fraction
+reduce 333/1000 to a fraction with a limit on the denominator	best_fraction_exact
+nearest fraction to a decimal string up to a limit	best_fraction_text
+round 2.3 to the nearest sixteenth with whole part	nearest_fraction_of
+how far is 2.3 from the nearest sixteenth	nearest_fraction_error
+turn an improper fraction into a mixed number	write_mixed
+simplify 74/32 to lowest terms	write_fraction
+read the mixed number 2 5/16	parse_fraction
+does one over 8 repeat as a decimal	is_terminating_decimal
+how many places after the point does one eighth need	decimal_digits_needed
+divide 2 by 3 and round to two places	fraction_to_decimal_text
+show 63.44 inches as feet and inches with a fraction	write_feet_inches
