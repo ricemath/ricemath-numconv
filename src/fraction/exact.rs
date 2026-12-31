@@ -524,12 +524,11 @@ pub fn nearest_fraction_of(x: f64, denominator: u64) -> Result<(i128, i128, u128
 ///
 /// # Ranges
 /// `x` is any finite `f64`. `denominator` is 1 through `u64::MAX` (2^64 - 1).
-/// The scaled magnitude must fit in `u128`. The rounded whole part must fit
-/// in `i128`, as in `nearest_fraction_of`. The result is a signed `f64` residual.
+/// The scaled magnitude must fit in `u128`. The result is a signed `f64` residual.
 ///
 /// # Errors
 /// `InvalidInput` for NaN, infinity or `denominator < 1`.
-/// `Overflow` when the scaled magnitude or rounded whole part does not fit.
+/// `Overflow` when the scaled magnitude does not fit in `u128`.
 ///
 /// # Examples
 /// ```
@@ -1074,6 +1073,8 @@ pub fn fraction_to_decimal_text(
 ///
 /// The input is total inches. The output is in feet and inches.
 /// The fraction is computed exactly in integers, with no rounding in `f32`.
+/// The exact binary input is rounded to the nearest grid point. A tie goes to
+/// the even numerator before reduction.
 ///
 /// # Ranges
 /// `total_inches` is any finite `f64`, in inches.
