@@ -2,3 +2,5 @@ I will check the retained C number forms and the reported binding failures.
 I will keep the existing plan and public function behavior.
 I will fix coverage and generated declarations within the task paths.
 I will run focused tests and required lint checks. Merge tests run the full gate.
+The C generator check passed. PHP declarations were stale; I regenerated them from the C header. Kotlin already has reasons for all 12 new exports; I am testing the retained fix.
+Kotlin coverage passed for 38 header functions and 12 documented exclusions. The first mw-test call added a Python-only option; I will use --full with named Rust test files.
