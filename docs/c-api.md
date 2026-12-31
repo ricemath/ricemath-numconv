@@ -458,6 +458,18 @@ Platforms:
 - Windows x86_64 (`.zip`, with the import library `ricemath_numconv_capi.dll.lib`)
 - Windows aarch64 (`.zip`, with the import library `ricemath_numconv_capi.dll.lib`)
 
+Archives for a platform:
+
+| Archive ends with | Processor | Use |
+|---|---|---|
+| (nothing) | baseline: any x86-64, or the base ARM | Normal and recommended |
+| `-x86-64-v3` | x86-64 with AVX2, BMI2 and FMA (Linux and Windows x86_64) | Only if your processor has the level |
+| `-x86-64-v4` | x86-64 with AVX-512 (Linux and Windows x86_64) | Only if your processor has the level |
+
+Each level archive is built with `-C target-feature=-fma`, so that its results are bit for bit equal to the baseline. A level archive is built with the fixed level, never `native`. The release text says when a level archive was built but not run.
+
+To see the level of your processor: on Linux, run `grep -o -w -E 'avx2|bmi2|fma|avx512f' /proc/cpuinfo | sort -u`. On Windows, run `[System.Runtime.Intrinsics.X86.Avx2]::IsSupported` and `[System.Runtime.Intrinsics.X86.Avx512F]::IsSupported` in PowerShell 7. Level v3 needs `avx2`, `bmi2` and `fma`. Level v4 also needs `avx512f`. When in doubt, use the baseline archive.
+
 Steps:
 
 1. Download the archive for your platform and `SHA256SUMS.txt`.
