@@ -60,6 +60,7 @@ def build_wheel(
     entries = {
         "pyrmathnumconv/__init__.py": (PACKAGE / "pyrmathnumconv/__init__.py").read_bytes(),
         "pyrmathnumconv/py.typed": b"",
+        "pyrmathnumconv/assistant.json": (PACKAGE / "pyrmathnumconv/assistant.json").read_bytes(),
         f"pyrmathnumconv/{library_name()}": library.read_bytes(),
         f"{INFO}/licenses/LICENSE-MIT": (PACKAGE / "LICENSE-MIT").read_bytes(),
         f"{INFO}/licenses/LICENSE-APACHE": (PACKAGE / "LICENSE-APACHE").read_bytes(),

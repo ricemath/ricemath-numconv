@@ -1,0 +1,989 @@
+{
+ "library": "pyrmathnumconv",
+ "groups": [
+  {
+   "id": "roman",
+   "title": "Roman numerals"
+  },
+  {
+   "id": "words",
+   "title": "English number words"
+  },
+  {
+   "id": "radix",
+   "title": "Digits in a base"
+  },
+  {
+   "id": "fractions",
+   "title": "Fractions and mixed numbers"
+  },
+  {
+   "id": "decimals",
+   "title": "Fractions as decimal text"
+  },
+  {
+   "id": "measures",
+   "title": "Length measures"
+  }
+ ],
+ "functions": [
+  {
+   "function": "best_fraction",
+   "summary": "Closest fraction to a number with a denominator up to a limit",
+   "other_names": [
+    "rational approximation",
+    "approximate as fraction",
+    "simplest fraction near",
+    "pi as fraction",
+    "FRACTION"
+   ],
+   "group": "fractions",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "unit of x",
+     "meaning": "real number to approximate"
+    },
+    {
+     "name": "max_denominator",
+     "unit": "1",
+     "meaning": "largest allowed denominator"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "closest fraction"
+    }
+   ],
+   "forms": [
+    "best_fraction_exact"
+   ],
+   "example": {
+    "arguments": {
+     "x": 3.141592653589793,
+     "max_denominator": 10
+    },
+    "result": "22/7"
+   },
+   "source": "definition"
+  },
+  {
+   "function": "best_fraction_text",
+   "summary": "Closest fraction to a decimal text with a denominator up to a limit",
+   "other_names": [
+    "decimal text to nearest fraction",
+    "approximate decimal string as fraction",
+    "rational approximation of text"
+   ],
+   "group": "fractions",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "text",
+     "unit": "text",
+     "meaning": "decimal number text"
+    },
+    {
+     "name": "max_denominator",
+     "unit": "1",
+     "meaning": "largest allowed denominator"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "closest fraction"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "text": "0.333",
+     "max_denominator": 10
+    },
+    "result": "1/3"
+   },
+   "source": "definition"
+  },
+  {
+   "function": "decimal_digits_needed",
+   "summary": "Decimal places that one over a denominator needs",
+   "other_names": [
+    "digits after the point",
+    "places of a terminating decimal",
+    "decimal length of fraction"
+   ],
+   "group": "decimals",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "den",
+     "unit": "1",
+     "meaning": "denominator, a whole number above 0"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "number of decimal places"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "den": 8
+    },
+    "result": 3
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "decimal_text_to_fraction",
+   "summary": "Exact fraction of a decimal text such as 0.125",
+   "other_names": [
+    "decimal to fraction",
+    "exact decimal fraction",
+    "text to rational",
+    "convert decimal string to fraction"
+   ],
+   "group": "fractions",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "text",
+     "unit": "text",
+     "meaning": "decimal number text"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "fraction in lowest terms"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "text": "0.125"
+    },
+    "result": "1/8"
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "float_to_fraction_exact",
+   "summary": "Exact fraction equal to a floating point number",
+   "other_names": [
+    "float to rational",
+    "exact binary value",
+    "double to fraction",
+    "as integer ratio"
+   ],
+   "group": "fractions",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "unit of x",
+     "meaning": "real number to approximate"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "fraction in lowest terms"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "x": 0.5
+    },
+    "result": "1/2"
+   },
+   "source": "definition"
+  },
+  {
+   "function": "fraction_to_decimal_text",
+   "summary": "Decimal text of num over den with chosen places and rounding",
+   "other_names": [
+    "fraction to decimal",
+    "divide and round",
+    "decimal string of fraction",
+    "ROUND"
+   ],
+   "group": "decimals",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "num",
+     "unit": "1",
+     "meaning": "numerator, a whole number"
+    },
+    {
+     "name": "den",
+     "unit": "1",
+     "meaning": "denominator, a whole number above 0"
+    },
+    {
+     "name": "digits",
+     "unit": "1",
+     "meaning": "decimal places"
+    },
+    {
+     "name": "rounding",
+     "unit": "text",
+     "meaning": "half-even, half-up or toward-zero"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "text",
+     "unit": "text",
+     "meaning": "decimal text"
+    },
+    {
+     "name": "exact",
+     "unit": "1",
+     "meaning": "true when no digit was lost"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "num": 2,
+     "den": 3,
+     "digits": 2
+    },
+    "result": [
+     "0.67",
+     false
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "is_terminating_decimal",
+   "summary": "Whether one over a denominator ends as a decimal",
+   "other_names": [
+    "terminating decimal",
+    "repeating decimal test",
+    "does fraction repeat",
+    "finite decimal expansion"
+   ],
+   "group": "decimals",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "den",
+     "unit": "1",
+     "meaning": "denominator, a whole number above 0"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "true when the expansion ends"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "den": 8
+    },
+    "result": true
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "nearest_fraction_error",
+   "summary": "Rounding error of a number rounded to a given denominator",
+   "other_names": [
+    "fraction rounding error",
+    "difference to nearest fraction",
+    "how far from nearest sixteenth"
+   ],
+   "group": "fractions",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "unit of x",
+     "meaning": "real number to approximate"
+    },
+    {
+     "name": "denominator",
+     "unit": "1",
+     "meaning": "fraction size, for example 16 for sixteenths"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "unit of x",
+     "meaning": "nearest fraction minus x"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "x": 2.3,
+     "denominator": 16
+    },
+    "result": -0.012500000000000178
+   },
+   "source": "definition"
+  },
+  {
+   "function": "nearest_fraction_of",
+   "summary": "Whole part and fraction of a number rounded to a given denominator",
+   "other_names": [
+    "round to nearest sixteenth",
+    "mixed number parts",
+    "round to fraction",
+    "MROUND to fraction"
+   ],
+   "group": "fractions",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "unit of x",
+     "meaning": "real number to approximate"
+    },
+    {
+     "name": "denominator",
+     "unit": "1",
+     "meaning": "fraction size, for example 16 for sixteenths"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "whole",
+     "unit": "1",
+     "meaning": "whole part"
+    },
+    {
+     "name": "num",
+     "unit": "1",
+     "meaning": "numerator with the sign of x"
+    },
+    {
+     "name": "den",
+     "unit": "1",
+     "meaning": "denominator, not reduced"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "x": 2.3,
+     "denominator": 16
+    },
+    "result": [
+     2,
+     5,
+     16
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "parse_balanced_ternary",
+   "summary": "Whole number from balanced ternary digits - 0 +",
+   "other_names": [
+    "read balanced ternary",
+    "balanced ternary to decimal",
+    "ternary to integer"
+   ],
+   "group": "radix",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "text",
+     "unit": "text",
+     "meaning": "balanced ternary digits"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "whole number"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "text": "+-"
+    },
+    "result": 2
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "parse_cardinal",
+   "summary": "Whole number from its English words, such as minus twenty-one",
+   "other_names": [
+    "words to number",
+    "read number words",
+    "text to integer",
+    "spelled number to digits"
+   ],
+   "group": "words",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "text",
+     "unit": "text",
+     "meaning": "English cardinal name"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "whole number"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "text": "minus twenty-one"
+    },
+    "result": -21
+   },
+   "source": "definition"
+  },
+  {
+   "function": "parse_fraction",
+   "summary": "Fraction value of text such as 37/16, 2 5/16 or an integer",
+   "other_names": [
+    "read mixed number",
+    "text to fraction",
+    "parse fraction string"
+   ],
+   "group": "fractions",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "text",
+     "unit": "text",
+     "meaning": "fraction, mixed number or integer text"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "fraction in lowest terms"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "text": "2 5/16"
+    },
+    "result": "37/16"
+   },
+   "source": "definition"
+  },
+  {
+   "function": "parse_negative_radix",
+   "summary": "Whole number from its digits in a negative base",
+   "other_names": [
+    "read negabinary",
+    "negative base to decimal",
+    "negabinary to integer"
+   ],
+   "group": "radix",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "text",
+     "unit": "text",
+     "meaning": "digits in the negative base"
+    },
+    {
+     "name": "base",
+     "unit": "1",
+     "meaning": "radix, a whole number from 2 to 36"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "whole number"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "text": "11",
+     "base": 2
+    },
+    "result": -1
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "parse_radix",
+   "summary": "Whole number from its digits in a base from 2 to 36",
+   "other_names": [
+    "BIN2DEC",
+    "HEX2DEC",
+    "DECIMAL",
+    "digits in a base to number",
+    "binary to decimal",
+    "hexadecimal to decimal"
+   ],
+   "group": "radix",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "text",
+     "unit": "text",
+     "meaning": "digits in the base"
+    },
+    {
+     "name": "base",
+     "unit": "1",
+     "meaning": "radix, a whole number from 2 to 36"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "whole number"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "text": "ff",
+     "base": 16
+    },
+    "result": 255
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "parse_roman",
+   "summary": "Whole number value of a Roman numeral in standard form",
+   "other_names": [
+    "roman to arabic",
+    "what number is a roman numeral",
+    "read roman numeral",
+    "ARABIC",
+    "decode roman numeral"
+   ],
+   "group": "roman",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "text",
+     "unit": "text",
+     "meaning": "Roman numeral in upper case"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "whole number from 1 to 3999"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "text": "MCMXCIV"
+    },
+    "result": 1994
+   },
+   "source": "definition"
+  },
+  {
+   "function": "write_balanced_ternary",
+   "summary": "Digits - 0 + of a whole number in balanced ternary",
+   "other_names": [
+    "balanced ternary",
+    "signed-digit ternary",
+    "base 3 with negative digits"
+   ],
+   "group": "radix",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "whole number to write"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "text",
+     "meaning": "balanced ternary digits"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "value": 2
+    },
+    "result": "+-"
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "write_cardinal",
+   "summary": "English words for a whole number, such as twenty-one",
+   "other_names": [
+    "number to words",
+    "spell out number",
+    "number in words",
+    "SpellNumber",
+    "cheque amount in words",
+    "cardinal number"
+   ],
+   "group": "words",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "whole number to write"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "text",
+     "meaning": "English words"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "value": -21
+    },
+    "result": "minus twenty-one"
+   },
+   "source": "definition"
+  },
+  {
+   "function": "write_feet_inches",
+   "summary": "Feet, inches and fraction of an inch for a length in inches, such as 5' 3 7/16\"",
+   "other_names": [
+    "inches to feet and inches",
+    "imperial length text",
+    "carpenter measurement",
+    "tape measure fraction"
+   ],
+   "group": "measures",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "total_inches",
+     "unit": "inch",
+     "meaning": "length"
+    },
+    {
+     "name": "denominator",
+     "unit": "1",
+     "meaning": "fraction size, for example 16 for sixteenths"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "text",
+     "meaning": "feet, inches and fraction"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "total_inches": 63.44,
+     "denominator": 16
+    },
+    "result": "5' 3 7/16\""
+   },
+   "source": "definition"
+  },
+  {
+   "function": "write_fraction",
+   "summary": "Fraction text of num over den in lowest terms, such as 37/16",
+   "other_names": [
+    "simplify fraction",
+    "reduce fraction",
+    "lowest terms",
+    "GCD of numerator and denominator"
+   ],
+   "group": "fractions",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "num",
+     "unit": "1",
+     "meaning": "numerator, a whole number"
+    },
+    {
+     "name": "den",
+     "unit": "1",
+     "meaning": "denominator, a whole number above 0"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "text",
+     "meaning": "fraction"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "num": 74,
+     "den": 32
+    },
+    "result": "37/16"
+   },
+   "source": "definition"
+  },
+  {
+   "function": "write_mixed",
+   "summary": "Mixed number text of num over den in lowest terms, such as 133 15/26",
+   "other_names": [
+    "improper fraction to mixed number",
+    "mixed fraction",
+    "whole and fraction"
+   ],
+   "group": "fractions",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "num",
+     "unit": "1",
+     "meaning": "numerator, a whole number"
+    },
+    {
+     "name": "den",
+     "unit": "1",
+     "meaning": "denominator, a whole number above 0"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "text",
+     "meaning": "mixed number"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "num": 3473,
+     "den": 26
+    },
+    "result": "133 15/26"
+   },
+   "source": "definition"
+  },
+  {
+   "function": "write_negative_radix",
+   "summary": "Digits of a whole number in a negative base such as base minus 2",
+   "other_names": [
+    "negabinary",
+    "negative base",
+    "negadecimal",
+    "base minus two"
+   ],
+   "group": "radix",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "whole number to write"
+    },
+    {
+     "name": "base",
+     "unit": "1",
+     "meaning": "radix, a whole number from 2 to 36"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "text",
+     "meaning": "digits in the negative base"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "value": -1,
+     "base": 2
+    },
+    "result": "11"
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "write_ordinal",
+   "summary": "English ordinal word for a whole number, such as twenty-first",
+   "other_names": [
+    "ordinal in words",
+    "spell out ordinal",
+    "first second third",
+    "ordinal number words"
+   ],
+   "group": "words",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "whole number to write"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "text",
+     "meaning": "English ordinal words"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "value": 21
+    },
+    "result": "twenty-first"
+   },
+   "source": "definition"
+  },
+  {
+   "function": "write_ordinal_number",
+   "summary": "Ordinal with digits and its ending, such as 21st",
+   "other_names": [
+    "ordinal suffix",
+    "1st 2nd 3rd",
+    "add st nd rd th",
+    "ordinal indicator"
+   ],
+   "group": "words",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "whole number to write"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "text",
+     "meaning": "digits with ordinal ending"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "value": 21
+    },
+    "result": "21st"
+   },
+   "source": "definition"
+  },
+  {
+   "function": "write_radix",
+   "summary": "Digits of a whole number in a base from 2 to 36",
+   "other_names": [
+    "number base conversion",
+    "BASE",
+    "DEC2BIN",
+    "DEC2HEX",
+    "decimal to binary",
+    "hexadecimal"
+   ],
+   "group": "radix",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "whole number to write"
+    },
+    {
+     "name": "base",
+     "unit": "1",
+     "meaning": "radix, a whole number from 2 to 36"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "text",
+     "meaning": "digits in the base"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "value": 255,
+     "base": 16
+    },
+    "result": "ff"
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "write_roman",
+   "summary": "Roman numeral for a whole number from 1 to 3999, in upper case",
+   "other_names": [
+    "roman numerals",
+    "roman number",
+    "ROMAN",
+    "arabic to roman",
+    "convert number to roman numeral"
+   ],
+   "group": "roman",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "whole number to write"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "text",
+     "meaning": "Roman numeral"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "value": 1994
+    },
+    "result": "MCMXCIV"
+   },
+   "source": "definition"
+  }
+ ]
+}

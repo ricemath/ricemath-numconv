@@ -1,0 +1,1 @@
+- Added `docs/assistant/functions.json` (a description of each Python function for assistants), `docs/assistant/questions.tsv` and `tools/check_assistant.py`. The wheel carries `assistant.json`.
