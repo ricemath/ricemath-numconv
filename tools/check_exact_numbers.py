@@ -132,14 +132,16 @@ PASS_CASES = (
     '"0.1"',
     "// 0.1",
     "/* 0.1 /* 0.2 */ 0.3 */",
-    'r##"0.1 \" 0.2"##',
+    'r##"0.1 " 0.2"##',
     "'0'; '.'; '\\x31'; '\\u{31}'; b'0'",
     "3f64 + 2_f32 + 1_000.5",
     "7i128 + 1_000usize + 0xFF_u64 + 0o7u8 + 0b1i32",
     "1..=2; 1..2.0; pair . 1 . 0; 1.foo(2)",
     "\n    #[cfg(test)]\n0.3",
-    "// cited-begin: source\n0.1\n// exact-ok-begin: formula\n0.2\n"
-    "// cited-end\n0.3\n// exact-ok-end",
+    (
+        "// cited-begin: source\n0.1\n// exact-ok-begin: formula\n0.2\n"
+        "// cited-end\n0.3\n// exact-ok-end"
+    ),
 
     "#[cfg(test)]\n0.3",
     "fn f<'a>(x: &'a f64) {}",
