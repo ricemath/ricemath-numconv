@@ -57,6 +57,8 @@ jobs:
         with:
           toolchain: 1.100.1
       - run: cargo fetch --locked
+      - name: Build C library
+        run: cargo build --release --locked -j 2 -p "$C_LIBRARY_PACKAGE"
       - name: Test host workspace
         run: |
           read -r -a extra <<< "$EXTRA_ARGS"
@@ -71,8 +73,6 @@ jobs:
           mkdir -p "$pkg_dir"
           tar -xzf "${crates[0]}" -C "$pkg_dir"
           (cd "$pkg_dir"/"$CRATE_NAME"-* && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target/package-test" cargo test --release)
-      - name: Build C library
-        run: cargo build --release --locked -j 2 -p "$C_LIBRARY_PACKAGE"
       - name: C smoke on Linux and macOS
         if: runner.os != 'Windows'
         run: |
@@ -121,6 +121,7 @@ jobs:
             rust:1.100.1-alpine sh -eu -c '
               apk add --no-cache build-base
               cargo fetch --locked
+              cargo build --release --locked -j 2 -p "$C_LIBRARY_PACKAGE"
               # Split optional flags into arguments without evaluating shell code or globs.
               set -f
               set -- $EXTRA_ARGS
@@ -139,7 +140,6 @@ jobs:
               set -f
               set -- $EXTRA_ARGS
               set +f
-              cargo build --release --locked -j 2 -p "$C_LIBRARY_PACKAGE"
               library="target/release/lib$(printf "%s" "$C_LIBRARY_PACKAGE" | tr - _).a"
               cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c "$library" -ldl -lpthread -lm -o target/capi-smoke
               target/capi-smoke
@@ -177,6 +177,10 @@ jobs:
           major="${version%%.*}"
           if [ "$major" -lt 8 ]; then echo "emulator version $version is older than 8"; exit 1; fi
           echo "emulator version $version"
+      - name: Build C library under cross
+        env:
+          TARGET: ${{ matrix.target }}
+        run: cross build --release --locked -j 2 -p "$C_LIBRARY_PACKAGE" --target "$TARGET"
       - name: Test root package under cross and QEMU
         shell: bash
         env:

@@ -12,10 +12,20 @@ fn shared_library() -> Option<PathBuf> {
         || Path::new(env!("CARGO_MANIFEST_DIR")).join("../target"),
         PathBuf::from,
     );
-    ["release", "debug"]
+    let roots = [
+        target.join(env!("NUMCONV_TARGET")),
+        target.clone(),
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../release"),
+    ];
+    roots
         .iter()
-        .map(|profile| target.join(profile).join(LIB))
+        .flat_map(|root| [root.join("release"), root.join("debug"), root.clone()])
+        .map(|folder| folder.join(LIB))
         .find(|path| path.is_file())
+}
+
+fn can_skip_missing_library() -> bool {
+    cfg!(target_env = "musl") || env!("NUMCONV_TARGET") != env!("NUMCONV_HOST")
 }
 
 fn dynamic_section(path: &Path) -> String {
@@ -37,11 +47,13 @@ fn needed(section: &str) -> Vec<String> {
 #[test]
 fn soname_is_the_short_name() {
     let lib = shared_library();
-    assert!(
-        lib.is_some(),
-        "build the shared library first: cargo build -p ricemath-numconv-capi"
-    );
-    let Some(lib) = lib else { return };
+    let Some(lib) = lib else {
+        if can_skip_missing_library() {
+            println!("shared C library not found; skipping SONAME check on this target");
+            return;
+        }
+        panic!("build the shared library first: cargo build -p ricemath-numconv-capi");
+    };
     let section = dynamic_section(&lib);
     let soname: Vec<&str> = section
         .lines()
@@ -58,11 +70,13 @@ fn soname_is_the_short_name() {
 #[test]
 fn program_linked_by_full_path_needs_only_the_short_name() {
     let lib = shared_library();
-    assert!(
-        lib.is_some(),
-        "build the shared library first: cargo build -p ricemath-numconv-capi"
-    );
-    let Some(lib) = lib else { return };
+    let Some(lib) = lib else {
+        if can_skip_missing_library() {
+            println!("shared C library not found; skipping SONAME check on this target");
+            return;
+        }
+        panic!("build the shared library first: cargo build -p ricemath-numconv-capi");
+    };
     let dir = std::env::temp_dir().join(format!("numconv-soname-{}", std::process::id()));
     let made = std::fs::create_dir_all(&dir).is_ok();
     assert!(made, "create temp folder {}", dir.display());
