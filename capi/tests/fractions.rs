@@ -357,6 +357,37 @@ fn fresh_nearest_fraction_of() {
     }
 }
 
+/// The allowed absolute error for a finite reference.
+#[cfg(test)]
+fn reference_ulp(reference: f64) -> f64 {
+    1e-15 * reference.abs() + 1e-300
+}
+
+#[test]
+fn reference_ulp_uses_binade_spacing() {
+    for reference in [
+        0.0,
+        -0.0,
+        f64::from_bits(1),
+        -f64::from_bits(1),
+        f64::from_bits(f64::MIN_POSITIVE.to_bits() - 1),
+        f64::MIN_POSITIVE,
+        1.0,
+        1.5,
+        -1.5,
+        f64::MAX,
+        -f64::MAX,
+    ] {
+        let magnitude = reference.abs();
+        let expected = if magnitude.to_bits() == f64::MAX.to_bits() {
+            magnitude - f64::from_bits(magnitude.to_bits() - 1)
+        } else {
+            f64::from_bits(magnitude.to_bits() + 1) - magnitude
+        };
+        assert_eq!(reference_ulp(reference).to_bits(), expected.to_bits(), "{reference}");
+    }
+}
+
 #[test]
 fn fresh_nearest_fraction_error() {
     for (args, value) in fresh_rows("nearest_fraction_error") {
