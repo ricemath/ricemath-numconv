@@ -93,14 +93,34 @@ fn guide_index_links_to_complete_examples() {
 }
 
 #[cfg(test)]
+fn artifact_dirs(root: &std::path::Path, depth: usize, dirs: &mut Vec<std::path::PathBuf>) {
+    if !root.is_dir() {
+        return;
+    }
+    dirs.push(root.to_path_buf());
+    if depth > 0 {
+        for entry in std::fs::read_dir(root).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                artifact_dirs(&path, depth - 1, dirs);
+            }
+        }
+    }
+}
+
+#[cfg(test)]
 fn rustdoc_guide(page: &std::path::Path) -> std::process::Output {
-    let deps = std::env::current_exe()
-        .unwrap()
-        .parent()
-        .unwrap()
-        .to_path_buf();
-    let library = std::fs::read_dir(&deps)
-        .unwrap()
+    let executable = std::env::current_exe().unwrap();
+    let profile = executable
+        .ancestors()
+        .find(|path| path.join("build").is_dir())
+        .expect("Cargo profile contains build artifacts");
+    let mut dirs = Vec::new();
+    artifact_dirs(&profile.join("deps"), 0, &mut dirs);
+    artifact_dirs(&profile.join("build"), 3, &mut dirs);
+    let library = dirs
+        .iter()
+        .flat_map(|dir| std::fs::read_dir(dir).unwrap())
         .map(|entry| entry.unwrap().path())
         .filter(|path| {
             path.file_name()
@@ -112,13 +132,17 @@ fn rustdoc_guide(page: &std::path::Path) -> std::process::Output {
                     .is_some_and(|extension| extension == "rlib")
         })
         .max_by_key(|path| path.metadata().unwrap().modified().unwrap())
-        .expect("compiled library exists beside this test");
-    std::process::Command::new("rustdoc")
+        .expect("compiled library exists in the Cargo profile");
+    let mut command = std::process::Command::new("rustdoc");
+    for dir in dirs {
+        command
+            .arg("-L")
+            .arg(format!("dependency={}", dir.display()));
+    }
+    command
         .arg("--test")
         .arg("--edition=2024")
         .arg(page)
-        .arg("-L")
-        .arg(format!("dependency={}", deps.display()))
         .arg("--extern")
         .arg(format!("ricemath_numconv={}", library.display()))
         .output()

@@ -32,4 +32,43 @@ def self_test() -> int:
     """Prove that a wrong result in a real guide fails the same example check."""
     path = ROOT / "docs/guide/convert-an-integer-base.md"
     good = path.read_text(encoding="utf-8")
-    wrong = good.replace(assert
+    wrong = good.replace('assert text == "-ff"', 'assert text == "-fe"', 1)
+    _, good_reports = check_examples(good, path.name)
+    _, wrong_reports = check_examples(wrong, path.name)
+    if good == wrong or good_reports or not any("AssertionError" in r for r in wrong_reports):
+        print("guide Python self-test failed")
+        print("".join(good_reports + wrong_reports))
+        return 1
+    _, empty_reports = check_examples("```python\n# No calls\n```\n", "empty")
+    _, missing_reports = check_examples("No Python fence", "missing")
+    if not empty_reports or not missing_reports:
+        print("guide Python self-test failed: empty examples passed")
+        return 1
+    print("guide Python self-test: wrong result, empty and missing examples rejected")
+    return 0
+
+
+def main() -> int:
+    """Check each guide, or run the checker regression test."""
+    if sys.argv[1:] == ["--self-test"]:
+        return self_test()
+    folder = ROOT / "docs/guide"
+    pages = [path for path in sorted(folder.glob("*.md")) if path.name != "index.md"]
+    if not 4 <= len(pages) <= 8:
+        print("guide examples: need four to eight guides")
+        return 1
+    reports: list[str] = []
+    count = 0
+    for path in pages:
+        blocks, faults = check_examples(path.read_text(encoding="utf-8"), path.name)
+        count += blocks
+        reports.extend(faults)
+    if reports:
+        print("".join(reports))
+        return 1
+    print(f"guide Python examples: {count} blocks passed in {len(pages)} guides")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
