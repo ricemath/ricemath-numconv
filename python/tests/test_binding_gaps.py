@@ -127,7 +127,8 @@ class FreshFractionRows(unittest.TestCase):
                     bits = struct.unpack(">Q", struct.pack(">d", reference))[0]
                     binade = struct.unpack(">d", struct.pack(">Q", bits & (0x7FF << 52)))[0]
                     ulp = max(binade * 2.0**-52, float.fromhex("0x0.0000000000001p-1022"))
-                    assert math.isfinite(got) and abs(got - reference) <= ulp
+                    assert math.isfinite(got)
+                    assert abs(got - reference) <= ulp
                 else:
                     assert fresh_text(got) == oracle
                 counts[name] += 1
