@@ -126,3 +126,35 @@ fn main() -> Result<(), String> {
             .map_err(|e| e.to_string()),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn fixture_reader_checks_every_report_row() -> Result<(), String> {
+        for function in FUNCTIONS {
+            let rows = rows(function)?;
+            assert!(!rows.is_empty());
+            for row in rows {
+                check(function, &row)?;
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn fixture_reader_rejects_missing_rows() {
+        assert!(rows("no such function").is_err());
+    }
+
+    #[test]
+    fn fixture_reader_rejects_malformed_rows() {
+        for line in ["", "fn\targ", "fn\targ\t\tvalue", "fn\targ\t\tvalue\t\textra"] {
+            assert!(parse_row(line).is_err());
+        }
+        for line in ["fn\t\t\tvalue\t", "fn\targ\tinvalid\tvalue\t", "fn\targ\t\tvalue\ta;b"] {
+            assert!(parse_row(line).is_err());
+        }
+    }
+}
