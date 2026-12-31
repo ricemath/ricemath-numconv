@@ -1,8 +1,7 @@
 #ifndef NUMCONV_XLL_TESTS_DOCS_H
 #define NUMCONV_XLL_TESTS_DOCS_H
 
-/* The document check of the XLL harness. It is a second source file of the harness: harness.c
- * includes it, because the gate compiles harness.c alone.
+/* Private document checks included by the XLL harness.
  * It calls the UDFs of the example, then compares the lines with the block of docs/excel-xll.md
  * that follows the marker line. It also checks that the document names each registered Excel id. */
 

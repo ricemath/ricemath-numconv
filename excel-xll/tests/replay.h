@@ -1,8 +1,8 @@
 #ifndef NUMCONV_XLL_TESTS_REPLAY_H
 #define NUMCONV_XLL_TESTS_REPLAY_H
 
-/* Replay of the fixture results through the UDFs. This file is part of harness.c (it is included
- * there) and uses its helpers: check, make_text, is_number, is_error and the UDF pointer types.
+/* Private fixture replay helpers for harness.c.
+ * Uses check, make_text, is_number, is_error and the UDF pointer types.
  * Line format: see the section "Fixture results file" of docs/c-api.md. */
 
 #define REPLAY_LINE 4096U
