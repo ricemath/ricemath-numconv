@@ -72,9 +72,12 @@ def tokens(text: str) -> Iterator[tuple[str, str, int]]:
             break
         kind = match.lastgroup or "punct"
         end = token_end(text, match)
-        if kind == "number" and previous == ".":
-            if index_match := re.match(r"[0-9_]+", text[position:]):
-                end = position + len(index_match[0])
+        if (
+            kind == "number"
+            and previous == "."
+            and (index_match := re.match(r"[0-9_]+", text[position:]))
+        ):
+            end = position + len(index_match[0])
         fragment = text[position:end]
         if kind in {"number", "comment"}:
             yield kind, fragment, line
