@@ -1,4 +1,4 @@
-//! Test of `require_tools` in tools/gate_tools.sh: a PATH that lacks a tool fails and names it.
+//! Test of `require_tools` in `tools/gate_tools.sh`: a `PATH` that lacks a tool fails and names it.
 
 // The crate package has no tools/ folder: the test then prints a message and passes.
 
