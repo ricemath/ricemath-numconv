@@ -80,18 +80,7 @@ func freshResult(t *testing.T, name string, a []string, want string) (string, er
 	t.Helper()
 	switch name {
 	case "roman_text":
-		n, err := ParseRoman(a[0])
-		if err != nil {
-			return "", err
-		}
-		var out strings.Builder
-		if err := WriteRoman(n, &out); err != nil {
-			return "", err
-		}
-		if out.String() != a[0] {
-			t.Fatalf("Roman writer: %q != %q", out.String(), a[0])
-		}
-		return strconv.Itoa(int(n)), nil
+		return freshRoman(t, a[0])
 	case "cardinal", "ordinal", "ordinal_number", "radix", "negative_radix", "balanced_ternary":
 		return freshWords(t, name, a, want)
 	case "write_mixed":
@@ -211,4 +200,20 @@ func freshFraction(t *testing.T, name string, a []string) (string, error) {
 		return "", err
 	}
 	return fshow(f), nil
+}
+
+func freshRoman(t *testing.T, text string) (string, error) {
+	t.Helper()
+		n, err := ParseRoman(text)
+		if err != nil {
+			return "", err
+		}
+		var out strings.Builder
+		if err := WriteRoman(n, &out); err != nil {
+			return "", err
+		}
+		if out.String() != text {
+			t.Fatalf("Roman writer: %q != %q", out.String(), text)
+		}
+		return strconv.Itoa(int(n)), nil
 }

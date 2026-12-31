@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import test from "node:test";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
+const profile = process.env.NUMCONV_FRESH_PROFILE ?? "debug";
 
 test("Go fresh oracle replay", () => {
   const output = execFileSync("go", ["test", "-count=1", "-run", "^TestFreshOracleRows$", "."], {
@@ -27,7 +28,7 @@ test("Python fresh oracle replay and binding error mapping", () => {
     : process.platform === "win32"
       ? "ricemath_numconv_capi.dll"
       : "libricemath_numconv_capi.so";
-  copyFileSync(join(root, "target/debug", library), join(packagePath, library));
+  copyFileSync(join(root, "target", profile, library), join(packagePath, library));
   execFileSync("python3", ["-c", [
     "import sys, unittest",
     "sys.path.insert(0, sys.argv[1])",
@@ -45,7 +46,7 @@ test("Python fresh oracle replay and binding error mapping", () => {
 test("wasm fresh oracle and fixture replay", () => {
   const output = execFileSync("node", [
     "wasm/js/test/replay.mjs",
-    "target/wasm32-unknown-unknown/debug/ricemath_numconv_wasm.wasm",
+    `target/wasm32-unknown-unknown/${profile}/ricemath_numconv_wasm.wasm`,
   ], { cwd: root, encoding: "utf8", timeout: 55000 });
   assert.match(output, /fresh fraction rows/);
 });
@@ -53,7 +54,7 @@ test("wasm fresh oracle and fixture replay", () => {
 test("fresh replay rejects a wrong result and a missing function group", () => {
   const fresh = new URL("../../wasm/js/test/fresh.mjs", import.meta.url);
   const moduleURL = new URL("../index.js", fresh).href;
-  const wasm = join(root, "target/wasm32-unknown-unknown/debug/ricemath_numconv_wasm.wasm");
+  const wasm = join(root, `target/wasm32-unknown-unknown/${profile}/ricemath_numconv_wasm.wasm`);
   const original = readFileSync(fresh, "utf8")
     .replace('"../index.js"', JSON.stringify(moduleURL))
     .replace('new URL(".", import.meta.url)', `new URL(${JSON.stringify(new URL(".", fresh).href)})`);
