@@ -1,0 +1,1 @@
+- Add generated C float, signed-64 integer and ratio forms from the shared number forms list. Check exact output range and reject integers that double cannot hold.

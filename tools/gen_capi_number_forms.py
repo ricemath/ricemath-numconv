@@ -176,22 +176,16 @@ def example_test(row: dict[str, str], params: list[tuple[str, str]], form: str) 
                 "(expected.0, i128::try_from(expected.1).unwrap()));"
             ),
             "mixed": (
-                "assert_eq!((i128::from(out.num), i128::from(out.den)), "(
-                    "(expected.0 * i128::try_from(expected.2).unwrap() + expected.1, "
-                    "i128::try_from(expected.2).unwrap()));"
-                )
+                "assert_eq!(ricemath_numconv::Fraction::new(i128::from(out.num), "
+                "i128::from(out.den)), ricemath_numconv::Fraction::new(expected.0 "
+                "* i128::try_from(expected.2).unwrap() + expected.1, "
+                "i128::try_from(expected.2).unwrap()));"
             ),
             "real": (
                 "assert_eq!(ricemath_numconv::ExactNumber::to_f64((out.num, "
                 "out.den)).unwrap().to_bits(), expected.to_bits());"
             ),
         }[kind]
-        if kind == "mixed":
-            check = "assert_eq!(ricemath_numconv::Fraction::new(i128::from(out.num), "(
-                "i128::from(out.den)), ricemath_numconv::Fraction::new(expected.0 "
-                "* i128::try_from(expected.2).unwrap() + expected.1, "
-                "i128::try_from(expected.2).unwrap()));"
-            )
     return "\n".join(
         [
             "#[test]",
@@ -199,8 +193,10 @@ def example_test(row: dict[str, str], params: list[tuple[str, str]], form: str) 
             f"fn {name}_{form}_example() {{",
             f"    {setup}",
             "    // SAFETY: all pointers are live, writable and disjoint.",
-            f"    let status = unsafe {{ rm_numconv_{name}_{form}"
-            f"({arg}{tail}, {outputs}, null_mut()) }};",
+            (
+                f"    let status = unsafe {{ rm_numconv_{name}_{form}"
+                f"({arg}{tail}, {outputs}, null_mut()) }};"
+            ),
             "    assert_eq!(status, 0);",
             f"    let expected = {want};",
             f"    {check}",
@@ -219,7 +215,6 @@ def products() -> dict[str, str]:
         (
             "use super::{Failure, RmDetail, RmI128, RmU128, RmRatio, finish, "
             "integer_real,\n"
-        )(
             "    mixed_ratio, narrow_ratio, ratio_real, real_ratio, required, "
             "write_one, write_pair};\n"
         ),
