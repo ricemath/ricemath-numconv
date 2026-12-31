@@ -1,5 +1,8 @@
-/* Replay of the fixture results through the UDFs. This file is part of harness.c (it is included
- * there) and uses its helpers: check, make_text, is_number, is_error and the UDF pointer types.
+#ifndef NUMCONV_XLL_TESTS_REPLAY_H
+#define NUMCONV_XLL_TESTS_REPLAY_H
+
+/* Private fixture replay helpers for harness.c.
+ * Uses check, make_text, is_number, is_error and the UDF pointer types.
  * Line format: see the section "Fixture results file" of docs/c-api.md. */
 
 #define REPLAY_LINE 4096U
@@ -235,3 +238,5 @@ static void run_replay(HMODULE module, const char *path)
     (void)printf("replay: %ld lines, %ld replayed, %ld of unregistered functions, %ld skipped, %ld different\n",
                  lines, counts.replayed, counts.unregistered, counts.skipped, counts.different);
 }
+
+#endif /* NUMCONV_XLL_TESTS_REPLAY_H */

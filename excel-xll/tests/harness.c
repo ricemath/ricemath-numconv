@@ -131,11 +131,10 @@ static int is_text(const XLOPER12 *cell, const char *expected)
     return (cell->xltype & 0xFFFU) == (uint32_t)xltypeStr && strcmp(text, expected) == 0;
 }
 
-/* The replay is a second source file of the harness; the gate compiles harness.c alone. */
-#include "replay.c" // NOLINT(bugprone-suspicious-include): the gate builds one unit
+/* Private harness helpers share the types and functions above. */
+#include "replay.h"
 
-/* The document check is a third source file of the harness, for the same reason. */
-#include "docs.c" // NOLINT(bugprone-suspicious-include): the gate builds one unit
+#include "docs.h"
 
 static void check_row(const char *procedure, const char *type_text, const char *excel_name)
 {
