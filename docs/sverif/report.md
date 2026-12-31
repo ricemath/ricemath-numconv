@@ -1,7 +1,9 @@
 # SVERIF report
 
 Initial check: base 5447632cc15ceb17acfbe94814e4fc6ff3d06e40, date 2026-12-26, grade C.
-The statement table and Findings section give the current review.
+The statement table updates the reviewed findings and skipped checks.
+Rows without R5 evidence retain earlier checks; they are not a new full audit.
+The Findings section gives the current grade.
 The R2, R3, R4 and repair sections retain historical results.
 
 ## Method
@@ -17,7 +19,7 @@ Fresh oracle points: `python3 -I tools/sverif/fresh_points.py` makes `tests/sver
 | D1.3 | yes | src/lib.rs:14 `pub use error::Error` |
 | D1.4 | yes | src/error.rs: InvalidInput, Length, Overflow, Write (`non_exhaustive`); Rounding in src/fraction/exact.rs:29 has HalfEven, HalfUp, TowardZero |
 | D1.5 | yes | `mw-test --full tools/sverif/test_recheck.mjs`: original 26 spec signatures match their source modules. This checks the original scope, not the later number forms. |
-| D1.6 | yes | 8 spec files give 26 signatures = 12 + 14 of PLAN.md Functions; no extra function in src/lib.rs |
+| D1.6 | yes | The eight original specs list 26 signatures, matching the 12 plus 14 functions of PLAN.md. Later generated number forms add exports outside this audit. |
 | D1.7 | yes | spec/roman.yaml and spec/radix.yaml signatures match src (D1.5) |
 | D1.8 | yes | The eight original specs require f64 only. Later generated f32 and ratio forms exist; they are outside this original 26-function audit. |
 | D1.9 | yes | `grep -rnE 'todo!/unimplemented!/panic!/unreachable!/unwrap\(/expect\(/unsafe' src/` -> only src/lib.rs:5 `#![forbid(unsafe_code)]` |
