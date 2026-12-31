@@ -1,0 +1,1 @@
+- Add generated Python dispatch for binary32, integer and ratio inputs. Keep plain float results.

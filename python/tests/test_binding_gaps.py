@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pyrmathnumconv as nc
+from pyrmathnumconv import _binding
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -42,7 +43,7 @@ class WriteErrorMapping(unittest.TestCase):
         """Status 5 raises NumconvError of kind internal, not the overflow subclass."""
         name = ctypes.create_string_buffer(b"internal")
         reason = ctypes.create_string_buffer(b"conversion failed")
-        detail = vars(nc)["_Detail"](
+        detail = vars(_binding)["_Detail"](
             5,
             ctypes.addressof(name),
             8,
@@ -51,7 +52,7 @@ class WriteErrorMapping(unittest.TestCase):
             0,
             0,
         )
-        error = rejected(lambda: vars(nc)["_check"](5, detail))
+        error = rejected(lambda: vars(_binding)["_check"](5, detail))
         assert not isinstance(error, nc.NumconvOverflowError)
         assert error.kind == "internal"
         assert "internal" in str(error)
