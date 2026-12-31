@@ -117,8 +117,42 @@ pub(crate) fn std_devs<const N: usize, const M: usize>(
 
 #[cfg(test)]
 mod tests {
-    use super::slope;
+    use super::{slope, std_devs};
     use num_core::Scalar;
+    use num_core::measured::WarningKind;
+
+    #[test]
+    fn independent_inputs_combine_for_each_output() {
+        let ([sum, difference], warning) = std_devs(
+            |&[a, b]| Some([3.0 * a + 4.0 * b, a - b]),
+            &["a", "b"],
+            &[1.0, 2.0],
+            &[0.1, 0.2],
+        )
+        .unwrap();
+        assert!((sum - Scalar::hypot(3.0 * 0.1, 4.0 * 0.2)).abs() < 1e-9);
+        assert!((difference - Scalar::hypot(0.1, 0.2)).abs() < 1e-9);
+        assert_eq!(warning, None);
+    }
+
+    #[test]
+    fn domain_warnings_and_exact_inputs() {
+        let ([std_dev], warning) = std_devs(
+            |&[x]| (x >= 0.0).then_some([2.0 * x]),
+            &["x"],
+            &[0.1],
+            &[0.1],
+        )
+        .unwrap();
+        assert!((std_dev - 0.2).abs() < 1e-9);
+        assert_eq!(warning.unwrap().kind, WarningKind::NearLimit);
+        assert_eq!(warning.unwrap().input, "x");
+        // An exact input never evaluates a difference quotient.
+        let (out, warning) = std_devs(|_| None, &["x"], &[0.0], &[0.0]).unwrap();
+        let [std_dev]: [f64; 1] = out;
+        assert_eq!(std_dev.to_bits(), 0.0_f64.to_bits());
+        assert_eq!(warning, None);
+    }
 
     #[test]
     fn smooth_functions_have_the_analytic_slope() {
