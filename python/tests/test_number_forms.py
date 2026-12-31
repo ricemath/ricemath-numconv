@@ -135,7 +135,7 @@ class NumberFormsTests(unittest.TestCase):
             assert caught[0].name == "max_denominator"
         for value in ("0.5", object(), [0.5]):
             with raises(nc.NumconvError):
-                nc.float_to_fraction_exact(value)
+                getattr(nc, "float_to_fraction_exact")(value)
 
     def test_no_numpy_import(self) -> None:
         """Given no NumPy module, when plain and ratio calls run, then none is imported."""

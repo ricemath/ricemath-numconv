@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, cast
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from typing import SupportsFloat
 
 from ._binding import (
     _I128,
@@ -96,7 +97,7 @@ def _binary32(
     function: Callable[..., int], shape: str, value: object, limits: tuple[int, ...]
 ) -> object:
     """Read scalar binary32 results with the existing Python result shape."""
-    argument = float(cast("float", value))
+    argument = float(cast("SupportsFloat", value))
     if shape == "pair":
         return cast("object", _fraction(function, argument, *limits))
     detail = _Detail()
