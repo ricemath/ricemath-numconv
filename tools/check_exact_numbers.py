@@ -24,7 +24,7 @@ TOKEN = re.compile(
     r'|[0-9][0-9_]*(?:\.(?![.a-zA-Z_])[0-9_]*)?'
     r'(?:[eE][+-]?[0-9_]+)?(?:[a-zA-Z][a-zA-Z0-9_]*)?)'
     r'|(?P<word>[a-zA-Z_][a-zA-Z0-9_]*)'
-    r'|(?P<space>\s+)'
+    r'|(?P<space>[^\S\n]+|\n)'
     r'|(?P<punct>\.\.=|\.\.|.)',
     re.MULTILINE | re.DOTALL,
 )
@@ -129,7 +129,18 @@ PASS_CASES = (
     "7 + 0xFF + 0b1 + 0o7 + 1_000",
     "pair.0 + pair.1.0; 1..2; 1.max(2); 3u8",
     '"0.1"; // 0.1\n/* 0.1 /* 0.1 */ 0.1 */ r#"0.3"#',
+    '"0.1"',
+    "// 0.1",
+    "/* 0.1 /* 0.2 */ 0.3 */",
+    'r##"0.1 \" 0.2"##',
+    "'0'; '.'; '\\x31'; '\\u{31}'; b'0'",
     "3f64 + 2_f32 + 1_000.5",
+    "7i128 + 1_000usize + 0xFF_u64 + 0o7u8 + 0b1i32",
+    "1..=2; 1..2.0; pair . 1 . 0; 1.foo(2)",
+    "\n    #[cfg(test)]\n0.3",
+    "// cited-begin: source\n0.1\n// exact-ok-begin: formula\n0.2\n"
+    "// cited-end\n0.3\n// exact-ok-end",
+
     "#[cfg(test)]\n0.3",
     "fn f<'a>(x: &'a f64) {}",
 )
@@ -145,6 +156,17 @@ FAIL_CASES = (
     "0.1; // cited:",
     "0.1; // exact-ok:",
     "// cited-begin:",
+    "// exact-ok-begin:",
+    "// exact-ok:   ",
+    "// cited-begin: source\n0.1\n// cited-end\n\n0.2",
+    "// exact-ok-begin: formula\n0.1\n// exact-ok-end\n0.2",
+    '"// cited-begin: source"; 0.1',
+    'r#"// cited: source"#; 0.1',
+    '"text\n#[cfg(test)]\ntext"; 0.1',
+    "/*\n#[cfg(test)]\n*/ 0.1",
+    "/* // cited-begin: source */ 0.1",
+    "/* nested /* block */ comment */\n0.1",
+
     "// cited-begin: source\n0.1\n// cited-end\n0.1",
     "0.1; // note: cited: x",
 )
