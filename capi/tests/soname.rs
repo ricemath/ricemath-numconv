@@ -12,18 +12,20 @@ fn shared_library() -> Option<PathBuf> {
         || Path::new(env!("CARGO_MANIFEST_DIR")).join("../target"),
         PathBuf::from,
     );
-    let mut roots = vec![target.clone(), target.join(env!("NUMCONV_TARGET"))];
-    roots.push(Path::new(env!("CARGO_MANIFEST_DIR")).join("../release"));
-    ["release", "debug"]
+    let roots = [
+        target.clone(),
+        target.join(env!("NUMCONV_TARGET")),
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../release"),
+    ];
+    roots
         .iter()
-        .flat_map(|profile| roots.iter().map(move |root| root.join(profile).join(LIB)))
-        .chain(roots.iter().map(|root| root.join(LIB)))
+        .flat_map(|root| [root.join("release"), root.join("debug"), root.clone()])
+        .map(|folder| folder.join(LIB))
         .find(|path| path.is_file())
 }
 
 fn can_skip_missing_library() -> bool {
-    cfg!(target_env = "musl")
-        || env!("NUMCONV_TARGET") != env!("NUMCONV_HOST")
+    cfg!(target_env = "musl") || env!("NUMCONV_TARGET") != env!("NUMCONV_HOST")
 }
 
 fn dynamic_section(path: &Path) -> String {
