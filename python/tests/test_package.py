@@ -57,6 +57,7 @@ class PackageTests(unittest.TestCase):
         assert set(nc.__all__) - {"NumconvError", "NumconvOverflowError"} == names
         for name in names:
             function = getattr(nc, name)
+            assert function.__module__ == nc.__name__
             signature = inspect.signature(function)
             hints = get_type_hints(function)
             assert set(hints) == set(signature.parameters) | {"return"}

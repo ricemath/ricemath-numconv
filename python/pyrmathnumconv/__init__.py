@@ -63,4 +63,4 @@ __all__ = [
 
 # Keep the public docstrings in the package doctest scope.
 for _name in __all__:
-    setattr(globals()[_name], "__module__", __name__)
+    globals()[_name].__module__ = __name__

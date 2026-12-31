@@ -10,14 +10,14 @@ import unittest
 from contextlib import contextmanager
 from fractions import Fraction
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 from unittest.mock import patch
 
 import pyrmathnumconv as nc
 from pyrmathnumconv import _number_forms
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Callable, Iterator
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -135,7 +135,7 @@ class NumberFormsTests(unittest.TestCase):
             assert caught[0].name == "max_denominator"
         for value in ("0.5", object(), [0.5]):
             with raises(nc.NumconvError):
-                getattr(nc, "float_to_fraction_exact")(value)
+                cast("Callable[[object], object]", nc.float_to_fraction_exact)(value)
 
     def test_no_numpy_import(self) -> None:
         """Given no NumPy module, when plain and ratio calls run, then none is imported."""

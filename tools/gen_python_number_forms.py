@@ -73,9 +73,6 @@ def render() -> str:
              f"        FORMS[{json.dumps(name)}]\n    ))"),
             "",
         ])
-    lines.append("EXPORTS = {")
-    lines.extend(f'    {json.dumps(row["function"])}: {row["function"]},' for row in selected)
-    lines.extend(["}", ""])
     return "\n".join(line.rstrip() for line in "\n".join(lines).splitlines()) + "\n"
 
 
@@ -103,7 +100,7 @@ def render_package() -> str:
     lines.extend(["", "__all__ = ["])
     lines.extend(f"    {json.dumps(name)}," for name in names)
     lines.extend(["]", "", "# Keep the public docstrings in the package doctest scope.",
-                  "for _name in __all__:", '    setattr(globals()[_name], "__module__", __name__)', ""])
+                  "for _name in __all__:", "    globals()[_name].__module__ = __name__", ""])
     return "\n".join(lines)
 
 

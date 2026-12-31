@@ -90,10 +90,3 @@ def nearest_fraction_error(
         "nearest_fraction_error", "real", x, (denominator,),
         FORMS["nearest_fraction_error"]
     ))
-
-EXPORTS = {
-    "float_to_fraction_exact": float_to_fraction_exact,
-    "best_fraction": best_fraction,
-    "nearest_fraction_of": nearest_fraction_of,
-    "nearest_fraction_error": nearest_fraction_error,
-}
