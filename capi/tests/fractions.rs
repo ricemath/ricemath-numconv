@@ -636,7 +636,7 @@ fn double_functions_match_fixtures() {
     // Given all error fixtures, replay every row, including the three edge classes.
     let mut compared_edges = [false; 3];
     for (args, error, value, _) in rows("nearest_fraction_error") {
-        assert!(error.is_empty());
+        assert_eq!(error, "");
         let x: f64 = args[0].parse().unwrap();
         let m: u64 = args[1].parse().unwrap();
         let want: f64 = value.parse().unwrap();
