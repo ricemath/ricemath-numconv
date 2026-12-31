@@ -57,6 +57,8 @@ Ok(1994)
 
 ## Functions
 
+See the [task guides](docs/guide/index.md) for complete Rust and Python examples.
+
 See [the functions page](docs/pages/functions.md) for each function, with inputs, results, errors, drawings and links.
 
 ## Number types

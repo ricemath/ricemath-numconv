@@ -1,0 +1,1 @@
+- Add four task guides with Rust and Python examples, a question index, and checks that run every guide example.
