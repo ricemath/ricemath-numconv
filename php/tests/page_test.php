@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 // Given php/README.md, when the page test runs, then each example runs and prints the output
-// of the page, each function has a table line, and the page has no in-preparation mark.
+// of the page, each function has a table line or exclusion, and the page has no in-preparation mark.
 require __DIR__ . '/bootstrap.php';
 
 use RiceMath\Numconv\Numconv;
