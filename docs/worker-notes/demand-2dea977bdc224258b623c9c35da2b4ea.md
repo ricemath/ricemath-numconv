@@ -1,0 +1,1 @@
+- Plan: write tools/gen_number_forms.py from task text (expand tabs), add gate step in tools/gate.sh (or tools/gate.d/12-number-forms.sh if joined), AGENTS.md section, CHANGELOG entry; run --check and gate.
