@@ -4,3 +4,5 @@ I will use focused tests, including the unpacked crate test, without running the
 I will keep changes within the guide, tests, links, and gate parts authorized by the packet.
 The index contains no symbols, so I used direct source reads. Only Rust has the measured call; existing guide checks need a narrow Rust-only case.
 The guide and links are written. The first focused run hit mw-test Rust selection adding an invalid --collect-only flag; I will use its --full option with named tests.
+The focused Rust guide suite passes. Examples cover measured and exact inputs, invalid values, and rounding ties; a mutation check now rejects a wrong uncertainty output.
+All six focused Rust guide tests and focused Clippy pass. The packaged crate omits doc_examples, and Cargo reports no such test target, as the packet permits.
