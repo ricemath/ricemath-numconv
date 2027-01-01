@@ -64,3 +64,46 @@ test "wide decimal scales and comparison" {
         Wide { hi: 54210108624275, lo: 4089650035136921600 }, Wide {},
     ))
 }
+
+test "wide full products" {
+    let max = Wide { hi: std.u64.MAX, lo: std.u64.MAX }
+    let one = Wide { lo: 1 }
+    assert wide_mul(max, one) == Option.Some(max)
+    assert wide_mul(max, Wide {}) == Option.Some(Wide {})
+    assert wide_mul(Wide { hi: 1 }, Wide { hi: 1 }) == Option.None
+    assert wide_product(max, max) == (Wide { hi: std.u64.MAX, lo: std.u64.MAX - 1 }, one)
+    assert wide_mul(Wide { lo: std.u64.MAX }, Wide { lo: std.u64.MAX }) ==
+        Option.Some(Wide { hi: std.u64.MAX - 1, lo: 1 })
+}
+
+test "wide bit boundaries" {
+    let one = Wide { lo: 1 }
+    assert wide_shl(one, 64) == (Wide { hi: 1 })
+    assert wide_shl(one, 127) == (Wide { hi: 9223372036854775808 })
+    assert wide_shl(one, 128) == (Wide {})
+    assert wide_shr(Wide { hi: 1 }, 64) == one
+    assert wide_shr(one, 128) == (Wide {})
+    assert wide_leading_zeros(Wide {}) == 128
+    assert wide_leading_zeros(one) == 127
+    assert wide_leading_zeros(Wide { hi: 1 }) == 63
+}
+
+test "wide division reconstructs word boundary inputs" {
+    for divisor in 1u64..32u64 {
+        for low in 0u64..16u64 {
+            let input = Wide { hi: 1, lo: low }
+            let den = Wide { lo: divisor }
+            let result = wide_divmod(input, den)
+            match result {
+                .Some((q, r)) => {
+                    assert wide_less(r, den)
+                    match wide_mul(q, den) {
+                        .Some(product) => { assert wide_add(product, r) == Option.Some(input) },
+                        .None => { assert false },
+                    }
+                },
+                .None => { assert false },
+            }
+        }
+    }
+}
