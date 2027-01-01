@@ -91,14 +91,14 @@ pub fn write_cardinal(value: Wide, mut out: [u8]) -> str fails { Error } {
     buffered(mut out) { mut sink =>
         if wide_negative(value) { emit(mut sink, "minus ") }
         word_number(wide_abs(value), false, mut sink)
-    }
+    }?
 }
 
 /// Write any unsigned two-word position in English.
 /// Short out gives Length and leaves all bytes unchanged.
 /// Example: write_ordinal(Wide { lo: 21 }, mut out) gives twenty-first.
 pub fn write_ordinal(value: Wide, mut out: [u8]) -> str fails { Error } {
-    buffered(mut out) { mut sink => word_number(value, true, mut sink) }
+    buffered(mut out) { mut sink => word_number(value, true, mut sink) }?
 }
 
 priv fn ordinal_digits(value: Wide, mut sink: WordSink) {
@@ -123,5 +123,5 @@ priv fn ordinal_digits(value: Wide, mut sink: WordSink) {
 /// Short out gives Length and leaves all bytes unchanged.
 /// Example: write_ordinal_number(Wide { lo: 112 }, mut out) gives 112th.
 pub fn write_ordinal_number(value: Wide, mut out: [u8]) -> str fails { Error } {
-    buffered(mut out) { mut sink => ordinal_digits(value, mut sink) }
+    buffered(mut out) { mut sink => ordinal_digits(value, mut sink) }?
 }
