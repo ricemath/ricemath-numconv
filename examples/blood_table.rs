@@ -603,14 +603,12 @@ fn radix_case(out: &mut impl Write, value: i128, base: u32) -> io::Result<()> {
         } else {
             "parse_negative_radix"
         };
-        {
-            row(
-                out,
-                parser_name,
-                &format!("{}\t{base}", text_input(&text)),
-                parser(&text, base),
-            )?;
-        }
+        row(
+            out,
+            parser_name,
+            &format!("{}\t{base}", text_input(&text)),
+            parser(&text, base),
+        )?;
     }
     Ok(())
 }
@@ -692,6 +690,11 @@ fn radix_rows(out: &mut impl Write) -> io::Result<()> {
             parse_negative_radix("", base),
         )?;
     }
+    radix_parse_errors(out)
+}
+
+/// Emit parser invalid inputs and overflow precedence cases.
+fn radix_parse_errors(out: &mut impl Write) -> io::Result<()> {
     for (text, base) in [
         ("", 2),
         ("-", 2),

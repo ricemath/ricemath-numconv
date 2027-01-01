@@ -103,7 +103,7 @@ test "radix small values and all power of two edges" {
                 assert parse_balanced_ternary(write_balanced_ternary(value, mut out)?)? == value
                 for base in 2u32..=36 {
                     assert parse_radix(write_radix(value, base, mut out)?, base)? == value
-            assert parse_negative_radix(write_negative_radix(value, base, mut out)?, base)? == value
+                    assert parse_negative_radix(write_negative_radix(value, base, mut out)?, base)? == value
                 }
             }
         }
