@@ -6,6 +6,7 @@ Choose the task you need to do. Examples use Rust and Python.
 - [Spell a number in English](spell-a-number.md).
 - [Convert an integer to another base](convert-an-integer-base.md).
 - [Read a decimal as an exact fraction](read-a-decimal-as-a-fraction.md).
+- [Carry a measurement uncertainty](numbers-with-an-uncertainty.md) (Rust).
 
 ## Which function do I need?
 
@@ -21,5 +22,5 @@ Choose the task you need to do. Examples use Rust and Python.
 | How do I print a whole part and a fraction? Mixed number? | `write_mixed`: [write a mixed number](read-a-decimal-as-a-fraction.md) |
 
 For positions, see [`write_ordinal`](../pages/functions.md#write_ordinal).
-For measured numbers, see [numbers with an uncertainty](../pages/functions.md#number-types).
+For measured numbers, see [numbers with an uncertainty](numbers-with-an-uncertainty.md).
 For every call, see the [function reference](../pages/functions.md).

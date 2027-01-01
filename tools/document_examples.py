@@ -60,7 +60,13 @@ def main() -> int:
     reports: list[str] = []
     count = 0
     for path in pages:
-        blocks, faults = check_examples(path.read_text(encoding="utf-8"), path.name)
+        text = path.read_text(encoding="utf-8")
+        if path.name == "numbers-with-an-uncertainty.md":
+            # The measured call exists only in Rust. Its examples run through rustdoc.
+            if "```python" in text or "```rust\n" not in text:
+                reports.append(f"{path.name}: expected Rust-only measured examples")
+            continue
+        blocks, faults = check_examples(text, path.name)
         count += blocks
         reports.extend(faults)
     if reports:
