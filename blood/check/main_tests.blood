@@ -1,7 +1,11 @@
 namespace check
 
-test "Replay compares results and exact input membership" {
-    assert replay("write_roman\t1\tI\n").is_err()
-    assert replay("unknown\t1\tI\n").is_err()
-    assert replay("").is_err()
+test "Replay compares every byte and rejects absent duplicated or changed lines" {
+    let table = "write_roman\t1\tI\nparse_roman\tI\t1\n"
+    assert compare(table, table)? == 2
+    assert (try compare("", table)).is_err()
+    assert (try compare("write_roman\t1\tI\n", table)).is_err()
+    assert (try compare("$table$table", table)).is_err()
+    assert (try compare(table.replace("I", "V"), table)).is_err()
+    assert (try compare(table.replace("write_roman", "unknown"), table)).is_err()
 }

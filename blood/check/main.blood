@@ -1,3 +1,200 @@
 namespace check
 
-pub fn main() {}
+priv enum Mismatch { Table }
+
+priv fn compare(actual: str, expected: str) -> u64 fails { Mismatch } {
+    if actual != expected { fail .Table }
+    actual.lines().len()
+}
+
+priv struct Reject {}
+impl ricemath_numconv.Write for Reject {
+    fn write_str(mut out: Reject, part: str) fails { ricemath_numconv.Error } {
+        fail .Write
+    }
+}
+
+priv fn row(mut table: str, name: str, inputs: str, result: Result<str, ricemath_numconv.Error>) {
+    match result {
+        .Ok(value) => table.push("$name\t$inputs\t$value\n"),
+        .Err(error) => {
+            let variant = match error {
+                .InvalidInput { .. } => "InvalidInput", .Length { .. } => "Length",
+                .Overflow { .. } => "Overflow", .Write => "Write",
+            }
+            table.push("$name\t$inputs\t$variant\nError.$variant\t$error\n")
+        },
+    }
+}
+
+// Match Rust char::escape_default, including non-ASCII scalars.
+priv fn escaped(text: str) -> str {
+    let out = ""
+    for c in text.chars() {
+        match c {
+            9 => out.push("\\t"), 10 => out.push("\\n"), 13 => out.push("\\r"),
+            92 => out.push("\\\\"), 39 => out.push("\\'"), 34 => out.push("\\\""),
+            _ => {
+                if c >= 32 && c <= 126 { out.push(text_char(c)) }
+                else {
+                    let digits = "0123456789abcdef"
+                    let hex = ""
+                    let value = c.to_u64()
+                    loop {
+                        let digit = value % 16
+                        hex = "${digits[digit..digit + 1]}$hex"
+                        value /= 16
+                        if value == 0 { break }
+                    }
+                    out.push("\\u{$hex}")
+                }
+            },
+        }
+    }
+    out
+}
+
+priv fn text_char(c: u32) -> str {
+    let bytes = Vec.filled<u8>(1, c.to_u8())
+    std.text.from_utf8(bytes) ?? ""
+}
+
+// Decimal input conversion builds the opaque two-word argument through inference.
+priv fn words(mut table: str, decimal: str, mode: u64) fails { ricemath_numconv.Error } {
+    let negative = decimal.starts_with("-")
+    let text = if negative { decimal[1..] } else { decimal }
+    let hi: u64 = 0
+    let lo: u64 = 0
+    // Four base-2^32 limbs avoid intermediate overflow in multiply by ten.
+    for digit in text.chars() {
+        let lower = (lo & 4294967295) * 10 + (digit - 48).to_u64()
+        let upper = (lo >> 32) * 10 + (lower >> 32)
+        lo = (upper << 32) | (lower & 4294967295)
+        hi = hi * 10 + (upper >> 32)
+    }
+    if negative {
+        lo = ~lo
+        hi = ~hi
+        if lo == std.u64.MAX { lo = 0
+            hi += 1 } else { lo += 1 }
+    }
+    let value = ricemath_numconv.parse_cardinal("zero")?
+    value.hi = hi
+    value.lo = lo
+    let name = match mode { 0 => "write_cardinal", 1 => "write_ordinal", _ => "write_ordinal_number" }
+    let full = Vec.filled<u8>(1024, 0)
+    let output = match mode {
+        0 => ricemath_numconv.write_cardinal(value, mut full)?,
+        1 => ricemath_numconv.write_ordinal(value, mut full)?,
+        _ => ricemath_numconv.write_ordinal_number(value, mut full)?,
+    }
+    row(mut table, name, "$decimal\t1024", .Ok(output.clone()))
+    for size in 0..output.len() {
+        let buffer = Vec.filled<u8>(size, 0)
+        let result = try { match mode {
+            0 => ricemath_numconv.write_cardinal(value, mut buffer)?,
+            1 => ricemath_numconv.write_ordinal(value, mut buffer)?,
+            _ => ricemath_numconv.write_ordinal_number(value, mut buffer)?,
+        } }
+        row(mut table, name, "$decimal\t$size", result)
+    }
+    if mode == 0 { parse_row(mut table, output) }
+}
+
+priv fn parse_row(mut table: str, text: str) {
+    let result = try {
+        let value = ricemath_numconv.parse_cardinal(text)?
+        let buffer = Vec.filled<u8>(1024, 0)
+        let negative = value.hi >= 9223372036854775808
+        if negative {
+            value.hi = ~value.hi
+            value.lo = ~value.lo
+            if value.lo == std.u64.MAX { value.lo = 0
+                value.hi += 1 }
+            else { value.lo += 1 }
+        }
+        let digits = ricemath_numconv.write_ordinal_number(value, mut buffer)?
+        let number = digits[..digits.len() - 2]
+        if negative { "-$number" } else { number.clone() }
+    }
+    row(mut table, "parse_cardinal", escaped(text), result)
+}
+
+priv fn reference() -> str fails { ricemath_numconv.Error } {
+    let table = ""
+    for value in 1u16..=3999 {
+        let text = ""
+        ricemath_numconv.write_roman(value, mut text)?
+        row(mut table, "write_roman", "$value", .Ok(text.clone()))
+        row(mut table, "parse_roman", text, try { let n = ricemath_numconv.parse_roman(text)?
+        "$n" })
+    }
+    for value in [0u16, 4000u16, 65535u16] {
+        let text = ""
+        row(mut table, "write_roman", "$value", try { ricemath_numconv.write_roman(value, mut text)?
+        text.clone() })
+    }
+    let reject = Reject {}
+    row(mut table, "write_roman", "1\tReject", try { ricemath_numconv.write_roman(1, mut reject)?
+        "" })
+    for text in INVALID_ROMAN {
+        row(mut table, "parse_roman", escaped(text), try { let n = ricemath_numconv.parse_roman(text)?
+        "$n" })
+    }
+    let long = ""
+    for _ in 0..70000 { long.push("M") }
+    row(mut table, "parse_roman", escaped(long), try { let n = ricemath_numconv.parse_roman(long)?
+        "$n" })
+    for value in CARDINAL { words(mut table, value, 0)? }
+    for value in ["-170141183460469231731687303715884105728", "170141183460469231731687303715884105727"] { words(mut table, value, 0)? }
+    let power = "1"
+    for exponent in 0..=38 {
+        let below = if exponent == 0 { "0" } else { "" }
+        for _ in 0..exponent { below.push("9") }
+        let above = if exponent == 0 { "2" } else { "1" }
+        if exponent != 0 {
+            for _ in 1..exponent { above.push("0") }
+            above.push("1")
+        }
+        for value in [below, power.clone(), above] {
+            words(mut table, value, 0)?
+            words(mut table, if value == "0" { "0" } else { "-$value" }, 0)?
+        }
+        power.push("0")
+    }
+    for value in ORDINAL { words(mut table, value, 1)?
+        words(mut table, value, 2)? }
+    words(mut table, "340282366920938463463374607431768211455", 1)?
+    words(mut table, "340282366920938463463374607431768211455", 2)?
+    for text in INVALID_CARDINAL { parse_row(mut table, text) }
+    // Boundary grammar inputs are composed by native word writing, not expected output.
+    for decimal in ["170141183460469231731687303715884105728", "170141183460469231731687303715884105729", "340282366920938463463374607431768211455"] {
+        let scratch = ""
+        words(mut scratch, decimal, 1)?
+        let ordinal = scratch.lines()[0].split("\t")[3]
+        let cardinal = ordinal.replace("eighth", "eight").replace("ninth", "nine").replace("fifth", "five")
+        parse_row(mut table, cardinal)
+        parse_row(mut table, "minus $cardinal")
+    }
+    for text in ["nine hundred ninety-nine undecillion", "nine hundred ninety-nine undecillion and"] { parse_row(mut table, text) }
+    table
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let result = try {
+            let args = std.os.args()
+            if args.len() != 1 { fail Mismatch.Table }
+            let text = try { std.sys.Fs.read_text(args[0])? } catch { _ => fail Mismatch.Table }
+            let expected = try reference() catch { _ => fail Mismatch.Table }
+            compare(text, expected)?
+        }
+        match result {
+            .Ok(count) => std.sys.Stdio.write_out(std.bytes.of_str("Blood compared $count lines\n"))?,
+            .Err(_) => {
+                std.sys.Stdio.write_out(std.bytes.of_str("ERROR: the Blood functions and the table differ or have incorrect membership\n"))?
+                fail std.sys.IoError {}
+            },
+        }
+    }
+}
