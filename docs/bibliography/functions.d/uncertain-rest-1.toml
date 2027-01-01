@@ -1,0 +1,5 @@
+["nearest_fraction_error_u"]
+kind = "derived"
+method = "docs/methods/exact.md#nearest_fraction_error_u"
+uses = ["nearest_fraction_error"]
+refs = []

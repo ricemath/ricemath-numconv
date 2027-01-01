@@ -164,6 +164,10 @@ fn buffered(
 /// For "21st" use [`write_ordinal_number`]. The names follow the
 /// [short scale](https://en.wikipedia.org/wiki/Long_and_short_scales).
 ///
+/// # Ranges
+/// `value` is any `i128`, from `i128::MIN` through `i128::MAX` (-2^127 through 2^127 - 1).
+/// The value is dimensionless.
+///
 /// # Errors
 /// Returns [`Error::Length`] with name `out` and the required byte length if
 /// `out` is too short. The buffer stays unchanged on this error. All values are valid.
@@ -200,6 +204,10 @@ pub fn write_cardinal(value: i128, out: &mut [u8]) -> Result<&str, Error> {
 /// It uses the same words as [`write_cardinal`]. For digits with an ending, such as `21st`,
 /// use [`write_ordinal_number`].
 ///
+/// # Ranges
+/// `value` is any `u128`, from 0 through `u128::MAX` (2^128 - 1).
+/// The value is dimensionless.
+///
 /// # Errors
 /// Returns [`Error::Length`] with name `out` and the required byte length if
 /// `out` is too short. The buffer stays unchanged on this error. All values are valid.
@@ -231,6 +239,10 @@ pub fn write_ordinal(value: u128, out: &mut [u8]) -> Result<&str, Error> {
 /// # How it fits
 /// For the same position in words use [`write_ordinal`]. For plain digits in base 10
 /// use [`crate::write_radix`].
+///
+/// # Ranges
+/// `value` is any `u128`, from 0 through `u128::MAX` (2^128 - 1).
+/// The value is dimensionless.
 ///
 /// # Errors
 /// Returns [`Error::Length`] with name `out` and the required byte length if

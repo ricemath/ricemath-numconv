@@ -129,6 +129,10 @@ fn scale(text: &str) -> Option<i128> {
 /// It is the inverse of [`crate::write_cardinal`]. For digits instead of words use
 /// [`crate::parse_radix`]. There is no parser for ordinals.
 ///
+/// # Ranges
+/// The result is any `i128`, from `i128::MIN` through `i128::MAX` (-2^127 through 2^127 - 1).
+/// Only the English form from `write_cardinal` is valid. The value is dimensionless.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] with name `text` and the failed rule for
 /// nonstandard text. Returns [`Error::Overflow`] with function `parse_cardinal`

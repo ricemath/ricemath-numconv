@@ -1,0 +1,1 @@
+- Complete the range and unit notes for the original 26 public functions. State parser integer bounds, checked intermediate limits and the feet-and-inches tie rule. Add spec-based documentation regression tests. Numeric results do not change.

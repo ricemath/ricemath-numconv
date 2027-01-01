@@ -357,6 +357,90 @@ fn fresh_nearest_fraction_of() {
     }
 }
 
+/// The allowed absolute error for a finite reference.
+#[cfg(test)]
+fn reference_ulp(reference: f64) -> f64 {
+    let binade = f64::from_bits(reference.to_bits() & (0x7ff_u64 << 52));
+    (binade * f64::EPSILON).max(f64::from_bits(1))
+}
+
+/// Finite results use one ulp in the reference binade, including at zero.
+#[cfg(test)]
+fn within_reference_ulp(got: f64, reference: f64) -> bool {
+    got.is_finite() && reference.is_finite() && (got - reference).abs() <= reference_ulp(reference)
+}
+
+#[test]
+fn reference_ulp_comparison_rejects_wider_errors() {
+    // Given finite references, one ulp passes and two ulps fail for both signs.
+    for magnitude in [
+        0.0,
+        f64::from_bits(1),
+        f64::from_bits(f64::MIN_POSITIVE.to_bits() - 1),
+        f64::MIN_POSITIVE,
+        1.0,
+        1.5,
+        f64::MAX,
+    ] {
+        let direction = if magnitude.to_bits() == f64::MAX.to_bits() {
+            -1.0
+        } else {
+            1.0
+        };
+        for sign in [-1.0, 1.0] {
+            let reference = sign * magnitude;
+            let step = sign * direction * reference_ulp(reference);
+            assert!(within_reference_ulp(reference, reference));
+            assert!(
+                within_reference_ulp(reference + step, reference),
+                "{reference}"
+            );
+            assert!(
+                !within_reference_ulp(reference + 2.0 * step, reference),
+                "{reference}"
+            );
+        }
+    }
+    for nonfinite in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        assert!(!within_reference_ulp(nonfinite, 0.0));
+        assert!(!within_reference_ulp(0.0, nonfinite));
+        assert!(!within_reference_ulp(nonfinite, nonfinite));
+    }
+    // Below a power of two, two adjacent floats still fit its reference-binade ulp.
+    let below_one = f64::from_bits(1.0_f64.to_bits() - 2);
+    assert!(within_reference_ulp(below_one, 1.0));
+    assert!(within_reference_ulp(-below_one, -1.0));
+}
+
+#[test]
+fn reference_ulp_uses_binade_spacing() {
+    for reference in [
+        0.0,
+        -0.0,
+        f64::from_bits(1),
+        -f64::from_bits(1),
+        f64::from_bits(f64::MIN_POSITIVE.to_bits() - 1),
+        f64::MIN_POSITIVE,
+        1.0,
+        1.5,
+        -1.5,
+        f64::MAX,
+        -f64::MAX,
+    ] {
+        let magnitude = reference.abs();
+        let expected = if magnitude.to_bits() == f64::MAX.to_bits() {
+            magnitude - f64::from_bits(magnitude.to_bits() - 1)
+        } else {
+            f64::from_bits(magnitude.to_bits() + 1) - magnitude
+        };
+        assert_eq!(
+            reference_ulp(reference).to_bits(),
+            expected.to_bits(),
+            "{reference}"
+        );
+    }
+}
+
 #[test]
 fn fresh_nearest_fraction_error() {
     for (args, value) in fresh_rows("nearest_fraction_error") {
@@ -372,13 +456,7 @@ fn fresh_nearest_fraction_error() {
             )
         };
         assert_eq!(status, 0);
-        // One ulp in the reference binade, with subnormal spacing at zero.
-        let binade = f64::from_bits(want.to_bits() & (0x7ff_u64 << 52));
-        let ulp = (binade * f64::EPSILON).max(f64::from_bits(1));
-        assert!(
-            got.is_finite() && (got - want).abs() <= ulp,
-            "{got} != {want}"
-        );
+        assert!(within_reference_ulp(got, want), "{got} != {want}");
     }
 }
 
@@ -555,7 +633,10 @@ fn double_functions_match_fixtures() {
         );
         assert_eq!(text, value, "{}", args[0]);
     }
-    for (args, _, value, _) in rows("nearest_fraction_error") {
+    // Given all error fixtures, replay every row, including the three edge classes.
+    let mut compared_edges = [false; 3];
+    for (args, error, value, _) in rows("nearest_fraction_error") {
+        assert_eq!(error, "");
         let x: f64 = args[0].parse().unwrap();
         let m: u64 = args[1].parse().unwrap();
         let want: f64 = value.parse().unwrap();
@@ -564,11 +645,15 @@ fn double_functions_match_fixtures() {
         let status = unsafe { rm_numconv_nearest_fraction_error(x, m, &raw mut got, null_mut()) };
         assert_eq!(status, 0);
         assert!(
-            (got - want).abs() <= 1e-15 * x.abs() + 1e-300,
-            "{}",
-            args[0]
+            within_reference_ulp(got, want),
+            "{args:?}: {got} != {want} (one reference ulp: {})",
+            reference_ulp(want)
         );
+        compared_edges[0] |= want == 0.0;
+        compared_edges[1] |= want.is_subnormal();
+        compared_edges[2] |= want != 0.0 && want.abs() < x.abs() * f64::EPSILON;
     }
+    assert_eq!(compared_edges, [true; 3], "zero, subnormal, cancellation");
     for (args, _, value, _) in rows("write_feet_inches") {
         let x: f64 = args[0].parse().unwrap();
         let m: u64 = args[1].parse().unwrap();
