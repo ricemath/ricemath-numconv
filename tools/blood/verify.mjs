@@ -79,7 +79,7 @@ function runReplay(root) {
     // Mutation artifacts stay beside the freshly built table.
     writeFileSync(resolve(root, `target/blood/${name}.tsv`), text);
     const result = run(name);
-    if (result.error || result.status === 0 || !result.stdout.trimEnd().split("\n").at(-1)?.startsWith("ERROR: the Blood functions and the table")) throw Error(`${name}: wrong rejection: ${result.stdout}${result.stderr}`);
+    if (result.error || result.status === 0 || !`${result.stdout}${result.stderr}`.trimEnd().split("\n").at(-1)?.startsWith("ERROR: the Blood functions and the table")) throw Error(`${name}: wrong rejection: ${result.stdout}${result.stderr}`);
     console.log(`Blood replay rejects ${name}`);
   }
 }

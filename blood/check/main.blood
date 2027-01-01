@@ -3,6 +3,12 @@ namespace check
 @derive(Copy)
 priv enum Mismatch { Table }
 
+impl std.Show for Mismatch {
+    fn show(value: Mismatch, mut out: str) {
+        out.push("\nERROR: the Blood functions and the table differ or have incorrect membership")
+    }
+}
+
 priv fn compare(actual: str, expected: str) -> u64 fails { Mismatch } {
     if actual != expected { fail .Table }
     actual.lines().len()
