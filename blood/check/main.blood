@@ -3,11 +3,6 @@ namespace check
 @derive(Copy)
 priv enum Mismatch { Table }
 
-impl std.Show for Mismatch {
-    fn show(value: Mismatch, mut out: str) {
-        out.push("\nERROR: the Blood functions and the table differ or have incorrect membership")
-    }
-}
 
 priv fn compare(actual: str, expected: str) -> u64 fails { Mismatch } {
     if actual != expected { fail .Table }
@@ -188,7 +183,7 @@ priv fn reference() -> str fails { ricemath_numconv.Error } {
     table
 }
 
-pub fn main() fails { std.sys.IoError, Mismatch } {
+pub fn main() -> u8 fails { std.sys.IoError } {
     provide { std.sys.Host } {
         let result = try {
             let args = std.os.args()
@@ -198,10 +193,13 @@ pub fn main() fails { std.sys.IoError, Mismatch } {
             compare(text, expected)?
         }
         match result {
-            .Ok(count) => std.sys.Stdio.write_out(std.bytes.of_str("Blood compared $count lines\n"))?,
+            .Ok(count) => {
+                std.sys.Stdio.write_out(std.bytes.of_str("Blood compared $count lines\n"))?
+                0
+            },
             .Err(_) => {
                 std.sys.Stdio.write_out(std.bytes.of_str("ERROR: the Blood functions and the table differ or have incorrect membership\n"))?
-                fail Mismatch.Table
+                1
             },
         }
     }
