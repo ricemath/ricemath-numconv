@@ -186,7 +186,7 @@ pub fn main() fails { std.sys.IoError } {
             let args = std.os.args()
             if args.len() != 1 { fail Mismatch.Table }
             let text = try { std.sys.Fs.read_text(args[0])? } catch { _ => fail Mismatch.Table }
-            let expected = try reference() catch { _ => fail Mismatch.Table }
+            let expected = try { reference()? } catch { _ => fail Mismatch.Table }
             compare(text, expected)?
         }
         match result {
