@@ -5,6 +5,7 @@ const JS: &str = include_str!("../js/forms.js");
 const TYPES: &str = include_str!("../js/forms.d.ts");
 const PAGE: &str = include_str!("../js/README.md");
 
+#[cfg(test)]
 fn camel(name: &str) -> String {
     let mut out = String::new();
     for (index, part) in name.split('_').enumerate() {
