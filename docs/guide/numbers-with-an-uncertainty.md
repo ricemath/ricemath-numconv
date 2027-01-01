@@ -7,6 +7,7 @@ use ricemath_numconv::nearest_fraction_error;
 fn main() -> Result<(), ricemath_numconv::Error> {
     let residual = nearest_fraction_error(0.125, 16)?;
     assert_eq!(format!("{residual:.4}"), "0.0000");
+    println!("{residual:.4}");
     Ok(())
 }
 ```
@@ -49,6 +50,7 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
         measured.value, measured.std_dev,
     );
     assert_eq!(output, "plain: 0.0000; measured: 0.0000 +/- 0.0010");
+    println!("{output}");
     Ok(())
 }
 ```
@@ -87,6 +89,7 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
     assert_eq!(exact.std_dev.to_bits(), 0.0_f64.to_bits());
     assert_eq!(format!("exact: {:.5} +/- {:.5}", exact.value, exact.std_dev),
         "exact: 0.03125 +/- 0.00000");
+    println!("exact: {:.5} +/- {:.5}", exact.value, exact.std_dev);
     assert!(Measured::new(0.125, -0.001).is_err());
     assert!(nearest_fraction_error_u(Measured::exact(0.125), 0).is_err());
     assert!(nearest_fraction_error_u(Measured::exact(f64::NAN), 16).is_err());
