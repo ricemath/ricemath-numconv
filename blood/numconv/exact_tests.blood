@@ -104,10 +104,10 @@ test "nearest_fraction_of values and errors" {
     assert nearest_fraction_of(1e-300, 5)? == (sw(0, false), sw(0, false), sw(1, false))
     let zero = Error.InvalidInput { name: "denominator", reason: "must be at least 1" }
     let bad = Error.InvalidInput { name: "x", reason: "must be finite" }
-    assert (try nearest_fraction_of(std.f64.NAN, 0)) == Result.Err(zero.clone())
-    assert (try nearest_fraction_of(std.f64.NAN, 3)) == Result.Err(bad.clone())
+    assert (try nearest_fraction_of(std.f64.NAN, 0)) == Result.Err(zero)
+    assert (try nearest_fraction_of(std.f64.NAN, 3)) == Result.Err(bad)
     let over = Error.Overflow { function: "nearest_fraction_of" }
-    assert (try nearest_fraction_of(1e300, 3)) == Result.Err(over.clone())
+    assert (try nearest_fraction_of(1e300, 3)) == Result.Err(over)
 }
 
 test "nearest_fraction_error values" {
@@ -121,7 +121,7 @@ test "nearest_fraction_error values" {
     // 0.1 as f64 is 0.1000000000000000055511151231257827..., so the error is its excess over 1/10.
     assert nearest_fraction_error(0.1, 10)? == 5.551115123125783e-18
     let zero = Error.InvalidInput { name: "denominator", reason: "must be at least 1" }
-    assert (try nearest_fraction_error(1.0, 0)) == Result.Err(zero.clone())
+    assert (try nearest_fraction_error(1.0, 0)) == Result.Err(zero)
 }
 
 test "decimal digit rules" {
@@ -245,7 +245,7 @@ test "fraction_to_decimal_text errors and precedence" {
     assert (try fraction_to_decimal_text(sw(1, false), sw(0, false), 101, Rounding.HalfEven, mut out))
         == Result.Err(zero.clone())
     assert (try fraction_to_decimal_text(sw(1, false), sw(3, false), 101, Rounding.HalfEven, mut out))
-        == Result.Err(many.clone())
+        == Result.Err(many)
     let big = Wide { hi: 9223372036854775808 }
     let near = Wide { hi: 9223372036854775807, lo: std.u64.MAX }
     assert (try fraction_to_decimal_text(near, big, 2, Rounding.HalfEven, mut out))
