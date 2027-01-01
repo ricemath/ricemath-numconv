@@ -1,5 +1,15 @@
 namespace check
 
+test "Replay compares every byte and rejects absent duplicated or changed lines" {
+    let table = "write_roman\t1\tI\nparse_roman\tI\t1\n"
+    assert compare(table, table)? == 2
+    assert (try compare("", table)).is_err()
+    assert (try compare("write_roman\t1\tI\n", table)).is_err()
+    assert (try compare("$table$table", table)).is_err()
+    assert (try compare(table.replace("I", "V"), table)).is_err()
+    assert (try compare(table.replace("write_roman", "unknown"), table)).is_err()
+}
+
 test "workspace dependency exposes shared definitions and Roman functions" {
     let out = ""
     ricemath_numconv.write_roman(1994, mut out)?
@@ -8,7 +18,6 @@ test "workspace dependency exposes shared definitions and Roman functions" {
     assert ricemath_numconv.Rounding.HalfEven != ricemath_numconv.Rounding.HalfUp
     let error = ricemath_numconv.Error.Write
     assert "$error" == "the writer reported an error"
-    main()
 }
 
 test "workspace dependency exposes parser and word writers" {
