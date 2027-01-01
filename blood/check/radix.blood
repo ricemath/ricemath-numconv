@@ -56,6 +56,11 @@ priv fn radix_rows(mut table: str) fails { ricemath_numconv.Error } {
         balanced_case(mut table, decimal)?
         for base in 2u32..=36 { radix_case(mut table, decimal, base)? }
     }
+    for value in -256i64..=256i64 {
+        let decimal = "$value"
+        balanced_case(mut table, decimal)?
+        for base in [2u32, 36u32] { radix_case(mut table, decimal, base)? }
+    }
     let power = ricemath_numconv.parse_radix("1", 10)?
     // Decimal round trips obtain opaque signed two-word arguments without exposing Wide.
     for shift in 0u64..127 {

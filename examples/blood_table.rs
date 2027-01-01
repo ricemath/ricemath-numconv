@@ -651,6 +651,12 @@ fn radix_rows(out: &mut impl Write) -> io::Result<()> {
             radix_case(out, value, base)?;
         }
     }
+    for value in -256..=256 {
+        balanced_case(out, value)?;
+        for base in [2, 36] {
+            radix_case(out, value, base)?;
+        }
+    }
     // All power-of-two edges used by the Rust arithmetic properties.
     for shift in 0..127 {
         let power = 1_i128 << shift;
