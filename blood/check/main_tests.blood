@@ -61,9 +61,9 @@ test "remaining radix dependency and membership" {
 
 test "exact fraction dependency and replay membership" {
     let table = ""
-    exact_row(mut table, "best_fraction_exact", "355\t113\t7")?
-    exact_row(mut table, "float_to_fraction_exact", "3fe8000000000000")?
-    exact_row(mut table, "nearest_fraction_error", "3fb999999999999a\t10")?
+    exact_row(mut table, "best_fraction_exact", "355\t113\t7")
+    exact_row(mut table, "float_to_fraction_exact", "3fe8000000000000")
+    exact_row(mut table, "nearest_fraction_error", "3fb999999999999a\t10")
     assert table.contains("best_fraction_exact\t355\t113\t7\t22,7\n")
     assert table.contains("float_to_fraction_exact\t3fe8000000000000\t3,4\n")
     assert (try compare(table.replace("best_fraction_exact", "unknown"), table)).is_err()

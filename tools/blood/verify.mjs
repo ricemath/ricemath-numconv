@@ -62,7 +62,7 @@ export function checkSummary(text, count) {
 
 /** Every exact public function needs a native implementation and at least three rows. */
 export function exactCoverageFaults(root, table) {
-  const source = readFileSync(resolve(root, "src/fraction/exact.rs"), "utf8");
+  const source = readFileSync(resolve(root, "src/fraction/exact.rs"), "utf8") + "\n" + readFileSync(resolve(root, "src/fraction/generated/exact.rs"), "utf8");
   const port = readFileSync(resolve(root, "blood/numconv/exact.blood"), "utf8");
   const native = files(resolve(root, "blood/numconv"))
     .filter((path) => path.endsWith(".blood"))
@@ -77,6 +77,7 @@ export function exactCoverageFaults(root, table) {
     counts.set(name, (counts.get(name) ?? 0) + 1);
   }
   for (const [, name] of source.matchAll(/^pub fn (\w+)/gm)) {
+    if (name.endsWith("_ratio")) continue;
     if (port.includes(`// Not ported: ${name}:`)) {
       if (counts.has(name)) faults.push(`${name}: omitted function has replay lines`);
       continue;

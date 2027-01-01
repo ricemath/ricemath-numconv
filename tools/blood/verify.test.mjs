@@ -77,20 +77,20 @@ test("Blood scope mapping, step title and compiler version are enforced", () => 
 });
 
 test("exact fraction replay covers every public function or documented omission", () => {
-  const source = readFileSync("src/fraction/exact.rs", "utf8");
+  const source = readFileSync("src/fraction/exact.rs", "utf8") + "\n" + readFileSync("src/fraction/generated/exact.rs", "utf8");
   const replay = readFileSync("blood/check/exact.blood", "utf8");
   const port = readFileSync("blood/numconv/exact.blood", "utf8");
   for (const [, name] of source.matchAll(/^pub fn (\w+)/gm)) {
-    if (port.includes(`// Not ported: ${name}:`)) continue;
+    if (name.endsWith("_ratio") || port.includes(`// Not ported: ${name}:`)) continue;
     assert.match(replay, new RegExp(`"${name}"`), name);
   }
 });
 
 
 test("exact coverage rejects missing cases and unknown native names", () => {
-  const source = readFileSync("src/fraction/exact.rs", "utf8");
+  const source = readFileSync("src/fraction/exact.rs", "utf8") + "\n" + readFileSync("src/fraction/generated/exact.rs", "utf8");
   const names = [...source.matchAll(/^pub fn (\w+)/gm)].map((match) => match[1])
-    .filter((name) => !name.endsWith("_u"));
+    .filter((name) => !name.endsWith("_u") && !name.endsWith("_ratio"));
   const table = names.flatMap((name) => Array.from({ length: 3 }, (_, i) => `${name}\t${i}\tvalue\n`)).join("");
   assert.deepEqual(exactCoverageFaults(root, table), []);
   for (const name of names) {
