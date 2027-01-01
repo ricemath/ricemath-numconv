@@ -1,6 +1,8 @@
 //! Print the Blood reference table from embedded inputs and actual Rust calls.
 //! No fixture file is read. The output is a fresh build artifact.
 
+mod blood_exact;
+
 use core::fmt::{self, Display};
 use ricemath_numconv::roman::{parse_roman, write_roman};
 use ricemath_numconv::{
@@ -785,7 +787,8 @@ fn radix_parse_errors(out: &mut impl Write) -> io::Result<()> {
 fn table(out: &mut impl Write) -> io::Result<()> {
     roman_rows(out)?;
     words_rows(out)?;
-    radix_rows(out)
+    radix_rows(out)?;
+    blood_exact::rows(out)
 }
 
 /// Print tab-separated rows, with decimal integers and escaped text.
@@ -835,6 +838,9 @@ mod tests {
         assert!(!text.lines().any(|line| line.is_empty()));
         for line in text.lines() {
             let fields: Vec<_> = line.split('\t').collect();
+            if blood_exact::is_exact_line(line) {
+                continue;
+            }
             if line.starts_with("Error.") {
                 assert_eq!(fields.len(), 2);
             } else if line.starts_with("write_") && !line.starts_with("write_roman") {
