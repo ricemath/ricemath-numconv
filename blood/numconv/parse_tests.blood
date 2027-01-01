@@ -7,6 +7,12 @@ test "Parser normal and wide endpoints" {
 }
 
 test "Parser grammar reasons and check order" {
+    assert (try parse_cardinal("minus zero")) == Result.Err(Error.InvalidInput {
+        name: "text", reason: "each group must start with a lowercase number from one to ninety-nine; use hyphens",
+    })
+    assert (try parse_cardinal("one and two")) == Result.Err(Error.InvalidInput {
+        name: "text", reason: "a group must end or precede a short scale name; use single spaces and no and",
+    })
     assert (try parse_cardinal("ten hundred")) == Result.Err(Error.InvalidInput {
         name: "text", reason: "hundred must follow one to nine",
     })

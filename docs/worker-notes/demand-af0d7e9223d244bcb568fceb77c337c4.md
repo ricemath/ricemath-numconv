@@ -9,3 +9,4 @@ Added Rust invalid-input edges, signed limit and power round trips, ordinal endi
 Rust example now embeds all applicable fixture inputs, emits actual Rust results and error reason rows, and escapes control characters in text inputs to keep one row per case.
 Focused Blood tests now pass all parser cases; fixed a moved-string issue in the exhaustive writer-buffer test. Rust reference coverage test passes.
 All 21 native Blood tests pass. Added a cross-package parser/writers import test. mw-test cannot select Blood files, so native Blood checks are direct; Rust focused tests use mw-test.
+Blood check and lint pass. The 63,805-row Rust table is generated under target/blood. Repository names, pages and lint checks pass. mw-test also fails for Rust with an unsupported --collect-only option; focused cargo tests are the fallback.

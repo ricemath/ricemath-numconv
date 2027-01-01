@@ -3,8 +3,10 @@
 This file records faults found by the native port for Blood developers.
 It gives small cases so Blood developers can repeat and fix each fault.
 
-No suspected compiler or tool fault was found in this foundation port.
-No Roman function is omitted.
+No suspected compiler or tool fault was found in the foundation, parser or words port.
+No Roman, parser or words function is omitted.
+The parser and all three words functions use the existing private `Wide` helpers.
+No new wide operation is needed.
 
 Each fault section must contain these parts:
 
