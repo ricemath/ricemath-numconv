@@ -1,0 +1,553 @@
+//! Print the Blood reference table from embedded inputs and actual Rust calls.
+//! No fixture file is read. The output is a fresh build artifact.
+
+use core::fmt::{self, Display};
+use ricemath_numconv::roman::{parse_roman, write_roman};
+use ricemath_numconv::{
+    Error, parse_cardinal, write_cardinal, write_ordinal, write_ordinal_number,
+};
+use std::io::{self, Write};
+
+const CARDINAL: &[i128] = &[
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99,
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    199,
+    200,
+    999,
+    1000,
+    1001,
+    1010,
+    1100,
+    1999,
+    12345,
+    100000,
+    999999,
+    1000000,
+    1000001,
+    1001000000,
+    9223372036854775807,
+    18446744073709551616,
+    1000000000000000000000000000000000000,
+    170141183460469231731687303715884105727,
+    -170141183460469231731687303715884105728,
+    -42,
+];
+const ORDINAL: &[u128] = &[
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99,
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    199,
+    200,
+    999,
+    1000,
+    1001,
+    1010,
+    1100,
+    1999,
+    12345,
+    100000,
+    999999,
+    1000000,
+    1000001,
+    1001000000,
+    9223372036854775807,
+    18446744073709551616,
+    1000000000000000000000000000000000000,
+    170141183460469231731687303715884105727,
+];
+const INVALID_CARDINAL: &[&str] = &[
+    "",
+    " ",
+    " one",
+    "one ",
+    "one  hundred",
+    "one\thundred",
+    "one\nhundred",
+    "One",
+    "ONE",
+    "one and two",
+    "one hundred and one",
+    "minus zero",
+    "minus",
+    "minus minus one",
+    "negative one",
+    "+one",
+    "1",
+    "one-hundred",
+    "twenty one",
+    "twenty-zero",
+    "twenty-ten",
+    "twenty--one",
+    "-one",
+    "one-",
+    "ten-one",
+    "zero one",
+    "one zero",
+    "zero thousand",
+    "one thousand zero",
+    "hundred",
+    "ten hundred",
+    "one hundred hundred",
+    "one hundred one hundred",
+    "one one",
+    "one million one million",
+    "one thousand one million",
+    "one thousand million",
+    "one million zero thousand",
+    "one millions",
+    "one duodecillion",
+    "first",
+    "one\u{a0}hundred",
+    "é",
+    "💯",
+    "one\0",
+    "one thousand ",
+    "million",
+];
+const INVALID_ROMAN: &[&str] = &[
+    "", "IIII", "IC", "VX", "IXI", "MMMM", "iv", "X ", "VV", "CMC", "I I", "MCMXCIV!", "Ⅳ", "Ié",
+    " IX", "IX\n",
+];
+
+/// Write one result. Errors use their Rust variant name.
+fn row<T: Display>(
+    out: &mut impl Write,
+    name: &str,
+    inputs: &str,
+    result: Result<T, Error>,
+) -> io::Result<()> {
+    match result {
+        Ok(value) => writeln!(out, "{name}\t{inputs}\t{value}"),
+        Err(error) => {
+            let variant = match error {
+                Error::InvalidInput { .. } => "InvalidInput",
+                Error::Length { .. } => "Length",
+                Error::Overflow { .. } => "Overflow",
+                Error::Write => "Write",
+                _ => return Err(io::Error::other("unknown error variant")),
+            };
+            writeln!(out, "{name}\t{inputs}\t{variant}")?;
+            writeln!(out, "Error.{variant}\t{error}")
+        }
+    }
+}
+
+/// A native Rust writer that returns the writer error.
+struct Reject;
+impl fmt::Write for Reject {
+    fn write_str(&mut self, _: &str) -> fmt::Result {
+        Err(fmt::Error)
+    }
+}
+
+/// Exercise both normal and every short buffer length for a signed input.
+fn cardinal_rows(out: &mut impl Write, value: i128) -> io::Result<()> {
+    let mut buffer = [0; 1024];
+    let result = write_cardinal(value, &mut buffer);
+    let length = result.as_ref().map_or(0, |text| text.len());
+    row(out, "write_cardinal", &format!("{value}\t1024"), result)?;
+    for size in 0..length {
+        row(
+            out,
+            "write_cardinal",
+            &format!("{value}\t{size}"),
+            write_cardinal(
+                value,
+                buffer
+                    .get_mut(..size)
+                    .ok_or_else(|| io::Error::other("buffer size"))?,
+            ),
+        )?;
+    }
+    let text = write_cardinal(value, &mut buffer).map_err(io::Error::other)?;
+    row(out, "parse_cardinal", text, parse_cardinal(text))
+}
+
+/// A Rust words function over unsigned integers.
+type UnsignedWriter = for<'a> fn(u128, &'a mut [u8]) -> Result<&'a str, Error>;
+
+/// Exercise both unsigned writers and each of their short-buffer cases.
+fn ordinal_rows(out: &mut impl Write, value: u128) -> io::Result<()> {
+    let writers: [(&str, UnsignedWriter); 2] = [
+        ("write_ordinal", write_ordinal),
+        ("write_ordinal_number", write_ordinal_number),
+    ];
+    for (name, writer) in writers {
+        let mut buffer = [0; 1024];
+        let result = writer(value, &mut buffer);
+        let length = result.as_ref().map_or(0, |text| text.len());
+        row(out, name, &format!("{value}\t1024"), result)?;
+        for size in 0..length {
+            row(
+                out,
+                name,
+                &format!("{value}\t{size}"),
+                writer(
+                    value,
+                    buffer
+                        .get_mut(..size)
+                        .ok_or_else(|| io::Error::other("buffer size"))?,
+                ),
+            )?;
+        }
+    }
+    Ok(())
+}
+
+/// Build all reference rows without a cached expected result.
+fn table(out: &mut impl Write) -> io::Result<()> {
+    for value in 1..=3999 {
+        let mut text = String::new();
+        let result = write_roman(value, &mut text).map(|()| text.clone());
+        row(out, "write_roman", &value.to_string(), result)?;
+        row(out, "parse_roman", &text, parse_roman(&text))?;
+    }
+    for value in [0, 4000, u16::MAX] {
+        row(
+            out,
+            "write_roman",
+            &value.to_string(),
+            write_roman(value, &mut String::new()).map(|()| String::new()),
+        )?;
+    }
+    row(
+        out,
+        "write_roman",
+        "1\tReject",
+        write_roman(1, &mut Reject).map(|()| String::new()),
+    )?;
+    let long_roman = "M".repeat(70_000);
+    for text in INVALID_ROMAN
+        .iter()
+        .copied()
+        .chain(core::iter::once(long_roman.as_str()))
+    {
+        row(out, "parse_roman", text, parse_roman(text))?;
+    }
+    for &value in CARDINAL {
+        cardinal_rows(out, value)?;
+    }
+    for value in [i128::MIN, i128::MAX] {
+        cardinal_rows(out, value)?;
+    }
+    let mut power = 1_i128;
+    for _ in 0..=38 {
+        for value in [power - 1, power, power + 1] {
+            cardinal_rows(out, value)?;
+            cardinal_rows(out, -value)?;
+        }
+        power = power.checked_mul(10).unwrap_or(power);
+    }
+    for &value in ORDINAL {
+        ordinal_rows(out, value)?;
+    }
+    ordinal_rows(out, u128::MAX)?;
+    for text in INVALID_CARDINAL {
+        row(out, "parse_cardinal", text, parse_cardinal(text))?;
+    }
+    for magnitude in [
+        i128::MIN.unsigned_abs(),
+        i128::MIN.unsigned_abs() + 1,
+        u128::MAX,
+    ] {
+        let mut buffer = [0; 1024];
+        let ordinal = write_ordinal(magnitude, &mut buffer).map_err(io::Error::other)?;
+        let cardinal = [("eighth", "eight"), ("ninth", "nine"), ("fifth", "five")]
+            .into_iter()
+            .find_map(|(suffix, word)| {
+                ordinal
+                    .strip_suffix(suffix)
+                    .map(|prefix| format!("{prefix}{word}"))
+            })
+            .ok_or_else(|| io::Error::other("ordinal suffix"))?;
+        row(out, "parse_cardinal", &cardinal, parse_cardinal(&cardinal))?;
+        let negative = format!("minus {cardinal}");
+        row(out, "parse_cardinal", &negative, parse_cardinal(&negative))?;
+    }
+    for text in [
+        "nine hundred ninety-nine undecillion",
+        "nine hundred ninety-nine undecillion and",
+    ] {
+        row(out, "parse_cardinal", text, parse_cardinal(text))?;
+    }
+    Ok(())
+}
+
+/// Print tab-separated rows, with decimal integers and literal text.
+fn main() -> io::Result<()> {
+    table(&mut io::stdout().lock())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reference_coverage_and_errors() -> io::Result<()> {
+        let mut bytes = Vec::new();
+        table(&mut bytes)?;
+        let text = String::from_utf8(bytes).map_err(io::Error::other)?;
+        for name in [
+            "write_roman",
+            "parse_roman",
+            "write_cardinal",
+            "parse_cardinal",
+            "write_ordinal",
+            "write_ordinal_number",
+        ] {
+            assert!(
+                text.lines()
+                    .filter(|line| line.starts_with(&format!("{name}\t")))
+                    .count()
+                    >= 3
+            );
+        }
+        for name in ["InvalidInput", "Length", "Overflow", "Write"] {
+            assert!(
+                text.lines()
+                    .any(|line| line.starts_with(&format!("Error.{name}\t")))
+            );
+        }
+        assert!(text.contains("write_ordinal_number\t340282366920938463463374607431768211455\t1024\t340282366920938463463374607431768211455th"));
+        assert!(text.contains("write_roman\t1994\tMCMXCIV"));
+        assert!(text.contains("parse_cardinal\tzero\t0"));
+        Ok(())
+    }
+}

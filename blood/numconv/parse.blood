@@ -49,7 +49,7 @@ priv fn parse_scale(text: str) -> Option<Wide> {
 pub fn parse_cardinal(text: str) -> Wide fails { Error } {
     if text == "zero" { return Wide {} }
     let negative = text.starts_with("minus ")
-    let body = if negative { text[6..] } else { text[..] }
+    let body = if negative { text[6..].clone() } else { text.clone() }
     let words = body.split(" ")
     let offset: u64 = 0
     let previous = Wide { hi: 9223372036854775807, lo: std.u64.MAX }
