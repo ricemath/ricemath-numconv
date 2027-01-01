@@ -39,7 +39,7 @@ export function packageFaults(root) {
     if (code.includes("extern") || code.includes("link")) report(path, "foreign declarations or linking are forbidden");
     if (path.startsWith(resolve(root, "blood/numconv") + "/")) {
       if (!/(?:_tests|_spec|\/tests)\.blood$/.test(path) && code.join(" ").includes("std . sys .")) report(path, "library host access is forbidden");
-      if (code.some((token, index) => math.test(token) && code[index + 1] === "(")) report(path, "standard library math calls are forbidden");
+      if (code.some((token, index) => math.test(token) && (code[index + 1] === "(" || code[index - 1] === "."))) report(path, "standard library math calls are forbidden");
     }
   }
   const bugs = readFileSync(resolve(root, "blood/COMPILER-BUGS.md"), "utf8");
@@ -89,6 +89,12 @@ import { writeFileSync, rmSync } from "node:fs";
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const root = resolve(".");
   switch (process.argv[2]) {
+    case "version": {
+      const text = readFileSync(0, "utf8");
+      process.stdout.write(text);
+      if (!/^blood 0\.0\.25(?: |\r?\n|$)/.test(text)) throw Error("Blood compiler must be 0.0.25");
+      break;
+    }
     case "package": {
       const faults = packageFaults(root);
       if (faults.length) throw Error(faults.join("\n"));

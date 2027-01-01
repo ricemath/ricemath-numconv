@@ -23,8 +23,8 @@ test("tokenizer distinguishes comments and quoted data from code", () => {
 
 test("clean package passes and each native boundary violation names its file", () => {
   assert.deepEqual(packageFaults(root), []);
-  mkdirSync("target/blood", { recursive: true });
-  const temporary = mkdtempSync(resolve("target/blood/enforcement-"));
+  mkdirSync("target/blood-enforcement", { recursive: true });
+  const temporary = mkdtempSync(resolve("target/blood-enforcement/case-"));
   try {
     cpSync("blood", `${temporary}/blood`, { recursive: true, filter: (path) => !path.split("/").includes(".blood") });
     cpSync("Cargo.toml", `${temporary}/Cargo.toml`);

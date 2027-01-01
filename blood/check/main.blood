@@ -1,5 +1,6 @@
 namespace check
 
+@derive(Copy)
 priv enum Mismatch { Table }
 
 priv fn compare(actual: str, expected: str) -> u64 fails { Mismatch } {
@@ -7,6 +8,7 @@ priv fn compare(actual: str, expected: str) -> u64 fails { Mismatch } {
     actual.lines().len()
 }
 
+@derive(Copy)
 priv struct Reject {}
 impl ricemath_numconv.Write for Reject {
     fn write_str(mut out: Reject, part: str) fails { ricemath_numconv.Error } {

@@ -6,7 +6,7 @@ node tools/blood/verify.mjs package
 node --test tools/blood/verify.test.mjs
 node tools/blood/verify.mjs prepare
 cargo run --offline --locked --quiet --example blood_table > target/blood/table.tsv
-(cd target/blood/work && ulimit -v 8388608 && BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1 nice -n 10 blood --version)
+(cd target/blood/work && ulimit -v 8388608 && BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1 nice -n 10 blood --version) | node tools/blood/verify.mjs version
 (cd target/blood/work && ulimit -v 8388608 && BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1 nice -n 10 blood check)
 # Read this invocation's output directly. Never accept a store's cached test result.
 (cd target/blood/work && ulimit -v 8388608 && BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1 nice -n 10 blood test) | node tools/blood/verify.mjs tests
