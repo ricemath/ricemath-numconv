@@ -55,7 +55,10 @@ CORE = re.compile(
 )
 # Steps that need the packages of all languages together.
 TOGETHER = re.compile(r"\b(every|each|all) (language )?bindings?\b")
-NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/language-coverage.md")
+NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/", "AGENTS.md", "README.md")
+# A change only in tests/ runs the Rust steps and the checks of the repository.
+RUST = "rust"
+NAMED = re.compile(r"tools/(gate\.d|language_gaps(\.d)?|lint)/(.+)")
 STEP = re.compile(r'^step "([^"]*)"')
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
 END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)")
@@ -63,8 +66,13 @@ END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGAT
 
 def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
-    if name.startswith(NEUTRAL):
-        return ""
+    named = NAMED.fullmatch(name)
+    if named:
+        words = set(re.split(r"[^a-z0-9#]+", Path(named[3]).name.lower()))
+        hit = [k for k, (_, _, stems) in LANGUAGES.items() if words & {x.lower() for x in stems}]
+        return hit[0] if len(hit) == 1 else None
+    if name.startswith("tests/"):
+        return RUST
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
@@ -72,7 +80,7 @@ def owner(name: str) -> str | None:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
                 return lang
-    return None
+    return "" if name.startswith(NEUTRAL) else None
 
 
 def kept(changed: list[str]) -> set[str] | None:
@@ -161,7 +169,11 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or CORE.match(title) or TOGETHER.search(title))
+        and (
+            language(title) not in {None, *langs}
+            or (CORE.match(title) and RUST not in langs)
+            or TOGETHER.search(title)
+        )
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -212,6 +224,18 @@ def self_test() -> int:
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
+            (["tests/a.rs"], {RUST}),
+            (["tests/a.rs", "src/lib.rs"], None),
+            (["capi/a.rs"], None),
+            (["tools/gate.d/65-blood.sh"], {"blood"}),
+            (["tools/gate.d/59-sverif-fresh-bindings.sh"], None),
+            (["tools/language_gaps.txt"], None),
+            (["tools/lint/perl-rules.txt"], {"perl"}),
+            (["tools/lint/ruff.toml"], None),
+            (["AGENTS.md", "README.md", "docs/methods/a.md"], None),
+            (["perl/a.pm", "AGENTS.md", "docs/x.md"], {"perl"}),
+            (["docs/wasm.md"], {"wasm", "excel", "sheets"}),
+            (["mystery.bin"], None),
         )
         if kept(files) != want
     ]
@@ -223,6 +247,11 @@ def self_test() -> int:
             errors.append(f"{lang}: its own step is left out")
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
+    _, left_out = shorten(text, {RUST})
+    if any(CORE.match(t) or not language(t) for t in left_out):
+        errors.append("tests only: a Rust step or a check is left out")
+    if not left_out:
+        errors.append("tests only: no language step is left out")
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
 
