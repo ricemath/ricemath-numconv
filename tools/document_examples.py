@@ -15,6 +15,11 @@ ROOT = Path(__file__).resolve().parent.parent
 def check_examples(text: str, label: str) -> tuple[int, list[str]]:
     """Execute all Python fences and return their count and failure reports."""
     reports: list[str] = []
+    if label == "numbers-with-an-uncertainty.md":
+        # The measured call exists only in Rust. Its examples run through rustdoc.
+        if "```python" in text or "```rust\n" not in text:
+            reports.append(f"{label}: expected Rust-only measured examples")
+        return 0, reports
     blocks = re.findall(r"(?ms)^```python\n(.*?)^```$", text)
     for number, block in enumerate(blocks, 1):
         test = doctest.DocTestParser().get_doctest(block, {}, label, label, 0)
@@ -44,7 +49,16 @@ def self_test() -> int:
     if not empty_reports or not missing_reports:
         print("guide Python self-test failed: empty examples passed")
         return 1
+    measured = ROOT / "docs/guide/numbers-with-an-uncertainty.md"
+    rust_only = measured.read_text(encoding="utf-8")
+    _, rust_reports = check_examples(rust_only, measured.name)
+    _, absent_reports = check_examples("No Rust fence", measured.name)
+    _, extra_reports = check_examples(rust_only + "\n```python\n>>> 1\n1\n```", measured.name)
+    if rust_reports or not absent_reports or not extra_reports:
+        print("guide self-test failed: Rust-only guide checks")
+        return 1
     print("guide Python self-test: wrong result, empty and missing examples rejected")
+    print("guide self-test: Rust-only measured guide checked")
     return 0
 
 
@@ -60,7 +74,8 @@ def main() -> int:
     reports: list[str] = []
     count = 0
     for path in pages:
-        blocks, faults = check_examples(path.read_text(encoding="utf-8"), path.name)
+        text = path.read_text(encoding="utf-8")
+        blocks, faults = check_examples(text, path.name)
         count += blocks
         reports.extend(faults)
     if reports:

@@ -58,6 +58,7 @@ Ok(1994)
 ## Functions
 
 See the [task guides](docs/guide/index.md) for complete Rust and Python examples.
+For measured Rust inputs, see [numbers with an uncertainty](https://github.com/ricemath/ricemath-numconv/blob/main/docs/guide/numbers-with-an-uncertainty.md).
 
 See [the functions page](docs/pages/functions.md) for each function, with inputs, results, errors, drawings and links.
 

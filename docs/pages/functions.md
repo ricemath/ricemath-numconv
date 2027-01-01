@@ -408,6 +408,9 @@ Exact fractions as an `i128` numerator and a `u128` denominator in lowest terms.
 
 **Example:** `nearest_fraction_error(2.3, 16)` is about -0.0125.
 
+For `nearest_fraction_error_u`, see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+It takes a measured input and an exact denominator setting.
+
 **Sources:** method in `docs/methods/exact.md#nearest_fraction_error`; status: complete.
 
 ### write_mixed

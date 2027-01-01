@@ -16,6 +16,9 @@
   "files": [
     "index.js",
     "index.d.ts",
+    "forms.js",
+    "forms.d.ts",
+    "ratio.js",
     "numconv.wasm",
     "README.md",
     "LICENSE-MIT",

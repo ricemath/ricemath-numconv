@@ -82,10 +82,18 @@ fn guide_index_links_to_complete_examples() {
         let (name, _) = link.split_once(')').unwrap();
         let page = std::fs::read_to_string(root.join("docs/guide").join(name)).unwrap();
         assert!(page.contains("```rust\n"), "{name}: missing Rust example");
-        assert!(
-            page.contains("```python\n"),
-            "{name}: missing Python example"
-        );
+        if name == "numbers-with-an-uncertainty.md" {
+            assert!(page.contains("nearest_fraction_error_u"));
+            assert!(
+                !page.contains("```python\n"),
+                "no measured Python call exists"
+            );
+        } else {
+            assert!(
+                page.contains("```python\n"),
+                "{name}: missing Python example"
+            );
+        }
         guides += 1;
     }
     assert!((4..=8).contains(&guides), "need four to eight guides");
@@ -109,6 +117,24 @@ fn artifact_dirs(root: &std::path::Path, depth: usize, dirs: &mut Vec<std::path:
 }
 
 #[cfg(test)]
+fn compiled_library(dirs: &[std::path::PathBuf], prefix: &str) -> std::path::PathBuf {
+    dirs.iter()
+        .flat_map(|dir| std::fs::read_dir(dir).unwrap())
+        .map(|entry| entry.unwrap().path())
+        .filter(|path| {
+            path.file_name()
+                .unwrap()
+                .to_string_lossy()
+                .starts_with(prefix)
+                && path
+                    .extension()
+                    .is_some_and(|extension| extension == "rlib")
+        })
+        .max_by_key(|path| path.metadata().unwrap().modified().unwrap())
+        .expect("compiled library exists in the Cargo profile")
+}
+
+#[cfg(test)]
 fn rustdoc_guide(page: &std::path::Path) -> std::process::Output {
     let executable = std::env::current_exe().unwrap();
     let profile = executable
@@ -118,22 +144,12 @@ fn rustdoc_guide(page: &std::path::Path) -> std::process::Output {
     let mut dirs = Vec::new();
     artifact_dirs(&profile.join("deps"), 0, &mut dirs);
     artifact_dirs(&profile.join("build"), 3, &mut dirs);
-    let library = dirs
-        .iter()
-        .flat_map(|dir| std::fs::read_dir(dir).unwrap())
-        .map(|entry| entry.unwrap().path())
-        .filter(|path| {
-            path.file_name()
-                .unwrap()
-                .to_string_lossy()
-                .starts_with("libricemath_numconv-")
-                && path
-                    .extension()
-                    .is_some_and(|extension| extension == "rlib")
-        })
-        .max_by_key(|path| path.metadata().unwrap().modified().unwrap())
-        .expect("compiled library exists in the Cargo profile");
+    let library = compiled_library(&dirs, "libricemath_numconv-");
+    let numbers = compiled_library(&dirs, "libricemath_core-");
     let mut command = std::process::Command::new("rustdoc");
+    command
+        .arg("--extern")
+        .arg(format!("num_core={}", numbers.display()));
     for dir in dirs {
         command
             .arg("-L")
@@ -195,4 +211,66 @@ fn wrong_guide_result_fails() {
         String::from_utf8_lossy(&result.stdout),
         String::from_utf8_lossy(&result.stderr)
     );
+}
+
+#[test]
+fn uncertainty_guide_explains_exact_inputs_before_measured_calls() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("docs/guide").is_dir() {
+        println!("docs/guide is not in this package; skip uncertainty guide checks");
+        return;
+    }
+    let page =
+        std::fs::read_to_string(root.join("docs/guide/numbers-with-an-uncertainty.md")).unwrap();
+    let sections: Vec<_> = page.split("\n## ").collect();
+    assert!(sections[0].contains("nearest_fraction_error(0.125, 16)?"));
+    assert!(sections[1].starts_with("Without uncertainty nothing changes\n"));
+    assert!(sections[1].contains("standard deviation"));
+    assert!(sections[1].contains("std_dev = 0"));
+    assert!(sections[1].contains("exact number"));
+    let outputs: Vec<_> = page
+        .lines()
+        .filter(|line| line.starts_with("Output"))
+        .collect();
+    assert_eq!(outputs.len(), 3);
+    for line in outputs {
+        let output = line.split('`').nth(1).unwrap();
+        assert!(
+            page.contains(&format!("\"{output}\"")),
+            "output needs an executable assertion: {line}"
+        );
+    }
+    for path in [
+        "README.md",
+        "docs/guide/index.md",
+        "docs/pages/functions.md",
+    ] {
+        let text = std::fs::read_to_string(root.join(path)).unwrap();
+        assert!(text.contains("numbers-with-an-uncertainty.md"), "{path}");
+    }
+}
+
+#[test]
+fn wrong_uncertainty_guide_result_fails() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("docs/guide").is_dir() {
+        println!("docs/guide is not in this package; skip uncertainty mutation check");
+        return;
+    }
+    let page =
+        std::fs::read_to_string(root.join("docs/guide/numbers-with-an-uncertainty.md")).unwrap();
+    let wrong = page.replacen(
+        "plain: 0.0000; measured: 0.0000 +/- 0.0010",
+        "plain: 0.0000; measured: 0.0000 +/- 0.0020",
+        1,
+    );
+    assert_ne!(page, wrong);
+    let target = root.join("target");
+    std::fs::create_dir_all(&target).unwrap();
+    let path = target.join(format!("wrong-uncertainty-guide-{}.md", std::process::id()));
+    std::fs::write(&path, wrong).unwrap();
+    let result = rustdoc_guide(&path);
+    std::fs::remove_file(path).unwrap();
+    assert!(!result.status.success());
+    assert!(String::from_utf8_lossy(&result.stdout).contains("assertion `left == right` failed"));
 }
