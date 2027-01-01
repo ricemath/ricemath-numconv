@@ -5,3 +5,53 @@ test "Roman normal and endpoints" {
     assert parse_roman("MCMXCIV")? == 1994
     assert parse_roman("MMMCMXCIX")? == 3999
 }
+
+priv struct Reject { calls: u64 = 0 }
+impl Write for Reject {
+    fn write_str(mut out: Reject, part: str) fails { Error } {
+        out.calls += 1
+        fail .Write
+    }
+}
+
+test "Roman writer failure and validation order" {
+    let out = Reject {}
+    assert (try write_roman(0, mut out)) == Result.Err(Error.InvalidInput {
+        name: "value", reason: "must be from 1 to 3999",
+    })
+    assert out.calls == 0
+    assert (try write_roman(4000, mut out)) == Result.Err(Error.InvalidInput {
+        name: "value", reason: "must be from 1 to 3999",
+    })
+    assert (try write_roman(std.u16.MAX, mut out)) == Result.Err(Error.InvalidInput {
+        name: "value", reason: "must be from 1 to 3999",
+    })
+    assert out.calls == 0
+    assert (try write_roman(1, mut out)) == Result.Err(Error.Write)
+    assert out.calls == 1
+    let text = "prefix:"
+    write_roman(1994, mut text)?
+    assert text == "prefix:MCMXCIV"
+}
+
+test "Roman invalid text and overflow edges" {
+    for text in ["", "IIII", "IC", "VX", "iv", "MMMM", "I I", "MCMXCIV!", "Ⅳ", "Ié", " IX", "IX\n"] {
+        assert (try parse_roman(text)) == Result.Err(Error.InvalidInput {
+            name: "text", reason: "must be a standard Roman numeral from I to MMMCMXCIX",
+        })
+    }
+    let text = ""
+    for _ in 0..70000 { text.push("M") }
+    assert (try parse_roman(text)) == Result.Err(Error.InvalidInput {
+        name: "text", reason: "must be a standard Roman numeral from I to MMMCMXCIX",
+    })
+}
+
+@timeout(ms: 50000)
+test "Roman every valid value round trips" {
+    for value in 1u16..=3999u16 {
+        let text = ""
+        write_roman(value, mut text)?
+        assert parse_roman(text)? == value
+    }
+}

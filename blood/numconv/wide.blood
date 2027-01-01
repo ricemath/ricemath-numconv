@@ -74,7 +74,7 @@ priv fn wide_signed_mul_small(a: Wide, b: u64) -> Option<Wide> {
 
 // Binary long division keeps the extra remainder carry before each shift.
 priv fn wide_divmod(a: Wide, b: Wide) -> Option<(Wide, Wide)> {
-    if b == Wide {} { return .None }
+    if b == (Wide {}) { return .None }
     let quotient = Wide {}
     let remainder = Wide {}
     let bit: u64 = 128
