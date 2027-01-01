@@ -1,0 +1,1 @@
+- Blood numconv: the English words of one-word values start at the quintillion scale, so they run about 40 % faster. No public signature changes.

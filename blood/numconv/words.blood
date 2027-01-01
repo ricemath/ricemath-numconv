@@ -54,9 +54,12 @@ priv fn word_group(value: u64, ordinal: bool, mut sink: WordSink) {
 }
 priv fn word_number(value: Wide, ordinal: bool, mut sink: WordSink) {
     let rest = value
-    // 10^36. wide_pow10 is checked and this exponent always fits.
-    let size = wide_pow10(36) ?? Wide {}
-    let index: u64 = 12
+    // A one-word value is below 10^20, so the scales above quintillion give no group.
+    // Start at 10^18 then; this gives the same words with fewer wide divisions.
+    // Else start at 10^36. wide_pow10 is checked and this exponent always fits.
+    let small = rest.hi == 0
+    let size = wide_pow10(if small { 18 } else { 36 }) ?? Wide {}
+    let index: u64 = if small { 6 } else { 12 }
     while index != 0 {
         index -= 1
         let (leading, remainder) = wide_divmod(rest, size) ?? (Wide {}, Wide {})

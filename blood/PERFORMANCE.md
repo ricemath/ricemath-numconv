@@ -36,5 +36,28 @@ One run of `blood bench --samples 3` (median ns per iteration) gave, for example
 The compiler may hoist a constant call out of the loop: `float_to_fraction_exact`
 ranged from 3 to 56 ns between runs. Treat such numbers as upper bounds only.
 
-No library change was tried in this task: it only adds benchmarks, so no before and
-after values exist yet.
+## Task 5B: measured changes
+
+Environment: blood 0.0.25, Linux x86_64 (no host name), `blood bench` run twice before
+(`before`, `before2`) and twice after (`after`, `after2`) on the same computer.
+Benchmark cases were not changed. Line samples were not available (see above).
+
+| function | before (median ns, 2 runs) | after (median ns, 2 runs) | note |
+|---|---|---|---|
+| write_cardinal | 13360 / 12009 | 7075 / 6970 | gain about 42 % |
+| write_ordinal | 12692 / 11530 | 5044 / 6526 | gain, range 5044 to 6526 (runs differ over 10 %) |
+| write_ordinal_number | 5744 / 5288 | 5299 / 5078 | within noise; no gain claimed |
+| all other 27 functions | - | - | not changed |
+
+Change kept: `word_number` in `numconv/words.blood` starts at the 10^18 scale when the
+value has `hi == 0` (below 10^20, so higher scales give no group). Before, it ran 12
+wide divisions for each call. The words are the same; `blood test` (59 tests), the
+`example` run and `blood check` in `check/` pass after the change.
+`blood bench --compare` reports CHECKSUM_MISMATCH for the words benchmarks: the bench
+sum is over all iterations, and the iteration count changes with speed, so the sum
+differs. It is not a result change.
+
+Not tried (time limit of the session): effects, ownership and style changes in other
+modules; `blood profile --alloc` needs an ENTRY and was not run. Untouched modules:
+error, exact, fraction, measured, parse, radix, roman, wide. No signature changed. No
+compiler fault was found, so `COMPILER-BUGS.md` has no new section.
