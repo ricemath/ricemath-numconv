@@ -52,11 +52,11 @@ test "Words maximum integers and every short buffer" {
             }
             for length in 0..=expected.len() + 3 {
                 let out = Vec.filled<u8>(length, 165)
-                let result = try match mode {
+                let result = try { match mode {
                     0 => write_cardinal(value, mut out)?,
                     1 => write_ordinal(value, mut out)?,
                     _ => write_ordinal_number(value, mut out)?,
-                }
+                } }
                 if length < expected.len() {
                     assert result == Result.Err(Error.Length { name: "out", expected: expected.len(), found: length })
                     for byte in out { assert byte == 165 }

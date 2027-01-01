@@ -369,6 +369,11 @@ fn row<T: Display>(
     }
 }
 
+/// Keep each text input on one tab-separated line.
+fn text_input(text: &str) -> String {
+    text.chars().flat_map(char::escape_default).collect()
+}
+
 /// A native Rust writer that returns the writer error.
 struct Reject;
 impl fmt::Write for Reject {
@@ -397,7 +402,12 @@ fn cardinal_rows(out: &mut impl Write, value: i128) -> io::Result<()> {
         )?;
     }
     let text = write_cardinal(value, &mut buffer).map_err(io::Error::other)?;
-    row(out, "parse_cardinal", text, parse_cardinal(text))
+    row(
+        out,
+        "parse_cardinal",
+        &text_input(text),
+        parse_cardinal(text),
+    )
 }
 
 /// A Rust words function over unsigned integers.
@@ -459,7 +469,7 @@ fn table(out: &mut impl Write) -> io::Result<()> {
         .copied()
         .chain(core::iter::once(long_roman.as_str()))
     {
-        row(out, "parse_roman", text, parse_roman(text))?;
+        row(out, "parse_roman", &text_input(text), parse_roman(text))?;
     }
     for &value in CARDINAL {
         cardinal_rows(out, value)?;
@@ -480,7 +490,12 @@ fn table(out: &mut impl Write) -> io::Result<()> {
     }
     ordinal_rows(out, u128::MAX)?;
     for text in INVALID_CARDINAL {
-        row(out, "parse_cardinal", text, parse_cardinal(text))?;
+        row(
+            out,
+            "parse_cardinal",
+            &text_input(text),
+            parse_cardinal(text),
+        )?;
     }
     for magnitude in [
         i128::MIN.unsigned_abs(),
@@ -505,7 +520,12 @@ fn table(out: &mut impl Write) -> io::Result<()> {
         "nine hundred ninety-nine undecillion",
         "nine hundred ninety-nine undecillion and",
     ] {
-        row(out, "parse_cardinal", text, parse_cardinal(text))?;
+        row(
+            out,
+            "parse_cardinal",
+            &text_input(text),
+            parse_cardinal(text),
+        )?;
     }
     Ok(())
 }
@@ -548,6 +568,20 @@ mod tests {
         assert!(text.contains("write_ordinal_number\t340282366920938463463374607431768211455\t1024\t340282366920938463463374607431768211455th"));
         assert!(text.contains("write_roman\t1994\tMCMXCIV"));
         assert!(text.contains("parse_cardinal\tzero\t0"));
+        assert!(!text.lines().any(|line| line.is_empty()));
+        for line in text.lines() {
+            let fields: Vec<_> = line.split('\t').collect();
+            if line.starts_with("Error.") {
+                assert_eq!(fields.len(), 2);
+            } else if line.starts_with("write_") && !line.starts_with("write_roman") {
+                assert_eq!(fields.len(), 4);
+            } else if line == "write_roman\t1\tReject\tWrite" {
+                assert_eq!(fields.len(), 4);
+            } else {
+                assert_eq!(fields.len(), 3);
+            }
+        }
+        assert_eq!(text_input("one\thundred\n"), "one\\thundred\\n");
         Ok(())
     }
 }
