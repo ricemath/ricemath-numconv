@@ -1,0 +1,1 @@
+- Add fixed-seed Monte Carlo coverage for measured fraction rounding uncertainty.
