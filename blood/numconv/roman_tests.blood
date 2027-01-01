@@ -6,6 +6,7 @@ test "Roman normal and endpoints" {
     assert parse_roman("MMMCMXCIX")? == 3999
 }
 
+@derive(Copy)
 priv struct Reject { calls: u64 = 0 }
 impl Write for Reject {
     fn write_str(mut out: Reject, part: str) fails { Error } {
