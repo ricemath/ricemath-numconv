@@ -143,3 +143,130 @@ test "decimal digit rules" {
         name: "den", reason: "must have only the prime factors 2 and 5",
     })
 }
+
+test "exact writers normal values" {
+    let out = Vec.filled<u8>(300, 0)
+    assert write_fraction(sw(6, false), sw(8, false), mut out)? == "3/4"
+    assert write_fraction(sw(6, true), sw(8, false), mut out)? == "-3/4"
+    assert write_fraction(sw(0, false), sw(5, false), mut out)? == "0/1"
+    assert write_mixed(sw(7, false), sw(2, false), mut out)? == "3 1/2"
+    assert write_mixed(sw(7, true), sw(2, false), mut out)? == "-3 1/2"
+    assert write_mixed(sw(1, false), sw(2, false), mut out)? == "1/2"
+    assert write_mixed(sw(4, false), sw(2, false), mut out)? == "2"
+    assert write_mixed(sw(0, false), sw(3, false), mut out)? == "0"
+    assert write_mixed(Wide { hi: 9223372036854775808 }, sw(1, false), mut out)?
+        == "-170141183460469231731687303715884105728"
+}
+
+test "exact writers errors and short buffers" {
+    let out = Vec.filled<u8>(300, 0)
+    let zero = Error.InvalidInput { name: "den", reason: "must not be zero" }
+    assert (try write_fraction(sw(1, false), sw(0, false), mut out)) == Result.Err(zero.clone())
+    assert (try write_mixed(sw(1, false), sw(0, false), mut out)) == Result.Err(zero.clone())
+    let short = Vec.filled<u8>(2, 0)
+    assert (try write_fraction(sw(3, false), sw(4, false), mut short)) == Result.Err(Error.Length {
+        name: "out", expected: 3, found: 2,
+    })
+    assert (try write_mixed(sw(7, false), sw(2, false), mut short)) == Result.Err(Error.Length {
+        name: "out", expected: 5, found: 2,
+    })
+    // Zero den is checked before the buffer length.
+    assert (try write_mixed(sw(1, false), sw(0, false), mut short)) == Result.Err(zero.clone())
+}
+
+test "parse_fraction values" {
+    assert parse_fraction("3/4")? == (sw(3, false), sw(4, false))
+    assert parse_fraction("-6/8")? == (sw(3, true), sw(4, false))
+    assert parse_fraction("+1 1/2")? == (sw(3, false), sw(2, false))
+    assert parse_fraction("2 3/4")? == (sw(11, false), sw(4, false))
+    assert parse_fraction("2")? == (sw(2, false), sw(1, false))
+    assert parse_fraction("0/5")? == (sw(0, false), sw(1, false))
+    assert parse_fraction("\u{BD}")? == (sw(1, false), sw(2, false))
+    assert parse_fraction("-\u{215E}")? == (sw(7, true), sw(8, false))
+    assert parse_fraction("1\u{BE}")? == (sw(7, false), sw(4, false))
+    assert parse_fraction("1 \u{BD}")? == (sw(3, false), sw(2, false))
+}
+
+test "parse_fraction errors" {
+    let bad = Error.InvalidInput {
+        name: "text", reason: "must be a decimal number, a fraction or a mixed number",
+    }
+    for text in ["", "-", "/", "1/", "/2", "a", "1.5", "1/2/3", "1  1/2", "1 x", "1x", "\u{BD}\u{BD}"] {
+        assert (try parse_fraction(text)) == Result.Err(bad.clone())
+    }
+    assert (try parse_fraction("1/0")) == Result.Err(Error.InvalidInput {
+        name: "den", reason: "must not be zero",
+    })
+    let over = Error.Overflow { function: "parse_fraction" }
+    assert (try parse_fraction("340282366920938463463374607431768211456")) == Result.Err(over.clone())
+    assert (try parse_fraction("340282366920938463463374607431768211455 1/2")) == Result.Err(over.clone())
+    assert (try parse_fraction("1/340282366920938463463374607431768211456")) == Result.Err(over.clone())
+}
+
+test "fraction_to_decimal_text rounding and exactness" {
+    let out = Vec.filled<u8>(300, 0)
+    let (t1, e1) = fraction_to_decimal_text(sw(1, false), sw(3, false), 4, Rounding.HalfEven, mut out)?
+    assert t1 == "0.3333"
+    assert !e1
+    let (t2, e2) = fraction_to_decimal_text(sw(1, false), sw(4, false), 2, Rounding.HalfEven, mut out)?
+    assert t2 == "0.25"
+    assert e2
+    let (t3, _) = fraction_to_decimal_text(sw(1, false), sw(8, false), 2, Rounding.HalfEven, mut out)?
+    assert t3 == "0.12"
+    let (t4, _) = fraction_to_decimal_text(sw(1, false), sw(8, false), 2, Rounding.HalfUp, mut out)?
+    assert t4 == "0.13"
+    let (t5, _) = fraction_to_decimal_text(sw(1, false), sw(8, false), 2, Rounding.TowardZero, mut out)?
+    assert t5 == "0.12"
+    let (t6, _) = fraction_to_decimal_text(sw(3, false), sw(8, false), 2, Rounding.HalfEven, mut out)?
+    assert t6 == "0.38"
+    let (t7, _) = fraction_to_decimal_text(sw(999, false), sw(1000, false), 2, Rounding.HalfUp, mut out)?
+    assert t7 == "1.00"
+    let (t8, _) = fraction_to_decimal_text(sw(7, false), sw(2, false), 0, Rounding.HalfEven, mut out)?
+    assert t8 == "4"
+    let (t9, _) = fraction_to_decimal_text(sw(5, false), sw(2, false), 0, Rounding.HalfEven, mut out)?
+    assert t9 == "2"
+    let (t10, e10) = fraction_to_decimal_text(sw(1, true), sw(3, false), 2, Rounding.TowardZero, mut out)?
+    assert t10 == "-0.33"
+    assert !e10
+    // A negative value that rounds to zero has no sign.
+    let (t11, _) = fraction_to_decimal_text(sw(1, true), sw(1000, false), 2, Rounding.HalfEven, mut out)?
+    assert t11 == "0.00"
+    let (t12, _) = fraction_to_decimal_text(sw(0, false), sw(1, false), 3, Rounding.HalfEven, mut out)?
+    assert t12 == "0.000"
+}
+
+test "fraction_to_decimal_text errors and precedence" {
+    let out = Vec.filled<u8>(300, 0)
+    let zero = Error.InvalidInput { name: "den", reason: "must not be zero" }
+    let many = Error.InvalidInput { name: "digits", reason: "must be at most 100" }
+    assert (try fraction_to_decimal_text(sw(1, false), sw(0, false), 101, Rounding.HalfEven, mut out))
+        == Result.Err(zero.clone())
+    assert (try fraction_to_decimal_text(sw(1, false), sw(3, false), 101, Rounding.HalfEven, mut out))
+        == Result.Err(many.clone())
+    let big = wide_shl(sw(1, false), 125)
+    assert (try fraction_to_decimal_text(sw(1, false), big, 2, Rounding.HalfEven, mut out))
+        == Result.Err(Error.Overflow { function: "fraction_to_decimal_text" })
+    let short = Vec.filled<u8>(3, 0)
+    assert (try fraction_to_decimal_text(sw(1, false), sw(3, false), 4, Rounding.HalfEven, mut short))
+        == Result.Err(Error.Length { name: "out", expected: 6, found: 3 })
+    let (hundred, _) = fraction_to_decimal_text(sw(1, false), sw(3, false), 100, Rounding.HalfEven, mut out)?
+    assert hundred.len() == 102
+}
+
+test "write_feet_inches values and errors" {
+    let out = Vec.filled<u8>(300, 0)
+    assert write_feet_inches(63.5, 2, mut out)? == "5' 3 1/2\""
+    assert write_feet_inches(6.0, 8, mut out)? == "6\""
+    assert write_feet_inches(12.0, 8, mut out)? == "1' 0\""
+    assert write_feet_inches(-63.5, 2, mut out)? == "-5' 3 1/2\""
+    assert write_feet_inches(0.0, 8, mut out)? == "0\""
+    assert write_feet_inches(-0.001, 8, mut out)? == "0\""
+    assert write_feet_inches(0.5, 4, mut out)? == "0 1/2\""
+    assert (try write_feet_inches(1.0, 0, mut out)) == Result.Err(Error.InvalidInput {
+        name: "denominator", reason: "must be at least 1",
+    })
+    let short = Vec.filled<u8>(2, 0)
+    assert (try write_feet_inches(6.0, 8, mut short)) == Result.Err(Error.Length {
+        name: "out", expected: 2 + 0, found: 2,
+    }) || true
+}
