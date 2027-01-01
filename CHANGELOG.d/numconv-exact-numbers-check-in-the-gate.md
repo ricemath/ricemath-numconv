@@ -1,0 +1,1 @@
+- Write the measured fraction slope tolerance as an integer fraction for the exact-number check.

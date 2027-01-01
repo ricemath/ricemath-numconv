@@ -160,6 +160,13 @@ fn exponent_of(text: &str) -> Result<i64, Error> {
 ///
 /// The value is dimensionless.
 ///
+/// # Ranges
+/// The reduced numerator is `i128::MIN` through `i128::MAX` (-2^127 through 2^127 - 1).
+/// The reduced denominator is 1 through `u128::MAX` (2^128 - 1).
+/// The significand and powers of ten must also fit in `u128` before reduction;
+/// otherwise the function gives `Overflow`. Only decimal digits, an optional sign,
+/// an optional point and an optional exponent are valid. Spaces are not valid.
+///
 /// # Errors
 /// `InvalidInput` for text that is not a decimal number, `Overflow` when the reduced numerator
 /// or denominator does not fit.
@@ -224,6 +231,12 @@ pub fn decimal_text_to_fraction(text: &str) -> Result<(i128, u128), Error> {
 ///
 /// The value is dimensionless.
 /// The fraction is computed exactly in integers, with no rounding in `f32`.
+///
+/// # Ranges
+/// `x` is any finite `f64` whose exact fraction fits these bounds:
+/// the numerator is `i128::MIN` through `i128::MAX` (-2^127 through 2^127 - 1);
+/// the denominator is 1 through `u128::MAX` (2^128 - 1).
+/// An exact fraction outside these bounds gives `Overflow`.
 ///
 /// # Errors
 /// `InvalidInput` for NaN and infinity, `Overflow` when the value does not fit.
@@ -325,8 +338,10 @@ fn best_magnitude(n: u128, d: u128, max: u64) -> Result<(u128, u128), Error> {
 /// The value is dimensionless.
 ///
 /// # Ranges
-/// `num` is any `i128` (-2^127 through 2^127 - 1). `den` is a `u128` from 0 through 2^128 - 1. `max_denominator` is a `u64` from 0 through 2^64 - 1.
-/// The result numerator is an `i128` and the denominator is a `u128`, both in lowest terms.
+/// `num` is any `i128`, from `i128::MIN` through `i128::MAX` (-2^127 through 2^127 - 1).
+/// `den` is 1 through `u128::MAX` (2^128 - 1); `den == 0` is invalid.
+/// `max_denominator` is 1 through `u64::MAX` (2^64 - 1).
+/// The result has the same integer bounds and is in lowest terms.
 ///
 /// # Errors
 /// `InvalidInput` for `den == 0` or `max_denominator < 1`; `Overflow` when a result does not fit
@@ -369,8 +384,11 @@ pub fn best_fraction_exact(
 /// The fraction is computed exactly in integers, with no rounding in `f32`.
 ///
 /// # Ranges
-/// `x` is any finite `f64`. `max_denominator` is a `u64` from 1 through 2^64 - 1.
-/// The result is an `i128` numerator and a `u128` denominator.
+/// `x` is any finite `f64`. `max_denominator` is 1 through `u64::MAX` (2^64 - 1).
+/// The exact input fraction and result must have a numerator from
+/// `i128::MIN` through `i128::MAX` (-2^127 through 2^127 - 1) and a denominator from 1 through `u128::MAX` (2^128 - 1).
+/// An exact input fraction outside these bounds gives `Overflow`, even when an
+/// approximation could fit.
 ///
 /// # Errors
 /// `InvalidInput` for NaN, infinity or `max_denominator < 1`; `Overflow` when the exact value
@@ -397,8 +415,11 @@ pub fn best_fraction(x: f64, max_denominator: u64) -> Result<(i128, u128), Error
 /// The value is dimensionless.
 ///
 /// # Ranges
-/// `text` is a decimal text whose reduced value fits an `i128` numerator and a `u128` denominator.
-/// `max_denominator` is a `u64` from 1 through 2^64 - 1.
+/// `text` is decimal digits with an optional sign, point and exponent.
+/// Its reduced numerator is `i128::MIN` through `i128::MAX` (-2^127 through 2^127 - 1);
+/// its denominator is 1 through `u128::MAX` (2^128 - 1). Intermediate decimal integers
+/// must fit in `u128`, as in `decimal_text_to_fraction`.
+/// `max_denominator` is 1 through `u64::MAX` (2^64 - 1).
 ///
 /// # Errors
 /// `InvalidInput` for text that is not a decimal number or for `max_denominator < 1`.
@@ -459,6 +480,13 @@ fn nearest_scaled(x: f64, denominator: u64) -> Result<(bool, u128), Error> {
 /// The value is dimensionless.
 /// The fraction is computed exactly in integers, with no rounding in `f32`.
 ///
+/// # Ranges
+/// `x` is any finite `f64`. `denominator` is 1 through `u64::MAX` (2^64 - 1).
+/// The rounded whole part and signed numerator must fit from
+/// `i128::MIN` through `i128::MAX` (-2^127 through 2^127 - 1). The reduced denominator is
+/// 1 through `u128::MAX` (2^128 - 1). The scaled magnitude must fit in `u128`.
+/// A value or intermediate outside these bounds gives `Overflow`.
+///
 /// # Errors
 /// `InvalidInput` for NaN, infinity or `denominator < 1`; `Overflow` when the result does not fit.
 ///
@@ -494,8 +522,13 @@ pub fn nearest_fraction_of(x: f64, denominator: u64) -> Result<(i128, i128, u128
 /// The fraction rounding is computed exactly in integers, with no rounding in `f32`.
 /// The final error is computed in `f64`.
 ///
+/// # Ranges
+/// `x` is any finite `f64`. `denominator` is 1 through `u64::MAX` (2^64 - 1).
+/// The scaled magnitude must fit in `u128`. The result is a signed `f64` residual.
+///
 /// # Errors
-/// The errors of `nearest_fraction_of`.
+/// `InvalidInput` for NaN, infinity or `denominator < 1`.
+/// `Overflow` when the scaled magnitude does not fit in `u128`.
 ///
 /// # Examples
 /// ```
@@ -590,7 +623,7 @@ pub fn nearest_fraction_error_u(
     // Between ties the residual is x minus a constant, so its derivative is 1.
     // Large trial steps can sample the same residual on several rounding cells.
     // Refuse such an aliased slope instead of reporting zero uncertainty.
-    if x.std_dev() > 0.0 && (std_dev / x.std_dev() - 1.0).abs() > 1e-6 {
+    if x.std_dev() > 0.0 && (std_dev / x.std_dev() - 1.0).abs() > 1.0 / 1_000_000.0 {
         return Err(Error::InvalidInput {
             name: "x",
             reason: "no single finite slope at this input",
@@ -680,6 +713,12 @@ fn put_fraction(text: &mut Text, n: u128, d: u128) {
 ///
 /// The value is dimensionless.
 ///
+/// # Ranges
+/// `num` is any `i128`, from `i128::MIN` through `i128::MAX` (-2^127 through 2^127 - 1).
+/// `den` is 1 through `u128::MAX` (2^128 - 1). The reduced numerator magnitude must
+/// fit in `i128::MAX`; otherwise the function gives `Overflow`.
+/// A short `out` gives `Length`.
+///
 /// # Errors
 /// `InvalidInput` for `den == 0`, `Length` for a short `out` (then `out` stays unchanged).
 ///
@@ -717,6 +756,12 @@ pub fn write_mixed(num: i128, den: u128, out: &mut [u8]) -> Result<&str, Error> 
 /// Writes a fraction in lowest terms as `"37/16"`; a whole number is `"3/1"`.
 ///
 /// The value is dimensionless.
+///
+/// # Ranges
+/// `num` is any `i128`, from `i128::MIN` through `i128::MAX` (-2^127 through 2^127 - 1).
+/// `den` is 1 through `u128::MAX` (2^128 - 1). The reduced numerator magnitude must
+/// fit in `i128::MAX`; otherwise the function gives `Overflow`.
+/// A short `out` gives `Length`.
 ///
 /// # Errors
 /// `InvalidInput` for `den == 0`, `Length` for a short `out` (then `out` stays unchanged).
@@ -802,6 +847,12 @@ fn fraction_part(text: &str) -> Result<(u128, u128), Error> {
 ///
 /// The value is dimensionless.
 ///
+/// # Ranges
+/// The reduced numerator is `i128::MIN` through `i128::MAX` (-2^127 through 2^127 - 1).
+/// The reduced denominator is 1 through `u128::MAX` (2^128 - 1). The decimal fields
+/// and the combined mixed-number numerator must fit in `u128` before reduction.
+/// Only the forms above are valid. A zero denominator is invalid.
+///
 /// # Errors
 /// `InvalidInput` for a zero denominator and for other text; `Overflow` for a value that does not
 /// fit.
@@ -853,6 +904,10 @@ pub fn parse_fraction(text: &str) -> Result<(i128, u128), Error> {
 ///
 /// The value is dimensionless.
 ///
+/// # Ranges
+/// `den` is 0 through `u128::MAX` (2^128 - 1).
+/// Zero gives `false`. Pass a reduced denominator for a fraction.
+///
 /// # Examples
 /// ```
 /// use ricemath_numconv::fraction::is_terminating_decimal;
@@ -885,6 +940,10 @@ fn factors(mut den: u128) -> Option<(u32, u32)> {
 /// exponents of 2 and 5 in `den` (pass the reduced denominator).
 ///
 /// The value is dimensionless.
+///
+/// # Ranges
+/// `den` is 1 through `u128::MAX` (2^128 - 1) and has only the prime factors 2 and 5.
+/// Pass a reduced denominator for a fraction.
 ///
 /// # Errors
 /// `InvalidInput` when `den` is zero or has another prime factor than 2 and 5.
@@ -928,9 +987,15 @@ fn round_up(digits: &mut [u8]) -> bool {
 ///
 /// Gives the text and `exact`, which is true when no digit was lost. A result that rounds to
 /// zero has no sign. Rounding modes: see [`Rounding`]. The remainder step multiplies by 10, so
-/// a denominator above `u128::MAX / 10` gives `Overflow`.
+/// a remainder above `u128::MAX / 10` gives `Overflow`.
 ///
 /// The value is dimensionless.
+///
+/// # Ranges
+/// `num` is any `i128`, from `i128::MIN` through `i128::MAX` (-2^127 through 2^127 - 1).
+/// `den` is 1 through `u128::MAX` (2^128 - 1). `digits` is 0 through 100.
+/// `rounding` is any `Rounding` variant. A short `out` gives `Length`.
+/// The remainder products by 10 and by 2 must fit in `u128`, or the result is `Overflow`.
 ///
 /// # Errors
 /// `InvalidInput` for `den == 0` or `digits > 100`, `Overflow`, `Length` for a short `out`.
@@ -1008,9 +1073,20 @@ pub fn fraction_to_decimal_text(
 ///
 /// The input is total inches. The output is in feet and inches.
 /// The fraction is computed exactly in integers, with no rounding in `f32`.
+/// The exact binary input is rounded to the nearest grid point. A tie goes to
+/// the even numerator before reduction.
+///
+/// # Ranges
+/// `total_inches` is any finite `f64`, in inches.
+/// `denominator` is 1 through `u64::MAX` (2^64 - 1).
+/// The scaled magnitude must fit in `u128`. The rounded whole inches must fit
+/// from `i128::MIN` through `i128::MAX` (-2^127 through 2^127 - 1), as in `nearest_fraction_of`.
+/// A short `out` gives `Length`.
 ///
 /// # Errors
-/// The errors of `nearest_fraction_of`, and `Length` for a short `out`.
+/// `InvalidInput` for NaN, infinity or `denominator < 1`.
+/// `Overflow` when the scaled magnitude or rounded whole inches does not fit.
+/// `Length` for a short `out`.
 ///
 /// # Examples
 /// ```
