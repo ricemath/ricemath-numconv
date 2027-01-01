@@ -48,7 +48,7 @@ pub fn write_radix(value: Wide, base: u32, mut out: [u8]) -> str fails { Error }
         if digits.len() >= 129 { fail .Overflow { function: "radix digits" } }
         digits.push(45)
     }
-    radix_copy(digits, mut out)
+    radix_copy(digits, mut out)?
 }
 
 /// Parse optional minus and base-2-through-36 digits into signed two-word bits.
@@ -95,5 +95,5 @@ pub fn write_negative_radix(value: Wide, base: u32, mut out: [u8]) -> str fails 
         }
         if rest == (Wide {}) { break }
     }
-    radix_copy(digits, mut out)
+    radix_copy(digits, mut out)?
 }

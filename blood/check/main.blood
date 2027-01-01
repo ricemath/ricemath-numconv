@@ -180,6 +180,7 @@ priv fn reference() -> str fails { ricemath_numconv.Error } {
         parse_row(mut table, "minus $cardinal")
     }
     for text in ["nine hundred ninety-nine undecillion", "nine hundred ninety-nine undecillion and"] { parse_row(mut table, text) }
+    radix_rows(mut table)?
     table
 }
 

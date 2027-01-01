@@ -16,7 +16,7 @@ test "radix normal digits and case" {
 test "radix invalid bases win over text and length" {
     for base in [0u32, 1u32, 37u32, std.u32.MAX] {
         let out = Vec.filled<u8>(0, 42)
-        let expected = Result.Err(Error.InvalidInput { name: "base", reason: "must be from 2 to 36" })
+        let expected: Result<str, Error> = Result.Err(Error.InvalidInput { name: "base", reason: "must be from 2 to 36" })
         assert (try write_radix(Wide {}, base, mut out)) == expected
         assert (try write_negative_radix(Wide {}, base, mut out)) == expected
         assert (try parse_radix("", base)) == Result.Err(Error.InvalidInput {
