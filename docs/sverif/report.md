@@ -301,3 +301,53 @@ D5.18 and D7.6 remain grade B. D6.2, D6.4 and D6.6 remain grade C.
 The lowest open grade is C. Follow-up rows retain each gap.
 
 SVERIF: C 2026-12-31 a83c0a53ecd853ff56574d32ff8be283d89cf48f
+
+## R6 independent recheck after the R5 fixes
+
+Reviewed base: 5838aafaedae88e388cb000982b5af3d934b8cbb. Date: 2027-01-01.
+The cgo fresh replay repair is also present in this checkout.
+No product code or fixture value changed in this recheck.
+Repair labels were not used as proof. No outside source was read.
+
+Focused commands and results:
+
+- `python3 -I -c 'import mpmath; print(mpmath.__version__)'`: exit 0, version 1.3.0. No alternate interpreter is needed.
+- `mw-test --full tests/sverif.rs tests/fraction.rs tests/doc_contract.rs`: exit 0; 24, 16 and four tests pass; zero ignored.
+- `mw-test --full -p ricemath-numconv-capi capi/tests/fractions.rs capi/tests/errors.rs`: exit 0; 27 and 20 tests pass; zero ignored.
+- `mw-test --full tests/doc_contract.rs tests/roman.rs tests/radix.rs tests/parse.rs tests/words.rs`: exit 0; four, two, five, five and three tests pass; zero ignored.
+- `python3 -I tools/bibliography.py --check`: exit 0; `bibliography: ok, 27 of 27 public functions complete`.
+
+The C fixture assertion now calls the strict reference-binade comparator.
+Its edge-class assertion confirms that zero, subnormal and cancellation fixtures
+were all compared. The boundary tests accept one ulp and reject two ulps.
+They also reject nonfinite actual or reference values. No fixture was changed.
+The documentation tests check bounds and restrictions from the eight specs,
+units for all original functions, and exactness for all five float-input functions.
+The decimal and fraction parser bounds and feet-and-inches note were read directly.
+
+The first Node recheck failed two count assertions: 27 signatures were found,
+while the audit covers the original 26. A later measured function now appears
+in a spec. The source and README checks now keep the same original scope as
+`tests/doc_contract.rs`. The assertions still require all 26 original functions.
+The bibliography result includes the measured function and remains 27 of 27.
+The grade assertion now checks the supplied base commit instead of the R5 base.
+
+Local build commands for binding checks all exit 0:
+
+- `cargo build --offline --locked -p ricemath-numconv-capi -p ricemath-numconv-wasm`
+- `cargo build --offline --locked --release -p ricemath-numconv-capi`
+- `cargo build --offline --locked -p ricemath-numconv-wasm --target wasm32-unknown-unknown`
+
+The finite Roman writer domain is still a limit. Fixtures contain every integer
+from 1 through 3999. The fresh table has Roman reader text, but no new Roman
+writer integers. The full-domain Roman replay passes. This closes no fresh-writer
+claim. The retained limit has grade B and needs an owner decision on the wording.
+All executable repair gaps and documentation findings are closed.
+
+The missing public-api tool has the source-signature alternative above.
+No statement is skipped for missing mpmath. No forbidden source is needed.
+Coverage and full-gate execution are reserved for merge checks by the run
+instruction. D7.9 remains not run. Merge checks must run `tools/gate.sh` and
+obtain exit 0 with last line `GATE GREEN`. This recheck claims no current gate pass.
+
+SVERIF: B 2027-01-01 5838aafaedae88e388cb000982b5af3d934b8cbb
