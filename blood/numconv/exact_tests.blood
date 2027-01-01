@@ -154,8 +154,11 @@ test "exact writers normal values" {
     assert write_mixed(sw(1, false), sw(2, false), mut out)? == "1/2"
     assert write_mixed(sw(4, false), sw(2, false), mut out)? == "2"
     assert write_mixed(sw(0, false), sw(3, false), mut out)? == "0"
-    assert write_mixed(Wide { hi: 9223372036854775808 }, sw(1, false), mut out)?
-        == "-170141183460469231731687303715884105728"
+    // Rust reduces the magnitude 2^127 as an i128 first, so the minimum overflows.
+    assert (try write_mixed(Wide { hi: 9223372036854775808 }, sw(1, false), mut out))
+        == Result.Err(Error.Overflow { function: "write_mixed" })
+    assert (try write_fraction(Wide { hi: 9223372036854775808 }, sw(1, false), mut out))
+        == Result.Err(Error.Overflow { function: "write_fraction" })
 }
 
 test "exact writers errors and short buffers" {
@@ -243,8 +246,9 @@ test "fraction_to_decimal_text errors and precedence" {
         == Result.Err(zero.clone())
     assert (try fraction_to_decimal_text(sw(1, false), sw(3, false), 101, Rounding.HalfEven, mut out))
         == Result.Err(many.clone())
-    let big = wide_shl(sw(1, false), 125)
-    assert (try fraction_to_decimal_text(sw(1, false), big, 2, Rounding.HalfEven, mut out))
+    let big = Wide { hi: 9223372036854775808 }
+    let near = Wide { hi: 9223372036854775807, lo: std.u64.MAX }
+    assert (try fraction_to_decimal_text(near, big, 2, Rounding.HalfEven, mut out))
         == Result.Err(Error.Overflow { function: "fraction_to_decimal_text" })
     let short = Vec.filled<u8>(3, 0)
     assert (try fraction_to_decimal_text(sw(1, false), sw(3, false), 4, Rounding.HalfEven, mut short))
@@ -265,8 +269,8 @@ test "write_feet_inches values and errors" {
     assert (try write_feet_inches(1.0, 0, mut out)) == Result.Err(Error.InvalidInput {
         name: "denominator", reason: "must be at least 1",
     })
-    let short = Vec.filled<u8>(2, 0)
+    let short = Vec.filled<u8>(1, 0)
     assert (try write_feet_inches(6.0, 8, mut short)) == Result.Err(Error.Length {
-        name: "out", expected: 2 + 0, found: 2,
-    }) || true
+        name: "out", expected: 2, found: 1,
+    })
 }

@@ -3,3 +3,4 @@ Start: read AGENTS.md, inspect blood/numconv state from task 1, port src/fractio
 exact.blood slice written (decimal, float, best_fraction*); running tests
 added nearest_fraction_of/error, is_terminating_decimal, decimal_digits_needed; testing
 added writers, parse_fraction, fraction_to_decimal_text, write_feet_inches; need compile + tests
+all 15 public fns ported (nearest_fraction_error_u excluded); 57 native tests pass; final checks
