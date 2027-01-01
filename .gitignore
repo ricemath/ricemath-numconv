@@ -24,3 +24,5 @@ vb/**/obj/
 /docs/pages/bibliography.md
 go/gate.out
 ada/obj/
+blood/.blood/
+blood/*/.blood/

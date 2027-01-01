@@ -1,0 +1,7 @@
+namespace ricemath_numconv
+
+test "Roman normal and endpoints" {
+    assert parse_roman("I")? == 1
+    assert parse_roman("MCMXCIV")? == 1994
+    assert parse_roman("MMMCMXCIX")? == 3999
+}
