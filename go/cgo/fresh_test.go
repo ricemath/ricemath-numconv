@@ -39,8 +39,11 @@ func freshRow(name string, a []string, want string) (string, error) {
 			return "", err
 		}
 		var out strings.Builder
-		if err := WriteRoman(n, &out); err != nil || out.String() != a[0] {
-			return "", fmt.Errorf("roman writer %q: %v", out.String(), err)
+		if err := WriteRoman(n, &out); err != nil {
+			return "", fmt.Errorf("roman writer: %w", err)
+		}
+		if out.String() != a[0] {
+			return "", fmt.Errorf("roman writer %q; want %q", out.String(), a[0])
 		}
 		return strconv.Itoa(int(n)), nil
 	case "cardinal", "ordinal", "ordinal_number", "radix", "negative_radix", "balanced_ternary":
@@ -56,8 +59,11 @@ func freshRow(name string, a []string, want string) (string, error) {
 		// One binary64 ulp in the reference binade, including subnormals.
 		binade := math.Float64frombits(math.Float64bits(w) & (0x7ff << 52))
 		ulp := math.Max(binade*0x1p-52, math.SmallestNonzeroFloat64)
-		if err != nil || math.IsNaN(got) || math.IsInf(got, 0) || math.Abs(got-w) > ulp {
-			return "", fmt.Errorf("got %g, %v; want %g", got, err, w)
+		if err != nil {
+			return "", fmt.Errorf("nearest fraction error: %w", err)
+		}
+		if math.IsNaN(got) || math.IsInf(got, 0) || math.Abs(got-w) > ulp {
+			return "", fmt.Errorf("got %g; want %g", got, w)
 		}
 		return want, nil
 	}
@@ -117,8 +123,11 @@ func freshWord(name string, a []string, want string) (string, error) {
 	}
 	if parse != nil { // independent reader text must parse back to the argument
 		v, e := parse()
-		if e != nil || v.Cmp(n) != 0 {
-			return "", fmt.Errorf("reader text %q parsed to %v, %v; want %s", want, v, e, a[0])
+		if e != nil {
+			return "", fmt.Errorf("reader text %q: %w", want, e)
+		}
+		if v.Cmp(n) != 0 {
+			return "", fmt.Errorf("reader text %q parsed to %v; want %s", want, v, a[0])
 		}
 	}
 	return got, nil
