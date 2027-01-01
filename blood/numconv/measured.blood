@@ -18,8 +18,8 @@ priv fn measured_exact(value: f64) -> Measured {
 @derive(Copy, Eq, Show)
 priv enum WarningKind { NearLimit, OutsideCalibration }
 
-@derive(Copy, Eq, Show)
+@derive(Eq, Show)
 priv struct Warning { kind: WarningKind, input: str }
 
-@derive(Copy, Eq, Show)
+@derive(Eq, Show)
 priv struct Uncertain { value: f64, std_dev: f64, warning: Option<Warning> }
