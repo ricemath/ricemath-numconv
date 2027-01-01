@@ -1,0 +1,14 @@
+namespace ricemath_numconv
+
+test "radix normal digits and case" {
+    let out = Vec.filled<u8>(129, 42)
+    let minus = wide_sub_wrapping(Wide {}, Wide { lo: 255 })
+    assert write_radix(minus, 16, mut out)? == "-ff"
+    assert parse_radix("-FF", 16)? == minus
+    assert parse_radix("0001", 2)? == (Wide { lo: 1 })
+    assert parse_radix("-0", 2)? == (Wide {})
+    assert write_negative_radix(wide_sub_wrapping(Wide {}, Wide { lo: 9 }), 2, mut out)? == "1011"
+    assert write_negative_radix(Wide { lo: 9 }, 2, mut out)? == "11001"
+    assert write_negative_radix(Wide {}, 36, mut out)? == "0"
+    assert write_radix(Wide { lo: 35 }, 36, mut out)? == "z"
+}
