@@ -42,6 +42,9 @@ export function packageFaults(root) {
       if (code.some((token, index) => math.test(token) && (code[index + 1] === "(" || code[index - 1] === "."))) report(path, "standard library math calls are forbidden");
     }
   }
+  const step = resolve(root, "tools/gate.d/65-blood.sh");
+  const shell = readFileSync(step, "utf8").split("\n").filter((line) => !line.trimStart().startsWith("#")).join("\n");
+  if (/\b(?:LD_LIBRARY_PATH|DYLD_LIBRARY_PATH|LIBRARY_PATH|RUSTFLAGS|gcc|clang|cc|rustc)\b|cargo\s+(?:build|rustc)\b|\s-[lL](?:\s|\w)/.test(shell)) report(step, "foreign library build, linking or library path is forbidden");
   const bugs = readFileSync(resolve(root, "blood/COMPILER-BUGS.md"), "utf8");
   if (!bugs.startsWith("# Blood compiler and tool reports\n\n") || bugs.includes("<!-- user-page -->") || !bugs.includes("Each fault section must contain these parts:")) faults.push("blood/COMPILER-BUGS.md: missing report form");
   const ignored = spawnSync("git", ["check-ignore", "blood/.blood/probe", "blood/numconv/.blood/probe", "blood/check/.blood/probe"], { cwd: root, encoding: "utf8" });
@@ -60,14 +63,45 @@ export function checkSummary(text, count) {
   return summaries[0].slice(1).map(Number).every((value, index) => value === (index < 3 ? count : 0));
 }
 
+/** Every exact public function needs a native implementation and at least three rows. */
+export function exactCoverageFaults(root, table) {
+  const source = readFileSync(resolve(root, "src/fraction/exact.rs"), "utf8") + "\n" + readFileSync(resolve(root, "src/fraction/generated/exact.rs"), "utf8");
+  const port = readFileSync(resolve(root, "blood/numconv/exact.blood"), "utf8");
+  const native = files(resolve(root, "blood/numconv"))
+    .filter((path) => path.endsWith(".blood"))
+    .map((path) => readFileSync(path, "utf8")).join("\n");
+  const names = new Set([...native.matchAll(/^pub fn (\w+)/gm)].map((match) => match[1]));
+  const counts = new Map();
+  const faults = [];
+  for (const line of table.trimEnd().split("\n")) {
+    const name = line.split("\t")[0];
+    if (name.startsWith("Error.")) continue;
+    if (!names.has(name)) faults.push(`${name}: table line has no native function`);
+    counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
+  for (const [, name] of source.matchAll(/^pub fn (\w+)/gm)) {
+    if (name.endsWith("_ratio")) continue;
+    if (port.includes(`// Not ported: ${name}:`)) {
+      if (counts.has(name)) faults.push(`${name}: omitted function has replay lines`);
+      continue;
+    }
+    if (!names.has(name)) faults.push(`${name}: native function is missing`);
+    if ((counts.get(name) ?? 0) < 3) faults.push(`${name}: fewer than three replay cases`);
+  }
+  return faults;
+}
+
 function runReplay(root) {
   const table = readFileSync(resolve(root, "target/blood/table.tsv"), "utf8");
+  const faults = exactCoverageFaults(root, table);
+  if (faults.length) throw Error(faults.join("\n"));
   const lines = table.trimEnd().split("\n");
   const variants = {
     removed: lines.slice(1).join("\n") + "\n",
     duplicated: `${lines[0]}\n${table}`,
     bit: table.replace("write_roman\t1\tI", "write_roman\t0\tI"),
     unknown: table.replace("write_roman", "unknown"),
+    exactCoverage: lines.filter((line) => !line.startsWith("best_fraction_exact\t")).join("\n") + "\n",
     coverage: lines.filter((line) => !line.startsWith("parse_roman\t")).join("\n") + "\n",
   };
   const run = (name) => spawnSync("bash", ["-c", 'ulimit -v 8388608 && exec nice -n 10 ../replay "$1"', "replay", `../${name}.tsv`], { cwd: resolve(root, "target/blood/work"), encoding: "utf8", timeout: 55000 });

@@ -181,6 +181,7 @@ priv fn reference() -> str fails { ricemath_numconv.Error } {
     }
     for text in ["nine hundred ninety-nine undecillion", "nine hundred ninety-nine undecillion and"] { parse_row(mut table, text) }
     radix_rows(mut table)?
+    exact_rows(mut table)
     table
 }
 
