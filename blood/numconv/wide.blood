@@ -1,0 +1,103 @@
+namespace ricemath_numconv
+
+// Two-word bits for the unsigned word writers and checked signed word parser.
+// All helpers stay private. Signed values use two's complement.
+@derive(Copy, Eq, Show)
+priv struct Wide { hi: u64 = 0, lo: u64 = 0 }
+
+priv fn wide_less(a: Wide, b: Wide) -> bool {
+    a.hi < b.hi || (a.hi == b.hi && a.lo < b.lo)
+}
+
+@overflow(wrap)
+priv fn wide_add_wrapping(a: Wide, b: Wide) -> Wide {
+    let lo = a.lo + b.lo
+    let carry: u64 = if lo < a.lo { 1 } else { 0 }
+    Wide { hi: a.hi + b.hi + carry, lo }
+}
+
+@overflow(wrap)
+priv fn wide_sub_wrapping(a: Wide, b: Wide) -> Wide {
+    let borrow: u64 = if a.lo < b.lo { 1 } else { 0 }
+    Wide { hi: a.hi - b.hi - borrow, lo: a.lo - b.lo }
+}
+
+priv fn wide_add(a: Wide, b: Wide) -> Option<Wide> {
+    let result = wide_add_wrapping(a, b)
+    if wide_less(result, a) { .None } else { .Some(result) }
+}
+
+priv fn wide_sub(a: Wide, b: Wide) -> Option<Wide> {
+    if wide_less(a, b) { .None } else { .Some(wide_sub_wrapping(a, b)) }
+}
+
+priv fn wide_mul_small(a: Wide, b: u64) -> Option<Wide> {
+    let value = a
+    let factor = b
+    let result = Wide {}
+    while factor != 0 {
+        if (factor & 1) != 0 { result = wide_add(result, value)? }
+        factor >>= 1
+        if factor == 0 { break }
+        if (value.hi >> 63) != 0 { return .None }
+        value = Wide { hi: (value.hi << 1) | (value.lo >> 63), lo: value.lo << 1 }
+    }
+    .Some(result)
+}
+
+priv fn wide_negative(a: Wide) -> bool { (a.hi >> 63) != 0 }
+
+priv fn wide_abs(a: Wide) -> Wide {
+    if wide_negative(a) { wide_sub_wrapping(Wide {}, a) } else { a }
+}
+
+priv fn wide_signed_sub(a: Wide, b: Wide) -> Option<Wide> {
+    let result = wide_sub_wrapping(a, b)
+    if wide_negative(a) != wide_negative(b) && wide_negative(result) != wide_negative(a) {
+        .None
+    } else { .Some(result) }
+}
+
+priv fn wide_signed_neg(a: Wide) -> Option<Wide> {
+    if a.hi == 9223372036854775808 && a.lo == 0 { .None }
+    else { .Some(wide_sub_wrapping(Wide {}, a)) }
+}
+
+priv fn wide_signed_mul_small(a: Wide, b: u64) -> Option<Wide> {
+    let magnitude = wide_mul_small(wide_abs(a), b)?
+    let negative = wide_negative(a)
+    let limit = if negative { Wide { hi: 9223372036854775808 } }
+        else { Wide { hi: 9223372036854775807, lo: std.u64.MAX } }
+    if wide_less(limit, magnitude) { return .None }
+    .Some(if negative { wide_sub_wrapping(Wide {}, magnitude) } else { magnitude })
+}
+
+// Binary long division keeps the extra remainder carry before each shift.
+priv fn wide_divmod(a: Wide, b: Wide) -> Option<(Wide, Wide)> {
+    if b == Wide {} { return .None }
+    let quotient = Wide {}
+    let remainder = Wide {}
+    let bit: u64 = 128
+    while bit != 0 {
+        bit -= 1
+        let incoming = if bit >= 64 { (a.hi >> (bit - 64)) & 1 }
+            else { (a.lo >> bit) & 1 }
+        let carry = remainder.hi >> 63
+        remainder = Wide {
+            hi: (remainder.hi << 1) | (remainder.lo >> 63),
+            lo: (remainder.lo << 1) | incoming,
+        }
+        if carry != 0 || !wide_less(remainder, b) {
+            remainder = wide_sub_wrapping(remainder, b)
+            if bit >= 64 { quotient.hi |= 1u64 << (bit - 64) }
+            else { quotient.lo |= 1u64 << bit }
+        }
+    }
+    .Some((quotient, remainder))
+}
+
+priv fn wide_pow10(exponent: u64) -> Option<Wide> {
+    let value = Wide { lo: 1 }
+    for _ in 0..exponent { value = wide_mul_small(value, 10)? }
+    .Some(value)
+}

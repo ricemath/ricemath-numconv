@@ -1,0 +1,64 @@
+namespace ricemath_numconv
+
+test "wide carry borrow and maximum" {
+    let max = Wide { hi: std.u64.MAX, lo: std.u64.MAX }
+    let one = Wide { lo: 1 }
+    assert wide_add(Wide { lo: std.u64.MAX }, one) == Option.Some(Wide { hi: 1 })
+    assert wide_sub(Wide { hi: 1 }, one) == Option.Some(Wide { lo: std.u64.MAX })
+    assert wide_add(max, one) == Option.None
+    assert wide_sub(Wide {}, one) == Option.None
+    assert wide_sub(max, max) == Option.Some(Wide {})
+    assert wide_mul_small(max, 1) == Option.Some(max)
+    assert wide_mul_small(max, 0) == Option.Some(Wide {})
+    assert wide_mul_small(max, 2) == Option.None
+}
+
+test "wide division boundaries" {
+    let max = Wide { hi: std.u64.MAX, lo: std.u64.MAX }
+    let one = Wide { lo: 1 }
+    assert wide_divmod(max, one) == Option.Some((max, Wide {}))
+    assert wide_divmod(max, max) == Option.Some((one, Wide {}))
+    assert wide_divmod(one, max) == Option.Some((Wide {}, one))
+    assert wide_divmod(Wide {}, one) == Option.Some((Wide {}, Wide {}))
+    assert wide_divmod(one, Wide {}) == Option.None
+    assert wide_divmod(max, Wide { lo: 10 }) == Option.Some((
+        Wide { hi: 1844674407370955161, lo: 11068046444225730969 }, Wide { lo: 5 },
+    ))
+    assert wide_divmod(max, Wide { hi: 9223372036854775808, lo: 1 }) == Option.Some((
+        one, Wide { hi: 9223372036854775807, lo: 18446744073709551614 },
+    ))
+    assert wide_divmod(Wide { hi: 1 }, Wide { lo: 2 }) == Option.Some((
+        Wide { lo: 9223372036854775808 }, Wide {},
+    ))
+}
+
+test "wide signed checked edges" {
+    let min = Wide { hi: 9223372036854775808 }
+    let max = Wide { hi: 9223372036854775807, lo: std.u64.MAX }
+    let one = Wide { lo: 1 }
+    let minus_one = Wide { hi: std.u64.MAX, lo: std.u64.MAX }
+    assert wide_signed_sub(Wide {}, one) == Option.Some(minus_one)
+    assert wide_signed_sub(min, one) == Option.None
+    assert wide_signed_sub(max, minus_one) == Option.None
+    assert wide_signed_sub(min, min) == Option.Some(Wide {})
+    assert wide_signed_neg(min) == Option.None
+    assert wide_signed_neg(max) == Option.Some(Wide { hi: 9223372036854775808, lo: 1 })
+    assert wide_abs(min) == min
+    assert wide_abs(minus_one) == one
+    assert wide_signed_mul_small(min, 1) == Option.Some(min)
+    assert wide_signed_mul_small(min, 2) == Option.None
+    assert wide_signed_mul_small(max, 2) == Option.None
+    assert wide_signed_mul_small(minus_one, 1000) == Option.Some(
+        Wide { hi: std.u64.MAX, lo: 18446744073709550616 },
+    )
+}
+
+test "wide decimal scales and comparison" {
+    let scale = wide_pow10(36)?
+    assert scale == Wide { hi: 54210108624275221, lo: 12919594847110692864 }
+    assert wide_pow10(38) is .Some(_)
+    assert wide_pow10(39) == Option.None
+    assert wide_less(Wide { lo: std.u64.MAX }, Wide { hi: 1 })
+    assert !wide_less(scale, scale)
+    assert wide_divmod(scale, Wide { lo: 1000 })? == (wide_pow10(33)?, Wide {})
+}
