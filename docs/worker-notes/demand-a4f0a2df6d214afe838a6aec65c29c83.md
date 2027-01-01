@@ -4,3 +4,4 @@ Run focused verification commands and record their actual results.
 Update the report, follow-ups and change-log part without changing product code.
 The full gate is reserved for merge tests by the run instruction.
 Read the current report and repair claims; started the Rust verification, documentation and C boundary tests. Next inspect cgo coverage and strict tolerance checks.
+Rust SVERIF (24), fraction (16), C fraction (27) and C error (20) tests pass. Bibliography reports 27 entries, including a later measured export; original-audit source checks may need scope correction. All 3999 valid Roman writer inputs are already fixtures.
