@@ -1,1 +1,2 @@
 - Blood numconv: the English words of one-word values start at the quintillion scale, so they run about 40 % faster. No public signature changes.
+- Blood numconv: `blood/PERFORMANCE.md` now lists before and after values for all 30 benchmarks, with the compiler version, the computer type and the gains. No public signature changes.
