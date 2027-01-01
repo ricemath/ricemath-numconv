@@ -411,7 +411,7 @@ Calls below use the prefix `ricemath_numconv.`. Types shown as `Wide` are inferr
 
 **Result:** The text and `exact` (true when no digit was lost). A result that rounds to zero has no sign.
 
-**It fails when:** `den` is 0 or `digits` is above 100 (invalid input), `den` is above `u128::MAX / 10` in a step (overflow), or `out` is too short.
+**It fails when:** `den` is 0 or `digits` is above 100 (invalid input), `den` is above the largest unsigned two-word value divided by ten in a step (overflow), or `out` is too short.
 
 ### `write_feet_inches`
 
@@ -429,7 +429,7 @@ Calls below use the prefix `ricemath_numconv.`. Types shown as `Wide` are inferr
 
 **Call:** `best_fraction_f32(x: f32, max_denominator: u64) -> (Wide, Wide) fails { Error }`
 
-**In plain words:** Finds the fraction nearest to a double with a denominator up to a limit, for example 355/113 for pi with a limit of 1000.
+**In plain words:** Finds the fraction nearest to a single-precision number with a denominator up to a limit.
 
 **Inputs:** `x` (`f32`, finite) and `max_denominator` (`u64`, at least 1).
 
@@ -441,7 +441,7 @@ Calls below use the prefix `ricemath_numconv.`. Types shown as `Wide` are inferr
 
 **Call:** `float_to_fraction_exact_f32(x: f32) -> (Wide, Wide) fails { Error }`
 
-**In plain words:** Gives the exact value of a double as a fraction: `0.1` is really 3602879701896397/36028797018963968.
+**In plain words:** Gives the exact value of a single-precision number as a fraction.
 
 **Inputs:** `x` (`f32`, finite).
 
