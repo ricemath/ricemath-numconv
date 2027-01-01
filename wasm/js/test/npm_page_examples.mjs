@@ -12,11 +12,7 @@ import { fileURLToPath } from "node:url";
 
 const here = new URL(".", import.meta.url);
 const pageFile = fileURLToPath(new URL("../README.md", here));
-const wasmSource = process.argv[2];
-if (!wasmSource) {
-  console.error("usage: node npm_page_examples.mjs <numconv.wasm>");
-  process.exit(2);
-}
+const wasmSource = process.argv[2] ?? fileURLToPath(new URL("../../../target/wasm32-unknown-unknown/release/ricemath_numconv_wasm.wasm", here));
 
 // Read the page: each ```js block, its preceding line, and the ```text block after it.
 function readExamples(text) {

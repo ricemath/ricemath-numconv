@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import * as numconv from "../index.js";
 
 const here = new URL(".", import.meta.url);
-numconv.initSync(readFileSync(process.argv[2] ?? new URL("../numconv.wasm", here)));
+numconv.initSync(readFileSync(process.argv[2] ?? new URL("../../../target/wasm32-unknown-unknown/release/ricemath_numconv_wasm.wasm", here)));
 
 const camel = (name) => name.replace(/_(\w)/g, (_, c) => c.toUpperCase());
 const list = readFileSync(new URL("../../../docs/number-forms.tsv", here), "utf8")
