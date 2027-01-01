@@ -623,7 +623,7 @@ pub fn nearest_fraction_error_u(
     // Between ties the residual is x minus a constant, so its derivative is 1.
     // Large trial steps can sample the same residual on several rounding cells.
     // Refuse such an aliased slope instead of reporting zero uncertainty.
-    if x.std_dev() > 0.0 && (std_dev / x.std_dev() - 1.0).abs() > 1e-6 {
+    if x.std_dev() > 0.0 && (std_dev / x.std_dev() - 1.0).abs() > 1.0 / 1_000_000.0 {
         return Err(Error::InvalidInput {
             name: "x",
             reason: "no single finite slope at this input",
