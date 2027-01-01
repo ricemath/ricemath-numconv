@@ -2,9 +2,9 @@
 
 Initial check: base 5447632cc15ceb17acfbe94814e4fc6ff3d06e40, date 2026-12-26, grade C.
 The statement table updates the reviewed findings and skipped checks.
-Rows without R5 evidence retain earlier checks; they are not a new full audit.
+Rows without R6 evidence retain earlier checks; they are not a new full audit.
 The Findings section gives the current grade.
-The R2, R3, R4 and repair sections retain historical results.
+The R2 through R5 and repair sections retain historical results.
 
 ## Method
 
@@ -19,7 +19,7 @@ Fresh oracle points: `python3 -I tools/sverif/fresh_points.py` makes `tests/sver
 | D1.3 | yes | src/lib.rs:14 `pub use error::Error` |
 | D1.4 | yes | src/error.rs: InvalidInput, Length, Overflow, Write (`non_exhaustive`); Rounding in src/fraction/exact.rs:29 has HalfEven, HalfUp, TowardZero |
 | D1.5 | yes | `mw-test --full tools/sverif/test_recheck.mjs`: original 26 spec signatures match their source modules. This checks the original scope, not the later number forms. |
-| D1.6 | yes | The eight original specs list 26 signatures, matching the 12 plus 14 functions of PLAN.md. Later generated number forms add exports outside this audit. |
+| D1.6 | yes | The eight specs retain the original 26 signatures. A later measured signature and generated number forms are outside this audit. |
 | D1.7 | yes | spec/roman.yaml and spec/radix.yaml signatures match src (D1.5) |
 | D1.8 | yes | The eight original specs require f64 only. Later generated f32 and ratio forms exist; they are outside this original 26-function audit. |
 | D1.9 | yes | `grep -rnE 'todo!/unimplemented!/panic!/unreachable!/unwrap\(/expect\(/unsafe' src/` -> only src/lib.rs:5 `#![forbid(unsafe_code)]` |
@@ -28,7 +28,7 @@ Fresh oracle points: `python3 -I tools/sverif/fresh_points.py` makes `tests/sver
 | D1.12 | yes | no pub item named currency, repeating or language in src/lib.rs; README.md:54 states the limit |
 | D1.13 | yes | closed F1: go/cgo/numconvcgo.go and go/cgo/fraction*.go export the 26 names; `cargo test --offline --test sverif` -> go_cgo_has_every_fraction_function ok, 0 ignored |
 | D1.14 | yes | closed F2: PLAN.md line 3 `Status: implemented for version 0.1.0. All 26 public functions are implemented.` |
-| D2.1 | limit | All 3999 valid integers are already fixtures. `tests/roman.rs::every_numeral_replays_in_both_directions` passes. Fresh Roman text keys exercise readers; they do not supply new writer integers. |
+| D2.1 | limit | R6, grade B: all 3999 valid writer integers are in fixtures. The Roman-domain test in tools/sverif/test_recheck.mjs proves there is no unused valid input. The full-domain Roman replay passes. Fresh reader text does not make writer integers fresh. |
 | D2.2 | yes | tests/sverif.rs round_trips_and_properties (1..=3999) |
 | D2.3 | yes | tests/sverif.rs fresh_words (15 cardinal, 11 ordinal, 11 ordinal_number fresh points, 10^k and 10^k-1 near each scale, 2^128-1); cardinal_edges |
 | D2.4 | yes | tests/sverif.rs cardinal_edges and fresh_words: hyphens, no `and`, `minus`, scales to 10^38 (undecillion) |
@@ -40,7 +40,7 @@ Fresh oracle points: `python3 -I tools/sverif/fresh_points.py` makes `tests/sver
 | D2.10 | yes | tests/sverif.rs fresh_fractions_exact (6 decimal texts) |
 | D2.11 | yes | tests/sverif.rs fresh_fractions_exact (6 doubles, oracle `Fraction(x)`) |
 | D2.12 | yes | tests/sverif.rs fresh_fractions_exact (7 points, oracle limit_denominator with tie twin); fraction_properties (error does not grow with N) |
-| D2.13 | yes | R5: `tests/sverif.rs::fresh_best_fraction_entry_points_agree` passes in the 24-test replay. Exact dyadic decimal forms compare all three entry points. |
+| D2.13 | yes | R6: `tests/sverif.rs::fresh_best_fraction_entry_points_agree` passes in the 24-test replay. Exact dyadic decimal forms compare all three entry points. |
 | D2.14 | yes | tests/sverif.rs fresh_fractions_rounded / fresh_fractions_exact / decimal_helpers_agree (d in 1..=2000) |
 | D2.15 | yes | tests/sverif.rs fresh_fractions_rounded / fresh_fractions_exact / decimal_helpers_agree (d in 1..=2000) |
 | D2.16 | yes | tests/sverif.rs fresh_fractions_rounded / fresh_fractions_exact / decimal_helpers_agree (d in 1..=2000) |
@@ -70,7 +70,7 @@ Fresh oracle points: `python3 -I tools/sverif/fresh_points.py` makes `tests/sver
 | D3.21 | yes | tests/sverif.rs fraction_special_values (-7/2, TowardZero on -7/3); HalfUp negative rows are in fraction.tsv |
 | D3.22 | yes | tests/sverif.rs cardinal_edges (99/100, 999/1000, 10^6) and roman_edges_and_errors (3, 4, 8, 9, 39, 40, 399, 400) |
 | D3.23 | yes | tests/sverif.rs cardinal_edges (u128::MAX) |
-| D3.24 | yes | R5: `capi/tests/fractions.rs::double_functions_match_fixtures` passes. The binding Node replay passes wasm fixtures and Python `test_binding_gaps.py`, including exact-double regression checks. |
+| D3.24 | yes | R6: `capi/tests/fractions.rs::double_functions_match_fixtures` passes. The binding Node replay passes wasm fixtures and Python `test_binding_gaps.py`, including exact-double regression checks. |
 | D4.1 | yes | tests/sverif.rs round_trips_and_properties (-5000..=5000) and cardinal_edges (extremes) |
 | D4.2 | yes | tests/sverif.rs radix_edges (extremes, bases 2..=36), fresh_radix, round_trips_and_properties |
 | D4.3 | yes | tests/sverif.rs round_trips_and_properties; digits_length_order_and_uniqueness |
@@ -85,67 +85,67 @@ Fresh oracle points: `python3 -I tools/sverif/fresh_points.py` makes `tests/sver
 | D4.12 | yes | tests/sverif.rs fraction_properties (5 doubles, N in 1..=300, exact integer error); nearest_fraction_of with x = k/d: fresh point 0.1875;16 and 143.5;4 |
 | D4.13 | yes | tests/sverif.rs fraction_properties |
 | D4.14 | yes | tests/sverif.rs decimal_helpers_agree |
-| D4.15 | yes | R5: `tests/sverif.rs::rounding_modes_obey_ties_and_signs` passes. Integer quotient and remainder cover ties, signs, parity, exact flags and all three modes. |
+| D4.15 | yes | R6: `tests/sverif.rs::rounding_modes_obey_ties_and_signs` passes. Integer quotient and remainder cover ties, signs, parity, exact flags and all three modes. |
 | D4.16 | yes | tests/sverif.rs fraction_properties (two calls equal) and short_buffers_give_length_and_keep_out (out unchanged) |
 | D5.1 | yes | capi/include/ricemath_numconv.h: 26 distinct `rm_numconv_*(` names |
-| D5.2 | yes | R5: `mw-test --full -p ricemath-numconv-capi capi/tests/fractions.rs capi/tests/errors.rs`: 25 and 20 tests pass. Includes `write_error_maps_to_internal_status` and null/error contracts. |
+| D5.2 | yes | R6: `mw-test --full -p ricemath-numconv-capi capi/tests/fractions.rs capi/tests/errors.rs`: 27 and 20 tests pass. Includes `write_error_maps_to_internal_status` and null/error contracts. |
 | D5.3 | yes | gate step C binding/capi replay -> GATE GREEN (exit 0) |
 | D5.4 | yes | gate step C binding/capi replay -> GATE GREEN (exit 0) |
 | D5.5 | yes | `bash tools/gate.sh` -> exit 0, last line GATE GREEN (capi replay is a gate step) |
-| D5.6 | yes | R5: `mw-test --full tools/sverif/test_fresh_bindings.mjs`: wasm fixture and fresh replay passes, including writeFraction and bestFractionExact. The former F3 test gap is closed. |
+| D5.6 | yes | R6: `mw-test --full tools/sverif/test_fresh_bindings.mjs`: wasm fixture and fresh replay passes, including writeFraction and bestFractionExact. The former F3 test gap is closed. |
 | D5.7 | yes | gate step `wasm package: build, JavaScript types, fixture replay under Node` -> green |
 | D5.8 | yes | gate step wasm package under Node -> green |
 | D5.9 | yes | gate step wasm package under Node -> green |
 | D5.10 | yes | go/fraction.go has 14 exported functions, go/ the 12 others |
 | D5.11 | yes | gate step `Go: tests with the race detector` -> green; go tests name ErrWrite/WriteError |
-| D5.12 | yes | R5: `tests/sverif.rs::go_cgo_has_every_fraction_function` passes. `tools/sverif/test_recheck.mjs` runs `go test -count=1 ./cgo` with cgo enabled; fixture parity and error tests pass. |
+| D5.12 | yes | R6: `tests/sverif.rs::go_cgo_has_every_fraction_function` passes. `tools/sverif/test_recheck.mjs` runs `go test -count=1 ./cgo` with cgo enabled; fixture parity and error tests pass. |
 | D5.13 | yes | gate step `Go: tests with the race detector` -> green |
 | D5.14 | yes | python/pyrmathnumconv/__init__.py `__all__`: 26 function names + NumconvError + NumconvOverflowError; python/tests name each of the 26 |
 | D5.15 | yes | gate step `Python wheel: offline build, coverage, fixture replay and four threads` -> green |
 | D5.16 | yes | gate step Python wheel -> green |
 | D5.17 | yes | gate step Python wheel -> green |
-| D5.18 | no | B: Rust, C, pure Go, wasm and Python fresh replays pass. The fifth binding, Go cgo, replays fixtures in go/cgo/fraction_test.go:154, not the fresh table. No fresh_points reference exists under go/cgo. Roman writer freshness also has the finite-domain limit in D2.1. |
+| D5.18 | limit | R6: Rust, C, pure Go, wasm, Python and Go cgo replay the fresh oracle table. There are 21 groups with at least 60 rows each. The cgo replay also rejects a missing group and a wrong result in each group. The Roman writer requirement remains a grade B limit under D2.1. |
 | D5.19 | yes | no pyo3 or SIMD directory on the base (`ls`); not a finding |
 | D6.1 | yes | every pub fn in src/ has a `# Examples` block (script over the doc comments); the gate runs the doc tests |
-| D6.2 | no | C: radix and the three best_fraction entry points now have range sections. src/fraction/exact.rs:156 and :738 still say that a result must fit without naming its integer bounds in their doc comments. F2 remains partly open. |
+| D6.2 | yes | R6: tests/doc_contract.rs::original_doc_ranges_match_specs passes for all original 26 functions. The decimal and fraction parser comments now name i128 and u128 bounds. No range omission from F2 remains. |
 | D6.3 | yes | doc of the 10 buffer functions names Length (script); the doc of write_roman and the parse functions have no buffer |
-| D6.4 | no | C: fraction doc comments state dimensionless or inches. The doc comments in src/roman.rs, src/words.rs, src/parse.rs and src/radix.rs do not state dimensionless or unit-free, as D6.4 requires. |
-| D6.5 | yes | R5: `python3 -I tools/bibliography.py --check` exits 0: bibliography: ok, 26 of 26 public functions complete. This verifies the register, not the reading of external sources. |
-| D6.6 | no | C: float_to_fraction_exact, best_fraction, nearest_fraction_of and nearest_fraction_error state the integer/f32 rule. write_feet_inches at src/fraction/exact.rs:943 delegates errors but has no such statement in its doc comment. |
-| D6.7 | yes | R5: `python3 -I tools/bibliography.py --check` exits 0: bibliography: ok, 26 of 26 public functions complete. |
-| D6.8 | yes | R5: `tools/sverif/test_recheck.mjs` checks each of the original 26 spec function names in README.md; the test passes. README retains the English scope. |
-| D6.9 | yes | R5: `tools/sverif/test_recheck.mjs` checks all eight specs for missing locators; no missing locator remains. |
+| D6.4 | yes | R6: tests/doc_contract.rs::original_doc_units_are_explicit passes. Each original comment states dimensionless values, or inches for write_feet_inches. |
+| D6.5 | yes | R6: python3 -I tools/bibliography.py --check exits 0: bibliography: ok, 27 of 27 public functions complete. This checks the register, not a new reading of external sources. |
+| D6.6 | yes | R6: tests/doc_contract.rs::five_float_comments_state_integer_and_f32_rules passes for all five float-input comments, including write_feet_inches. Each states exact integer computation and no f32 rounding. |
+| D6.7 | yes | R6: python3 -I tools/bibliography.py --check exits 0: bibliography: ok, 27 of 27 public functions complete. The register now includes a later measured export. |
+| D6.8 | yes | R6: `tools/sverif/test_recheck.mjs` checks each of the original 26 spec function names in README.md; the test passes. README retains the English scope. |
+| D6.9 | yes | R6: `tools/sverif/test_recheck.mjs` checks all eight specs for missing locators; no missing locator remains. |
 | D6.10 | yes | `grep -rnE '/home//dev-[0-9]+' src docs README.md` -> no line outside docs/sverif and worker notes |
 | D7.1 | yes | `grep -nE 'ricemath/cargo/subprocess' tools/oracle/*.py` -> no line |
 | D7.2 | yes | `ls tests/fixtures` -> MANIFEST fraction.tsv values.tsv; the gate step `fixtures match tests/fixtures/MANIFEST` |
 | D7.3 | yes | `cut -f1 tests/fixtures/*.tsv / sort / uniq -c`: cardinal 141, ordinal 139, ordinal_number 139, radix 138, negative_radix 46, balanced_ternary 23, roman 3999 + 10 parse_roman, fraction rows 1137 |
 | D7.4 | yes | tools/oracle/gen_fixtures.py `radix()` divides; `roman()` is greedy; words use groups of three digits |
-| D7.5 | yes | R5: the focused Rust runs report zero ignored tests. No ignored SVERIF test remains. |
-| D7.6 | no | B: Rust fixture and fresh replays use reference-binade spacing and pass. The C fixture assertion at capi/tests/fractions.rs:567 still accepts 1e-15 * abs(x) + 1e-300, wider than one reference ulp. The C fresh replay uses the strict bound; it does not repair that fixture assertion. |
-| D7.7 | yes | R5: `tools/sverif/test_recheck.mjs` resolves all 29 named validation references. Focused Rust runs pass: parse 5, radix 5, roman 2, words 3 and fraction 16 tests. |
+| D7.5 | yes | R6: the focused Rust runs report zero ignored tests. No ignored SVERIF test remains. |
+| D7.6 | yes | R6: all 27 C fraction tests pass. double_functions_match_fixtures uses within_reference_ulp. The spacing and comparison tests cover signed zero, subnormals, normal values and the largest finite value. One ulp passes; two ulps and nonfinite values fail. |
+| D7.7 | yes | R6: `tools/sverif/test_recheck.mjs` resolves all 29 named validation references. Focused Rust runs pass: parse 5, radix 5, roman 2, words 3 and fraction 16 tests. |
 | D7.8 | yes | the edges of D3 are in tests/sverif.rs; `grep -rn i128::MIN tests` has hits in tests/radix.rs and tests/words.rs |
-| D7.9 | not run | R5: whole-gate execution is reserved for merge checks by the task runner. The historical gate result below is not evidence for this base. Merge checks must run tools/gate.sh and obtain exit 0 with last line GATE GREEN. |
-| D7.10 | yes | R5: `tools/sverif/test_recheck.mjs` builds the unchanged Roman source and fixture test in a scratch directory; replay passes. Changing only the scratch IV entry to VI makes the same test fail with exit 101. |
+| D7.9 | not run | R6: the run instruction forbids whole-gate execution. Merge checks must run tools/gate.sh and obtain exit 0 with last line GATE GREEN. No current gate or coverage pass is claimed. |
+| D7.10 | yes | R6: `tools/sverif/test_recheck.mjs` builds the unchanged Roman source and fixture test in a scratch directory; replay passes. Changing only the scratch IV entry to VI makes the same test fail with exit 101. |
 
 ## Findings
 
-R5 grades use B for incomplete numerical verification and C for documentation gaps.
-The lowest open grade is C. Closed findings have no remaining grade.
+R6 keeps grade B for the unresolved numerical-verification limit.
+The documentation findings and executable replay gaps are closed.
+The lowest open grade is B. Closed findings have no remaining grade.
 
 | Finding | Status | Grade | Evidence |
 |---|---|---|---|
-| F1: Go cgo exports | closed | A | `tests/sverif.rs::go_cgo_has_every_fraction_function` passes. The cgo parity test in `tools/sverif/test_recheck.mjs` passes. |
-| F2: D6.2, D6.4, D6.6 | open | C | Range and unit review still finds the omissions named in the statement table. Citation locators and the 26-function bibliography check pass. |
-| F3: binding calls and Write mapping | closed | A | The 25 C fraction tests, 20 C error tests, and four Node binding checks pass. Fresh replay calls write_fraction and best_fraction_exact. Error mapping checks cover C, wasm and Python. |
-| F4a: D5.18 | open | B | Fresh replay is absent from Go cgo. Its fixture parity tests pass, but do not prove the fresh-input claim. |
-| F4b: D7.6 | open | B | `capi/tests/fractions.rs:567` retains the wider C fixture tolerance. Strict Rust and C fresh tests pass. |
-| F4c: former skipped checks | closed | A | D2.13, D3.24, D4.15, D5.2, D6.5, D7.7 and D7.10 have current direct evidence in the table and R5 section. |
+| F1: Go cgo exports | closed | A | R6: tests/sverif.rs::go_cgo_has_every_fraction_function passes. The cgo replay in tools/sverif/test_recheck.mjs passes through the release C library. |
+| F2: D6.2, D6.4, D6.6 | closed | A | R6: all four tests in tests/doc_contract.rs pass. They check original argument bounds, parser restrictions, units and all five float-input exactness statements. The source comments were also read against the specs. |
+| F3: binding calls and Write mapping | closed | A | R6: 27 C fraction tests, 20 C error tests and four Node binding checks pass. The fresh replays call write_fraction and best_fraction_exact. Error mapping checks cover C, wasm and Python. |
+| F4a: D5.18 executable replay gap | closed | A | R6: go/cgo/fresh_test.go reads the fresh table through all original 26 functions in 21 groups. The cgo command also passes missing-group and wrong-result sensitivity tests for every group. Rust, C and the other binding replays pass. The finite-domain limit is retained separately below. |
+| F4b: D7.6 | closed | A | R6: capi/tests/fractions.rs::double_functions_match_fixtures passes with one reference-binade ulp. reference_ulp_uses_binade_spacing and reference_ulp_comparison_rejects_wider_errors pass. The fixture assertion calls that same comparator. |
+| F4c: former skipped checks | closed | A | R6 reruns D2.13, D3.24, D4.15, D5.2, D6.5, D7.7 and D7.10. The statement table and R6 commands record their direct evidence. |
+| F4d: D2.1 and D5.18 Roman writer freshness | open | B | Limit: tools/sverif/test_recheck.mjs proves that fixtures exhaust all 3999 valid writer inputs. New valid writer integers do not exist. Full-domain replay passes, but cannot meet the fresh-input wording. Closing this limit requires an owner decision on that wording. |
 
-Limits: all valid Roman writer inputs already occur in fixtures. Fresh text keys
-exercise Roman readers but cannot create a new valid writer integer.
 No finding requires a source forbidden by the source policy.
 The missing public-api executable has a source-comparison alternative for the
-original 26 signatures. This is not a complete audit of later number forms.
+original 26 signatures. Later measured and generated forms are outside this audit.
 The full gate remains a merge check, with no current pass claimed here.
 
 ## Tools that were missing
