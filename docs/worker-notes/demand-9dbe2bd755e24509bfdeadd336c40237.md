@@ -7,3 +7,4 @@ The guide and links are written. The first focused run hit mw-test Rust selectio
 The focused Rust guide suite passes. Examples cover measured and exact inputs, invalid values, and rounding ties; a mutation check now rejects a wrong uncertainty output.
 All six focused Rust guide tests and focused Clippy pass. The packaged crate omits doc_examples, and Cargo reports no such test target, as the packet permits.
 The Python guide runner and its self-test pass with the built C library. The runner rejects missing Rust examples or a Python fence on the measured-only page.
+Final review ties each displayed output to an executable assertion. Six focused Rust tests, Python guide checks, Clippy, Ruff, formatting, and whitespace checks pass. Full gate remains reserved for merge tests; all requested work is written.

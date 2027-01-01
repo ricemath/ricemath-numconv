@@ -228,6 +228,18 @@ fn uncertainty_guide_explains_exact_inputs_before_measured_calls() {
     assert!(sections[1].contains("standard deviation"));
     assert!(sections[1].contains("std_dev = 0"));
     assert!(sections[1].contains("exact number"));
+    let outputs: Vec<_> = page
+        .lines()
+        .filter(|line| line.starts_with("Output"))
+        .collect();
+    assert_eq!(outputs.len(), 3);
+    for line in outputs {
+        let output = line.split('`').nth(1).unwrap();
+        assert!(
+            page.contains(&format!("\"{output}\"")),
+            "output needs an executable assertion: {line}"
+        );
+    }
     for path in [
         "README.md",
         "docs/guide/index.md",
