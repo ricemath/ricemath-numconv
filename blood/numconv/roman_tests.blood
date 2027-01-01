@@ -55,3 +55,16 @@ test "Roman every valid value round trips" {
         assert parse_roman(text)? == value
     }
 }
+
+test "Roman subtractive and additive parts" {
+    for (value, expected) in [
+        (1000u16, "M"), (900u16, "CM"), (500u16, "D"), (400u16, "CD"),
+        (100u16, "C"), (90u16, "XC"), (50u16, "L"), (40u16, "XL"),
+        (10u16, "X"), (9u16, "IX"), (5u16, "V"), (4u16, "IV"), (1u16, "I"),
+    ] {
+        let text = ""
+        write_roman(value, mut text)?
+        assert text == expected
+        assert parse_roman(expected)? == value
+    }
+}

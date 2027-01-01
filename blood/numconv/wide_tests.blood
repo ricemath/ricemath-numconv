@@ -54,11 +54,13 @@ test "wide signed checked edges" {
 }
 
 test "wide decimal scales and comparison" {
-    let scale = wide_pow10(36)?
-    assert scale == Wide { hi: 54210108624275221, lo: 12919594847110692864 }
+    let scale = Wide { hi: 54210108624275221, lo: 12919594847110692864 }
+    assert wide_pow10(36) == Option.Some(scale)
     assert wide_pow10(38) is .Some(_)
     assert wide_pow10(39) == Option.None
     assert wide_less(Wide { lo: std.u64.MAX }, Wide { hi: 1 })
     assert !wide_less(scale, scale)
-    assert wide_divmod(scale, Wide { lo: 1000 })? == (wide_pow10(33)?, Wide {})
+    assert wide_divmod(scale, Wide { lo: 1000 }) == Option.Some((
+        Wide { hi: 54210108624275, lo: 4089650035136921600 }, Wide {},
+    ))
 }
