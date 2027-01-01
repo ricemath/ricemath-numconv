@@ -1,7 +1,12 @@
 //! Embedded exact-fraction inputs. Expected values come only from Rust calls.
 use super::{Error, row};
 use core::str::FromStr;
-use ricemath_numconv::fraction::*;
+use ricemath_numconv::fraction::{
+    Rounding, best_fraction, best_fraction_exact, best_fraction_text, decimal_digits_needed,
+    decimal_text_to_fraction, float_to_fraction_exact, fraction_to_decimal_text,
+    is_terminating_decimal, nearest_fraction_error, nearest_fraction_of, parse_fraction,
+    write_feet_inches, write_fraction, write_mixed,
+};
 use std::io::{self, Write};
 const CASES: &[(&str, &str)] = &[
     (
@@ -137,6 +142,7 @@ fn result(name: &str, inputs: &str) -> io::Result<Result<String, Error>> {
 }
 
 /// Identify the rows with fraction-specific input arities.
+#[cfg(test)]
 pub(super) fn is_exact_line(line: &str) -> bool {
     CASES
         .iter()

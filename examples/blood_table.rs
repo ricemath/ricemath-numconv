@@ -1,6 +1,7 @@
 //! Print the Blood reference table from embedded inputs and actual Rust calls.
 //! No fixture file is read. The output is a fresh build artifact.
 
+#[path = "blood_table/exact.rs"]
 mod blood_exact;
 
 use core::fmt::{self, Display};
