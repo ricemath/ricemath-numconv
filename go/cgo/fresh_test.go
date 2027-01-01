@@ -45,7 +45,7 @@ func freshRow(name string, a []string, want string) (string, error) {
 		if out.String() != a[0] {
 			return "", fmt.Errorf("roman writer %q; want %q", out.String(), a[0])
 		}
-		return strconv.Itoa(int(n)), nil
+		return freshMatch(strconv.Itoa(int(n)), want)
 	case "cardinal", "ordinal", "ordinal_number", "radix", "negative_radix", "balanced_ternary":
 		return freshWord(name, a, want)
 	case "nearest_fraction_error":
@@ -125,6 +125,13 @@ func freshWord(name string, a []string, want string) (string, error) {
 		if err := freshRead(parse, want, n); err != nil {
 			return "", err
 		}
+	}
+	return freshMatch(got, want)
+}
+
+func freshMatch(got, want string) (string, error) {
+	if got != want {
+		return "", fmt.Errorf("got %q; want %q", got, want)
 	}
 	return got, nil
 }
@@ -298,10 +305,24 @@ func TestFreshTableMissingGroupFails(t *testing.T) {
 	}
 }
 
-// TestFreshTableWrongResultFails changes one oracle value; the check must fail.
+// TestFreshTableWrongResultFails changes one result per group; each must fail.
 func TestFreshTableWrongResultFails(t *testing.T) {
-	bad := "h\nh\ncardinal\t1\tzero\t-\n"
-	if err := checkFresh(bad); err == nil {
-		t.Fatal("a wrong result passed")
+	data, err := os.ReadFile(freshTable)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range freshGroups {
+		lines := strings.Split(strings.TrimSpace(string(data)), "\n")
+		for i, line := range lines {
+			if strings.HasPrefix(line, name+"\t") {
+				columns := strings.Split(line, "\t")
+				columns[2] += "!"
+				lines[i] = strings.Join(columns, "\t")
+				break
+			}
+		}
+		if err := checkFresh(strings.Join(lines, "\n")); err == nil {
+			t.Errorf("a wrong result for %s passed", name)
+		}
 	}
 }
