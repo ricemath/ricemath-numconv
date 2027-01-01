@@ -38,6 +38,8 @@ test("clean package passes and each native boundary violation names its file", (
       ["blood/check/main.blood", (text) => `${text}\nextern fn foreign()\n`],
       ["blood/example/main.blood", (text) => `${text}\nextern service Foreign {}\n`],
       ["blood/example/package.blood", (text) => text.replace("Package {", "Package { ffi: []")],
+      ["blood/bench/radix.blood", (text) => `${text}\nextern fn foreign()\n`],
+      ["blood/bench/package.blood", (text) => text.replace("Package {", "Package { ffi: []")],
       ["blood/numconv/roman.blood", (text) => `${text}\nextern fn foreign()\n`],
       ["tools/gate.d/65-blood.sh", (text) => `${text}\nld target/native.a\n`],
       ["blood/numconv/words.blood", (text) => `${text}\nfn bad() { std.math.sin(1.0) }\n`],
