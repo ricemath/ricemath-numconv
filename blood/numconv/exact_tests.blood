@@ -58,8 +58,8 @@ test "float_to_fraction_exact wide boundary" {
     assert tiny == (sw(1, false), wide_shl(sw(1, false), 127))
     let over = Error.Overflow { function: "float_to_fraction_exact" }
     assert (try float_to_fraction_exact(170141183460469231731687303715884105728.0)) == Result.Err(over.clone())
-    assert float_to_fraction_exact(-170141183460469231731687303715884105728.0)?
-        == (Wide { hi: 9223372036854775808 }, sw(1, false))
+    // Rust checks leading_zeros before the sign, so -2^127 also overflows.
+    assert (try float_to_fraction_exact(-170141183460469231731687303715884105728.0)) == Result.Err(over.clone())
 }
 
 test "exact best fraction normal values" {
