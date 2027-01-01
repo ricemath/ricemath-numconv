@@ -33,7 +33,7 @@ test "decimal_text_to_fraction wide bounds" {
     let low = decimal_text_to_fraction("-170141183460469231731687303715884105728")?
     assert low == (Wide { hi: 9223372036854775808 }, sw(1, false))
     let beyond = Error.Overflow { function: "decimal_text_to_fraction" }
-    assert (try decimal_text_to_fraction("170141183460469231731687303715884105728")) == Result.Err(beyond.clone())
+    assert (try decimal_text_to_fraction("170141183460469231731687303715884105728")) == Result.Err(beyond)
 }
 
 test "float_to_fraction_exact values and errors" {
@@ -74,8 +74,8 @@ test "exact best fraction normal values" {
 test "exact best fraction error precedence" {
     let max_den = Error.InvalidInput { name: "max_denominator", reason: "must be at least 1" }
     let zero = Error.InvalidInput { name: "den", reason: "must not be zero" }
-    assert (try best_fraction_exact(sw(1, false), sw(0, false), 0)) == Result.Err(max_den.clone())
-    assert (try best_fraction_exact(sw(1, false), sw(0, false), 5)) == Result.Err(zero.clone())
+    assert (try best_fraction_exact(sw(1, false), sw(0, false), 0)) == Result.Err(max_den)
+    assert (try best_fraction_exact(sw(1, false), sw(0, false), 5)) == Result.Err(zero)
 }
 
 test "exact best fraction float and text" {
@@ -84,13 +84,13 @@ test "exact best fraction float and text" {
     assert best_fraction(3.141592653589793, 1000)? == (sw(355, false), sw(113, false))
     assert best_fraction(-0.333333333333, 10)? == (sw(1, true), sw(3, false))
     let bad = Error.InvalidInput { name: "x", reason: "must be finite" }
-    assert (try best_fraction(std.f64.NAN, 0)) == Result.Err(bad.clone())
+    assert (try best_fraction(std.f64.NAN, 0)) == Result.Err(bad)
     assert best_fraction_text("0.3333333333", 10)? == (sw(1, false), sw(3, false))
     assert best_fraction_text("-3.14159265", 7)? == (sw(22, true), sw(7, false))
     let text = Error.InvalidInput {
         name: "text", reason: "must be a decimal number, a fraction or a mixed number",
     }
-    assert (try best_fraction_text("x", 0)) == Result.Err(text.clone())
+    assert (try best_fraction_text("x", 0)) == Result.Err(text)
 }
 
 test "nearest_fraction_of values and errors" {
@@ -243,7 +243,7 @@ test "fraction_to_decimal_text errors and precedence" {
     let zero = Error.InvalidInput { name: "den", reason: "must not be zero" }
     let many = Error.InvalidInput { name: "digits", reason: "must be at most 100" }
     assert (try fraction_to_decimal_text(sw(1, false), sw(0, false), 101, Rounding.HalfEven, mut out))
-        == Result.Err(zero.clone())
+        == Result.Err(zero)
     assert (try fraction_to_decimal_text(sw(1, false), sw(3, false), 101, Rounding.HalfEven, mut out))
         == Result.Err(many)
     let big = Wide { hi: 9223372036854775808 }
