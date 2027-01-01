@@ -1,0 +1,19 @@
+namespace ricemath_numconv
+
+test "Parser normal and wide endpoints" {
+    assert parse_cardinal("zero")? == (Wide {})
+    assert parse_cardinal("minus twenty-one")? == wide_sub_wrapping(Wide {}, Wide { lo: 21 })
+    assert parse_cardinal("one million one")? == (Wide { lo: 1000001 })
+}
+
+test "Parser grammar reasons and check order" {
+    assert (try parse_cardinal("ten hundred")) == Result.Err(Error.InvalidInput {
+        name: "text", reason: "hundred must follow one to nine",
+    })
+    assert (try parse_cardinal("one thousand one million")) == Result.Err(Error.InvalidInput {
+        name: "text", reason: "scale names must be unique and decrease",
+    })
+    assert (try parse_cardinal("nine hundred ninety-nine undecillion and")) == Result.Err(
+        Error.Overflow { function: "parse_cardinal" },
+    )
+}

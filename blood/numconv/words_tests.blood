@@ -1,0 +1,23 @@
+namespace ricemath_numconv
+
+test "Words normal cardinal ordinal and digits" {
+    let out = Vec.filled<u8>(1024, 165)
+    assert write_cardinal(wide_sub_wrapping(Wide {}, Wide { lo: 121 }), mut out)? == "minus one hundred twenty-one"
+    assert write_ordinal(Wide { lo: 1021 }, mut out)? == "one thousand twenty-first"
+    assert write_ordinal_number(Wide { lo: 112 }, mut out)? == "112th"
+}
+
+test "Words short buffer stays unchanged" {
+    let out = Vec.filled<u8>(2, 165)
+    assert (try write_cardinal(Wide { lo: 1 }, mut out)) == Result.Err(Error.Length {
+        name: "out", expected: 3, found: 2,
+    })
+    assert out[0] == 165 && out[1] == 165
+    assert (try write_ordinal(Wide { lo: 1 }, mut out)) == Result.Err(Error.Length {
+        name: "out", expected: 5, found: 2,
+    })
+    assert (try write_ordinal_number(Wide { lo: 1 }, mut out)) == Result.Err(Error.Length {
+        name: "out", expected: 3, found: 2,
+    })
+    assert out[0] == 165 && out[1] == 165
+}
