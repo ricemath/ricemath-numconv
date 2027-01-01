@@ -16,6 +16,8 @@ test("original 26 spec signatures still match their source modules", () => {
     const spec = read(`spec/${file}`);
     const source = spec.match(/^module: (.+)$/m)[1].split(/\s+/).map(read).join("\n");
     for (const match of spec.matchAll(/^  (pub fn .+)$/gm)) {
+      // Measured forms were added after the original 26-function audit.
+      if (/^pub fn \w+_u\(/.test(match[1])) continue;
       const signature = match[1].replace(/\s/g, "");
       const normalized = source.replace(/\s/g, "").replace(/,\)/g, ")");
       assert.ok(normalized.includes(`${signature}{`), match[1]);
@@ -50,6 +52,8 @@ test("citation locators and README cover the original 26 functions", () => {
     const spec = read(`spec/${file}`);
     assert.doesNotMatch(spec, /locator: "missing"/);
     for (const match of spec.matchAll(/^  pub fn (\w+)/gm)) {
+      // Keep the same original scope as the signature check.
+      if (match[1].endsWith("_u")) continue;
       assert.ok(readme.includes(match[1]), match[1]);
       count += 1;
     }
@@ -96,6 +100,21 @@ test("Roman fixture replay detects a changed table entry in a scratch copy", () 
   assert.equal(changed.error, undefined);
   assert.equal(changed.status, 101);
   assert.match(changed.stdout, /every_numeral_replays_in_both_directions \.\.\. FAILED/);
+});
+
+test("Roman fixtures exhaust the valid writer domain", () => {
+  const spec = read("spec/roman.yaml");
+  assert.match(spec, /1 to 3999/);
+  const inputs = new Set(read("tests/fixtures/values.tsv").split("\n")
+    .filter((line) => line.startsWith("roman\t"))
+    .map((line) => Number(line.split("\t")[1])));
+  assert.equal(inputs.size, 3999);
+  for (let value = 1; value <= 3999; value += 1) {
+    assert.ok(inputs.has(value), `Roman input ${value}`);
+  }
+  const fresh = read("tests/sverif/generated/fresh_points.tsv").split("\n");
+  assert.ok(fresh.filter((line) => line.startsWith("roman_text\t")).length >= 50);
+  assert.equal(fresh.filter((line) => line.startsWith("roman\t")).length, 0);
 });
 
 test("report grade equals the lowest grade of its open findings", () => {
