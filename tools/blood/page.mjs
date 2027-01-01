@@ -16,7 +16,7 @@ export function pageFaults(page, source, output) {
   return faults;
 }
 
-export function coverageFaults(root, page, additional = []) {
+export function coverageFaults(root, page) {
   const rust = files(resolve(root, "src")).filter((path) => path.endsWith(".rs"))
     .map((path) => readFileSync(path, "utf8")).join("\n");
   const native = files(resolve(root, "blood/numconv")).filter((path) => path.endsWith(".blood"))
@@ -25,7 +25,7 @@ export function coverageFaults(root, page, additional = []) {
   const omittedLine = page.match(/^Not in this language: (.+)$/m)?.[1] ?? "";
   const omitted = new Set([...omittedLine.matchAll(/`(\w+)`/g)].map((match) => match[1]));
   const faults = [];
-  for (const name of [...rust.matchAll(/^pub (?:const )?fn (\w+)/gm)].map((match) => match[1]).concat(additional)) {
+  for (const name of [...rust.matchAll(/^pub (?:const )?fn (\w+)/gm)].map((match) => match[1])) {
     if (!names.has(name) && !omitted.has(name)) faults.push(`${name}: neither a native function nor on Not in this language`);
     if (/_(ratio|i64|u|propagate)$/.test(name) && !omitted.has(name)) faults.push(`${name}: shared number form must be listed as unavailable`);
   }
