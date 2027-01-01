@@ -1,0 +1,15 @@
+namespace bench
+
+priv fn run_write_radix(mut b: std.perf.Bencher) -> u64 fails { ricemath_numconv.Error } {
+    let acc: u64 = 0u64
+    let out = Vec.filled<u8>(129, 0)
+    let value = ricemath_numconv.parse_radix("-170141183460469231731687303715884105727", 10)?
+    while b.step() {
+        let text = ricemath_numconv.write_radix(value, 16, mut out)?
+        acc = acc.wrapping_add(text.len())
+    }
+    acc
+}
+pub fn bench_write_radix(mut b: std.perf.Bencher) -> u64 {
+    match try { run_write_radix(mut b)? } { .Ok(v) => v, .Err(_) => 0u64 }
+}
