@@ -453,9 +453,6 @@ fn roman_rows(out: &mut impl Write) -> io::Result<()> {
     for value in [0, 4000, u16::MAX] {
         row(
             out,
-            "write_radix",
-            "parse_radix",
-            "write_negative_radix",
             "write_roman",
             &value.to_string(),
             write_roman(value, &mut String::new()).map(|()| String::new()),
