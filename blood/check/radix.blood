@@ -1,12 +1,13 @@
 namespace check
 
-priv fn radix_parse_row(mut table: str, text: str, base: u32) {
+priv fn radix_parse_row(mut table: str, text: str, base: u32, negative: bool = false) {
     let result = try {
-        let value = ricemath_numconv.parse_radix(text, base)?
+        let value = if negative { ricemath_numconv.parse_negative_radix(text, base)? }
+            else { ricemath_numconv.parse_radix(text, base)? }
         let out = Vec.filled<u8>(129, 0)
         ricemath_numconv.write_radix(value, 10, mut out)?
     }
-    row(mut table, "parse_radix", "${escaped(text)}\t$base", result)
+    row(mut table, if negative { "parse_negative_radix" } else { "parse_radix" }, "${escaped(text)}\t$base", result)
 }
 priv fn radix_case(mut table: str, decimal: str, base: u32) fails { ricemath_numconv.Error } {
     let value = ricemath_numconv.parse_radix(decimal, 10)?
@@ -23,8 +24,26 @@ priv fn radix_case(mut table: str, decimal: str, base: u32) fails { ricemath_num
             }
             row(mut table, name, "$decimal\t$base\t$size", result)
         }
-        if !negative { radix_parse_row(mut table, text, base) }
+        radix_parse_row(mut table, text, base, negative)
     }
+}
+priv fn balanced_parse_row(mut table: str, text: str) {
+    let result = try {
+        let value = ricemath_numconv.parse_balanced_ternary(text)?
+        let out = Vec.filled<u8>(129, 0)
+        ricemath_numconv.write_radix(value, 10, mut out)?
+    }
+    row(mut table, "parse_balanced_ternary", escaped(text), result)
+}
+priv fn balanced_case(mut table: str, decimal: str) fails { ricemath_numconv.Error } {
+    let value = ricemath_numconv.parse_radix(decimal, 10)?
+    let buffer = Vec.filled<u8>(129, 0)
+    let text = ricemath_numconv.write_balanced_ternary(value, mut buffer)?
+    for size in [129u64, 0u64, text.len() - 1, text.len()] {
+        let out = Vec.filled<u8>(size, 0)
+        row(mut table, "write_balanced_ternary", "$decimal\t$size", try ricemath_numconv.write_balanced_ternary(value, mut out))
+    }
+    balanced_parse_row(mut table, text)
 }
 priv fn radix_rows(mut table: str) fails { ricemath_numconv.Error } {
     for decimal in [
@@ -34,6 +53,7 @@ priv fn radix_rows(mut table: str) fails { ricemath_numconv.Error } {
         "-170141183460469231731687303715884105728", "-170141183460469231731687303715884105727",
         "170141183460469231731687303715884105726",
     ] {
+        balanced_case(mut table, decimal)?
         for base in 2u32..=36 { radix_case(mut table, decimal, base)? }
     }
     let power = ricemath_numconv.parse_radix("1", 10)?
@@ -56,6 +76,7 @@ priv fn radix_rows(mut table: str) fails { ricemath_numconv.Error } {
                 }
                 let buffer = Vec.filled<u8>(129, 0)
                 let decimal = ricemath_numconv.write_radix(value, 10, mut buffer)?
+                balanced_case(mut table, decimal)?
                 for base in [2u32, 36u32] { radix_case(mut table, decimal, base)? }
             }
         }
@@ -68,6 +89,7 @@ priv fn radix_rows(mut table: str) fails { ricemath_numconv.Error } {
         row(mut table, "write_radix", "1\t$base\t0", try ricemath_numconv.write_radix(value, base, mut out))
         row(mut table, "write_negative_radix", "1\t$base\t0", try ricemath_numconv.write_negative_radix(value, base, mut out))
         radix_parse_row(mut table, "", base)
+        radix_parse_row(mut table, "", base, true)
     }
     for (text, base) in [
         ("", 2u32), ("-", 2u32), ("+1", 2u32), (" 1", 2u32), ("1 ", 2u32), ("1_0", 2u32),
@@ -80,9 +102,20 @@ priv fn radix_rows(mut table: str) fails { ricemath_numconv.Error } {
         ("170141183460469231731687303715884105728!", 10u32),
         ("340282366920938463463374607431768211456!", 10u32),
     ] { radix_parse_row(mut table, text, base) }
+    for text in ["", "-1", "+1", " 1", "1_0", "é", "2", "0001", "Z"] {
+        radix_parse_row(mut table, text, if text == "Z" { 36 } else { 2 }, true)
+    }
+    for text in ["", "1", "2", " +", "+ ", "é", "_", "\n", "00+", "-"] { balanced_parse_row(mut table, text) }
+    for digit in ["+", "-"] {
+        let text = ""
+        for _ in 0..100 { text.push(digit) }
+        balanced_parse_row(mut table, text)
+        balanced_parse_row(mut table, "$text!")
+    }
     for digit in ["1", "z"] {
         let text = ""
         for _ in 0..130 { text.push(digit) }
+        radix_parse_row(mut table, text, 36, true)
         radix_parse_row(mut table, text, 36)
     }
 }

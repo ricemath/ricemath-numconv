@@ -4,7 +4,8 @@
 use core::fmt::{self, Display};
 use ricemath_numconv::roman::{parse_roman, write_roman};
 use ricemath_numconv::{
-    Error, parse_cardinal, parse_radix, write_cardinal, write_negative_radix, write_ordinal,
+    Error, parse_balanced_ternary, parse_cardinal, parse_negative_radix, parse_radix,
+    write_balanced_ternary, write_cardinal, write_negative_radix, write_ordinal,
     write_ordinal_number, write_radix,
 };
 use std::io::{self, Write};
@@ -592,12 +593,22 @@ fn radix_case(out: &mut impl Write, value: i128, base: u32) -> io::Result<()> {
                 ),
             )?;
         }
-        if name == "write_radix" {
+        let parser = if name == "write_radix" {
+            parse_radix
+        } else {
+            parse_negative_radix
+        };
+        let parser_name = if name == "write_radix" {
+            "parse_radix"
+        } else {
+            "parse_negative_radix"
+        };
+        {
             row(
                 out,
-                "parse_radix",
+                parser_name,
                 &format!("{}\t{base}", text_input(&text)),
-                parse_radix(&text, base),
+                parser(&text, base),
             )?;
         }
     }
@@ -607,9 +618,37 @@ fn radix_case(out: &mut impl Write, value: i128, base: u32) -> io::Result<()> {
 /// A Rust radix writer over a signed integer and a positive base size.
 type RadixWriter = for<'a> fn(i128, u32, &'a mut [u8]) -> Result<&'a str, Error>;
 
-/// Generate all three declaration rows, including error precedence.
+/// Emit balanced ternary normal, exact and short buffer calls.
+fn balanced_case(out: &mut impl Write, value: i128) -> io::Result<()> {
+    let mut buffer = [0; 129];
+    let text = write_balanced_ternary(value, &mut buffer)
+        .map_err(io::Error::other)?
+        .to_owned();
+    for size in [129, 0, text.len() - 1, text.len()] {
+        row(
+            out,
+            "write_balanced_ternary",
+            &format!("{value}\t{size}"),
+            write_balanced_ternary(
+                value,
+                buffer
+                    .get_mut(..size)
+                    .ok_or_else(|| io::Error::other("buffer size"))?,
+            ),
+        )?;
+    }
+    row(
+        out,
+        "parse_balanced_ternary",
+        &text_input(&text),
+        parse_balanced_ternary(&text),
+    )
+}
+
+/// Generate all six declaration rows, including error precedence.
 fn radix_rows(out: &mut impl Write) -> io::Result<()> {
     for &value in RADIX_VALUES {
+        balanced_case(out, value)?;
         for base in 2..=36 {
             radix_case(out, value, base)?;
         }
@@ -619,6 +658,7 @@ fn radix_rows(out: &mut impl Write) -> io::Result<()> {
         let power = 1_i128 << shift;
         for offset in -1..=1 {
             for value in [power + offset, -power + offset] {
+                balanced_case(out, value)?;
                 for base in [2, 36] {
                     radix_case(out, value, base)?;
                 }
@@ -644,6 +684,12 @@ fn radix_rows(out: &mut impl Write) -> io::Result<()> {
             "parse_radix",
             &format!("\t{base}"),
             parse_radix("", base),
+        )?;
+        row(
+            out,
+            "parse_negative_radix",
+            &format!("\t{base}"),
+            parse_negative_radix("", base),
         )?;
     }
     for (text, base) in [
@@ -675,8 +721,47 @@ fn radix_rows(out: &mut impl Write) -> io::Result<()> {
             parse_radix(text, base),
         )?;
     }
+    for text in ["", "-1", "+1", " 1", "1_0", "é", "2", "0001", "Z"] {
+        let base = if text == "Z" { 36 } else { 2 };
+        row(
+            out,
+            "parse_negative_radix",
+            &format!("{}\t{base}", text_input(text)),
+            parse_negative_radix(text, base),
+        )?;
+    }
+    for text in ["", "1", "2", " +", "+ ", "é", "_", "\n", "00+", "-"] {
+        row(
+            out,
+            "parse_balanced_ternary",
+            &text_input(text),
+            parse_balanced_ternary(text),
+        )?;
+    }
+    for digit in ["+", "-"] {
+        let text = digit.repeat(100);
+        row(
+            out,
+            "parse_balanced_ternary",
+            &text,
+            parse_balanced_ternary(&text),
+        )?;
+        let invalid = format!("{text}!");
+        row(
+            out,
+            "parse_balanced_ternary",
+            &invalid,
+            parse_balanced_ternary(&invalid),
+        )?;
+    }
     for digit in ["1", "z"] {
         let text = digit.repeat(130);
+        row(
+            out,
+            "parse_negative_radix",
+            &format!("{text}\t36"),
+            parse_negative_radix(&text, 36),
+        )?;
         row(
             out,
             "parse_radix",
@@ -712,6 +797,9 @@ mod tests {
             "write_radix",
             "parse_radix",
             "write_negative_radix",
+            "parse_negative_radix",
+            "write_balanced_ternary",
+            "parse_balanced_ternary",
             "write_roman",
             "parse_roman",
             "write_cardinal",

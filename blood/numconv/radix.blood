@@ -106,10 +106,10 @@ pub fn write_negative_radix(value: Wide, base: u32, mut out: [u8]) -> str fails 
 priv fn radix_step(value: Wide, base: u64, negative_base: bool,
     digit: u64, negative_digit: bool, overflow: Error) -> Wide fails { Error } {
     let negative = wide_negative(value) != negative_base
-    let .Some(product) = wide_mul_small(wide_abs(value), base) else { fail overflow }
+    let .Some(product) = wide_mul_small(wide_abs(value), base) else { fail overflow.clone() }
     let magnitude = product
     if negative == negative_digit {
-        let .Some(sum) = wide_add(product, Wide { lo: digit }) else { fail overflow }
+        let .Some(sum) = wide_add(product, Wide { lo: digit }) else { fail overflow.clone() }
         magnitude = sum
     } else if !wide_less(product, Wide { lo: digit }) {
         magnitude = wide_sub_wrapping(product, Wide { lo: digit })
@@ -118,7 +118,7 @@ priv fn radix_step(value: Wide, base: u64, negative_base: bool,
         negative = !negative
     }
     if negative && magnitude == (Wide { hi: 9223372036854775808 }) { return magnitude }
-    if wide_negative(magnitude) { fail overflow }
+    if wide_negative(magnitude) { fail overflow.clone() }
     if negative { wide_sub_wrapping(Wide {}, magnitude) } else { magnitude }
 }
 
