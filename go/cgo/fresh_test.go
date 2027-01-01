@@ -122,15 +122,22 @@ func freshWord(name string, a []string, want string) (string, error) {
 		return "", err
 	}
 	if parse != nil { // independent reader text must parse back to the argument
-		v, e := parse()
-		if e != nil {
-			return "", fmt.Errorf("reader text %q: %w", want, e)
-		}
-		if v.Cmp(n) != 0 {
-			return "", fmt.Errorf("reader text %q parsed to %v; want %s", want, v, a[0])
+		if err := freshRead(parse, want, n); err != nil {
+			return "", err
 		}
 	}
 	return got, nil
+}
+
+func freshRead(parse func() (*big.Int, error), text string, want *big.Int) error {
+	got, err := parse()
+	if err != nil {
+		return fmt.Errorf("reader text %q: %w", text, err)
+	}
+	if got.Cmp(want) != 0 {
+		return fmt.Errorf("reader text %q parsed to %v; want %s", text, got, want)
+	}
+	return nil
 }
 
 func freshText(name string, a []string) (string, error) {
