@@ -1,3 +1,5 @@
+export * from "./forms.js";
+
 /** Why a function gave no result. */
 export type ErrorKind = "invalid" | "length" | "overflow" | "other";
 

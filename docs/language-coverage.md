@@ -43,6 +43,4 @@ that these bindings do not carry. Their existing calls use the plain functions.
 | r | `*_f32` | The numeric binding uses double inputs and results; it has no float ABI. |
 | r | `*_ratio` | The numeric binding uses separate 128-bit fraction fields; it has no signed-64 ratio ABI. |
 | r | `*_i64` | The real-number binding uses double inputs; it has no checked signed-64 real input ABI. |
-| wasm | `*_f32` | The numeric binding uses double inputs and results; it has no float ABI. |
-| wasm | `*_ratio` | The numeric binding uses separate 128-bit fraction fields; it has no signed-64 ratio ABI. |
 | wasm | `*_i64` | The real-number binding uses double inputs; it has no checked signed-64 real input ABI. |

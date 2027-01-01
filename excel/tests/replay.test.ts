@@ -8,8 +8,17 @@ import { doubleBits, parseFixtureText, readValues } from "./lib/fixtures.ts";
 
 const MAX_SAFE = BigInt(Number.MAX_SAFE_INTEGER);
 
-/** Wrapper functions with no custom function. The list is exact. */
-const UNBOUND: readonly string[] = [];
+/** Wrapper functions with no custom function. Each entry has a technical reason. */
+const UNBOUND: Readonly<Record<string, string>> = {
+  bestFractionF32: "Excel cells use double precision and have no single precision type.",
+  bestFractionRatio: "Excel cells cannot carry bigint ratio fields.",
+  floatToFractionExactF32: "Excel cells use double precision and have no single precision type.",
+  floatToFractionExactRatio: "Excel cells cannot carry bigint ratio fields.",
+  nearestFractionErrorF32: "Excel cells use double precision and have no single precision type.",
+  nearestFractionErrorRatio: "Excel cells cannot carry bigint ratio fields.",
+  nearestFractionOfF32: "Excel cells use double precision and have no single precision type.",
+  nearestFractionOfRatio: "Excel cells cannot carry bigint ratio fields.",
+};
 
 const NOT_MEMBERS = new Set(["init", "initSync", "NumconvError"]);
 
@@ -126,10 +135,10 @@ await test("every wrapper function has one custom function", (): void => {
   const missing = members.filter((k) => typeof (fns as Record<string, unknown>)[k] !== "function");
   assert.deepEqual(
     missing,
-    [...UNBOUND],
+    Object.keys(UNBOUND),
     `wrapper members without a custom function: ${missing.join(", ")}`,
   );
-  assert.equal(members.length, 26);
+  assert.equal(members.length - Object.keys(UNBOUND).length, 26);
 });
 
 await test("every fixture row of a bound function replays", (): void => {

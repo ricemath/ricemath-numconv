@@ -1,0 +1,2 @@
+- JavaScript package: `nameF32` and `nameRatio` forms of the real-number functions, written by `tools/gen_wasm_number_forms.py`.
+- Excel coverage names each JavaScript number form that cells cannot carry. The Node checks can use the release wasm build without a path argument.

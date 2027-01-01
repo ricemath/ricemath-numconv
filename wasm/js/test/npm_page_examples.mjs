@@ -12,11 +12,7 @@ import { fileURLToPath } from "node:url";
 
 const here = new URL(".", import.meta.url);
 const pageFile = fileURLToPath(new URL("../README.md", here));
-const wasmSource = process.argv[2];
-if (!wasmSource) {
-  console.error("usage: node npm_page_examples.mjs <numconv.wasm>");
-  process.exit(2);
-}
+const wasmSource = process.argv[2] ?? fileURLToPath(new URL("../../../target/wasm32-unknown-unknown/release/ricemath_numconv_wasm.wasm", here));
 
 // Read the page: each ```js block, its preceding line, and the ```text block after it.
 function readExamples(text) {
@@ -57,13 +53,24 @@ if (runnable.length < 2) {
 }
 
 const work = mkdtempSync(join(tmpdir(), "numconv-npm-page-"));
-const env = { ...process.env, npm_config_update_notifier: "false", npm_config_fund: "false" };
+const env = {
+  ...process.env,
+  npm_config_cache: join(work, "npm-cache"),
+  npm_config_update_notifier: "false",
+  npm_config_fund: "false",
+};
 try {
   // 1. Pack the package in a temporary copy (the repository gets no generated file).
   const src = join(work, "package-src");
   mkdirSync(src);
-  for (const name of ["index.js", "index.d.ts", "package.json", "README.md"]) {
-    copyFileSync(fileURLToPath(new URL(`../${name}`, here)), join(src, name));
+  const manifest = JSON.parse(readFileSync(new URL("../package.json", here), "utf8"));
+  // Use the package file list so new runtime modules and type files are tested too.
+  for (const name of ["package.json", ...manifest.files]) {
+    if (name === "numconv.wasm") continue;
+    const source = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"].includes(name)
+      ? new URL(`../../../${name}`, here)
+      : new URL(`../${name}`, here);
+    copyFileSync(fileURLToPath(source), join(src, name));
   }
   copyFileSync(wasmSource, join(src, "numconv.wasm"));
   const tgzDir = join(work, "tgz");

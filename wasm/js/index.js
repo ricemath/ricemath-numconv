@@ -1,5 +1,7 @@
 // @ricemath/numconv: numbers as text and back. Plain JavaScript values, no wasm-bindgen.
 
+export * from "./forms.js";
+
 /** @typedef {"invalid" | "length" | "overflow" | "other"} ErrorKind */
 
 /** @type {readonly ErrorKind[]} */
