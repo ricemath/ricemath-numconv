@@ -1,0 +1,1 @@
+- Make the Kotlin, PHP, Swift and Visual Basic gate scripts fail when their required compiler or runtime is missing, and check that each reports the missing tool.
