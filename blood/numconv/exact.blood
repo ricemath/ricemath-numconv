@@ -1,6 +1,4 @@
 // Not ported: nearest_fraction_error_u: uncertainty-only forms are excluded from this port.
-// Not yet ported in this slice: write_mixed, write_fraction, parse_fraction,
-// fraction_to_decimal_text, write_feet_inches (continuation task).
 namespace ricemath_numconv
 
 // Rust u128 and i128 are the private two-word Wide. Signed values are two's complement.
@@ -355,4 +353,213 @@ pub fn decimal_digits_needed(den: Wide) -> u32 fails { Error } {
         fail Error.InvalidInput { name: "den", reason: "must have only the prime factors 2 and 5" }
     }
     (if twos > fives { twos } else { fives }).to_u32()
+}
+
+// Decimal digits of an unsigned two-word value.
+priv fn exact_number(value: Wide) -> str {
+    let reversed = ""
+    let rest = value
+    loop {
+        let .Some((quotient, digit)) = wide_divmod(rest, wide_of(10)) else { break }
+        reversed.push("0123456789"[digit.lo..digit.lo + 1])
+        rest = quotient
+        if rest == (Wide {}) { break }
+    }
+    let digits = ""
+    for index in 0..reversed.len() {
+        let at = reversed.len() - 1 - index
+        digits.push(reversed[at..at + 1])
+    }
+    digits
+}
+
+priv fn exact_emit(text: str, mut out: [u8]) -> str fails { Error } {
+    if out.len() < text.len() {
+        fail .Length { name: "out", expected: text.len(), found: out.len() }
+    }
+    for index in 0..text.len() { out[index] = text.byte(index) }
+    text.clone()
+}
+
+priv fn exact_put_fraction(n: Wide, d: Wide) -> str {
+    let text = exact_number(n)
+    text.push("/")
+    text.push(exact_number(d))
+    text
+}
+
+/// Write num/den as a reduced mixed number such as "-1 1/2". A short out gives Length.
+/// Errors: den zero gives InvalidInput before the length check.
+pub fn write_mixed(num: Wide, den: Wide, mut out: [u8]) -> str fails { Error } {
+    let (n, d) = exact_reduce(false, wide_abs(num), den, "write_mixed")?
+    let magnitude = wide_abs(n)
+    let .Some((whole, rest)) = wide_divmod(magnitude, d) else { fail DEN_ZERO }
+    let text = ""
+    if wide_negative(num) { text = "-" }
+    if rest == (Wide {}) || !wide_less(magnitude, d) { text.push(exact_number(whole)) }
+    if rest != (Wide {}) {
+        if !wide_less(magnitude, d) { text.push(" ") }
+        text.push(exact_put_fraction(rest, d))
+    }
+    exact_emit(text, mut out)?
+}
+
+/// Write num/den as a reduced fraction such as "-3/2". A short out gives Length.
+pub fn write_fraction(num: Wide, den: Wide, mut out: [u8]) -> str fails { Error } {
+    let (n, d) = exact_reduce(false, wide_abs(num), den, "write_fraction")?
+    let text = ""
+    if wide_negative(num) { text = "-" }
+    text.push(exact_put_fraction(wide_abs(n), d))
+    exact_emit(text, mut out)?
+}
+
+priv fn exact_vulgar(text: str) -> Option<(u64, u64)> {
+    match text {
+        "\u{BC}" => .Some((1, 4)), "\u{BD}" => .Some((1, 2)), "\u{BE}" => .Some((3, 4)),
+        "\u{2150}" => .Some((1, 7)), "\u{2151}" => .Some((1, 9)), "\u{2152}" => .Some((1, 10)),
+        "\u{2153}" => .Some((1, 3)), "\u{2154}" => .Some((2, 3)), "\u{2155}" => .Some((1, 5)),
+        "\u{2156}" => .Some((2, 5)), "\u{2157}" => .Some((3, 5)), "\u{2158}" => .Some((4, 5)),
+        "\u{2159}" => .Some((1, 6)), "\u{215A}" => .Some((5, 6)), "\u{215B}" => .Some((1, 8)),
+        "\u{215C}" => .Some((3, 8)), "\u{215D}" => .Some((5, 8)), "\u{215E}" => .Some((7, 8)),
+        _ => .None,
+    }
+}
+
+priv fn exact_number_of(text: str) -> Wide fails { Error } {
+    if text.len() == 0 || !exact_digits_only(text) { fail TEXT }
+    let value = Wide {}
+    for byte in std.bytes.of_str(text) {
+        let .Some(product) = wide_mul_small(value, 10) else { fail overflow_of("parse_fraction") }
+        let .Some(sum) = wide_add(product, wide_of((byte - 48).to_u64())) else { fail overflow_of("parse_fraction") }
+        value = sum
+    }
+    value
+}
+
+priv fn exact_fraction_part(text: str) -> (Wide, Wide) fails { Error } {
+    let count: u64 = 0
+    for _ in text.chars() { count += 1 }
+    if count == 1 {
+        if exact_vulgar(text) is .Some((n, d)) { return (wide_of(n), wide_of(d)) }
+    }
+    let (n_text, d_text, found) = exact_split_once(text, 47, 47)
+    if !found { fail TEXT }
+    let d = exact_number_of(d_text)?
+    if d == (Wide {}) { fail DEN_ZERO }
+    (exact_number_of(n_text)?, d)
+}
+
+/// Parse "a/b", "w a/b", "w", a vulgar fraction character or a signed form of these.
+/// Errors: InvalidInput for text, DEN_ZERO for a zero denominator, Overflow.
+pub fn parse_fraction(text: str) -> (Wide, Wide) fails { Error } {
+    let name = "parse_fraction"
+    let first = if text.len() > 0 { std.bytes.of_str(text)[0] } else { 0 }
+    let negative = first == 45
+    let body = if first == 45 || first == 43 { text[1..].clone() } else { text.clone() }
+    let split: u64 = 0
+    for byte in std.bytes.of_str(body) {
+        if byte < 48 || byte > 57 { break }
+        split += 1
+    }
+    let whole_text = body[..split].clone()
+    let rest = body[split..].clone()
+    let whole = Wide {}
+    let n = Wide {}
+    let d = wide_of(1)
+    if rest.len() == 0 {
+        whole = exact_number_of(whole_text)?
+    } else if whole_text.len() == 0 {
+        let (pn, pd) = exact_fraction_part(rest)?
+        n = pn
+        d = pd
+    } else if rest.starts_with("/") {
+        let (pn, pd) = exact_fraction_part(body)?
+        n = pn
+        d = pd
+    } else {
+        let tail = if rest.starts_with(" ") { rest[1..].clone() } else { rest.clone() }
+        let (pn, pd) = exact_fraction_part(tail)?
+        n = pn
+        d = pd
+        whole = exact_number_of(whole_text)?
+    }
+    let .Some(scaled) = wide_mul(whole, d) else { fail overflow_of(name) }
+    let .Some(top) = wide_add(scaled, n) else { fail overflow_of(name) }
+    exact_reduce(negative, top, d, name)?
+}
+
+priv fn exact_round_up(mut digits: Vec<u8>, count: u64) -> bool {
+    let index = count
+    while index > 0 {
+        index -= 1
+        if digits[index] == 9 { digits[index] = 0 }
+        else {
+            digits[index] += 1
+            return false
+        }
+    }
+    true
+}
+
+/// Write num/den as decimal text with a fixed count of digits, and tell if it was exact.
+/// Checks den, then digits (at most 100), then overflow. Rounding rules: HalfEven, HalfUp, TowardZero.
+pub fn fraction_to_decimal_text(
+    num: Wide, den: Wide, digits: u32, rounding: Rounding, mut out: [u8],
+) -> (str, bool) fails { Error } {
+    let name = "fraction_to_decimal_text"
+    if den == (Wide {}) { fail DEN_ZERO }
+    if digits > 100 { fail Error.InvalidInput { name: "digits", reason: "must be at most 100" } }
+    let count = digits.to_u64()
+    let .Some((whole0, rest0)) = wide_divmod(wide_abs(num), den) else { fail DEN_ZERO }
+    let whole = whole0
+    let rest = rest0
+    let places = Vec.filled<u8>(count, 0)
+    for index in 0..count {
+        let .Some(scaled) = wide_mul_small(rest, 10) else { fail overflow_of(name) }
+        let .Some((digit, remainder)) = wide_divmod(scaled, den) else { fail DEN_ZERO }
+        places[index] = digit.lo.to_u8()
+        rest = remainder
+    }
+    let exact = rest == (Wide {})
+    let .Some(twice) = wide_mul_small(rest, 2) else { fail overflow_of(name) }
+    let last_odd = if count > 0 { places[count - 1] % 2 == 1 } else { (whole.lo & 1) == 1 }
+    let up = match rounding {
+        .TowardZero => false,
+        .HalfUp => !wide_less(twice, den),
+        .HalfEven => wide_less(den, twice) || (twice == den && last_odd),
+    }
+    if up {
+        if exact_round_up(mut places, count) {
+            let .Some(next) = wide_add(whole, wide_of(1)) else { fail overflow_of(name) }
+            whole = next
+        }
+    }
+    let nonzero = whole != (Wide {})
+    for index in 0..count { if places[index] != 0 { nonzero = true } }
+    let text = ""
+    if wide_negative(num) && nonzero { text = "-" }
+    text.push(exact_number(whole))
+    if count > 0 {
+        text.push(".")
+        for index in 0..count {
+            let digit = places[index].to_u64()
+            text.push("0123456789"[digit..digit + 1])
+        }
+    }
+    (exact_emit(text, mut out)?, exact)
+}
+
+/// Write total_inches as feet and inches with a fraction of 1/denominator, such as `5' 3 1/2"`.
+/// Errors come from nearest_fraction_of first, then Length.
+pub fn write_feet_inches(total_inches: f64, denominator: u64, mut out: [u8]) -> str fails { Error } {
+    let (whole_signed, num, den) = nearest_fraction_of(total_inches, denominator)?
+    let whole = wide_abs(whole_signed)
+    let text = ""
+    if total_inches < 0.0 && (whole != (Wide {}) || num != (Wide {})) { text = "-" }
+    let .Some((feet, inches)) = wide_divmod(whole, wide_of(12)) else { fail DEN_ZERO }
+    if !wide_less(whole, wide_of(12)) { text.push(exact_number(feet)); text.push("' ") }
+    text.push(exact_number(inches))
+    if num != (Wide {}) { text.push(" "); text.push(exact_put_fraction(wide_abs(num), den)) }
+    text.push("\"")
+    exact_emit(text, mut out)?
 }
