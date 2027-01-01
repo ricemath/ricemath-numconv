@@ -64,3 +64,14 @@ test("missing compiler fails before any pass or skip", () => {
   assert.match(result.stdout, /ERROR: the tool blood is missing/);
   assert.doesNotMatch(result.stdout, /\b(?:pass|skip)/i);
 });
+
+test("Blood scope mapping, step title and compiler version are enforced", () => {
+  const scope = readFileSync("tools/gate_scope.py", "utf8");
+  assert.ok(scope.includes('"blood": (r"Blood", ("blood/",), ("blood",)),'));
+  const step = readFileSync("tools/gate.d/65-blood.sh", "utf8");
+  assert.match(step, /^step "Blood/m);
+  for (const [version, status] of [["blood 0.0.25 (store vintage #test)\n", 0], ["blood 0.0.24\n", 1], ["blood 0.0.250\n", 1]]) {
+    const result = spawnSync(process.execPath, ["tools/blood/verify.mjs", "version"], { input: version, encoding: "utf8" });
+    assert.equal(result.status, status);
+  }
+});
