@@ -101,3 +101,55 @@ priv fn wide_pow10(exponent: u64) -> Option<Wide> {
     for _ in 0..exponent { value = wide_mul_small(value, 10)? }
     .Some(value)
 }
+
+// Logical shifts return zero outside the two-word range. Callers check bounds.
+priv fn wide_shl(a: Wide, bits: u64) -> Wide {
+    if bits == 0 { return a }
+    if bits >= 128 { return Wide {} }
+    if bits >= 64 { return Wide { hi: a.lo << (bits - 64) } }
+    Wide { hi: (a.hi << bits) | (a.lo >> (64 - bits)), lo: a.lo << bits }
+}
+
+priv fn wide_shr(a: Wide, bits: u64) -> Wide {
+    if bits == 0 { return a }
+    if bits >= 128 { return Wide {} }
+    if bits >= 64 { return Wide { lo: a.hi >> (bits - 64) } }
+    Wide { hi: a.hi >> bits, lo: (a.lo >> bits) | (a.hi << (64 - bits)) }
+}
+
+priv fn wide_leading_zeros(a: Wide) -> u64 {
+    let count: u64 = 0
+    let value = a
+    while count < 128 && (value.hi >> 63) == 0 {
+        count += 1
+        value = wide_shl(value, 1)
+    }
+    count
+}
+
+// Exact 256-bit product, as high and low two-word halves.
+priv fn wide_product(a: Wide, b: Wide) -> (Wide, Wide) {
+    let high = Wide {}
+    let low = Wide {}
+    let add_high = Wide {}
+    let add_low = a
+    let factor = b
+    while factor != (Wide {}) {
+        if (factor.lo & 1) != 0 {
+            let sum = wide_add_wrapping(low, add_low)
+            let carry = Wide { lo: if wide_less(sum, low) { 1 } else { 0 } }
+            high = wide_add_wrapping(wide_add_wrapping(high, add_high), carry)
+            low = sum
+        }
+        factor = wide_shr(factor, 1)
+        add_high = wide_shl(add_high, 1)
+        add_high.lo |= add_low.hi >> 63
+        add_low = wide_shl(add_low, 1)
+    }
+    (high, low)
+}
+
+priv fn wide_mul(a: Wide, b: Wide) -> Option<Wide> {
+    let (high, low) = wide_product(a, b)
+    if high != (Wide {}) { .None } else { .Some(low) }
+}
