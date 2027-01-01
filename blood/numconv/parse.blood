@@ -1,0 +1,81 @@
+namespace ricemath_numconv
+
+priv fn parse_invalid(reason: str) -> Error { .InvalidInput { name: "text", reason } }
+priv const PARSE_OVERFLOW: Error = .Overflow { function: "parse_cardinal" }
+
+priv fn small(text: str) -> Option<u64> {
+    for index in 1u64..20 { if text == SMALL[index] { return .Some(index) } }
+    .None
+}
+priv fn below_hundred(text: str) -> Option<u64> {
+    if small(text) is .Some(value) { return .Some(value) }
+    let pieces = text.split("-")
+    let value: u64 = 0
+    for index in 2u64..10 { if pieces[0] == TENS[index] { value = index * 10 } }
+    if value == 0 { return .None }
+    if pieces.len() == 1 { return .Some(value) }
+    if pieces.len() != 2 { return .None }
+    let unit = small(pieces[1])?
+    if unit < 10 { .Some(value + unit) } else { .None }
+}
+priv fn parse_group(words: [str], mut offset: u64) -> u64 fails { Error } {
+    let first = if offset < words.len() { below_hundred(words[offset]) } else { Option.None }
+    let .Some(value) = first else {
+        fail parse_invalid("each group must start with a lowercase number from one to ninety-nine; use hyphens")
+    }
+    offset += 1
+    if offset == words.len() || words[offset] != "hundred" { return value }
+    if value > 9 { fail parse_invalid("hundred must follow one to nine") }
+    offset += 1
+    let hundreds = value * 100
+    if offset < words.len() && below_hundred(words[offset]) is .Some(rest) {
+        offset += 1
+        return hundreds + rest
+    }
+    hundreds
+}
+priv fn parse_scale(text: str) -> Option<Wide> {
+    let value = Wide { lo: 1000 }
+    for name in SCALES {
+        if text == name { return .Some(value) }
+        value = wide_signed_mul_small(value, 1000)?
+    }
+    .None
+}
+
+/// Parse strict lowercase English cardinal words as signed two-word bits.
+/// InvalidInput names the first grammar rule; checked signed overflow gives Overflow.
+/// Example: parse_cardinal("one million one") gives Wide { lo: 1000001 }.
+pub fn parse_cardinal(text: str) -> Wide fails { Error } {
+    if text == "zero" { return Wide {} }
+    let negative = text.starts_with("minus ")
+    let body = if negative { text[6..] } else { text[..] }
+    let words = body.split(" ")
+    let offset: u64 = 0
+    let previous = Wide { hi: 9223372036854775807, lo: std.u64.MAX }
+    let total = Wide {}
+    loop {
+        let value = parse_group(words, mut offset)?
+        if offset == words.len() {
+            let .Some(next) = wide_signed_sub(total, Wide { lo: value }) else { fail PARSE_OVERFLOW }
+            total = next
+            break
+        }
+        let word = words[offset]
+        offset += 1
+        let .Some(place) = parse_scale(word) else {
+            fail parse_invalid("a group must end or precede a short scale name; use single spaces and no and")
+        }
+        if !wide_less(place, previous) { fail parse_invalid("scale names must be unique and decrease") }
+        previous = place
+        let .Some(term) = wide_signed_mul_small(place, value) else { fail PARSE_OVERFLOW }
+        let .Some(next) = wide_signed_sub(total, term) else { fail PARSE_OVERFLOW }
+        total = next
+        if offset == words.len() { break }
+    }
+    if negative { total }
+    else {
+        let .Some(value) = wide_signed_neg(total) else { fail PARSE_OVERFLOW }
+        value
+    }
+}

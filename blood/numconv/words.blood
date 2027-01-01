@@ -1,0 +1,127 @@
+namespace ricemath_numconv
+
+priv const SMALL: [str; 20] = [
+    "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
+    "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen",
+    "seventeen", "eighteen", "nineteen",
+]
+priv const TENS: [str; 10] = [
+    "", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety",
+]
+priv const SCALES: [str; 12] = [
+    "thousand", "million", "billion", "trillion", "quadrillion", "quintillion",
+    "sextillion", "septillion", "octillion", "nonillion", "decillion", "undecillion",
+]
+
+// The first pass counts bytes. The second pass emits the same parts.
+priv struct WordSink { text: str = "", length: u64 = 0, counting: bool = true }
+priv fn emit(mut sink: WordSink, part: str) {
+    if sink.counting { sink.length += part.len() } else { sink.text.push(part) }
+}
+priv fn word(text: str, ordinal: bool, mut sink: WordSink) {
+    if !ordinal { emit(mut sink, text)
+        return }
+    let special = match text {
+        "one" => "first", "two" => "second", "three" => "third", "five" => "fifth",
+        "eight" => "eighth", "nine" => "ninth", "twelve" => "twelfth", _ => "",
+    }
+    if special != "" { emit(mut sink, special) }
+    else if text.ends_with("y") {
+        emit(mut sink, text[..text.len() - 1])
+        emit(mut sink, "ieth")
+    } else {
+        emit(mut sink, text)
+        emit(mut sink, "th")
+    }
+}
+priv fn word_group(value: u64, ordinal: bool, mut sink: WordSink) {
+    let rest = value
+    if rest >= 100 {
+        emit(mut sink, SMALL[rest / 100])
+        emit(mut sink, " ")
+        rest %= 100
+        word("hundred", ordinal && rest == 0, mut sink)
+        if rest == 0 { return }
+        emit(mut sink, " ")
+    }
+    if rest >= 20 {
+        word(TENS[rest / 10], ordinal && rest % 10 == 0, mut sink)
+        rest %= 10
+        if rest == 0 { return }
+        emit(mut sink, "-")
+    }
+    word(SMALL[rest], ordinal, mut sink)
+}
+priv fn word_number(value: Wide, ordinal: bool, mut sink: WordSink) {
+    let rest = value
+    // 10^36. wide_pow10 is checked and this exponent always fits.
+    let size = wide_pow10(36) ?? Wide {}
+    let index: u64 = 12
+    while index != 0 {
+        index -= 1
+        let (leading, remainder) = wide_divmod(rest, size) ?? (Wide {}, Wide {})
+        rest = remainder
+        if leading != (Wide {}) {
+            word_group(leading.lo, false, mut sink)
+            emit(mut sink, " ")
+            word(SCALES[index], ordinal && rest == (Wide {}), mut sink)
+            if rest == (Wide {}) { return }
+            emit(mut sink, " ")
+        }
+        size = (wide_divmod(size, Wide { lo: 1000 }) ?? (Wide {}, Wide {})).0
+    }
+    word_group(rest.lo, ordinal, mut sink)
+}
+priv fn buffered(mut out: [u8], render: (mut WordSink) -> ()) -> str fails { Error } {
+    let sink = WordSink {}
+    render(mut sink)
+    if out.len() < sink.length {
+        fail .Length { name: "out", expected: sink.length, found: out.len() }
+    }
+    sink.counting = false
+    render(mut sink)
+    for index in 0..sink.text.len() { out[index] = sink.text.byte(index) }
+    sink.text
+}
+
+/// Write any signed two-word value in English, without and.
+/// Short out gives Length and leaves all bytes unchanged.
+/// Example: write_cardinal(Wide { lo: 21 }, mut out) gives twenty-one.
+pub fn write_cardinal(value: Wide, mut out: [u8]) -> str fails { Error } {
+    buffered(mut out) { mut sink =>
+        if wide_negative(value) { emit(mut sink, "minus ") }
+        word_number(wide_abs(value), false, mut sink)
+    }
+}
+
+/// Write any unsigned two-word position in English.
+/// Short out gives Length and leaves all bytes unchanged.
+/// Example: write_ordinal(Wide { lo: 21 }, mut out) gives twenty-first.
+pub fn write_ordinal(value: Wide, mut out: [u8]) -> str fails { Error } {
+    buffered(mut out) { mut sink => word_number(value, true, mut sink) }
+}
+
+priv fn ordinal_digits(value: Wide, mut sink: WordSink) {
+    let place = Wide { lo: 1 }
+    while !wide_less((wide_divmod(value, place) ?? (Wide {}, Wide {})).0, Wide { lo: 10 }) {
+        place = wide_mul_small(place, 10) ?? Wide {}
+    }
+    while place != (Wide {}) {
+        let quotient = (wide_divmod(value, place) ?? (Wide {}, Wide {})).0
+        let digit = (wide_divmod(quotient, Wide { lo: 10 }) ?? (Wide {}, Wide {})).1.lo
+        emit(mut sink, "0123456789"[digit..digit + 1])
+        place = (wide_divmod(place, Wide { lo: 10 }) ?? (Wide {}, Wide {})).0
+    }
+    let last100 = (wide_divmod(value, Wide { lo: 100 }) ?? (Wide {}, Wide {})).1.lo
+    let last10 = (wide_divmod(value, Wide { lo: 10 }) ?? (Wide {}, Wide {})).1.lo
+    let suffix = if last100 >= 11 && last100 <= 13 { "th" }
+        else { match last10 { 1 => "st", 2 => "nd", 3 => "rd", _ => "th" } }
+    emit(mut sink, suffix)
+}
+
+/// Write any unsigned two-word value as digits and an ordinal suffix.
+/// Short out gives Length and leaves all bytes unchanged.
+/// Example: write_ordinal_number(Wide { lo: 112 }, mut out) gives 112th.
+pub fn write_ordinal_number(value: Wide, mut out: [u8]) -> str fails { Error } {
+    buffered(mut out) { mut sink => ordinal_digits(value, mut sink) }
+}
