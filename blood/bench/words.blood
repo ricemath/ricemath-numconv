@@ -43,7 +43,6 @@ pub fn bench_write_ordinal_number(mut b: std.perf.Bencher) -> u64 {
 }
 priv fn run_parse_cardinal(mut b: std.perf.Bencher) -> u64 fails { ricemath_numconv.Error } {
     let acc: u64 = 0u64
-    let out = Vec.filled<u8>(300, 0)
     while b.step() {
         let v = ricemath_numconv.parse_cardinal("minus one hundred twenty-one")?
         acc = acc.wrapping_add(v.lo)
@@ -55,7 +54,6 @@ pub fn bench_parse_cardinal(mut b: std.perf.Bencher) -> u64 {
 }
 priv fn run_write_roman(mut b: std.perf.Bencher) -> u64 fails { ricemath_numconv.Error } {
     let acc: u64 = 0u64
-    let out = Vec.filled<u8>(300, 0)
     while b.step() {
         let text = ""
         ricemath_numconv.write_roman(1994u16, mut text)?
@@ -68,7 +66,6 @@ pub fn bench_write_roman(mut b: std.perf.Bencher) -> u64 {
 }
 priv fn run_parse_roman(mut b: std.perf.Bencher) -> u64 fails { ricemath_numconv.Error } {
     let acc: u64 = 0u64
-    let out = Vec.filled<u8>(300, 0)
     while b.step() {
         let v = ricemath_numconv.parse_roman("MCMXCIV")?
         acc = acc.wrapping_add(v.to_u64())
