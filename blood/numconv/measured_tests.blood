@@ -17,6 +17,6 @@ test "private uncertain fields and warning" {
     assert output.warning == Option.None
     let warning = Warning { kind: .NearLimit, input: "x" }
     let warned = Uncertain { value: 0.0, std_dev: 0.0, warning: .Some(warning) }
-    assert warned.warning == Option.Some(warning)
-    assert (Warning { kind: .OutsideCalibration, input: "x" }) != warning
+    assert warned.warning == Option.Some(Warning { kind: .NearLimit, input: "x" })
+    assert (Warning { kind: .OutsideCalibration, input: "x" }) != (Warning { kind: .NearLimit, input: "x" })
 }
