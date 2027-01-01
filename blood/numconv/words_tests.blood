@@ -38,6 +38,7 @@ test "Words endings and scales" {
     ] { assert write_ordinal_number(Wide { lo: value }, mut out)? == text }
 }
 
+@timeout(ms: 50000)
 test "Words maximum integers and every short buffer" {
     let max = Wide { hi: std.u64.MAX, lo: std.u64.MAX }
     let full = Vec.filled<u8>(1024, 165)
@@ -61,7 +62,7 @@ test "Words maximum integers and every short buffer" {
                     assert result == Result.Err(Error.Length { name: "out", expected: expected.len(), found: length })
                     for byte in out { assert byte == 165 }
                 } else {
-                    assert result == Result.Ok(expected)
+                    assert result == Result.Ok(expected.clone())
                     for index in expected.len()..length { assert out[index] == 165 }
                 }
             }

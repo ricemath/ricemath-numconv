@@ -7,3 +7,4 @@ Implemented the parser and three writers with checked two-word arithmetic; runni
 Initial Blood tests found normal ownership and error-propagation mistakes; fixed them and reran the suite. No API omissions are needed so far.
 Added Rust invalid-input edges, signed limit and power round trips, ordinal endings, unsigned maximum and exhaustive buffer lengths for selected edge values.
 Rust example now embeds all applicable fixture inputs, emits actual Rust results and error reason rows, and escapes control characters in text inputs to keep one row per case.
+Focused Blood tests now pass all parser cases; fixed a moved-string issue in the exhaustive writer-buffer test. Rust reference coverage test passes.

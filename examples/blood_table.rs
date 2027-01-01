@@ -138,17 +138,17 @@ const CARDINAL: &[i128] = &[
     1010,
     1100,
     1999,
-    12345,
-    100000,
-    999999,
-    1000000,
-    1000001,
-    1001000000,
-    9223372036854775807,
-    18446744073709551616,
-    1000000000000000000000000000000000000,
-    170141183460469231731687303715884105727,
-    -170141183460469231731687303715884105728,
+    12_345,
+    100_000,
+    999_999,
+    1_000_000,
+    1_000_001,
+    1_001_000_000,
+    9_223_372_036_854_775_807,
+    18_446_744_073_709_551_616,
+    1_000_000_000_000_000_000_000_000_000_000_000_000,
+    170_141_183_460_469_231_731_687_303_715_884_105_727,
+    -170_141_183_460_469_231_731_687_303_715_884_105_728,
     -42,
 ];
 const ORDINAL: &[u128] = &[
@@ -281,16 +281,16 @@ const ORDINAL: &[u128] = &[
     1010,
     1100,
     1999,
-    12345,
-    100000,
-    999999,
-    1000000,
-    1000001,
-    1001000000,
-    9223372036854775807,
-    18446744073709551616,
-    1000000000000000000000000000000000000,
-    170141183460469231731687303715884105727,
+    12_345,
+    100_000,
+    999_999,
+    1_000_000,
+    1_000_001,
+    1_001_000_000,
+    9_223_372_036_854_775_807,
+    18_446_744_073_709_551_616,
+    1_000_000_000_000_000_000_000_000_000_000_000_000,
+    170_141_183_460_469_231_731_687_303_715_884_105_727,
 ];
 const INVALID_CARDINAL: &[&str] = &[
     "",
@@ -442,7 +442,7 @@ fn ordinal_rows(out: &mut impl Write, value: u128) -> io::Result<()> {
 }
 
 /// Build all reference rows without a cached expected result.
-fn table(out: &mut impl Write) -> io::Result<()> {
+fn roman_rows(out: &mut impl Write) -> io::Result<()> {
     for value in 1..=3999 {
         let mut text = String::new();
         let result = write_roman(value, &mut text).map(|()| text.clone());
@@ -471,6 +471,11 @@ fn table(out: &mut impl Write) -> io::Result<()> {
     {
         row(out, "parse_roman", &text_input(text), parse_roman(text))?;
     }
+    Ok(())
+}
+
+/// Emit the parser and words reference inputs.
+fn words_rows(out: &mut impl Write) -> io::Result<()> {
     for &value in CARDINAL {
         cardinal_rows(out, value)?;
     }
@@ -530,7 +535,13 @@ fn table(out: &mut impl Write) -> io::Result<()> {
     Ok(())
 }
 
-/// Print tab-separated rows, with decimal integers and literal text.
+/// Build the complete table in a stable module order.
+fn table(out: &mut impl Write) -> io::Result<()> {
+    roman_rows(out)?;
+    words_rows(out)
+}
+
+/// Print tab-separated rows, with decimal integers and escaped text.
 fn main() -> io::Result<()> {
     table(&mut io::stdout().lock())
 }
