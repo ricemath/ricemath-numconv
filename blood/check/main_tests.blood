@@ -1,0 +1,12 @@
+namespace check
+
+test "workspace dependency exposes shared definitions and Roman functions" {
+    let out = ""
+    ricemath_numconv.write_roman(1994, mut out)?
+    assert out == "MCMXCIV"
+    assert ricemath_numconv.parse_roman(out)? == 1994
+    assert ricemath_numconv.Rounding.HalfEven != ricemath_numconv.Rounding.HalfUp
+    let error = ricemath_numconv.Error.Write
+    assert "$error" == "the writer reported an error"
+    main()
+}

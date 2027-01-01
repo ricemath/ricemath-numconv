@@ -1,0 +1,14 @@
+namespace ricemath_numconv
+
+test "shared fraction rules and variants match Rust" {
+    assert DEN_ZERO == Error.InvalidInput { name: "den", reason: "must not be zero" }
+    assert MAX_DEN == Error.InvalidInput { name: "max_denominator", reason: "must be at least 1" }
+    assert DENOMINATOR == Error.InvalidInput { name: "denominator", reason: "must be at least 1" }
+    assert TEXT == Error.InvalidInput {
+        name: "text", reason: "must be a decimal number, a fraction or a mixed number",
+    }
+    assert NOT_FINITE == Error.InvalidInput { name: "x", reason: "must be finite" }
+    assert Rounding.HalfEven != Rounding.HalfUp
+    assert Rounding.HalfUp != Rounding.TowardZero
+    assert Rounding.HalfEven != Rounding.TowardZero
+}

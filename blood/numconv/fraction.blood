@@ -1,0 +1,17 @@
+namespace ricemath_numconv
+
+/// The rounding rule for the last decimal digit. HalfEven sends ties to even.
+@derive(Copy, Eq, Show)
+pub enum Rounding {
+    HalfEven,
+    HalfUp,
+    TowardZero,
+}
+
+priv const DEN_ZERO: Error = .InvalidInput { name: "den", reason: "must not be zero" }
+priv const MAX_DEN: Error = .InvalidInput { name: "max_denominator", reason: "must be at least 1" }
+priv const DENOMINATOR: Error = .InvalidInput { name: "denominator", reason: "must be at least 1" }
+priv const TEXT: Error = .InvalidInput {
+    name: "text", reason: "must be a decimal number, a fraction or a mixed number",
+}
+priv const NOT_FINITE: Error = .InvalidInput { name: "x", reason: "must be finite" }
