@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
-printf '\n== Blood: fresh native tests and Rust table replay\n'
+if ! declare -F step >/dev/null; then
+  step() { printf '\n== %s\n' "$*"; }
+fi
+step "Blood: fresh native tests and Rust table replay"
 command -v blood >/dev/null 2>&1 || { echo "ERROR: the tool blood is missing"; exit 1; }
 node tools/blood/verify.mjs package
 node --test tools/blood/verify.test.mjs
