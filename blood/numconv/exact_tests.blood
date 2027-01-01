@@ -1,0 +1,276 @@
+namespace ricemath_numconv
+
+priv fn sw(value: u64, negative: bool) -> Wide {
+    if negative { wide_sub_wrapping(Wide {}, Wide { lo: value }) } else { Wide { lo: value } }
+}
+
+test "decimal_text_to_fraction normal values" {
+    assert decimal_text_to_fraction("1.5")? == (sw(3, false), sw(2, false))
+    assert decimal_text_to_fraction("-0.125")? == (sw(1, true), sw(8, false))
+    assert decimal_text_to_fraction("+2e3")? == (sw(2000, false), sw(1, false))
+    assert decimal_text_to_fraction("1.50E-1")? == (sw(3, false), sw(20, false))
+    assert decimal_text_to_fraction("0.000")? == (sw(0, false), sw(1, false))
+    assert decimal_text_to_fraction("10")? == (sw(10, false), sw(1, false))
+}
+
+test "decimal_text_to_fraction errors" {
+    let bad = Error.InvalidInput {
+        name: "text", reason: "must be a decimal number, a fraction or a mixed number",
+    }
+    for text in ["", ".", "-", "1.2.3", "1e", "1e+", "abc", "1,5", "e5"] {
+        assert (try decimal_text_to_fraction(text)) == Result.Err(bad.clone())
+    }
+    let over = Error.Overflow { function: "decimal_text_to_fraction" }
+    assert (try decimal_text_to_fraction("1e39")) == Result.Err(over.clone())
+    assert (try decimal_text_to_fraction("1e-39")) == Result.Err(over.clone())
+    assert (try decimal_text_to_fraction("1e2000000")) == Result.Err(over.clone())
+    assert (try decimal_text_to_fraction("340282366920938463463374607431768211456")) == Result.Err(over.clone())
+}
+
+test "decimal_text_to_fraction wide bounds" {
+    let top = decimal_text_to_fraction("170141183460469231731687303715884105727")?
+    assert top == (Wide { hi: 9223372036854775807, lo: std.u64.MAX }, sw(1, false))
+    let low = decimal_text_to_fraction("-170141183460469231731687303715884105728")?
+    assert low == (Wide { hi: 9223372036854775808 }, sw(1, false))
+    let beyond = Error.Overflow { function: "decimal_text_to_fraction" }
+    assert (try decimal_text_to_fraction("170141183460469231731687303715884105728")) == Result.Err(beyond)
+}
+
+test "float_to_fraction_exact values and errors" {
+    assert float_to_fraction_exact(0.75)? == (sw(3, false), sw(4, false))
+    assert float_to_fraction_exact(-2.5)? == (sw(5, true), sw(2, false))
+    assert float_to_fraction_exact(0.0)? == (sw(0, false), sw(1, false))
+    assert float_to_fraction_exact(1024.0)? == (sw(1024, false), sw(1, false))
+    assert float_to_fraction_exact(0.5)? == (sw(1, false), wide_shl(sw(1, false), 1))
+    let bad = Error.InvalidInput { name: "x", reason: "must be finite" }
+    assert (try float_to_fraction_exact(std.f64.INFINITY)) == Result.Err(bad.clone())
+    assert (try float_to_fraction_exact(std.f64.NAN)) == Result.Err(bad.clone())
+    let over = Error.Overflow { function: "float_to_fraction_exact" }
+    assert (try float_to_fraction_exact(1e300)) == Result.Err(over.clone())
+    assert (try float_to_fraction_exact(1e-300)) == Result.Err(over.clone())
+    assert (try float_to_fraction_exact(5e-324)) == Result.Err(over.clone())
+}
+
+test "float_to_fraction_exact wide boundary" {
+    let two126 = float_to_fraction_exact(85070591730234615865843651857942052864.0)?
+    assert two126 == (wide_shl(sw(1, false), 126), sw(1, false))
+    let tiny = float_to_fraction_exact(5.877471754111438e-39)?
+    assert tiny == (sw(1, false), wide_shl(sw(1, false), 127))
+    let over = Error.Overflow { function: "float_to_fraction_exact" }
+    assert (try float_to_fraction_exact(170141183460469231731687303715884105728.0)) == Result.Err(over.clone())
+    // Rust checks leading_zeros before the sign, so -2^127 also overflows.
+    assert (try float_to_fraction_exact(-170141183460469231731687303715884105728.0)) == Result.Err(over.clone())
+}
+
+test "exact best fraction normal values" {
+    assert best_fraction_exact(sw(355, false), sw(113, false), 7)? == (sw(22, false), sw(7, false))
+    assert best_fraction_exact(sw(355, true), sw(113, false), 7)? == (sw(22, true), sw(7, false))
+    assert best_fraction_exact(sw(355, false), sw(113, false), 1000)? == (sw(355, false), sw(113, false))
+    assert best_fraction_exact(sw(6, false), sw(8, false), 100)? == (sw(3, false), sw(4, false))
+    assert best_fraction_exact(sw(1, false), sw(2, false), 1)? == (sw(0, false), sw(1, false))
+    assert best_fraction_exact(sw(3, false), sw(2, false), 1)? == (sw(1, false), sw(1, false))
+}
+
+test "exact best fraction error precedence" {
+    let max_den = Error.InvalidInput { name: "max_denominator", reason: "must be at least 1" }
+    let zero = Error.InvalidInput { name: "den", reason: "must not be zero" }
+    assert (try best_fraction_exact(sw(1, false), sw(0, false), 0)) == Result.Err(max_den)
+    assert (try best_fraction_exact(sw(1, false), sw(0, false), 5)) == Result.Err(zero)
+}
+
+test "exact best fraction float and text" {
+    assert best_fraction(0.75, 100)? == (sw(3, false), sw(4, false))
+    assert best_fraction(3.141592653589793, 7)? == (sw(22, false), sw(7, false))
+    assert best_fraction(3.141592653589793, 1000)? == (sw(355, false), sw(113, false))
+    assert best_fraction(-0.333333333333, 10)? == (sw(1, true), sw(3, false))
+    let bad = Error.InvalidInput { name: "x", reason: "must be finite" }
+    assert (try best_fraction(std.f64.NAN, 0)) == Result.Err(bad)
+    assert best_fraction_text("0.3333333333", 10)? == (sw(1, false), sw(3, false))
+    assert best_fraction_text("-3.14159265", 7)? == (sw(22, true), sw(7, false))
+    let text = Error.InvalidInput {
+        name: "text", reason: "must be a decimal number, a fraction or a mixed number",
+    }
+    assert (try best_fraction_text("x", 0)) == Result.Err(text)
+}
+
+test "nearest_fraction_of values and errors" {
+    assert nearest_fraction_of(1.5, 4)? == (sw(1, false), sw(1, false), sw(2, false))
+    assert nearest_fraction_of(-1.5, 4)? == (sw(1, true), sw(1, true), sw(2, false))
+    assert nearest_fraction_of(0.0, 8)? == (sw(0, false), sw(0, false), sw(1, false))
+    assert nearest_fraction_of(2.0, 3)? == (sw(2, false), sw(0, false), sw(1, false))
+    // Ties go to even: 0.5 of a unit is 0, 1.5 of a unit is 2.
+    assert nearest_fraction_of(0.5, 1)? == (sw(0, false), sw(0, false), sw(1, false))
+    assert nearest_fraction_of(1.5, 1)? == (sw(2, false), sw(0, false), sw(1, false))
+    assert nearest_fraction_of(1e-300, 5)? == (sw(0, false), sw(0, false), sw(1, false))
+    let zero = Error.InvalidInput { name: "denominator", reason: "must be at least 1" }
+    let bad = Error.InvalidInput { name: "x", reason: "must be finite" }
+    assert (try nearest_fraction_of(std.f64.NAN, 0)) == Result.Err(zero)
+    assert (try nearest_fraction_of(std.f64.NAN, 3)) == Result.Err(bad)
+    let over = Error.Overflow { function: "nearest_fraction_of" }
+    assert (try nearest_fraction_of(1e300, 3)) == Result.Err(over)
+}
+
+test "nearest_fraction_error values" {
+    assert nearest_fraction_error(0.75, 1)? == -0.25
+    assert nearest_fraction_error(0.25, 1)? == 0.25
+    assert nearest_fraction_error(0.5, 1)? == 0.5
+    assert nearest_fraction_error(1.5, 1)? == -0.5
+    assert nearest_fraction_error(2.0, 7)? == 0.0
+    assert nearest_fraction_error(0.0, 7)? == 0.0
+    assert nearest_fraction_error(1e-300, 5)? == 1e-300
+    // 0.1 as f64 is 0.1000000000000000055511151231257827..., so the error is its excess over 1/10.
+    assert nearest_fraction_error(0.1, 10)? == 5.551115123125783e-18
+    let zero = Error.InvalidInput { name: "denominator", reason: "must be at least 1" }
+    assert (try nearest_fraction_error(1.0, 0)) == Result.Err(zero)
+}
+
+test "decimal digit rules" {
+    assert is_terminating_decimal(sw(1, false))
+    assert is_terminating_decimal(sw(40, false))
+    assert is_terminating_decimal(wide_shl(sw(1, false), 100))
+    assert !is_terminating_decimal(sw(0, false))
+    assert !is_terminating_decimal(sw(3, false))
+    assert !is_terminating_decimal(sw(14, false))
+    assert decimal_digits_needed(sw(1, false))? == 0
+    assert decimal_digits_needed(sw(8, false))? == 3
+    assert decimal_digits_needed(sw(25, false))? == 2
+    assert decimal_digits_needed(sw(40, false))? == 3
+    assert decimal_digits_needed(wide_shl(sw(1, false), 100))? == 100
+    assert (try decimal_digits_needed(sw(0, false))) == Result.Err(Error.InvalidInput {
+        name: "den", reason: "must not be zero",
+    })
+    assert (try decimal_digits_needed(sw(7, false))) == Result.Err(Error.InvalidInput {
+        name: "den", reason: "must have only the prime factors 2 and 5",
+    })
+}
+
+test "exact writers normal values" {
+    let out = Vec.filled<u8>(300, 0)
+    assert write_fraction(sw(6, false), sw(8, false), mut out)? == "3/4"
+    assert write_fraction(sw(6, true), sw(8, false), mut out)? == "-3/4"
+    assert write_fraction(sw(0, false), sw(5, false), mut out)? == "0/1"
+    assert write_mixed(sw(7, false), sw(2, false), mut out)? == "3 1/2"
+    assert write_mixed(sw(7, true), sw(2, false), mut out)? == "-3 1/2"
+    assert write_mixed(sw(1, false), sw(2, false), mut out)? == "1/2"
+    assert write_mixed(sw(4, false), sw(2, false), mut out)? == "2"
+    assert write_mixed(sw(0, false), sw(3, false), mut out)? == "0"
+    // Rust reduces the magnitude 2^127 as an i128 first, so the minimum overflows.
+    assert (try write_mixed(Wide { hi: 9223372036854775808 }, sw(1, false), mut out))
+        == Result.Err(Error.Overflow { function: "write_mixed" })
+    assert (try write_fraction(Wide { hi: 9223372036854775808 }, sw(1, false), mut out))
+        == Result.Err(Error.Overflow { function: "write_fraction" })
+}
+
+test "exact writers errors and short buffers" {
+    let out = Vec.filled<u8>(300, 0)
+    let zero = Error.InvalidInput { name: "den", reason: "must not be zero" }
+    assert (try write_fraction(sw(1, false), sw(0, false), mut out)) == Result.Err(zero.clone())
+    assert (try write_mixed(sw(1, false), sw(0, false), mut out)) == Result.Err(zero.clone())
+    let short = Vec.filled<u8>(2, 0)
+    assert (try write_fraction(sw(3, false), sw(4, false), mut short)) == Result.Err(Error.Length {
+        name: "out", expected: 3, found: 2,
+    })
+    assert (try write_mixed(sw(7, false), sw(2, false), mut short)) == Result.Err(Error.Length {
+        name: "out", expected: 5, found: 2,
+    })
+    // Zero den is checked before the buffer length.
+    assert (try write_mixed(sw(1, false), sw(0, false), mut short)) == Result.Err(zero.clone())
+}
+
+test "parse_fraction values" {
+    assert parse_fraction("3/4")? == (sw(3, false), sw(4, false))
+    assert parse_fraction("-6/8")? == (sw(3, true), sw(4, false))
+    assert parse_fraction("+1 1/2")? == (sw(3, false), sw(2, false))
+    assert parse_fraction("2 3/4")? == (sw(11, false), sw(4, false))
+    assert parse_fraction("2")? == (sw(2, false), sw(1, false))
+    assert parse_fraction("0/5")? == (sw(0, false), sw(1, false))
+    assert parse_fraction("\u{BD}")? == (sw(1, false), sw(2, false))
+    assert parse_fraction("-\u{215E}")? == (sw(7, true), sw(8, false))
+    assert parse_fraction("1\u{BE}")? == (sw(7, false), sw(4, false))
+    assert parse_fraction("1 \u{BD}")? == (sw(3, false), sw(2, false))
+}
+
+test "parse_fraction errors" {
+    let bad = Error.InvalidInput {
+        name: "text", reason: "must be a decimal number, a fraction or a mixed number",
+    }
+    for text in ["", "-", "/", "1/", "/2", "a", "1.5", "1/2/3", "1  1/2", "1 x", "1x", "\u{BD}\u{BD}"] {
+        assert (try parse_fraction(text)) == Result.Err(bad.clone())
+    }
+    assert (try parse_fraction("1/0")) == Result.Err(Error.InvalidInput {
+        name: "den", reason: "must not be zero",
+    })
+    let over = Error.Overflow { function: "parse_fraction" }
+    assert (try parse_fraction("340282366920938463463374607431768211456")) == Result.Err(over.clone())
+    assert (try parse_fraction("340282366920938463463374607431768211455 1/2")) == Result.Err(over.clone())
+    assert (try parse_fraction("1/340282366920938463463374607431768211456")) == Result.Err(over.clone())
+}
+
+test "fraction_to_decimal_text rounding and exactness" {
+    let out = Vec.filled<u8>(300, 0)
+    let (t1, e1) = fraction_to_decimal_text(sw(1, false), sw(3, false), 4, Rounding.HalfEven, mut out)?
+    assert t1 == "0.3333"
+    assert !e1
+    let (t2, e2) = fraction_to_decimal_text(sw(1, false), sw(4, false), 2, Rounding.HalfEven, mut out)?
+    assert t2 == "0.25"
+    assert e2
+    let (t3, _) = fraction_to_decimal_text(sw(1, false), sw(8, false), 2, Rounding.HalfEven, mut out)?
+    assert t3 == "0.12"
+    let (t4, _) = fraction_to_decimal_text(sw(1, false), sw(8, false), 2, Rounding.HalfUp, mut out)?
+    assert t4 == "0.13"
+    let (t5, _) = fraction_to_decimal_text(sw(1, false), sw(8, false), 2, Rounding.TowardZero, mut out)?
+    assert t5 == "0.12"
+    let (t6, _) = fraction_to_decimal_text(sw(3, false), sw(8, false), 2, Rounding.HalfEven, mut out)?
+    assert t6 == "0.38"
+    let (t7, _) = fraction_to_decimal_text(sw(999, false), sw(1000, false), 2, Rounding.HalfUp, mut out)?
+    assert t7 == "1.00"
+    let (t8, _) = fraction_to_decimal_text(sw(7, false), sw(2, false), 0, Rounding.HalfEven, mut out)?
+    assert t8 == "4"
+    let (t9, _) = fraction_to_decimal_text(sw(5, false), sw(2, false), 0, Rounding.HalfEven, mut out)?
+    assert t9 == "2"
+    let (t10, e10) = fraction_to_decimal_text(sw(1, true), sw(3, false), 2, Rounding.TowardZero, mut out)?
+    assert t10 == "-0.33"
+    assert !e10
+    // A negative value that rounds to zero has no sign.
+    let (t11, _) = fraction_to_decimal_text(sw(1, true), sw(1000, false), 2, Rounding.HalfEven, mut out)?
+    assert t11 == "0.00"
+    let (t12, _) = fraction_to_decimal_text(sw(0, false), sw(1, false), 3, Rounding.HalfEven, mut out)?
+    assert t12 == "0.000"
+}
+
+test "fraction_to_decimal_text errors and precedence" {
+    let out = Vec.filled<u8>(300, 0)
+    let zero = Error.InvalidInput { name: "den", reason: "must not be zero" }
+    let many = Error.InvalidInput { name: "digits", reason: "must be at most 100" }
+    assert (try fraction_to_decimal_text(sw(1, false), sw(0, false), 101, Rounding.HalfEven, mut out))
+        == Result.Err(zero)
+    assert (try fraction_to_decimal_text(sw(1, false), sw(3, false), 101, Rounding.HalfEven, mut out))
+        == Result.Err(many)
+    let big = Wide { hi: 9223372036854775808 }
+    let near = Wide { hi: 9223372036854775807, lo: std.u64.MAX }
+    assert (try fraction_to_decimal_text(near, big, 2, Rounding.HalfEven, mut out))
+        == Result.Err(Error.Overflow { function: "fraction_to_decimal_text" })
+    let short = Vec.filled<u8>(3, 0)
+    assert (try fraction_to_decimal_text(sw(1, false), sw(3, false), 4, Rounding.HalfEven, mut short))
+        == Result.Err(Error.Length { name: "out", expected: 6, found: 3 })
+    let (hundred, _) = fraction_to_decimal_text(sw(1, false), sw(3, false), 100, Rounding.HalfEven, mut out)?
+    assert hundred.len() == 102
+}
+
+test "write_feet_inches values and errors" {
+    let out = Vec.filled<u8>(300, 0)
+    assert write_feet_inches(63.5, 2, mut out)? == "5' 3 1/2\""
+    assert write_feet_inches(6.0, 8, mut out)? == "6\""
+    assert write_feet_inches(12.0, 8, mut out)? == "1' 0\""
+    assert write_feet_inches(-63.5, 2, mut out)? == "-5' 3 1/2\""
+    assert write_feet_inches(0.0, 8, mut out)? == "0\""
+    assert write_feet_inches(-0.001, 8, mut out)? == "0\""
+    assert write_feet_inches(0.5, 4, mut out)? == "0 1/2\""
+    assert (try write_feet_inches(1.0, 0, mut out)) == Result.Err(Error.InvalidInput {
+        name: "denominator", reason: "must be at least 1",
+    })
+    let short = Vec.filled<u8>(1, 0)
+    assert (try write_feet_inches(6.0, 8, mut short)) == Result.Err(Error.Length {
+        name: "out", expected: 2, found: 1,
+    })
+}
