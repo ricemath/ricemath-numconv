@@ -1,0 +1,1 @@
+- Add native Blood exact fraction replay with fixture inputs, error cases, boundary cases, and function coverage checks.

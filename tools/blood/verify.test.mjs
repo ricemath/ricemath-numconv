@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
 import { spawnSync } from "node:child_process";
-import { checkSummary, packageFaults, tokens } from "./verify.mjs";
+import { checkSummary, packageFaults, tokens, exactCoverageFaults } from "./verify.mjs";
 
 const root = resolve(".");
 
@@ -84,4 +84,18 @@ test("exact fraction replay covers every public function or documented omission"
     if (port.includes(`// Not ported: ${name}:`)) continue;
     assert.match(replay, new RegExp(`"${name}"`), name);
   }
+});
+
+
+test("exact coverage rejects missing cases and unknown native names", () => {
+  const source = readFileSync("src/fraction/exact.rs", "utf8");
+  const names = [...source.matchAll(/^pub fn (\w+)/gm)].map((match) => match[1])
+    .filter((name) => !name.endsWith("_u"));
+  const table = names.flatMap((name) => Array.from({ length: 3 }, (_, i) => `${name}\t${i}\tvalue\n`)).join("");
+  assert.deepEqual(exactCoverageFaults(root, table), []);
+  for (const name of names) {
+    const absent = table.split("\n").filter((line) => !line.startsWith(`${name}\t`)).join("\n");
+    assert.ok(exactCoverageFaults(root, absent).some((fault) => fault.startsWith(`${name}:`)));
+  }
+  assert.ok(exactCoverageFaults(root, `${table}unknown\t0\tvalue\n`).some((fault) => fault.startsWith("unknown:")));
 });
