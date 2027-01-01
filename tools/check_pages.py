@@ -19,6 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 FUNCTIONS_DOC = ROOT / "docs/pages/functions.md"
 PAGES = (
+    "blood/README.md",
     "python/README.md",
     "wasm/js/README.md",
     "docs/c-api.md",
@@ -37,6 +38,7 @@ _FN_HEADING_RE = re.compile(r"^###\s+`?([A-Za-z][A-Za-z0-9_]*)`?\s*$")
 MARK = "<!-- user-page -->"
 NEEDED = ("README.md", "docs/pages/functions.md", "docs/pages/under-construction.md")
 FOLDERS = {
+    "blood": ("blood/README.md",),
     "capi": ("docs/c-api.md",),
     "wasm": ("wasm/js/README.md",),
     "python": ("python/README.md",),
@@ -56,7 +58,13 @@ FOLDERS = {
     "excel": ("excel/README.md", "docs/excel.md"),
     "excel-xll": ("excel-xll/README.md", "docs/excel-xll.md"),
 }
-PARTS = ("**Languages:**", "justanyone.com", "LICENSE-MIT", "LICENSE-APACHE")
+PARTS = (
+    "**Languages:**",
+    "[Blood](https://github.com/ricemath/ricemath-numconv/blob/main/blood/README.md)",
+    "justanyone.com",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+)
 BANNED = re.compile(r"factory-progress|\bdev-0\d\d\b|PLAN\.md|/home/")
 
 
