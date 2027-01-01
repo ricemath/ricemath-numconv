@@ -100,3 +100,80 @@ pub fn write_negative_radix(value: Wide, base: u32, mut out: [u8]) -> str fails 
     }
     radix_copy(digits, mut out)?
 }
+
+// Match the Rust step: unsigned multiplication, signed digit cancellation,
+// then the signed bound. A product outside signed range can still cancel.
+priv fn radix_step(value: Wide, base: u64, negative_base: bool,
+    digit: u64, negative_digit: bool, overflow: Error) -> Wide fails { Error } {
+    let negative = wide_negative(value) != negative_base
+    let .Some(product) = wide_mul_small(wide_abs(value), base) else { fail overflow }
+    let magnitude = product
+    if negative == negative_digit {
+        let .Some(sum) = wide_add(product, Wide { lo: digit }) else { fail overflow }
+        magnitude = sum
+    } else if !wide_less(product, Wide { lo: digit }) {
+        magnitude = wide_sub_wrapping(product, Wide { lo: digit })
+    } else {
+        magnitude = wide_sub_wrapping(Wide { lo: digit }, product)
+        negative = !negative
+    }
+    if negative && magnitude == (Wide { hi: 9223372036854775808 }) { return magnitude }
+    if wide_negative(magnitude) { fail overflow }
+    if negative { wide_sub_wrapping(Wide {}, magnitude) } else { magnitude }
+}
+
+/// Read signless digits in base -2 through -36 into signed two-word bits.
+/// InvalidInput checks base before text. Each combined step checks Overflow.
+/// Example: parse_negative_radix("1011", 2) gives signed -9.
+pub fn parse_negative_radix(text: str, base: u32) -> Wide fails { Error } {
+    radix_base(base)?
+    if text.len() == 0 { fail RADIX_TEXT }
+    let value = Wide {}
+    let overflow: Error = .Overflow { function: "parse_negative_radix" }
+    for byte in std.bytes.of_str(text) {
+        let digit = radix_digit(byte, base)?
+        value = radix_step(value, base.to_u64(), true, digit, false, overflow)?
+    }
+    value
+}
+
+/// Write signed two-word bits with balanced base-three digits -, 0 and +.
+/// Length leaves out unchanged. Zero is 0 and there is no sign prefix.
+/// Example: write_balanced_ternary(parse_radix("2", 10)?, mut out) gives "+-".
+pub fn write_balanced_ternary(value: Wide, mut out: [u8]) -> str fails { Error } {
+    let digits = Vec.new<u8>()
+    let rest = value
+    loop {
+        let negative = wide_negative(rest)
+        let (quotient, remainder) = wide_divmod(wide_abs(rest), Wide { lo: 3 }) ?? (Wide {}, Wide {})
+        let rem = remainder.lo
+        if negative {
+            rest = wide_sub_wrapping(Wide {}, quotient)
+            if rem != 0 {
+                rem = 3 - rem
+                rest = wide_sub_wrapping(rest, Wide { lo: 1 })
+            }
+        } else { rest = quotient }
+        let byte: u8 = if rem == 0 { 48 } else if rem == 1 { 43 }
+            else { rest = wide_add_wrapping(rest, Wide { lo: 1 })
+                45 }
+        if digits.len() >= 129 { fail .Overflow { function: "radix digits" } }
+        digits.push(byte)
+        if rest == (Wide {}) { break }
+    }
+    radix_copy(digits, mut out)?
+}
+
+/// Read balanced ternary digits -, 0 and + into signed two-word bits.
+/// Empty or invalid text gives InvalidInput. Each step checks Overflow.
+/// Example: parse_balanced_ternary("+-") gives Wide { lo: 2 }.
+pub fn parse_balanced_ternary(text: str) -> Wide fails { Error } {
+    if text.len() == 0 { fail RADIX_TEXT }
+    let value = Wide {}
+    let overflow: Error = .Overflow { function: "parse_balanced_ternary" }
+    for byte in std.bytes.of_str(text) {
+        let digit: u64 = match byte { 45 => 1, 48 => 0, 43 => 1, _ => fail RADIX_TEXT }
+        value = radix_step(value, 3, false, digit, byte == 45, overflow)?
+    }
+    value
+}
