@@ -10,3 +10,12 @@ test "workspace dependency exposes shared definitions and Roman functions" {
     assert "$error" == "the writer reported an error"
     main()
 }
+
+test "workspace dependency exposes parser and word writers" {
+    let value = ricemath_numconv.parse_cardinal("minus twenty-one")?
+    let out = Vec.filled<u8>(64, 0)
+    assert ricemath_numconv.write_cardinal(value, mut out)? == "minus twenty-one"
+    let positive = ricemath_numconv.parse_cardinal("twenty-one")?
+    assert ricemath_numconv.write_ordinal(positive, mut out)? == "twenty-first"
+    assert ricemath_numconv.write_ordinal_number(positive, mut out)? == "21st"
+}

@@ -1,0 +1,71 @@
+namespace ricemath_numconv
+
+test "Words normal cardinal ordinal and digits" {
+    let out = Vec.filled<u8>(1024, 165)
+    assert write_cardinal(wide_sub_wrapping(Wide {}, Wide { lo: 121 }), mut out)? == "minus one hundred twenty-one"
+    assert write_ordinal(Wide { lo: 1021 }, mut out)? == "one thousand twenty-first"
+    assert write_ordinal_number(Wide { lo: 112 }, mut out)? == "112th"
+}
+
+test "Words short buffer stays unchanged" {
+    let out = Vec.filled<u8>(2, 165)
+    assert (try write_cardinal(Wide { lo: 1 }, mut out)) == Result.Err(Error.Length {
+        name: "out", expected: 3, found: 2,
+    })
+    assert out[0] == 165 && out[1] == 165
+    assert (try write_ordinal(Wide { lo: 1 }, mut out)) == Result.Err(Error.Length {
+        name: "out", expected: 5, found: 2,
+    })
+    assert (try write_ordinal_number(Wide { lo: 1 }, mut out)) == Result.Err(Error.Length {
+        name: "out", expected: 3, found: 2,
+    })
+    assert out[0] == 165 && out[1] == 165
+}
+
+test "Words endings and scales" {
+    let out = Vec.filled<u8>(1024, 165)
+    for (value, text) in [
+        (0u64, "zeroth"), (1u64, "first"), (2u64, "second"), (3u64, "third"),
+        (5u64, "fifth"), (8u64, "eighth"), (9u64, "ninth"), (12u64, "twelfth"),
+        (20u64, "twentieth"), (21u64, "twenty-first"), (100u64, "one hundredth"),
+        (1000u64, "one thousandth"), (1001u64, "one thousand first"),
+        (1000000u64, "one millionth"),
+    ] { assert write_ordinal(Wide { lo: value }, mut out)? == text }
+    for (value, text) in [
+        (0u64, "0th"), (1u64, "1st"), (2u64, "2nd"), (3u64, "3rd"),
+        (11u64, "11th"), (12u64, "12th"), (13u64, "13th"), (21u64, "21st"),
+        (22u64, "22nd"), (23u64, "23rd"), (100u64, "100th"),
+    ] { assert write_ordinal_number(Wide { lo: value }, mut out)? == text }
+}
+
+@timeout(ms: 50000)
+test "Words maximum integers and every short buffer" {
+    let max = Wide { hi: std.u64.MAX, lo: std.u64.MAX }
+    let full = Vec.filled<u8>(1024, 165)
+    assert write_ordinal_number(max, mut full)? == "340282366920938463463374607431768211455th"
+    assert write_ordinal(max, mut full)? == "three hundred forty undecillion two hundred eighty-two decillion three hundred sixty-six nonillion nine hundred twenty octillion nine hundred thirty-eight septillion four hundred sixty-three sextillion four hundred sixty-three quintillion three hundred seventy-four quadrillion six hundred seven trillion four hundred thirty-one billion seven hundred sixty-eight million two hundred eleven thousand four hundred fifty-fifth"
+    for value in [Wide {}, Wide { lo: 1 }, Wide { lo: 21 }, Wide { lo: 100 }, Wide { lo: 1000 }, Wide { lo: 1001 }, max, Wide { hi: 9223372036854775808 }, Wide { hi: 9223372036854775807, lo: std.u64.MAX }] {
+        for mode in 0u64..3 {
+            let expected = match mode {
+                0 => write_cardinal(value, mut full)?,
+                1 => write_ordinal(value, mut full)?,
+                _ => write_ordinal_number(value, mut full)?,
+            }
+            for length in 0..=expected.len() + 3 {
+                let out = Vec.filled<u8>(length, 165)
+                let result = try { match mode {
+                    0 => write_cardinal(value, mut out)?,
+                    1 => write_ordinal(value, mut out)?,
+                    _ => write_ordinal_number(value, mut out)?,
+                } }
+                if length < expected.len() {
+                    assert result == Result.Err(Error.Length { name: "out", expected: expected.len(), found: length })
+                    for byte in out { assert byte == 165 }
+                } else {
+                    assert result == Result.Ok(expected.clone())
+                    for index in expected.len()..length { assert out[index] == 165 }
+                }
+            }
+        }
+    }
+}
