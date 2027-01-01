@@ -23,7 +23,7 @@ export function packageFaults(root) {
   const report = (path, reason) => faults.push(`${relative(root, path)}: ${reason}`);
   const workspace = resolve(root, "blood/workspace.blood");
   const library = resolve(root, "blood/numconv/package.blood");
-  const expectedWorkspace = 'Workspace { members: ["numconv", "check", "example"], toolchain: "0.0.25" }';
+  const expectedWorkspace = 'Workspace { members: ["numconv", "check", "example", "bench"], toolchain: "0.0.25" }';
   const version = readFileSync(resolve(root, "Cargo.toml"), "utf8").match(/^version\s*=\s*"([^"]+)"/m)?.[1];
   const same = (path, expected) => JSON.stringify(tokens(readFileSync(path, "utf8"))) === JSON.stringify(tokens(expected));
   if (!same(workspace, expectedWorkspace)) report(workspace, "members or compiler pin must match Blood 0.0.25");

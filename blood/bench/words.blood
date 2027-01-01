@@ -1,0 +1,77 @@
+namespace bench
+
+// Inputs are fixed here; they come from the cases of examples/blood_table.rs.
+
+priv fn run_write_cardinal(mut b: std.perf.Bencher) -> u64 fails { ricemath_numconv.Error } {
+    let acc: u64 = 0u64
+    let out = Vec.filled<u8>(300, 0)
+    let v = ricemath_numconv.parse_radix("-121", 10)?
+    while b.step() {
+        let text = ricemath_numconv.write_cardinal(v, mut out)?
+        acc = acc.wrapping_add(text.len())
+    }
+    acc
+}
+pub fn bench_write_cardinal(mut b: std.perf.Bencher) -> u64 {
+    match try { run_write_cardinal(mut b)? } { .Ok(v) => v, .Err(_) => 0u64 }
+}
+priv fn run_write_ordinal(mut b: std.perf.Bencher) -> u64 fails { ricemath_numconv.Error } {
+    let acc: u64 = 0u64
+    let out = Vec.filled<u8>(300, 0)
+    let v = ricemath_numconv.parse_radix("21", 10)?
+    while b.step() {
+        let text = ricemath_numconv.write_ordinal(v, mut out)?
+        acc = acc.wrapping_add(text.len())
+    }
+    acc
+}
+pub fn bench_write_ordinal(mut b: std.perf.Bencher) -> u64 {
+    match try { run_write_ordinal(mut b)? } { .Ok(v) => v, .Err(_) => 0u64 }
+}
+priv fn run_write_ordinal_number(mut b: std.perf.Bencher) -> u64 fails { ricemath_numconv.Error } {
+    let acc: u64 = 0u64
+    let out = Vec.filled<u8>(300, 0)
+    let v = ricemath_numconv.parse_radix("21", 10)?
+    while b.step() {
+        let text = ricemath_numconv.write_ordinal_number(v, mut out)?
+        acc = acc.wrapping_add(text.len())
+    }
+    acc
+}
+pub fn bench_write_ordinal_number(mut b: std.perf.Bencher) -> u64 {
+    match try { run_write_ordinal_number(mut b)? } { .Ok(v) => v, .Err(_) => 0u64 }
+}
+priv fn run_parse_cardinal(mut b: std.perf.Bencher) -> u64 fails { ricemath_numconv.Error } {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_numconv.parse_cardinal("minus one hundred twenty-one")?
+        acc = acc.wrapping_add(v.lo)
+    }
+    acc
+}
+pub fn bench_parse_cardinal(mut b: std.perf.Bencher) -> u64 {
+    match try { run_parse_cardinal(mut b)? } { .Ok(v) => v, .Err(_) => 0u64 }
+}
+priv fn run_write_roman(mut b: std.perf.Bencher) -> u64 fails { ricemath_numconv.Error } {
+    let acc: u64 = 0u64
+    while b.step() {
+        let text = ""
+        ricemath_numconv.write_roman(1994u16, mut text)?
+        acc = acc.wrapping_add(text.len())
+    }
+    acc
+}
+pub fn bench_write_roman(mut b: std.perf.Bencher) -> u64 {
+    match try { run_write_roman(mut b)? } { .Ok(v) => v, .Err(_) => 0u64 }
+}
+priv fn run_parse_roman(mut b: std.perf.Bencher) -> u64 fails { ricemath_numconv.Error } {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_numconv.parse_roman("MCMXCIV")?
+        acc = acc.wrapping_add(v.to_u64())
+    }
+    acc
+}
+pub fn bench_parse_roman(mut b: std.perf.Bencher) -> u64 {
+    match try { run_parse_roman(mut b)? } { .Ok(v) => v, .Err(_) => 0u64 }
+}
