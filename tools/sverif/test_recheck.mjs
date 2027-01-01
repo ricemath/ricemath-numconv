@@ -105,5 +105,5 @@ test("report grade equals the lowest grade of its open findings", () => {
   const expected = grades.sort().at(-1) ?? "A";
   const last = report.trimEnd().split("\n").at(-1);
   assert.match(last, new RegExp(`^SVERIF: ${expected} \\d{4}-\\d{2}-\\d{2} [0-9a-f]{40}$`));
-  assert.ok(last.endsWith("a83c0a53ecd853ff56574d32ff8be283d89cf48f"));
+  assert.ok(last.endsWith("5838aafaedae88e388cb000982b5af3d934b8cbb"));
 });
