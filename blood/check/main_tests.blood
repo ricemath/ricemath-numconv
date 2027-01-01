@@ -28,3 +28,20 @@ test "workspace dependency exposes parser and word writers" {
     assert ricemath_numconv.write_ordinal(positive, mut out)? == "twenty-first"
     assert ricemath_numconv.write_ordinal_number(positive, mut out)? == "21st"
 }
+
+test "radix dependency and false table membership" {
+    let value = ricemath_numconv.parse_radix("-FF", 16)?
+    let out = Vec.filled<u8>(129, 42)
+    assert ricemath_numconv.write_radix(value, 16, mut out)? == "-ff"
+    assert ricemath_numconv.write_negative_radix(value, 10, mut out)? == "1865"
+    let table = ""
+    radix_case(mut table, "-255", 16)?
+    assert compare(table, table)? > 0
+    assert (try compare(table.replace("write_radix", "unknown"), table)).is_err()
+    let missing = ""
+    for line in table.lines() {
+        if !line.starts_with("parse_radix\t") { missing.push("$line\n") }
+    }
+    assert (try compare(missing, table)).is_err()
+    assert (try compare(table.replace("-ff", "ff"), table)).is_err()
+}

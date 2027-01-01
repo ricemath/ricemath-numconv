@@ -4,7 +4,8 @@
 use core::fmt::{self, Display};
 use ricemath_numconv::roman::{parse_roman, write_roman};
 use ricemath_numconv::{
-    Error, parse_cardinal, write_cardinal, write_ordinal, write_ordinal_number,
+    Error, parse_cardinal, parse_radix, write_cardinal, write_negative_radix, write_ordinal,
+    write_ordinal_number, write_radix,
 };
 use std::io::{self, Write};
 
@@ -535,10 +536,162 @@ fn words_rows(out: &mut impl Write) -> io::Result<()> {
     Ok(())
 }
 
+/// Inputs cover every radix fixture, signed endpoints, and every digit base.
+const RADIX_VALUES: &[i128] = &[
+    0,
+    1,
+    -1,
+    2,
+    -2,
+    9,
+    -9,
+    10,
+    -10,
+    35,
+    -35,
+    -36,
+    36,
+    -255,
+    255,
+    1000,
+    -1000,
+    -65535,
+    65535,
+    18_446_744_073_709_551_616,
+    -18_446_744_073_709_551_616,
+    -i128::MAX,
+    i128::MAX,
+    i128::MIN,
+    i128::MIN + 1,
+    i128::MAX - 1,
+];
+
+/// Emit native calls with normal, exact, empty and short output buffers.
+fn radix_case(out: &mut impl Write, value: i128, base: u32) -> io::Result<()> {
+    let mut buffer = [0; 129];
+    let writers: [(&str, RadixWriter); 2] = [
+        ("write_radix", write_radix),
+        ("write_negative_radix", write_negative_radix),
+    ];
+    for (name, writer) in writers {
+        let text = writer(value, base, &mut buffer)
+            .map_err(io::Error::other)?
+            .to_owned();
+        let length = text.len();
+        for size in [129, 0, length - 1, length] {
+            row(
+                out,
+                name,
+                &format!("{value}\t{base}\t{size}"),
+                writer(
+                    value,
+                    base,
+                    buffer
+                        .get_mut(..size)
+                        .ok_or_else(|| io::Error::other("buffer size"))?,
+                ),
+            )?;
+        }
+        if name == "write_radix" {
+            row(
+                out,
+                "parse_radix",
+                &format!("{}\t{base}", text_input(&text)),
+                parse_radix(&text, base),
+            )?;
+        }
+    }
+    Ok(())
+}
+
+/// A Rust radix writer over a signed integer and a positive base size.
+type RadixWriter = for<'a> fn(i128, u32, &'a mut [u8]) -> Result<&'a str, Error>;
+
+/// Generate all three declaration rows, including error precedence.
+fn radix_rows(out: &mut impl Write) -> io::Result<()> {
+    for &value in RADIX_VALUES {
+        for base in 2..=36 {
+            radix_case(out, value, base)?;
+        }
+    }
+    // All power-of-two edges used by the Rust arithmetic properties.
+    for shift in 0..127 {
+        let power = 1_i128 << shift;
+        for offset in -1..=1 {
+            for value in [power + offset, -power + offset] {
+                for base in [2, 36] {
+                    radix_case(out, value, base)?;
+                }
+            }
+        }
+    }
+    for base in [0, 1, 37, u32::MAX] {
+        let mut buffer = [];
+        row(
+            out,
+            "write_radix",
+            &format!("1\t{base}\t0"),
+            write_radix(1, base, &mut buffer),
+        )?;
+        row(
+            out,
+            "write_negative_radix",
+            &format!("1\t{base}\t0"),
+            write_negative_radix(1, base, &mut buffer),
+        )?;
+        row(
+            out,
+            "parse_radix",
+            &format!("\t{base}"),
+            parse_radix("", base),
+        )?;
+    }
+    for (text, base) in [
+        ("", 2),
+        ("-", 2),
+        ("+1", 2),
+        (" 1", 2),
+        ("1 ", 2),
+        ("1_0", 2),
+        ("é", 2),
+        ("2", 2),
+        ("--1", 2),
+        ("1\n", 2),
+        ("0001", 2),
+        ("-0", 2),
+        ("-FF", 16),
+        ("Z", 36),
+        ("170141183460469231731687303715884105728", 10),
+        ("-170141183460469231731687303715884105729", 10),
+        ("340282366920938463463374607431768211455", 10),
+        ("340282366920938463463374607431768211456", 10),
+        ("170141183460469231731687303715884105728!", 10),
+        ("340282366920938463463374607431768211456!", 10),
+    ] {
+        row(
+            out,
+            "parse_radix",
+            &format!("{}\t{base}", text_input(text)),
+            parse_radix(text, base),
+        )?;
+    }
+    for digit in ["1", "z"] {
+        let text = digit.repeat(130);
+        row(
+            out,
+            "parse_radix",
+            &format!("{text}\t36"),
+            parse_radix(&text, 36),
+        )?;
+    }
+    Ok(())
+}
+
 /// Build the complete table in a stable module order.
 fn table(out: &mut impl Write) -> io::Result<()> {
     roman_rows(out)?;
-    words_rows(out)
+    words_rows(out)?;
+    radix_rows(out)
 }
 
 /// Print tab-separated rows, with decimal integers and escaped text.
@@ -556,6 +709,9 @@ mod tests {
         table(&mut bytes)?;
         let text = String::from_utf8(bytes).map_err(io::Error::other)?;
         for name in [
+            "write_radix",
+            "parse_radix",
+            "write_negative_radix",
             "write_roman",
             "parse_roman",
             "write_cardinal",
@@ -585,6 +741,15 @@ mod tests {
             if line.starts_with("Error.") {
                 assert_eq!(fields.len(), 2);
             } else if line.starts_with("write_") && !line.starts_with("write_roman") {
+                assert_eq!(
+                    fields.len(),
+                    if line.starts_with("write_radix") || line.starts_with("write_negative_radix") {
+                        5
+                    } else {
+                        4
+                    }
+                );
+            } else if line.starts_with("parse_radix") {
                 assert_eq!(fields.len(), 4);
             } else if line == "write_roman\t1\tReject\tWrite" {
                 assert_eq!(fields.len(), 4);

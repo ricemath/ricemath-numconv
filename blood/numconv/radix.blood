@@ -1,0 +1,102 @@
+namespace ricemath_numconv
+
+priv const RADIX_TEXT: Error = .InvalidInput {
+    name: "text", reason: "must contain digits permitted by the base and sign rule",
+}
+priv fn radix_base(base: u32) fails { Error } {
+    if base < 2 || base > 36 {
+        fail .InvalidInput { name: "base", reason: "must be from 2 to 36" }
+    }
+}
+priv fn radix_digit(byte: u8, base: u32) -> u64 fails { Error } {
+    let value: u64 = if byte >= 48 && byte <= 57 { (byte - 48).to_u64() }
+        else if byte >= 97 && byte <= 122 { (byte - 97).to_u64() + 10 }
+        else if byte >= 65 && byte <= 90 { (byte - 65).to_u64() + 10 }
+        else { fail RADIX_TEXT }
+    if value >= base.to_u64() { fail RADIX_TEXT }
+    value
+}
+priv fn radix_copy(digits: [u8], mut out: [u8]) -> str fails { Error } {
+    if out.len() < digits.len() {
+        fail .Length { name: "out", expected: digits.len(), found: out.len() }
+    }
+    let bytes = Vec.filled<u8>(digits.len(), 0)
+    for index in 0..digits.len() {
+        bytes[index] = digits[digits.len() - index - 1]
+        out[index] = bytes[index]
+    }
+    try { std.text.from_utf8(bytes)? } catch { _ => {
+        fail .InvalidInput { name: "out", reason: "must contain UTF-8 text" }
+    } }
+}
+priv fn radix_push(mut digits: Vec<u8>, value: u64) fails { Error } {
+    if digits.len() >= 129 { fail .Overflow { function: "radix digits" } }
+    digits.push(if value < 10 { 48 + value.to_u8() } else { 97 + value.to_u8() - 10 })
+}
+
+/// Write signed two-word bits in base 2 through 36. Digits are lowercase.
+/// InvalidInput checks base first. Length leaves out unchanged.
+/// Example: write_radix(parse_radix("-255", 10)?, 16, mut out) gives "-ff".
+pub fn write_radix(value: Wide, base: u32, mut out: [u8]) -> str fails { Error } {
+    radix_base(base)?
+    let digits = Vec.new<u8>()
+    let magnitude = wide_abs(value)
+    loop {
+        let (quotient, remainder) = wide_divmod(magnitude, Wide { lo: base.to_u64() }) ?? (Wide {}, Wide {})
+        radix_push(mut digits, remainder.lo)?
+        magnitude = quotient
+        if magnitude == (Wide {}) { break }
+    }
+    if wide_negative(value) {
+        if digits.len() >= 129 { fail .Overflow { function: "radix digits" } }
+        digits.push(45)
+    }
+    radix_copy(digits, mut out)?
+}
+
+/// Parse optional minus and base-2-through-36 digits into signed two-word bits.
+/// InvalidInput checks base, then each byte. Unsigned and signed bounds give Overflow.
+/// Example: parse_radix("FF", 16) gives Wide { lo: 255 }.
+pub fn parse_radix(text: str, base: u32) -> Wide fails { Error } {
+    radix_base(base)?
+    let negative = text.starts_with("-")
+    let digits = if negative { text[1..] } else { text }
+    if digits.len() == 0 { fail RADIX_TEXT }
+    let overflow: Error = .Overflow { function: "parse_radix" }
+    let magnitude = Wide {}
+    for byte in std.bytes.of_str(digits) {
+        let next = radix_digit(byte, base)?
+        let .Some(product) = wide_mul_small(magnitude, base.to_u64()) else { fail overflow }
+        let .Some(sum) = wide_add(product, Wide { lo: next }) else { fail overflow }
+        magnitude = sum
+    }
+    if negative && magnitude == (Wide { hi: 9223372036854775808 }) { return magnitude }
+    if wide_negative(magnitude) { fail overflow }
+    if negative { wide_sub_wrapping(Wide {}, magnitude) } else { magnitude }
+}
+
+/// Write signed two-word bits in negative base -2 through -36, without a sign.
+/// InvalidInput checks base first. Length leaves out unchanged.
+/// Example: write_negative_radix(parse_radix("-9", 10)?, 2, mut out) gives "1011".
+pub fn write_negative_radix(value: Wide, base: u32, mut out: [u8]) -> str fails { Error } {
+    radix_base(base)?
+    let digits = Vec.new<u8>()
+    let rest = value
+    loop {
+        let negative = wide_negative(rest)
+        let (quotient, remainder) = wide_divmod(wide_abs(rest), Wide { lo: base.to_u64() }) ?? (Wide {}, Wide {})
+        if negative {
+            if remainder.lo == 0 { rest = quotient
+                radix_push(mut digits, 0)? }
+            else {
+                rest = wide_add_wrapping(quotient, Wide { lo: 1 })
+                radix_push(mut digits, base.to_u64() - remainder.lo)?
+            }
+        } else {
+            rest = wide_sub_wrapping(Wide {}, quotient)
+            radix_push(mut digits, remainder.lo)?
+        }
+        if rest == (Wide {}) { break }
+    }
+    radix_copy(digits, mut out)?
+}
