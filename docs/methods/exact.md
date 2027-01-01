@@ -132,3 +132,37 @@ Calculates the tape-measure text of a length in inches, for example `5' 3 1/2"`.
 Steps the code does: `nearest_fraction_of(total_inches, denominator)` gives whole inches, a reduced fraction and its denominator. A `-` is written for a negative input when the result is not zero. If whole inches are 12 or more, write `whole / 12` and `' `. Write `whole mod 12`, then, if the fraction is not zero, a space and `num/den`, then `"`.
 
 Definition: The text layout is the definition of the function. The rounding to the nearest `1/denominator` is that of `nearest_fraction_of`.
+
+## nearest_fraction_error_u
+
+Calculates the rounding residual and its first-order standard deviation.
+The denominator is an exact setting. The value comes from `nearest_fraction_error`.
+
+Derivation: For independent inputs the task defines `s^2 = sum (df/dx_i s_i)^2`.
+There is one measured input, `x`. Between rounding ties the selected fraction is
+constant. Thus the residual is `x - c`, its derivative is 1, and its first-order
+standard deviation is the input standard deviation. At a tie the residual jumps.
+A slope at that point has no meaning. The tests compare the result with the unit
+derivative and reject ties with nonzero input uncertainty.
+
+The slope checks use differences at `x +/- h` and `x +/- h/2`.
+For a smooth function, expansion around `x` gives
+`wide = f' + f''' h^2/6 + O(h^4)` and
+`narrow = f' + f''' h^2/24 + O(h^4)`.
+Thus `(4 narrow - wide)/3` cancels the quadratic error.
+Left and right estimates must agree within the supplied numerical thresholds.
+Eight trial widths decrease by a factor of four, starting at
+`0.001 max(abs(x), std_dev)`. These are algorithm settings from the task.
+A domain edge can use one-sided estimates.
+For this residual the computed standard deviation must also agree with the
+known unit derivative within a relative difference of `1e-6`, as required by the
+task. This rejects steps that sample the same residual on several rounding
+cells. Such steps can otherwise give a false zero slope at large inputs. Failure to find a finite slope gives
+`InvalidInput` for `x`. An exact input does not need a slope.
+This is a local first-order estimate. It does not describe a distribution that
+crosses a rounding tie. Callers can use Monte Carlo for that distribution.
+
+`float_to_fraction_exact`, `best_fraction` and `nearest_fraction_of` return
+integer fraction fields. Separate deviations for a numerator and denominator
+would not describe uncertainty in the represented rational value.
+Their number-form entries give this reason.

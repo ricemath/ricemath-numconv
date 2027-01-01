@@ -1,11 +1,11 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 decimal_text_to_fraction	-	-	-	-	-			no real number
-float_to_fraction_exact	yes	rounded	-	rounded	yes		0.5	uncertain: to do
+float_to_fraction_exact	yes	rounded	-	rounded	yes		0.5	uncertain: the result has integer fraction fields; separate field deviations do not describe the represented value
 best_fraction_exact	-	-	-	-	-			no real number
-best_fraction	yes	rounded	-	rounded	yes		0.375, 10	uncertain: to do
+best_fraction	yes	rounded	-	rounded	yes		0.375, 10	uncertain: the result has integer fraction fields; separate field deviations do not describe the represented value
 best_fraction_text	-	-	-	-	-			no real number
-nearest_fraction_of	yes	rounded	-	rounded	yes		2.3, 16	uncertain: to do
-nearest_fraction_error	yes	rounded	-	rounded	yes		2.3, 16	uncertain: to do
+nearest_fraction_of	yes	rounded	-	rounded	yes		2.3, 16	uncertain: the result has integer fraction fields; separate field deviations do not describe the represented value
+nearest_fraction_error	yes	rounded	yes	rounded	yes		2.3, 16	uncertain: rounding ties or unresolved slopes give an error for measured inputs
 write_mixed	-	-	-	-	-			no real number
 write_fraction	-	-	-	-	-			no real number
 parse_fraction	-	-	-	-	-			no real number

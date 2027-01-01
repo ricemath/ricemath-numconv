@@ -9,6 +9,7 @@ functions:
   - best_fraction_text
   - nearest_fraction_of
   - nearest_fraction_error
+  - nearest_fraction_error_u
   - write_mixed
   - write_fraction
   - parse_fraction
@@ -24,6 +25,7 @@ signatures: |
   pub fn best_fraction_text(text: &str, max_denominator: u64) -> Result<(i128, u128), Error>
   pub fn nearest_fraction_of(x: f64, denominator: u64) -> Result<(i128, i128, u128), Error>
   pub fn nearest_fraction_error(x: f64, denominator: u64) -> Result<f64, Error>
+  pub fn nearest_fraction_error_u(x: num_core::measured::Measured<f64>, denominator: u64) -> Result<num_core::measured::Uncertain<f64>, Error>
   pub fn write_mixed(num: i128, den: u128, out: &mut [u8]) -> Result<&str, Error>
   pub fn write_fraction(num: i128, den: u128, out: &mut [u8]) -> Result<&str, Error>
   pub fn parse_fraction(text: &str) -> Result<(i128, u128), Error>
@@ -47,11 +49,16 @@ validation:
   - route: O
     what: "1137 rows from fractions.Fraction and decimal.Decimal replay, with one invalid input for each limited argument"
     test: tests/fraction.rs
+  - route: A
+    what: "Measured residuals match the unit analytic derivative and the plain value bit for bit. Rounding jumps and aliased slopes give errors. Integer fraction results have explicit uncertainty reasons."
+    test: tests/fraction_uncertain.rs
 types:
   - "i128"
   - "u128"
   - "u64"
   - "f64"
+  - "Measured<f64>"
+  - "Uncertain<f64>"
   - "&str"
   - "Rounding"
   - "Error"

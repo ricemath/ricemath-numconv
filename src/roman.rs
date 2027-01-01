@@ -28,6 +28,9 @@ const PARTS: [(u16, &str); 13] = [
 /// # How it fits
 /// [`parse_roman`] reads the text back. For English words use [`crate::write_cardinal`].
 ///
+/// # Ranges
+/// `value` is 1 through 3999. The value is dimensionless.
+///
 /// # Errors
 /// [`Error::InvalidInput`] when `value` is 0 or above 3999, and [`Error::Write`] when `out`
 /// reports an error.
@@ -79,6 +82,10 @@ impl Write for Matcher<'_> {
 ///
 /// # How it fits
 /// It is the inverse of [`write_roman`]. For English words use [`crate::parse_cardinal`].
+///
+/// # Ranges
+/// `text` is the standard upper case form of 1 through 3999.
+/// The result is dimensionless.
 ///
 /// # Errors
 /// [`Error::InvalidInput`] when `text` is not the standard form of a number from 1 to 3999.

@@ -17,6 +17,7 @@
 mod error;
 pub mod fraction;
 mod number;
+mod numeric_slope;
 pub mod parse;
 pub mod radix;
 pub mod roman;
@@ -28,8 +29,9 @@ pub use fraction::{
     best_fraction_text, decimal_digits_needed, decimal_text_to_fraction, float_to_fraction_exact,
     float_to_fraction_exact_f32, float_to_fraction_exact_ratio, fraction_to_decimal_text,
     is_terminating_decimal, nearest_fraction_error, nearest_fraction_error_f32,
-    nearest_fraction_error_ratio, nearest_fraction_of, nearest_fraction_of_f32,
-    nearest_fraction_of_ratio, parse_fraction, write_feet_inches, write_fraction, write_mixed,
+    nearest_fraction_error_ratio, nearest_fraction_error_u, nearest_fraction_of,
+    nearest_fraction_of_f32, nearest_fraction_of_ratio, parse_fraction, write_feet_inches,
+    write_fraction, write_mixed,
 };
 pub use number::{ExactNumber, Fraction};
 pub use parse::parse_cardinal;

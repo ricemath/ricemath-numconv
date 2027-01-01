@@ -47,6 +47,8 @@ class PackageTests(unittest.TestCase):
                 r"pub fn (\w+)(?:<[^>]+>)?\(([^)]*)\)",
                 source.read_text(),
             ):
+                if name.endswith("_u"):
+                    continue  # `_u` forms are Rust only for now
                 names.add(name)
                 parameters[name] = [
                     arg.split(":")[0].strip().removeprefix("mut ")

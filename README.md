@@ -13,7 +13,7 @@ This library turns whole numbers into text and text back into whole numbers. It 
 - Use base -2 and balanced ternary: `write_negative_radix`, `parse_negative_radix`, `write_balanced_ternary`, `parse_balanced_ternary`.
 - Read decimal text or a double as an exact fraction: `decimal_text_to_fraction`, `float_to_fraction_exact`.
 - Find the nearest fraction with a limited denominator: `best_fraction`, `best_fraction_exact`, `best_fraction_text`.
-- Round to a fraction of a unit and find the error: `nearest_fraction_of`, `nearest_fraction_error`.
+- Round to a fraction of a unit and find the error: `nearest_fraction_of`, `nearest_fraction_error`, `nearest_fraction_error_u` (measured input).
 - Write and read fractions or mixed numbers: `write_fraction`, `parse_fraction`, `write_mixed`.
 - Check decimal termination and count decimal places: `is_terminating_decimal`, `decimal_digits_needed`.
 - Write a fraction as decimal text: `fraction_to_decimal_text`.
