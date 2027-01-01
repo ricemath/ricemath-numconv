@@ -1,0 +1,22 @@
+namespace ricemath_numconv
+
+test "private measured construction and exact values" {
+    assert measured_new(1.5, 0.25) == Option.Some(Measured { value: 1.5, std_dev: 0.25 })
+    assert measured_exact(2.0) == (Measured { value: 2.0, std_dev: 0.0 })
+    assert measured_new(1.0, -0.5) == Option.None
+    assert measured_new(1.0, std.f64.NAN) == Option.None
+    assert measured_new(1.0, std.f64.INFINITY) == Option.None
+    assert measured_new(std.f64.INFINITY, 0.0) is .Some(_)
+    assert measured_new(1.0, -0.0) is .Some(_)
+}
+
+test "private uncertain fields and warning" {
+    let output = Uncertain { value: 0.125, std_dev: 0.001, warning: .None }
+    assert output.value == 0.125
+    assert output.std_dev == 0.001
+    assert output.warning == Option.None
+    let warning = Warning { kind: .NearLimit, input: "x" }
+    let warned = Uncertain { value: 0.0, std_dev: 0.0, warning: .Some(warning) }
+    assert warned.warning == Option.Some(warning)
+    assert (Warning { kind: .OutsideCalibration, input: "x" }) != warning
+}

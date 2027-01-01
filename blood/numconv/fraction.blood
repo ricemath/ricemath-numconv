@@ -1,3 +1,4 @@
+// Not ported: nearest_fraction_error_u: uncertainty-only forms are excluded from this port.
 namespace ricemath_numconv
 
 /// The rounding rule for the last decimal digit. HalfEven sends ties to even.

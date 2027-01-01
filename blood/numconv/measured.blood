@@ -1,0 +1,25 @@
+namespace ricemath_numconv
+
+// Private f64 subset of num_core::measured used by exact.rs.
+// Rust has no Default implementation for these types. Construction is explicit.
+@derive(Copy, Eq, Show)
+priv struct Measured { value: f64, std_dev: f64 }
+
+priv fn measured_new(value: f64, std_dev: f64) -> Option<Measured> {
+    if std_dev >= 0.0 && std_dev < std.f64.INFINITY {
+        .Some(Measured { value, std_dev })
+    } else { .None }
+}
+
+priv fn measured_exact(value: f64) -> Measured {
+    Measured { value, std_dev: 0.0 }
+}
+
+@derive(Copy, Eq, Show)
+priv enum WarningKind { NearLimit, OutsideCalibration }
+
+@derive(Copy, Eq, Show)
+priv struct Warning { kind: WarningKind, input: str }
+
+@derive(Copy, Eq, Show)
+priv struct Uncertain { value: f64, std_dev: f64, warning: Option<Warning> }

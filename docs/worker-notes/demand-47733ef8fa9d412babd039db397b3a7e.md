@@ -3,3 +3,4 @@ Inspect exact arithmetic and shared measured types.
 Write native boundary tests before implementing private support.
 Run focused checks offline and report unavailable tools.
 Existing wide support covers carry, borrow and division. Exact functions also need full products and shifts; uncertainty-only entry point will be marked omitted.
+The 36-test native run passed with full products and bit operations. Added measured construction and warning-field tests; next run checks their compilation.
