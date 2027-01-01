@@ -1,7 +1,6 @@
 // Not ported: nearest_fraction_error_u: uncertainty-only forms are excluded from this port.
-// Not yet ported in this slice: write_mixed, write_fraction, parse_fraction, is_terminating_decimal,
-// decimal_digits_needed, fraction_to_decimal_text, write_feet_inches, nearest_fraction_of,
-// nearest_fraction_error (continuation task).
+// Not yet ported in this slice: write_mixed, write_fraction, parse_fraction,
+// fraction_to_decimal_text, write_feet_inches (continuation task).
 namespace ricemath_numconv
 
 // Rust u128 and i128 are the private two-word Wide. Signed values are two's complement.
@@ -222,4 +221,138 @@ pub fn best_fraction(x: f64, max_denominator: u64) -> (Wide, Wide) fails { Error
 pub fn best_fraction_text(text: str, max_denominator: u64) -> (Wide, Wide) fails { Error } {
     let (num, den) = decimal_text_to_fraction(text)?
     best_fraction_exact(num, den, max_denominator)?
+}
+
+// Exact scaled value round-half-even of x * denominator, as sign and magnitude.
+priv fn exact_nearest_scaled(x: f64, denominator: u64) -> (bool, Wide) fails { Error } {
+    let name = "nearest_fraction_of"
+    if denominator < 1 { fail DENOMINATOR }
+    let (negative, m, e) = exact_decompose(x)?
+    let .Some(product) = wide_mul_small(wide_of(m), denominator) else { fail overflow_of(name) }
+    if e >= 0 {
+        if wide_leading_zeros(product) <= e.to_u64() { fail overflow_of(name) }
+        return (negative, wide_shl(product, e.to_u64()))
+    }
+    let down = (-e).to_u64()
+    if down >= 128 { return (negative, Wide {}) }
+    let quotient = wide_shr(product, down)
+    let mask = wide_sub_wrapping(wide_shl(wide_of(1), down), wide_of(1))
+    let rest = Wide { hi: product.hi & mask.hi, lo: product.lo & mask.lo }
+    let half = wide_shl(wide_of(1), down - 1)
+    let up = wide_less(half, rest) || (rest == half && (quotient.lo & 1) == 1)
+    (negative, if up { wide_add_wrapping(quotient, wide_of(1)) } else { quotient })
+}
+
+/// Split x into whole units, a reduced rest and its denominator, rounding to 1/denominator.
+/// The whole part and the rest carry the sign of x. Ties go to even.
+/// Errors: denominator below 1, non-finite x, Overflow. Example: nearest_fraction_of(1.5, 4) gives (1, 1, 2).
+pub fn nearest_fraction_of(x: f64, denominator: u64) -> (Wide, Wide, Wide) fails { Error } {
+    let name = "nearest_fraction_of"
+    let (negative, units) = exact_nearest_scaled(x, denominator)?
+    let d = wide_of(denominator)
+    let .Some((whole, remainder)) = wide_divmod(units, d) else { fail DENOMINATOR }
+    let (rest, den) = exact_reduce(false, remainder, d, name)?
+    let signed_whole = exact_signed(negative, whole, name)?
+    (signed_whole, if negative { wide_sub_wrapping(Wide {}, rest) } else { rest }, den)
+}
+
+priv fn exact_pow2(e: i64) -> f64 { std.f64.from_bits(((e + 1023).to_u64()) << 52) }
+
+priv fn exact_scale_pow2(v: f64, s: i64) -> f64 {
+    if s < -1022 { (v * exact_pow2(-1022)) * exact_pow2(s + 1022) }
+    else { v * exact_pow2(if s < 1023 { s } else { 1023 }) }
+}
+
+// Correctly rounded num / den * 2^scale with round half even.
+priv fn exact_quotient_to_f64(num: Wide, den: Wide, scale: i64) -> f64 {
+    let .Some((q, r0)) = wide_divmod(num, den) else { return 0.0 }
+    let r = r0
+    let m = Wide {}
+    let e = scale
+    let sticky = false
+    if wide_less(Wide { lo: std.u64.MAX }, q) {
+        let extra = 128 - wide_leading_zeros(q) - 64
+        let mask = wide_sub_wrapping(wide_shl(wide_of(1), extra), wide_of(1))
+        sticky = (q.hi & mask.hi) != 0 || (q.lo & mask.lo) != 0
+        m = wide_shr(q, extra)
+        e += extra.to_i64()
+    } else {
+        m = q
+        let limit = wide_shl(wide_of(1), 63)
+        while wide_less(m, limit) {
+            r = wide_shl(r, 1)
+            let bit: u64 = if wide_less(r, den) { 0 } else { 1 }
+            if bit == 1 { r = wide_sub_wrapping(r, den) }
+            m = Wide { hi: 0, lo: (m.lo << 1) | bit }
+            e -= 1
+        }
+    }
+    sticky = sticky || r != (Wide {})
+    let top = 63 + e
+    let keep = if top >= -1022 { 53 } else { top + 1075 }
+    let drop = 64 - keep
+    if drop > 64 { return 0.0 }
+    let drop_u = drop.to_u64()
+    let kept = wide_shr(m, drop_u)
+    let mask = wide_sub_wrapping(wide_shl(wide_of(1), drop_u), wide_of(1))
+    let low = Wide { hi: m.hi & mask.hi, lo: m.lo & mask.lo }
+    let half = wide_shl(wide_of(1), drop_u - 1)
+    let up = wide_less(half, low) || (low == half && (sticky || (kept.lo & 1) == 1))
+    let significand = if up { wide_add_wrapping(kept, wide_of(1)) } else { kept }
+    let high = (wide_shr(significand, 32).lo).to_f64()
+    let lower = (significand.lo & 4294967295).to_f64()
+    exact_scale_pow2(high * 4294967296.0 + lower, e + drop)
+}
+
+/// Signed distance x - nearest multiple of 1/denominator, as an f64 rounded once.
+/// Same checks and errors as nearest_fraction_of. Example: nearest_fraction_error(0.75, 1) gives 0.25.
+pub fn nearest_fraction_error(x: f64, denominator: u64) -> f64 fails { Error } {
+    exact_nearest_scaled(x, denominator)?
+    let (negative, m, e) = exact_decompose(x)?
+    if m == 0 || e >= 0 { return 0.0 }
+    let k = (-e).to_u64()
+    if k >= 128 { return x }
+    let d = wide_of(denominator)
+    let .Some(product) = wide_mul_small(wide_of(m), denominator) else { fail overflow_of("nearest_fraction_of") }
+    let quotient = wide_shr(product, k)
+    let mask = wide_sub_wrapping(wide_shl(wide_of(1), k), wide_of(1))
+    let rest = Wide { hi: product.hi & mask.hi, lo: product.lo & mask.lo }
+    let half = wide_shl(wide_of(1), k - 1)
+    let up = wide_less(half, rest) || (rest == half && (quotient.lo & 1) == 1)
+    let distance = if up { wide_sub_wrapping(wide_shl(wide_of(1), k), rest) } else { rest }
+    if distance == (Wide {}) { return 0.0 }
+    let magnitude = exact_quotient_to_f64(distance, d, -k.to_i64())
+    if negative == up { magnitude } else { -magnitude }
+}
+
+priv fn exact_factors(den: Wide) -> Option<(u64, u64)> {
+    let value = den
+    let twos: u64 = 0
+    let fives: u64 = 0
+    while value != (Wide {}) && (value.lo & 1) == 0 {
+        value = wide_shr(value, 1)
+        twos += 1
+    }
+    loop {
+        let .Some((quotient, rest)) = wide_divmod(value, wide_of(5)) else { break }
+        if rest != (Wide {}) { break }
+        value = quotient
+        fives += 1
+    }
+    if value == wide_of(1) { .Some((twos, fives)) } else { .None }
+}
+
+/// True when den is nonzero and has only the prime factors 2 and 5.
+pub fn is_terminating_decimal(den: Wide) -> bool {
+    den != (Wide {}) && exact_factors(den) is .Some(_)
+}
+
+/// Count the decimal digits after the point for a terminating denominator.
+/// Errors: den zero, or a prime factor other than 2 and 5.
+pub fn decimal_digits_needed(den: Wide) -> u32 fails { Error } {
+    if den == (Wide {}) { fail DEN_ZERO }
+    let .Some((twos, fives)) = exact_factors(den) else {
+        fail Error.InvalidInput { name: "den", reason: "must have only the prime factors 2 and 5" }
+    }
+    (if twos > fives { twos } else { fives }).to_u32()
 }

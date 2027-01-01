@@ -92,3 +92,54 @@ test "exact best fraction float and text" {
     }
     assert (try best_fraction_text("x", 0)) == Result.Err(text.clone())
 }
+
+test "nearest_fraction_of values and errors" {
+    assert nearest_fraction_of(1.5, 4)? == (sw(1, false), sw(1, false), sw(2, false))
+    assert nearest_fraction_of(-1.5, 4)? == (sw(1, true), sw(1, true), sw(2, false))
+    assert nearest_fraction_of(0.0, 8)? == (sw(0, false), sw(0, false), sw(1, false))
+    assert nearest_fraction_of(2.0, 3)? == (sw(2, false), sw(0, false), sw(1, false))
+    // Ties go to even: 0.5 of a unit is 0, 1.5 of a unit is 2.
+    assert nearest_fraction_of(0.5, 1)? == (sw(0, false), sw(0, false), sw(1, false))
+    assert nearest_fraction_of(1.5, 1)? == (sw(2, false), sw(0, false), sw(1, false))
+    assert nearest_fraction_of(1e-300, 5)? == (sw(0, false), sw(0, false), sw(1, false))
+    let zero = Error.InvalidInput { name: "denominator", reason: "must be at least 1" }
+    let bad = Error.InvalidInput { name: "x", reason: "must be finite" }
+    assert (try nearest_fraction_of(std.f64.NAN, 0)) == Result.Err(zero.clone())
+    assert (try nearest_fraction_of(std.f64.NAN, 3)) == Result.Err(bad.clone())
+    let over = Error.Overflow { function: "nearest_fraction_of" }
+    assert (try nearest_fraction_of(1e300, 3)) == Result.Err(over.clone())
+}
+
+test "nearest_fraction_error values" {
+    assert nearest_fraction_error(0.75, 1)? == -0.25
+    assert nearest_fraction_error(0.25, 1)? == 0.25
+    assert nearest_fraction_error(0.5, 1)? == 0.5
+    assert nearest_fraction_error(1.5, 1)? == -0.5
+    assert nearest_fraction_error(2.0, 7)? == 0.0
+    assert nearest_fraction_error(0.0, 7)? == 0.0
+    assert nearest_fraction_error(1e-300, 5)? == 1e-300
+    // 0.1 as f64 is 0.1000000000000000055511151231257827..., so the error is its excess over 1/10.
+    assert nearest_fraction_error(0.1, 10)? == 5.551115123125783e-18
+    let zero = Error.InvalidInput { name: "denominator", reason: "must be at least 1" }
+    assert (try nearest_fraction_error(1.0, 0)) == Result.Err(zero.clone())
+}
+
+test "decimal digit rules" {
+    assert is_terminating_decimal(sw(1, false))
+    assert is_terminating_decimal(sw(40, false))
+    assert is_terminating_decimal(wide_shl(sw(1, false), 100))
+    assert !is_terminating_decimal(sw(0, false))
+    assert !is_terminating_decimal(sw(3, false))
+    assert !is_terminating_decimal(sw(14, false))
+    assert decimal_digits_needed(sw(1, false))? == 0
+    assert decimal_digits_needed(sw(8, false))? == 3
+    assert decimal_digits_needed(sw(25, false))? == 2
+    assert decimal_digits_needed(sw(40, false))? == 3
+    assert decimal_digits_needed(wide_shl(sw(1, false), 100))? == 100
+    assert (try decimal_digits_needed(sw(0, false))) == Result.Err(Error.InvalidInput {
+        name: "den", reason: "must not be zero",
+    })
+    assert (try decimal_digits_needed(sw(7, false))) == Result.Err(Error.InvalidInput {
+        name: "den", reason: "must have only the prime factors 2 and 5",
+    })
+}
