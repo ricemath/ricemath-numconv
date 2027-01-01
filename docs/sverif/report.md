@@ -151,12 +151,13 @@ The full gate remains a merge check, with no current pass claimed here.
 ## Tools that were missing
 
 - `cargo public-api`: unavailable in R5 (`command -v cargo-public-api` exits 1). The original 26 spec signatures pass the source comparison in `tools/sverif/test_recheck.mjs`. This closes the historical SKIPPED check by another method; it does not claim that the tool ran.
-- `cargo llvm-cov`: ran: `cargo llvm-cov --offline --summary-only` -> lines 97.29 % (25 of 922 missed), regions 93.02 %. Coverage is not correctness evidence; it only shows that no module is untested.
+- `cargo llvm-cov`: historical result, not rerun in R6: `cargo llvm-cov --offline --summary-only` -> lines 97.29 % (25 of 922 missed), regions 93.02 %. Coverage is not correctness evidence; it only shows that no module is untested.
 - Network: not used. mpmath came from the local Python (version in the first line of fresh_points.tsv).
 
 ## Ignored tests
 
-`cargo test --offline --test sverif` -> `21 passed; 0 failed; 0 ignored`. No test is ignored.
+R6: `mw-test --full tests/sverif.rs` in the focused Rust command reports
+`24 passed; 0 failed; 0 ignored`. No SVERIF test is ignored.
 
 ## Historical gate result
 
@@ -316,6 +317,8 @@ Focused commands and results:
 - `mw-test --full -p ricemath-numconv-capi capi/tests/fractions.rs capi/tests/errors.rs`: exit 0; 27 and 20 tests pass; zero ignored.
 - `mw-test --full tests/doc_contract.rs tests/roman.rs tests/radix.rs tests/parse.rs tests/words.rs`: exit 0; four, two, five, five and three tests pass; zero ignored.
 - `python3 -I tools/bibliography.py --check`: exit 0; `bibliography: ok, 27 of 27 public functions complete`.
+- `mw-test --full tools/sverif/test_fresh_bindings.mjs`: exit 0; four tests pass, zero skipped. This runs pure Go, Python, wasm and wrong-result/missing-group sensitivity checks.
+- `mw-test --full tools/sverif/test_recheck.mjs`: exit 0; seven tests pass, zero skipped. This checks original signatures, validation references, citations, README coverage, cgo replay, Roman mutation, the exhausted Roman domain and the report grade.
 
 The C fixture assertion now calls the strict reference-binade comparator.
 Its edge-class assertion confirms that zero, subnormal and cancellation fixtures
@@ -331,6 +334,8 @@ in a spec. The source and README checks now keep the same original scope as
 `tests/doc_contract.rs`. The assertions still require all 26 original functions.
 The bibliography result includes the measured function and remains 27 of 27.
 The grade assertion now checks the supplied base commit instead of the R5 base.
+The cgo check requires explicit PASS results for the fresh replay and both
+sensitivity tests, not just a successful Go command.
 
 Local build commands for binding checks all exit 0:
 

@@ -63,13 +63,20 @@ test("citation locators and README cover the original 26 functions", () => {
 });
 
 test("Go cgo parity and error tests pass through the C library", () => {
-  const output = execFileSync("go", ["test", "-count=1", "./cgo"], {
+  const output = execFileSync("go", ["test", "-v", "-count=1", "./cgo"], {
     cwd: join(root, "go"),
     encoding: "utf8",
     timeout: 55000,
     env: { ...process.env, CGO_ENABLED: "1" },
   });
   assert.match(output, /^ok\s/m);
+  for (const name of [
+    "TestFreshOracleRowsThroughCgo",
+    "TestFreshTableMissingGroupFails",
+    "TestFreshTableWrongResultFails",
+  ]) {
+    assert.ok(output.includes(`--- PASS: ${name} (`), name);
+  }
 });
 
 test("Roman fixture replay detects a changed table entry in a scratch copy", () => {
