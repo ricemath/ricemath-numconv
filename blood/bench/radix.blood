@@ -1,15 +1,79 @@
 namespace bench
 
+// Inputs are fixed here; they come from the cases of examples/blood_table.rs.
+
 priv fn run_write_radix(mut b: std.perf.Bencher) -> u64 fails { ricemath_numconv.Error } {
     let acc: u64 = 0u64
-    let out = Vec.filled<u8>(129, 0)
-    let value = ricemath_numconv.parse_radix("-170141183460469231731687303715884105727", 10)?
+    let out = Vec.filled<u8>(300, 0)
+    let v = ricemath_numconv.parse_radix("-170141183460469231731687303715884105727", 10)?
     while b.step() {
-        let text = ricemath_numconv.write_radix(value, 16, mut out)?
+        let text = ricemath_numconv.write_radix(v, 16, mut out)?
         acc = acc.wrapping_add(text.len())
     }
     acc
 }
 pub fn bench_write_radix(mut b: std.perf.Bencher) -> u64 {
     match try { run_write_radix(mut b)? } { .Ok(v) => v, .Err(_) => 0u64 }
+}
+priv fn run_parse_radix(mut b: std.perf.Bencher) -> u64 fails { ricemath_numconv.Error } {
+    let acc: u64 = 0u64
+    let out = Vec.filled<u8>(300, 0)
+    while b.step() {
+        let v = ricemath_numconv.parse_radix("-7fffffffffffffffffffffffffffffff", 16)?
+        acc = acc.wrapping_add(v.lo)
+    }
+    acc
+}
+pub fn bench_parse_radix(mut b: std.perf.Bencher) -> u64 {
+    match try { run_parse_radix(mut b)? } { .Ok(v) => v, .Err(_) => 0u64 }
+}
+priv fn run_write_negative_radix(mut b: std.perf.Bencher) -> u64 fails { ricemath_numconv.Error } {
+    let acc: u64 = 0u64
+    let out = Vec.filled<u8>(300, 0)
+    let v = ricemath_numconv.parse_radix("-255", 10)?
+    while b.step() {
+        let text = ricemath_numconv.write_negative_radix(v, 7, mut out)?
+        acc = acc.wrapping_add(text.len())
+    }
+    acc
+}
+pub fn bench_write_negative_radix(mut b: std.perf.Bencher) -> u64 {
+    match try { run_write_negative_radix(mut b)? } { .Ok(v) => v, .Err(_) => 0u64 }
+}
+priv fn run_parse_negative_radix(mut b: std.perf.Bencher) -> u64 fails { ricemath_numconv.Error } {
+    let acc: u64 = 0u64
+    let out = Vec.filled<u8>(300, 0)
+    while b.step() {
+        let v = ricemath_numconv.parse_negative_radix("1101", 2)?
+        acc = acc.wrapping_add(v.lo)
+    }
+    acc
+}
+pub fn bench_parse_negative_radix(mut b: std.perf.Bencher) -> u64 {
+    match try { run_parse_negative_radix(mut b)? } { .Ok(v) => v, .Err(_) => 0u64 }
+}
+priv fn run_write_balanced_ternary(mut b: std.perf.Bencher) -> u64 fails { ricemath_numconv.Error } {
+    let acc: u64 = 0u64
+    let out = Vec.filled<u8>(300, 0)
+    let v = ricemath_numconv.parse_radix("-65535", 10)?
+    while b.step() {
+        let text = ricemath_numconv.write_balanced_ternary(v, mut out)?
+        acc = acc.wrapping_add(text.len())
+    }
+    acc
+}
+pub fn bench_write_balanced_ternary(mut b: std.perf.Bencher) -> u64 {
+    match try { run_write_balanced_ternary(mut b)? } { .Ok(v) => v, .Err(_) => 0u64 }
+}
+priv fn run_parse_balanced_ternary(mut b: std.perf.Bencher) -> u64 fails { ricemath_numconv.Error } {
+    let acc: u64 = 0u64
+    let out = Vec.filled<u8>(300, 0)
+    while b.step() {
+        let v = ricemath_numconv.parse_balanced_ternary("1T0T1")?
+        acc = acc.wrapping_add(v.lo)
+    }
+    acc
+}
+pub fn bench_parse_balanced_ternary(mut b: std.perf.Bencher) -> u64 {
+    match try { run_parse_balanced_ternary(mut b)? } { .Ok(v) => v, .Err(_) => 0u64 }
 }

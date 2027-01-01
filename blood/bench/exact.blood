@@ -1,0 +1,229 @@
+namespace bench
+
+// Inputs are fixed here; they come from the cases of examples/blood_table.rs.
+
+priv fn run_decimal_text_to_fraction(mut b: std.perf.Bencher) -> u64 fails { ricemath_numconv.Error } {
+    let acc: u64 = 0u64
+    let out = Vec.filled<u8>(300, 0)
+    while b.step() {
+        let (n, d) = ricemath_numconv.decimal_text_to_fraction("3.14159")?
+        acc = acc.wrapping_add(n.lo.wrapping_add(d.lo))
+    }
+    acc
+}
+pub fn bench_decimal_text_to_fraction(mut b: std.perf.Bencher) -> u64 {
+    match try { run_decimal_text_to_fraction(mut b)? } { .Ok(v) => v, .Err(_) => 0u64 }
+}
+priv fn run_float_to_fraction_exact(mut b: std.perf.Bencher) -> u64 fails { ricemath_numconv.Error } {
+    let acc: u64 = 0u64
+    let out = Vec.filled<u8>(300, 0)
+    while b.step() {
+        let (n, d) = ricemath_numconv.float_to_fraction_exact(std.f64.from_bits(4614256656552045848u64))?
+        acc = acc.wrapping_add(n.lo.wrapping_add(d.lo))
+    }
+    acc
+}
+pub fn bench_float_to_fraction_exact(mut b: std.perf.Bencher) -> u64 {
+    match try { run_float_to_fraction_exact(mut b)? } { .Ok(v) => v, .Err(_) => 0u64 }
+}
+priv fn run_float_to_fraction_exact_f32(mut b: std.perf.Bencher) -> u64 fails { ricemath_numconv.Error } {
+    let acc: u64 = 0u64
+    let out = Vec.filled<u8>(300, 0)
+    while b.step() {
+        let (n, d) = ricemath_numconv.float_to_fraction_exact_f32(std.f32.from_bits(1078530011u32))?
+        acc = acc.wrapping_add(n.lo.wrapping_add(d.lo))
+    }
+    acc
+}
+pub fn bench_float_to_fraction_exact_f32(mut b: std.perf.Bencher) -> u64 {
+    match try { run_float_to_fraction_exact_f32(mut b)? } { .Ok(v) => v, .Err(_) => 0u64 }
+}
+priv fn run_best_fraction(mut b: std.perf.Bencher) -> u64 fails { ricemath_numconv.Error } {
+    let acc: u64 = 0u64
+    let out = Vec.filled<u8>(300, 0)
+    while b.step() {
+        let (n, d) = ricemath_numconv.best_fraction(std.f64.from_bits(4614256656552045848u64), 1000u64)?
+        acc = acc.wrapping_add(n.lo.wrapping_add(d.lo))
+    }
+    acc
+}
+pub fn bench_best_fraction(mut b: std.perf.Bencher) -> u64 {
+    match try { run_best_fraction(mut b)? } { .Ok(v) => v, .Err(_) => 0u64 }
+}
+priv fn run_best_fraction_f32(mut b: std.perf.Bencher) -> u64 fails { ricemath_numconv.Error } {
+    let acc: u64 = 0u64
+    let out = Vec.filled<u8>(300, 0)
+    while b.step() {
+        let (n, d) = ricemath_numconv.best_fraction_f32(std.f32.from_bits(1078530011u32), 1000u64)?
+        acc = acc.wrapping_add(n.lo.wrapping_add(d.lo))
+    }
+    acc
+}
+pub fn bench_best_fraction_f32(mut b: std.perf.Bencher) -> u64 {
+    match try { run_best_fraction_f32(mut b)? } { .Ok(v) => v, .Err(_) => 0u64 }
+}
+priv fn run_best_fraction_text(mut b: std.perf.Bencher) -> u64 fails { ricemath_numconv.Error } {
+    let acc: u64 = 0u64
+    let out = Vec.filled<u8>(300, 0)
+    while b.step() {
+        let (n, d) = ricemath_numconv.best_fraction_text("3.14159", 1000u64)?
+        acc = acc.wrapping_add(n.lo.wrapping_add(d.lo))
+    }
+    acc
+}
+pub fn bench_best_fraction_text(mut b: std.perf.Bencher) -> u64 {
+    match try { run_best_fraction_text(mut b)? } { .Ok(v) => v, .Err(_) => 0u64 }
+}
+priv fn run_best_fraction_exact(mut b: std.perf.Bencher) -> u64 fails { ricemath_numconv.Error } {
+    let acc: u64 = 0u64
+    let out = Vec.filled<u8>(300, 0)
+    let n0 = ricemath_numconv.parse_radix("314159", 10)?
+    let d0 = ricemath_numconv.parse_radix("100000", 10)?
+    while b.step() {
+        let (n, d) = ricemath_numconv.best_fraction_exact(n0, d0, 1000u64)?
+        acc = acc.wrapping_add(n.lo.wrapping_add(d.lo))
+    }
+    acc
+}
+pub fn bench_best_fraction_exact(mut b: std.perf.Bencher) -> u64 {
+    match try { run_best_fraction_exact(mut b)? } { .Ok(v) => v, .Err(_) => 0u64 }
+}
+priv fn run_nearest_fraction_of(mut b: std.perf.Bencher) -> u64 fails { ricemath_numconv.Error } {
+    let acc: u64 = 0u64
+    let out = Vec.filled<u8>(300, 0)
+    while b.step() {
+        let (n, d, e) = ricemath_numconv.nearest_fraction_of(std.f64.from_bits(4614256656552045848u64), 16u64)?
+        acc = acc.wrapping_add(n.lo.wrapping_add(d.lo).wrapping_add(e.lo))
+    }
+    acc
+}
+pub fn bench_nearest_fraction_of(mut b: std.perf.Bencher) -> u64 {
+    match try { run_nearest_fraction_of(mut b)? } { .Ok(v) => v, .Err(_) => 0u64 }
+}
+priv fn run_nearest_fraction_of_f32(mut b: std.perf.Bencher) -> u64 fails { ricemath_numconv.Error } {
+    let acc: u64 = 0u64
+    let out = Vec.filled<u8>(300, 0)
+    while b.step() {
+        let (n, d, e) = ricemath_numconv.nearest_fraction_of_f32(std.f32.from_bits(1078530011u32), 16u64)?
+        acc = acc.wrapping_add(n.lo.wrapping_add(d.lo).wrapping_add(e.lo))
+    }
+    acc
+}
+pub fn bench_nearest_fraction_of_f32(mut b: std.perf.Bencher) -> u64 {
+    match try { run_nearest_fraction_of_f32(mut b)? } { .Ok(v) => v, .Err(_) => 0u64 }
+}
+priv fn run_nearest_fraction_error(mut b: std.perf.Bencher) -> u64 fails { ricemath_numconv.Error } {
+    let acc: u64 = 0u64
+    let out = Vec.filled<u8>(300, 0)
+    while b.step() {
+        let e = ricemath_numconv.nearest_fraction_error(std.f64.from_bits(4614256656552045848u64), 16u64)?
+        acc = acc.wrapping_add(e.to_bits())
+    }
+    acc
+}
+pub fn bench_nearest_fraction_error(mut b: std.perf.Bencher) -> u64 {
+    match try { run_nearest_fraction_error(mut b)? } { .Ok(v) => v, .Err(_) => 0u64 }
+}
+priv fn run_nearest_fraction_error_f32(mut b: std.perf.Bencher) -> u64 fails { ricemath_numconv.Error } {
+    let acc: u64 = 0u64
+    let out = Vec.filled<u8>(300, 0)
+    while b.step() {
+        let e = ricemath_numconv.nearest_fraction_error_f32(std.f32.from_bits(1078530011u32), 16u64)?
+        acc = acc.wrapping_add(e.to_bits().to_u64())
+    }
+    acc
+}
+pub fn bench_nearest_fraction_error_f32(mut b: std.perf.Bencher) -> u64 {
+    match try { run_nearest_fraction_error_f32(mut b)? } { .Ok(v) => v, .Err(_) => 0u64 }
+}
+priv fn run_is_terminating_decimal(mut b: std.perf.Bencher) -> u64 fails { ricemath_numconv.Error } {
+    let acc: u64 = 0u64
+    let out = Vec.filled<u8>(300, 0)
+    let d0 = ricemath_numconv.parse_radix("1600", 10)?
+    while b.step() {
+        if ricemath_numconv.is_terminating_decimal(d0) { acc = acc.wrapping_add(1u64) }
+    }
+    acc
+}
+pub fn bench_is_terminating_decimal(mut b: std.perf.Bencher) -> u64 {
+    match try { run_is_terminating_decimal(mut b)? } { .Ok(v) => v, .Err(_) => 0u64 }
+}
+priv fn run_decimal_digits_needed(mut b: std.perf.Bencher) -> u64 fails { ricemath_numconv.Error } {
+    let acc: u64 = 0u64
+    let out = Vec.filled<u8>(300, 0)
+    let d0 = ricemath_numconv.parse_radix("1600", 10)?
+    while b.step() {
+        let k = ricemath_numconv.decimal_digits_needed(d0)?
+        acc = acc.wrapping_add(k.to_u64())
+    }
+    acc
+}
+pub fn bench_decimal_digits_needed(mut b: std.perf.Bencher) -> u64 {
+    match try { run_decimal_digits_needed(mut b)? } { .Ok(v) => v, .Err(_) => 0u64 }
+}
+priv fn run_write_mixed(mut b: std.perf.Bencher) -> u64 fails { ricemath_numconv.Error } {
+    let acc: u64 = 0u64
+    let out = Vec.filled<u8>(300, 0)
+    let n0 = ricemath_numconv.parse_radix("-7", 10)?
+    let d0 = ricemath_numconv.parse_radix("2", 10)?
+    while b.step() {
+        let text = ricemath_numconv.write_mixed(n0, d0, mut out)?
+        acc = acc.wrapping_add(text.len())
+    }
+    acc
+}
+pub fn bench_write_mixed(mut b: std.perf.Bencher) -> u64 {
+    match try { run_write_mixed(mut b)? } { .Ok(v) => v, .Err(_) => 0u64 }
+}
+priv fn run_write_fraction(mut b: std.perf.Bencher) -> u64 fails { ricemath_numconv.Error } {
+    let acc: u64 = 0u64
+    let out = Vec.filled<u8>(300, 0)
+    let n0 = ricemath_numconv.parse_radix("-6", 10)?
+    let d0 = ricemath_numconv.parse_radix("4", 10)?
+    while b.step() {
+        let text = ricemath_numconv.write_fraction(n0, d0, mut out)?
+        acc = acc.wrapping_add(text.len())
+    }
+    acc
+}
+pub fn bench_write_fraction(mut b: std.perf.Bencher) -> u64 {
+    match try { run_write_fraction(mut b)? } { .Ok(v) => v, .Err(_) => 0u64 }
+}
+priv fn run_parse_fraction(mut b: std.perf.Bencher) -> u64 fails { ricemath_numconv.Error } {
+    let acc: u64 = 0u64
+    let out = Vec.filled<u8>(300, 0)
+    while b.step() {
+        let (n, d) = ricemath_numconv.parse_fraction("-1 1/2")?
+        acc = acc.wrapping_add(n.lo.wrapping_add(d.lo))
+    }
+    acc
+}
+pub fn bench_parse_fraction(mut b: std.perf.Bencher) -> u64 {
+    match try { run_parse_fraction(mut b)? } { .Ok(v) => v, .Err(_) => 0u64 }
+}
+priv fn run_fraction_to_decimal_text(mut b: std.perf.Bencher) -> u64 fails { ricemath_numconv.Error } {
+    let acc: u64 = 0u64
+    let out = Vec.filled<u8>(300, 0)
+    let n0 = ricemath_numconv.parse_radix("1", 10)?
+    let d0 = ricemath_numconv.parse_radix("3", 10)?
+    while b.step() {
+        let (text, exact) = ricemath_numconv.fraction_to_decimal_text(n0, d0, 20u32, ricemath_numconv.Rounding.HalfEven, mut out)?
+        acc = acc.wrapping_add(text.len())
+    }
+    acc
+}
+pub fn bench_fraction_to_decimal_text(mut b: std.perf.Bencher) -> u64 {
+    match try { run_fraction_to_decimal_text(mut b)? } { .Ok(v) => v, .Err(_) => 0u64 }
+}
+priv fn run_write_feet_inches(mut b: std.perf.Bencher) -> u64 fails { ricemath_numconv.Error } {
+    let acc: u64 = 0u64
+    let out = Vec.filled<u8>(300, 0)
+    while b.step() {
+        let text = ricemath_numconv.write_feet_inches(75.5, 16u64, mut out)?
+        acc = acc.wrapping_add(text.len())
+    }
+    acc
+}
+pub fn bench_write_feet_inches(mut b: std.perf.Bencher) -> u64 {
+    match try { run_write_feet_inches(mut b)? } { .Ok(v) => v, .Err(_) => 0u64 }
+}
