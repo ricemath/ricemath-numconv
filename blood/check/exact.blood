@@ -64,31 +64,31 @@ priv fn exact_row(mut table: str, name: str, inputs: str) fails { ricemath_numco
             let value = match name {
                 "decimal_text_to_fraction" => ricemath_numconv.decimal_text_to_fraction(a)?,
                 "parse_fraction" => ricemath_numconv.parse_fraction(a)?,
-                "float_to_fraction_exact" => ricemath_numconv.float_to_fraction_exact(std.f64.from_bits(std.u64.parse(a, 16)?))?,
-                "best_fraction" => ricemath_numconv.best_fraction(std.f64.from_bits(std.u64.parse(a, 16)?), std.u64.parse(b)?)?,
-                "best_fraction_text" => ricemath_numconv.best_fraction_text(a, std.u64.parse(b)?)?,
+                "float_to_fraction_exact" => ricemath_numconv.float_to_fraction_exact(std.f64.from_bits(exact_small(a, 16)))?,
+                "best_fraction" => ricemath_numconv.best_fraction(std.f64.from_bits(exact_small(a, 16)), exact_small(b, 10))?,
+                "best_fraction_text" => ricemath_numconv.best_fraction_text(a, exact_small(b, 10))?,
                 _ => {
                     let den = ricemath_numconv.parse_radix("0", 10)?
                     let (hi, lo) = exact_halves(b)
                     den.hi = hi
                     den.lo = lo
-                    ricemath_numconv.best_fraction_exact(ricemath_numconv.parse_radix(a, 10)?, den, std.u64.parse(c)?)?
+                    ricemath_numconv.best_fraction_exact(ricemath_numconv.parse_radix(a, 10)?, den, exact_small(c, 10))?
                 },
             }
             let n = ricemath_numconv.write_radix(value.0, 10, mut buffer)?
             let den = ricemath_numconv.write_ordinal_number(value.1, mut buffer)?
             "$n,${den[..den.len() - 2]}"
         } else if name == "nearest_fraction_of" {
-            let (w, n, den) = ricemath_numconv.nearest_fraction_of(std.f64.from_bits(std.u64.parse(a, 16)?), std.u64.parse(b)?)?
+            let (w, n, den) = ricemath_numconv.nearest_fraction_of(std.f64.from_bits(exact_small(a, 16)), exact_small(b, 10))?
             let whole = ricemath_numconv.write_radix(w, 10, mut buffer)?
             let num = ricemath_numconv.write_radix(n, 10, mut buffer)?
             let denominator = ricemath_numconv.write_ordinal_number(den, mut buffer)?
             "$whole,$num,${denominator[..denominator.len() - 2]}"
         } else if name == "nearest_fraction_error" {
-            exact_hex(ricemath_numconv.nearest_fraction_error(std.f64.from_bits(std.u64.parse(a, 16)?), std.u64.parse(b)?)?.to_bits())
+            exact_hex(ricemath_numconv.nearest_fraction_error(std.f64.from_bits(exact_small(a, 16)), exact_small(b, 10))?.to_bits())
         } else if name == "write_feet_inches" {
-            let out = Vec.filled<u8>(std.u64.parse(c)?, 0)
-            ricemath_numconv.write_feet_inches(std.f64.from_bits(std.u64.parse(a, 16)?), std.u64.parse(b)?, mut out)?
+            let out = Vec.filled<u8>(exact_small(c, 10), 0)
+            ricemath_numconv.write_feet_inches(std.f64.from_bits(exact_small(a, 16)), exact_small(b, 10), mut out)?
         } else {
             let den = ricemath_numconv.parse_radix("0", 10)?
             let (hi, lo) = exact_halves(if name == "decimal_digits_needed" || name == "is_terminating_decimal" { a } else { b })
@@ -98,16 +98,25 @@ priv fn exact_row(mut table: str, name: str, inputs: str) fails { ricemath_numco
             else if name == "decimal_digits_needed" { let value = ricemath_numconv.decimal_digits_needed(den)?; "$value" }
             else {
                 let num = ricemath_numconv.parse_radix(a, 10)?
-                let out = Vec.filled<u8>(std.u64.parse(if name == "fraction_to_decimal_text" { e } else { c })?, 0)
+                let out = Vec.filled<u8>(exact_small(if name == "fraction_to_decimal_text" { e } else { c }, 10), 0)
                 if name == "write_mixed" { ricemath_numconv.write_mixed(num, den, mut out)? }
                 else if name == "write_fraction" { ricemath_numconv.write_fraction(num, den, mut out)? }
                 else {
                     let rounding = match d { "half-even" => ricemath_numconv.Rounding.HalfEven, "half-up" => ricemath_numconv.Rounding.HalfUp, _ => ricemath_numconv.Rounding.TowardZero }
-                    let (text, exact) = ricemath_numconv.fraction_to_decimal_text(num, den, std.u32.parse(c)?, rounding, mut out)?
+                    let (text, exact) = ricemath_numconv.fraction_to_decimal_text(num, den, exact_small(c, 10).to_u32(), rounding, mut out)?
                     "$text,$exact"
                 }
             }
         }
     }
     row(mut table, name, inputs, result)
+}
+
+priv fn exact_small(text: str, base: u64) -> u64 {
+    let value: u64 = 0
+    for byte in std.bytes.of_str(text) {
+        let digit = if byte <= 57 { byte - 48 } else { byte - 97 + 10 }
+        value = value * base + digit.to_u64()
+    }
+    value
 }
