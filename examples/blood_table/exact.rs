@@ -199,6 +199,11 @@ mod tests {
             assert!(cases.split('\n').count() >= 3, "{name}");
             for inputs in cases.split('\n') {
                 let _ = result(name, inputs)?;
+                if name.ends_with("_f32") {
+                    let bits = inputs.split('\t').next().unwrap_or("");
+                    assert_eq!(bits.len(), 8);
+                    assert!(u32::from_str_radix(bits, 16).is_ok());
+                }
                 if matches!(
                     *name,
                     "float_to_fraction_exact"

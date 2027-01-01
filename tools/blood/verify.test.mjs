@@ -28,8 +28,12 @@ test("clean package passes and each native boundary violation names its file", (
   try {
     cpSync("blood", `${temporary}/blood`, { recursive: true, filter: (path) => !path.split("/").includes(".blood") });
     cpSync("Cargo.toml", `${temporary}/Cargo.toml`);
+    mkdirSync(`${temporary}/tools/gate.d`, { recursive: true });
+    cpSync("tools/gate.d/65-blood.sh", `${temporary}/tools/gate.d/65-blood.sh`);
     assert.deepEqual(packageFaults(temporary), []);
     const cases = [
+      ["tools/gate.d/65-blood.sh", (text) => `${text}\nexport LD_LIBRARY_PATH=target/release\n`],
+      ["tools/gate.d/65-blood.sh", (text) => `${text}\ncargo build -p ricemath-numconv-capi\n`],
       ["blood/check/package.blood", (text) => text.replace("Package {", "Package { ffi: []")],
       ["blood/check/main.blood", (text) => `${text}\nextern fn foreign()\n`],
       ["blood/numconv/words.blood", (text) => `${text}\nfn bad() { std.math.sin(1.0) }\n`],
@@ -98,4 +102,23 @@ test("exact coverage rejects missing cases and unknown native names", () => {
     assert.ok(exactCoverageFaults(root, absent).some((fault) => fault.startsWith(`${name}:`)));
   }
   assert.ok(exactCoverageFaults(root, `${table}unknown\t0\tvalue\n`).some((fault) => fault.startsWith("unknown:")));
+});
+
+
+test("embedded exact inputs contain every applicable fixture input", () => {
+  const source = readFileSync("examples/blood_table/exact.rs", "utf8").split("/// Parse one embedded")[0];
+  const cases = new Map([...source.matchAll(/\(\s*"(\w+)",\s*("(?:\\.|[^"\\])*")\s*,?\s*\)/g)]
+    .map(([, name, text]) => [name, new Set(JSON.parse(text).split("\n"))]));
+  assert.equal(cases.size, 18);
+  for (const line of readFileSync("tests/fixtures/fraction.tsv", "utf8").trimEnd().split("\n").slice(2)) {
+    const [name, input] = line.split("\t");
+    const args = input.split(";");
+    if (["float_to_fraction_exact", "best_fraction", "nearest_fraction_of", "nearest_fraction_error", "write_feet_inches"].includes(name)) {
+      const bits = Buffer.alloc(8);
+      bits.writeDoubleBE(Number(args[0]));
+      args[0] = bits.toString("hex");
+    }
+    if (["write_mixed", "write_feet_inches", "fraction_to_decimal_text"].includes(name)) args.push("300");
+    assert.ok(cases.get(name)?.has(args.join("\t")), `${name}: ${input}`);
+  }
 });

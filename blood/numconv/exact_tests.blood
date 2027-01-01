@@ -274,3 +274,15 @@ test "write_feet_inches values and errors" {
         name: "out", expected: 2, found: 1,
     })
 }
+
+test "generated f32 forms widen inputs and round the residual once" {
+    assert float_to_fraction_exact_f32(0.75f32)? == (sw(3, false), sw(4, false))
+    assert best_fraction_f32(0.75f32, 2)? == (sw(1, false), sw(1, false))
+    assert nearest_fraction_of_f32(1.5f32, 4)? == (sw(1, false), sw(1, false), sw(2, false))
+    assert nearest_fraction_error_f32(0.75f32, 1)? == -0.25f32
+    assert nearest_fraction_error_f32(-0.0f32, 16)?.to_bits() == 0
+    assert (try float_to_fraction_exact_f32(std.f32.INFINITY)).is_err()
+    assert (try best_fraction_f32(0.75f32, 0)).is_err()
+    assert (try nearest_fraction_of_f32(1.5f32, 0)).is_err()
+    assert (try nearest_fraction_error_f32(0.75f32, 0)).is_err()
+}
