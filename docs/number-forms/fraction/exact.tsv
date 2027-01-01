@@ -12,4 +12,4 @@ parse_fraction	-	-	-	-	-			no real number
 is_terminating_decimal	-	-	-	-	-			no real number
 decimal_digits_needed	-	-	-	-	-			no real number
 fraction_to_decimal_text	-	-	-	-	-			no real number
-write_feet_inches	yes	-	-	-	-			an output buffer argument has no complete example without a variable; uncertain: to do
+write_feet_inches	yes	-	-	-	-			an output buffer argument has no complete example without a variable; uncertain: the result is text
