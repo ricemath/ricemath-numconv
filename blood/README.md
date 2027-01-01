@@ -102,7 +102,7 @@ For an ordinal, supply only a nonnegative value or an unsigned fraction denomina
 Writers return the text slice in that buffer. The Roman writer takes a text writer
 and returns no value; a mutable `str` is a text writer.
 
-Not in this language: `best_fraction_ratio`: needs the shared number types as a Blood package; `float_to_fraction_exact_ratio`: needs the shared number types as a Blood package; `nearest_fraction_error_ratio`: needs the shared number types as a Blood package; `nearest_fraction_error_u`: uncertainty-only forms are excluded from this port; `nearest_fraction_of_ratio`: needs the shared number types as a Blood package.
+Not in this language: `best_fraction_ratio`: needs the shared number types as a Blood package; `float_to_fraction_exact_ratio`: needs the shared number types as a Blood package; `nearest_fraction_error_ratio`: needs the shared number types as a Blood package; `nearest_fraction_error_u`: uncertainty-only forms are excluded from this port.; `nearest_fraction_of_ratio`: needs the shared number types as a Blood package.
 
 The forms ending in `_ratio`, `_i64`, `_u` and `_propagate` need the shared
 number types as a Blood package. They are not supplied here.
