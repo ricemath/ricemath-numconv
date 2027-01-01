@@ -2,3 +2,4 @@ I will document the uncertainty calls that exist in this checkout.
 I will add paired plain and measured examples and check their stated output.
 I will use focused tests, including the unpacked crate test, without running the whole gate.
 I will keep changes within the guide, tests, links, and gate parts authorized by the packet.
+The index contains no symbols, so I used direct source reads. Only Rust has the measured call; existing guide checks need a narrow Rust-only case.
