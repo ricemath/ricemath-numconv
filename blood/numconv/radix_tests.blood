@@ -79,3 +79,29 @@ test "radix full width endpoints every base and short buffers" {
         }
     }
 }
+
+@timeout(ms: 50000)
+test "radix small values and all power of two edges" {
+    let out = Vec.filled<u8>(129, 0)
+    for small in -256i64..=256i64 {
+        let value = if small < 0 { wide_sub_wrapping(Wide {}, Wide { lo: (-small).to_u64() }) }
+            else { Wide { lo: small.to_u64() } }
+        for base in 2u32..=36 {
+            assert parse_radix(write_radix(value, base, mut out)?, base)? == value
+        }
+    }
+    for shift in 0u64..127 {
+        let power = if shift < 64 { Wide { lo: 1u64 << shift } }
+            else { Wide { hi: 1u64 << (shift - 64) } }
+        for offset in -1i64..=1i64 {
+            for negative in [false, true] {
+                let value = if negative { wide_sub_wrapping(Wide {}, power) } else { power }
+                if offset == -1 { value = wide_sub_wrapping(value, Wide { lo: 1 }) }
+                else if offset == 1 { value = wide_add_wrapping(value, Wide { lo: 1 }) }
+                for base in 2u32..=36 {
+                    assert parse_radix(write_radix(value, base, mut out)?, base)? == value
+                }
+            }
+        }
+    }
+}
