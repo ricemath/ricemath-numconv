@@ -69,7 +69,7 @@ priv fn run_parse_balanced_ternary(mut b: std.perf.Bencher) -> u64 fails { ricem
     let acc: u64 = 0u64
     let out = Vec.filled<u8>(300, 0)
     while b.step() {
-        let v = ricemath_numconv.parse_balanced_ternary("1T0T1")?
+        let v = ricemath_numconv.parse_balanced_ternary("+-0-+")?
         acc = acc.wrapping_add(v.lo)
     }
     acc
