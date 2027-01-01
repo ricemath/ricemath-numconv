@@ -1,0 +1,1 @@
+- Add a guide for measured rounding residuals, with checked Rust examples and links.
