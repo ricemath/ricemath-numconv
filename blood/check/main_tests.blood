@@ -45,3 +45,16 @@ test "radix dependency and false table membership" {
     assert (try compare(missing, table)).is_err()
     assert (try compare(table.replace("-ff", "ff"), table)).is_err()
 }
+
+
+test "remaining radix dependency and membership" {
+    let out = Vec.filled<u8>(129, 0)
+    let value = ricemath_numconv.parse_negative_radix("1011", 2)?
+    let text = ricemath_numconv.write_balanced_ternary(value, mut out)?
+    assert ricemath_numconv.parse_balanced_ternary(text)? == value
+    let table = ""
+    balanced_case(mut table, "-9")?
+    assert table.contains("write_balanced_ternary\t")
+    assert table.contains("parse_balanced_ternary\t")
+    assert (try compare(table.replace("parse_balanced_ternary", "unknown"), table)).is_err()
+}

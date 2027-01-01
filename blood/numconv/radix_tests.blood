@@ -86,8 +86,10 @@ test "radix small values and all power of two edges" {
     for small in -256i64..=256i64 {
         let value = if small < 0 { wide_sub_wrapping(Wide {}, Wide { lo: (-small).to_u64() }) }
             else { Wide { lo: small.to_u64() } }
+        assert parse_balanced_ternary(write_balanced_ternary(value, mut out)?)? == value
         for base in 2u32..=36 {
             assert parse_radix(write_radix(value, base, mut out)?, base)? == value
+            assert parse_negative_radix(write_negative_radix(value, base, mut out)?, base)? == value
         }
     }
     for shift in 0u64..127 {
@@ -98,10 +100,86 @@ test "radix small values and all power of two edges" {
                 let value = if negative { wide_sub_wrapping(Wide {}, power) } else { power }
                 if offset == -1 { value = wide_sub_wrapping(value, Wide { lo: 1 }) }
                 else if offset == 1 { value = wide_add_wrapping(value, Wide { lo: 1 }) }
+                assert parse_balanced_ternary(write_balanced_ternary(value, mut out)?)? == value
                 for base in 2u32..=36 {
                     assert parse_radix(write_radix(value, base, mut out)?, base)? == value
+                    assert parse_negative_radix(write_negative_radix(value, base, mut out)?, base)? == value
                 }
             }
         }
     }
+}
+
+test "remaining radix normal and invalid cases" {
+    let out = Vec.filled<u8>(129, 42)
+    assert parse_negative_radix("1011", 2)? == wide_sub_wrapping(Wide {}, Wide { lo: 9 })
+    assert parse_negative_radix("0001", 2)? == (Wide { lo: 1 })
+    assert parse_negative_radix("Z", 36)? == (Wide { lo: 35 })
+    assert write_balanced_ternary(Wide { lo: 2 }, mut out)? == "+-"
+    assert write_balanced_ternary(wide_sub_wrapping(Wide {}, Wide { lo: 2 }), mut out)? == "-+"
+    assert write_balanced_ternary(Wide {}, mut out)? == "0"
+    assert parse_balanced_ternary("00+")? == (Wide { lo: 1 })
+    assert parse_balanced_ternary("-")? == wide_sub_wrapping(Wide {}, Wide { lo: 1 })
+    for text in ["", "-1", "+1", " 1", "1_0", "é", "2"] {
+        assert (try parse_negative_radix(text, 2)) == Result.Err(RADIX_TEXT)
+    }
+    for text in ["", "1", "2", " +", "+ ", "é", "_", "\n"] {
+        assert (try parse_balanced_ternary(text)) == Result.Err(RADIX_TEXT)
+    }
+    for base in [0u32, 1u32, 37u32, std.u32.MAX] {
+        assert (try parse_negative_radix("", base)) == Result.Err(Error.InvalidInput {
+            name: "base", reason: "must be from 2 to 36",
+        })
+    }
+    for digit in ["1", "z"] {
+        let text = ""
+        for _ in 0..130 { text.push(digit) }
+        assert (try parse_negative_radix(text, 36)) == Result.Err(Error.Overflow { function: "parse_negative_radix" })
+    }
+    for digit in ["+", "-"] {
+        let text = ""
+        for _ in 0..100 { text.push(digit) }
+        assert (try parse_balanced_ternary(text)) == Result.Err(Error.Overflow { function: "parse_balanced_ternary" })
+        text.push("!")
+        assert (try parse_balanced_ternary(text)) == Result.Err(Error.Overflow { function: "parse_balanced_ternary" })
+    }
+}
+
+test "balanced full width and every short buffer" {
+    let min = Wide { hi: 9223372036854775808 }
+    let max = Wide { hi: 9223372036854775807, lo: std.u64.MAX }
+    for value in [min, wide_add_wrapping(min, Wide { lo: 1 }), max,
+        wide_sub_wrapping(max, Wide { lo: 1 }), Wide {}, Wide { lo: 1 },
+        Wide { hi: std.u64.MAX, lo: std.u64.MAX }] {
+        let out = Vec.filled<u8>(129, 42)
+        let text = write_balanced_ternary(value, mut out)?
+        assert parse_balanced_ternary(text)? == value
+        for size in 0..text.len() {
+            let short = Vec.filled<u8>(size, 42)
+            assert (try write_balanced_ternary(value, mut short)) == Result.Err(Error.Length {
+                name: "out", expected: text.len(), found: size,
+            })
+            for byte in short { assert byte == 42 }
+        }
+        let exact = Vec.filled<u8>(text.len(), 42)
+        assert write_balanced_ternary(value, mut exact)? == text
+        for base in 2u32..=36 {
+            assert parse_negative_radix(write_negative_radix(value, base, mut out)?, base)? == value
+        }
+    }
+}
+
+
+test "combined radix step cancels beyond signed bounds" {
+    let min = Wide { hi: 9223372036854775808 }
+    let max = Wide { hi: 9223372036854775807, lo: std.u64.MAX }
+    let overflow: Error = .Overflow { function: "test step" }
+    let .Some((third, remainder)) = wide_divmod(min, Wide { lo: 3 }) else { assert false
+        return }
+    assert remainder.lo == 2
+    let above = wide_add_wrapping(third, Wide { lo: 1 })
+    assert radix_step(above, 3, false, 2, true, overflow)? == max
+    assert radix_step(above, 3, true, 1, false, overflow)? == min
+    assert (try radix_step(above, 3, false, 0, false, overflow)) == Result.Err(overflow)
+    assert (try parse_negative_radix("2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222!", 3)) == Result.Err(Error.Overflow { function: "parse_negative_radix" })
 }
