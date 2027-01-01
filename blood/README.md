@@ -27,7 +27,8 @@ The dependency name is `ricemath_numconv`.
 ## Example
 
 Put this complete program in `main.blood` of your application.
-Set its package entry to `example.main` and grant `caps: [.Stdio]`.
+Use the package name `example`, the entry `example.main` and `caps: [.Stdio]`.
+Add the dependency with the install command above.
 The [example package](example/package.blood) shows the complete manifest
 for use in this workspace.
 
@@ -426,23 +427,51 @@ Calls below use the prefix `ricemath_numconv.`. Types shown as `Wide` are inferr
 
 ### `best_fraction_f32`
 
-This is `best_fraction` with an `f32` input. It has the same units and rules.
-The result has the same type as the base function.
+**Call:** `best_fraction_f32(x: f32, max_denominator: u64) -> (Wide, Wide) fails { Error }`
+
+**In plain words:** Finds the fraction nearest to a double with a denominator up to a limit, for example 355/113 for pi with a limit of 1000.
+
+**Inputs:** `x` (`f32`, finite) and `max_denominator` (`u64`, at least 1).
+
+**Result:** `(Wide, Wide)` in lowest terms. On an exact tie the smaller denominator wins.
+
+**It fails when:** `x` is not finite, `max_denominator` is 0, or the exact value of `x` does not fit (overflow).
 
 ### `float_to_fraction_exact_f32`
 
-This is `float_to_fraction_exact` with an `f32` input. It has the same units and rules.
-The result has the same type as the base function.
+**Call:** `float_to_fraction_exact_f32(x: f32) -> (Wide, Wide) fails { Error }`
+
+**In plain words:** Gives the exact value of a double as a fraction: `0.1` is really 3602879701896397/36028797018963968.
+
+**Inputs:** `x` (`f32`, finite).
+
+**Result:** `(Wide, Wide)` in lowest terms; the denominator is a power of two.
+
+**It fails when:** `x` is NaN or infinite (invalid input, name `x`), or the value does not fit (overflow).
 
 ### `nearest_fraction_error_f32`
 
-This is `nearest_fraction_error` with an `f32` input. It has the same units and rules.
-The result is an `f32`.
+**Call:** `nearest_fraction_error_f32(x: f32, denominator: u64) -> f32 fails { Error }`
+
+**In plain words:** Gives the error `x - result` of nearest_fraction_of.
+
+**Inputs:** `x` (`f32`, finite) and `denominator` (`u64`, at least 1).
+
+**Result:** An `f32`. It is the nearest `f32` to the exact error, so small errors keep their digits.
+
+**It fails when:** The same as nearest_fraction_of.
 
 ### `nearest_fraction_of_f32`
 
-This is `nearest_fraction_of` with an `f32` input. It has the same units and rules.
-The result has the same type as the base function.
+**Call:** `nearest_fraction_of_f32(x: f32, denominator: u64) -> (Wide, Wide, Wide) fails { Error }`
+
+**In plain words:** Rounds a number to the nearest multiple of 1/`denominator` and gives a mixed number: 2.3 with 16 is 2 5/16.
+
+**Inputs:** `x` (`f32`, finite) and `denominator` (`u64`, at least 1).
+
+**Result:** `(whole, num, den)` as `(Wide, Wide, Wide)`, in lowest terms. `whole` is the integer part toward zero, `num` has the sign of the value, and a tie goes to the even numerator before the reduction.
+
+**It fails when:** `x` is not finite or `denominator` is 0 (invalid input), or the result does not fit (overflow).
 
 ## Release notes
 
