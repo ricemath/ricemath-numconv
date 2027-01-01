@@ -58,7 +58,13 @@ FOLDERS = {
     "excel": ("excel/README.md", "docs/excel.md"),
     "excel-xll": ("excel-xll/README.md", "docs/excel-xll.md"),
 }
-PARTS = ("**Languages:**", "[Blood](https://github.com/ricemath/ricemath-numconv/blob/main/blood/README.md)", "justanyone.com", "LICENSE-MIT", "LICENSE-APACHE")
+PARTS = (
+    "**Languages:**",
+    "[Blood](https://github.com/ricemath/ricemath-numconv/blob/main/blood/README.md)",
+    "justanyone.com",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+)
 BANNED = re.compile(r"factory-progress|\bdev-0\d\d\b|PLAN\.md|/home/")
 
 

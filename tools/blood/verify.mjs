@@ -44,7 +44,7 @@ export function packageFaults(root) {
   }
   const step = resolve(root, "tools/gate.d/65-blood.sh");
   const shell = readFileSync(step, "utf8").split("\n").filter((line) => !line.trimStart().startsWith("#")).join("\n");
-  if (/\b(?:LD_LIBRARY_PATH|DYLD_LIBRARY_PATH|LIBRARY_PATH|RUSTFLAGS|gcc|clang|cc|rustc)\b|cargo\s+(?:build|rustc)\b|\s-[lL](?:\s|\w)/.test(shell)) report(step, "foreign library build, linking or library path is forbidden");
+  if (/\b(?:LD_LIBRARY_PATH|DYLD_LIBRARY_PATH|LIBRARY_PATH|RUSTFLAGS|gcc|clang|cc|rustc|ld|ar)\b|cargo\s+(?:build|rustc)\b|\s-[lL](?:\s|\w)|\.(?:a|so|dylib|lib)\b/.test(shell)) report(step, "foreign library build, linking or library path is forbidden");
   const bugs = readFileSync(resolve(root, "blood/COMPILER-BUGS.md"), "utf8");
   if (!bugs.startsWith("# Blood compiler and tool reports\n\n") || bugs.includes("<!-- user-page -->") || !bugs.includes("Each fault section must contain these parts:")) faults.push("blood/COMPILER-BUGS.md: missing report form");
   const ignored = spawnSync("git", ["check-ignore", "blood/.blood/probe", "blood/numconv/.blood/probe", "blood/check/.blood/probe"], { cwd: root, encoding: "utf8" });
