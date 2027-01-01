@@ -1,0 +1,25 @@
+namespace example
+
+pub fn main() -> u8 fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let result = try {
+            let roman = ""
+            ricemath_numconv.write_roman(1994, mut roman)?
+            let number = ricemath_numconv.parse_roman(roman)?
+            let value = ricemath_numconv.parse_cardinal("minus one hundred twenty-one")?
+            let buffer = Vec.filled<u8>(64, 0)
+            let words = ricemath_numconv.write_cardinal(value, mut buffer)?
+            "$roman\n$number\n$words\n"
+        }
+        match result {
+            .Ok(text) => {
+                std.sys.Stdio.write_out(std.bytes.of_str(text))?
+                0
+            },
+            .Err(error) => {
+                std.sys.Stdio.write_out(std.bytes.of_str("$error\n"))?
+                1
+            },
+        }
+    }
+}
