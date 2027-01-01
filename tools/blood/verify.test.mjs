@@ -75,3 +75,13 @@ test("Blood scope mapping, step title and compiler version are enforced", () => 
     assert.equal(result.status, status);
   }
 });
+
+test("exact fraction replay covers every public function or documented omission", () => {
+  const source = readFileSync("src/fraction/exact.rs", "utf8");
+  const replay = readFileSync("blood/check/exact.blood", "utf8");
+  const port = readFileSync("blood/numconv/exact.blood", "utf8");
+  for (const [, name] of source.matchAll(/^pub fn (\w+)/gm)) {
+    if (port.includes(`// Not ported: ${name}:`)) continue;
+    assert.match(replay, new RegExp(`"${name}"`), name);
+  }
+});
