@@ -17,3 +17,90 @@ test "Parser grammar reasons and check order" {
         Error.Overflow { function: "parse_cardinal" },
     )
 }
+
+// The list comes from Rust broken_rules_name_text, not fixture outputs.
+test "Parser Rust invalid grammar edges" {
+    for text in [
+
+        "",
+        " ",
+        " one",
+        "one ",
+        "one  hundred",
+        "one\thundred",
+        "one\nhundred",
+        "One",
+        "ONE",
+        "one and two",
+        "one hundred and one",
+        "minus zero",
+        "minus",
+        "minus minus one",
+        "negative one",
+        "+one",
+        "1",
+        "one-hundred",
+        "twenty one",
+        "twenty-zero",
+        "twenty-ten",
+        "twenty--one",
+        "-one",
+        "one-",
+        "ten-one",
+        "zero one",
+        "one zero",
+        "zero thousand",
+        "one thousand zero",
+        "hundred",
+        "ten hundred",
+        "one hundred hundred",
+        "one hundred one hundred",
+        "one one",
+        "one million one million",
+        "one thousand one million",
+        "one thousand million",
+        "one million zero thousand",
+        "one millions",
+        "one duodecillion",
+        "first",
+        "one hundred",
+        "é",
+        "💯",
+        "one\0",
+        "one thousand ",
+        ] {
+        let result = try parse_cardinal(text)
+        assert result is .Err(.InvalidInput { name: "text", .. })
+    }
+}
+
+test "Parser full signed boundaries and term overflow" {
+    let max = Wide { hi: 9223372036854775807, lo: std.u64.MAX }
+    let min = Wide { hi: 9223372036854775808 }
+    let out = Vec.filled<u8>(1024, 0)
+    assert parse_cardinal(write_cardinal(min, mut out)?)? == min
+    assert parse_cardinal(write_cardinal(max, mut out)?)? == max
+    for magnitude in [min, Wide { hi: 9223372036854775808, lo: 1 }, Wide { hi: std.u64.MAX, lo: std.u64.MAX }] {
+        let sink = WordSink { counting: false }
+        word_number(magnitude, false, mut sink)
+        assert (try parse_cardinal(sink.text)) == Result.Err(Error.Overflow { function: "parse_cardinal" })
+        let negative = "minus "
+        negative.push(sink.text)
+        if magnitude == min { assert parse_cardinal(negative)? == min }
+        else { assert (try parse_cardinal(negative)) == Result.Err(Error.Overflow { function: "parse_cardinal" }) }
+    }
+    assert (try parse_cardinal("nine hundred ninety-nine undecillion")) == Result.Err(Error.Overflow { function: "parse_cardinal" })
+}
+
+@timeout(ms: 50000)
+test "Parser powers and signed round trips" {
+    let out = Vec.filled<u8>(1024, 0)
+    for exponent in 0u64..=38 {
+        let power = wide_pow10(exponent) ?? Wide {}
+        for value in [wide_sub_wrapping(power, Wide { lo: 1 }), power, wide_add_wrapping(power, Wide { lo: 1 })] {
+            assert parse_cardinal(write_cardinal(value, mut out)?)? == value
+            let negative = wide_sub_wrapping(Wide {}, value)
+            assert parse_cardinal(write_cardinal(negative, mut out)?)? == negative
+        }
+    }
+}

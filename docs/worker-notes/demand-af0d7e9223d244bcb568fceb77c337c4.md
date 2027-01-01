@@ -5,3 +5,4 @@ I will run focused checks offline and report any tool limits.
 Added parser and words tests first; the expected missing-function check is next to the implementation.
 Implemented the parser and three writers with checked two-word arithmetic; running native tests to resolve language details.
 Initial Blood tests found normal ownership and error-propagation mistakes; fixed them and reran the suite. No API omissions are needed so far.
+Added Rust invalid-input edges, signed limit and power round trips, ordinal endings, unsigned maximum and exhaustive buffer lengths for selected edge values.
