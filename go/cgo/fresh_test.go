@@ -245,7 +245,7 @@ func freshOther(name string, a []string) (string, error) {
 }
 
 // checkFresh replays every row of the table through cgo and checks that each
-// of the 26 groups has at least 50 rows. It returns the first failure.
+// of the 21 groups covering 26 functions has at least 50 rows. It returns the first failure.
 func checkFresh(data string) error {
 	lines := strings.Split(strings.TrimSpace(data), "\n")
 	if len(lines) < 3 {
