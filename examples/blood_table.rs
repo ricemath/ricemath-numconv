@@ -837,7 +837,7 @@ mod tests {
                         4
                     }
                 );
-            } else if line.starts_with("parse_radix") {
+            } else if line.starts_with("parse_radix") || line.starts_with("parse_negative_radix") {
                 assert_eq!(fields.len(), 4);
             } else if line == "write_roman\t1\tReject\tWrite" {
                 assert_eq!(fields.len(), 4);
