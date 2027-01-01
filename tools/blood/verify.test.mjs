@@ -1,0 +1,66 @@
+/** Native boundary and fresh-run rejection tests. Each case uses a small copy. */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs";
+import { resolve } from "node:path";
+import { spawnSync } from "node:child_process";
+import { checkSummary, packageFaults, tokens } from "./verify.mjs";
+
+const root = resolve(".");
+
+test("fresh test summary requires every positive count and rejects cache", () => {
+  const good = "picked=4 executed=4 passed=4 failed=0 skipped=0 refused=0";
+  assert.equal(checkSummary(good, 4), true);
+  for (const bad of ["", `${good} cached=4`, `${good}\n${good}`, good.replace("executed=4", "executed=0"), good.replace("passed=4", "passed=3"), good.replace("picked=4", "picked=3"), good.replace("failed=0", "failed=1"), good.replace("skipped=0", "skipped=1"), good.replace("refused=0", "refused=1")]) {
+    assert.equal(checkSummary(bad, 4), false);
+  }
+  assert.equal(checkSummary("picked=0 executed=0 passed=0 failed=0 skipped=0 refused=0", 0), false);
+});
+
+test("tokenizer distinguishes comments and quoted data from code", () => {
+  assert.deepEqual(tokens('extern // hidden\n"// extern" r#"extern"#'), ["extern", '"// extern"', 'r#"extern"#']);
+});
+
+test("clean package passes and each native boundary violation names its file", () => {
+  assert.deepEqual(packageFaults(root), []);
+  mkdirSync("target/blood", { recursive: true });
+  const temporary = mkdtempSync(resolve("target/blood/enforcement-"));
+  try {
+    cpSync("blood", `${temporary}/blood`, { recursive: true, filter: (path) => !path.split("/").includes(".blood") });
+    cpSync("Cargo.toml", `${temporary}/Cargo.toml`);
+    assert.deepEqual(packageFaults(temporary), []);
+    const cases = [
+      ["blood/check/package.blood", (text) => text.replace("Package {", "Package { ffi: []")],
+      ["blood/check/main.blood", (text) => `${text}\nextern fn foreign()\n`],
+      ["blood/numconv/words.blood", (text) => `${text}\nfn bad() { std.math.sin(1.0) }\n`],
+      ["blood/numconv/words_tests.blood", (text) => `${text}\nfn bad() { std.math.exp(1.0) }\n`],
+      ["blood/numconv/words.blood", (text) => `${text}\nfn bad() needs { std.sys.Fs } {}\n`],
+      ["blood/numconv/package.blood", (text) => text.replace("caps: []", "caps: [.Fs]")],
+      ["blood/numconv/package.blood", (text) => text.replace(", caps: []", "")],
+      ["blood/numconv/package.blood", (text) => text.replace("caps: []", "caps: [], deps: []")],
+      ["blood/numconv/package.blood", (text) => text.replace("caps: []", "caps: [], test_deps: []")],
+      ["blood/numconv/package.blood", (text) => text.replace('"0.1.0"', '"9.9.9"')],
+      ["blood/workspace.blood", (text) => text.replace(', toolchain: "0.0.25"', "")],
+      ["blood/workspace.blood", (text) => text.replace('"0.0.25"', '"0.0.24"')],
+    ];
+    for (const [name, mutate] of cases) {
+      const path = `${temporary}/${name}`;
+      const original = readFileSync(path, "utf8");
+      writeFileSync(path, mutate(original));
+      assert.ok(packageFaults(temporary).some((fault) => fault.startsWith(`${name}:`)), name);
+      writeFileSync(path, original);
+    }
+    const source = `${temporary}/blood/numconv/words.blood`;
+    writeFileSync(source, `${readFileSync(source, "utf8")}\n// extern std.sys.Fs sin(1)\npriv const COMMENT: str = "extern std.sys.Fs sin("\n`);
+    assert.deepEqual(packageFaults(temporary), []);
+  } finally {
+    rmSync(temporary, { recursive: true, force: true });
+  }
+});
+
+test("missing compiler fails before any pass or skip", () => {
+  const result = spawnSync("/bin/bash", ["tools/gate.d/65-blood.sh"], { encoding: "utf8", env: { ...process.env, PATH: "/nonexistent" } });
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /ERROR: the tool blood is missing/);
+  assert.doesNotMatch(result.stdout, /\b(?:pass|skip)/i);
+});
