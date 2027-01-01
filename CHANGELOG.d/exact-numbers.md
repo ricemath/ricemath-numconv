@@ -1,0 +1,3 @@
+- Add an exact decimal token check and in-memory self-tests to the gate.
+- Check all nine hand-written Rust source files without changing source numbers.
+- Document exact number forms and the citation and exception marks.
