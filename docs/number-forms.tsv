@@ -12,7 +12,7 @@ fraction/exact	parse_fraction	-	-	-	-	-			no real number
 fraction/exact	is_terminating_decimal	-	-	-	-	-			no real number
 fraction/exact	decimal_digits_needed	-	-	-	-	-			no real number
 fraction/exact	fraction_to_decimal_text	-	-	-	-	-			no real number
-fraction/exact	write_feet_inches	yes	-	-	-	-			an output buffer argument has no complete example without a variable; uncertain: to do
+fraction/exact	write_feet_inches	yes	-	-	-	-			an output buffer argument has no complete example without a variable; uncertain: the result is text
 parse	parse_cardinal	-	-	-	-	-			no real number
 radix	write_radix	-	-	-	-	-			no real number
 radix	parse_radix	-	-	-	-	-			no real number
