@@ -1,0 +1,13 @@
+namespace ricemath_numconv
+
+test "error fields and display match Rust" {
+    let invalid: Error = .InvalidInput { name: "x", reason: "must be finite" }
+    assert "$invalid" == "x: must be finite"
+    let length: Error = .Length { name: "out", expected: 7, found: 2 }
+    assert "$length" == "out: length 2, expected 7"
+    let overflow: Error = .Overflow { function: "parse_cardinal" }
+    assert "$overflow" == "parse_cardinal: the value does not fit"
+    let writer: Error = .Write
+    assert "$writer" == "the writer reported an error"
+    assert length == Error.Length { name: "out", expected: 7, found: 2 }
+}

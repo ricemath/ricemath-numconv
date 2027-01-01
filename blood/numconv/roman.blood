@@ -1,0 +1,63 @@
+namespace ricemath_numconv
+
+priv const PARTS: [(u16, str); 13] = [
+    (1000, "M"), (900, "CM"), (500, "D"), (400, "CD"), (100, "C"),
+    (90, "XC"), (50, "L"), (40, "XL"), (10, "X"), (9, "IX"),
+    (5, "V"), (4, "IV"), (1, "I"),
+]
+
+/// A caller-supplied writer. A rejected part gives Error.Write.
+pub trait Write {
+    fn write_str(mut out: Self, part: str) fails { Error }
+}
+
+impl Write for str {
+    fn write_str(mut out: str, part: str) fails { Error } { out.push(part) }
+}
+
+/// Write the standard upper case numeral for 1 through 3999.
+/// An invalid value fails before the writer is called. A writer failure gives Write.
+/// Example: write_roman(1994, mut out) appends MCMXCIV.
+pub fn write_roman<W: Write>(value: u16, mut out: W) fails { Error } {
+    if value < 1 || value > 3999 {
+        fail .InvalidInput { name: "value", reason: "must be from 1 to 3999" }
+    }
+    let rest = value
+    for (size, text) in PARTS {
+        while rest >= size {
+            try { Write.write_str(mut out, text)? } catch { _ => fail Error.Write }
+            rest -= size
+        }
+    }
+}
+
+priv struct Matcher { text: str = "", offset: u64 = 0 }
+
+impl Write for Matcher {
+    fn write_str(mut out: Matcher, part: str) fails { Error } {
+        if !out.text[out.offset..].starts_with(part) { fail .Write }
+        out.offset += part.len()
+    }
+}
+
+/// Parse a standard upper case numeral from I through MMMCMXCIX.
+/// Empty, nonstandard, or out-of-range text gives InvalidInput for text.
+/// Example: parse_roman("MCMXCIV") returns 1994; "IIII" fails.
+pub fn parse_roman(text: str) -> u16 fails { Error } {
+    let invalid: Error = .InvalidInput {
+        name: "text", reason: "must be a standard Roman numeral from I to MMMCMXCIX",
+    }
+    let offset: u64 = 0
+    let value: u16 = 0
+    for (size, part) in PARTS {
+        while text[offset..].starts_with(part) {
+            offset += part.len()
+            if value > std.u16.MAX - size { fail invalid }
+            value += size
+        }
+    }
+    let matcher = Matcher { text: text.clone() }
+    try { write_roman(value, mut matcher)? } catch { _ => fail invalid }
+    if offset == text.len() && matcher.offset == text.len() { value }
+    else { fail invalid }
+}
